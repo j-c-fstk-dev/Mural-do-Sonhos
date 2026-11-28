@@ -156,14 +156,12 @@ export function Mural({
   closeMobileSidebar,
   showInspector,
   onContext,
-  openLibrary,
 }: ScreenProps & {
   sidebar: HTMLElement | null;
   inspector: HTMLElement | null;
   closeMobileSidebar: () => void;
   showInspector: () => void;
   onContext?: (context: EditContext) => void;
-  openLibrary: () => void;
 }) {
   const [overlay, setOverlay] = useState<HTMLDivElement | null>(null);
   const [deselection, setDeselection] = useState(0);
@@ -174,6 +172,8 @@ export function Mural({
   const [hover, setHover] = useState<number | null>(null);
   const [pointerDrag, setPointerDrag] = useState(false);
   const [extraSlots, setExtraSlots] = useState(0);
+  const [pickSlot, setPickSlot] = useState<number | null>(null);
+  const uploadSlot = useRef<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const dragged = useRef<Placement | null>(null);
   const action = useAction();
@@ -254,13 +254,27 @@ export function Mural({
       });
     setHover(null);
   }
-  async function upload(files: File[]) {
+  async function upload(files: File[], position: number | null) {
     await action.run(
       async () => {
-        const photos = await importGalleryPhotos(files, store.mutate);
-        if (photos[0]) setSelection({ kind: "photo", id: photos[0].id });
+        const photos = await importGalleryPhotos(
+          files,
+          store.mutate,
+          (data, photo) => {
+            if (position === null) return;
+            if (data.cards.some((card) => card.position === position))
+              throw new Error("O espaço já tem uma foto. Escolha outro.");
+            data.cards.push(photoCard(data, photo, position, newFrame));
+          },
+        );
+        if (position !== null) setPickSlot(null);
+        else if (photos[0]) setSelection({ kind: "photo", id: photos[0].id });
       },
-      `${files.length} ${files.length === 1 ? "foto adicionada" : "fotos adicionadas"}. Escolha uma foto e toque em um espaço do mural.`,
+      position === null
+        ? "Foto selecionada. Toque onde ela deve ficar."
+        : files.length === 1
+          ? "Foto colocada na folha."
+          : "Primeira foto na folha. As demais estão na galeria.",
     );
   }
   function removePhoto(id: string) {
@@ -389,6 +403,42 @@ export function Mural({
           </div>,
           inspector,
         )}
+      {pickSlot !== null && (
+        <Modal
+          title={`Foto para o espaço ${pickSlot + 1}`}
+          onClose={() => setPickSlot(null)}
+        >
+          <button
+            disabled={action.pending || store.data.gallery.length >= 40}
+            onClick={() => {
+              uploadSlot.current = pickSlot;
+              fileInput.current?.click();
+            }}
+          >
+            Escolher do aparelho
+          </button>
+          <div className="gallery-grid">
+            {store.data.gallery.map((photo) => (
+              <button
+                key={photo.id}
+                className="photo-select"
+                aria-label={`Usar foto: ${photo.label}`}
+                onClick={() => {
+                  place({ kind: "photo", id: photo.id }, pickSlot);
+                  setPickSlot(null);
+                }}
+              >
+                <LocalImage
+                  assetId={photo.id}
+                  repository={store.repository}
+                  alt={photo.label}
+                />
+              </button>
+            ))}
+          </div>
+          <Feedback action={action} />
+        </Modal>
+      )}
       {sidebar &&
         createPortal(
           <div className="book-gallery" data-guide="photos">
@@ -401,7 +451,10 @@ export function Mural({
             </p>
             <button
               className="upload-button"
-              onClick={() => fileInput.current?.click()}
+              onClick={() => {
+                uploadSlot.current = null;
+                fileInput.current?.click();
+              }}
               disabled={action.pending || store.data.gallery.length >= 40}
             >
               <ImagePlus size={20} /> Escolher fotos
@@ -416,7 +469,9 @@ export function Mural({
               onChange={(event) => {
                 const files = Array.from(event.target.files || []);
                 event.target.value = "";
-                if (files.length) void upload(files);
+                const position = uploadSlot.current;
+                uploadSlot.current = null;
+                if (files.length) void upload(files, position);
               }}
             />
             <p className="small muted">
@@ -692,18 +747,16 @@ export function Mural({
                     aria-label={`Adicionar foto ao espaço ${position + 1}`}
                     onClick={() => {
                       if (selection) place(selection, position);
-                      else if (onContext && store.data.gallery.length)
-                        openLibrary();
-                      else if (store.data.gallery.length)
-                        document
-                          .querySelector<HTMLElement>(".photo-select")
-                          ?.focus();
-                      else fileInput.current?.click();
+                      else if (store.data.gallery.length) setPickSlot(position);
+                      else {
+                        uploadSlot.current = position;
+                        fileInput.current?.click();
+                      }
                     }}
                   >
-                    <Plus size={23} />
-                    <span>
-                      {selection ? "Colocar aqui" : "Colocar foto aqui"}
+                    <span className="slot-label">
+                      <Plus size={18} />
+                      {selection ? "Colocar aqui" : "Adicionar foto"}
                     </span>
                   </button>
                 )}
@@ -755,7 +808,7 @@ export function Mural({
               )
             }
           >
-            <Download size={17} /> Baixar mural
+            <Download size={17} /> Baixar esta página em PNG
           </button>
         </div>
         <p className="small muted">

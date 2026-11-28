@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import {
   CalendarCheck,
   ChevronRight,
-  ChevronLeft,
   ArrowLeft,
   CloudOff,
   Compass,
@@ -77,7 +76,7 @@ function App() {
     const navigate = () => {
       const next = currentRoute();
       setRoute(next);
-      if (compact && next !== "/") {
+      if (compact) {
         setMenu(false);
         setMenuLevel("navigation");
       }
@@ -172,10 +171,7 @@ function App() {
     <a
       href={`#${item.path}`}
       key={item.path}
-      onClick={() => {
-        if (compact && item.path === "/") requestedMenu();
-        else closeMobileSidebar();
-      }}
+      onClick={closeMobileSidebar}
       aria-current={route === item.path ? "page" : undefined}
     >
       <item.icon size={17} /> {item.name}
@@ -194,17 +190,18 @@ function App() {
         Pular para o conteúdo
       </a>
       <header className="book-header">
-        {!compactMural && (
-          <button
-            className="icon-button"
-            aria-label={menu ? "Fechar menu" : "Abrir menu"}
-            aria-expanded={menu}
-            aria-controls="book-sidebar"
-            onClick={() => setMenu(!menu)}
-          >
-            <PanelLeft size={22} />
-          </button>
-        )}
+        <button
+          className="text-button"
+          aria-label={menu ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={menu}
+          aria-controls="book-sidebar"
+          onClick={() => {
+            setMenuLevel("navigation");
+            setMenu(!menu);
+          }}
+        >
+          <PanelLeft size={20} /> {compact && "Menu"}
+        </button>
         <a href="#/" className="brand">
           <span className="brand-symbol" aria-hidden="true">
             ✳︎
@@ -223,18 +220,6 @@ function App() {
         data-compact-mural={compactMural}
         data-menu-level={menuLevel}
       >
-        {compactMural && (
-          <button
-            type="button"
-            className="book-sidebar-edge icon-button"
-            aria-label={menu ? "Fechar menu" : "Abrir menu"}
-            aria-expanded={menu}
-            aria-controls="book-sidebar"
-            onClick={() => setMenu(!menu)}
-          >
-            {menu ? <ChevronLeft size={22} /> : <ChevronRight size={22} />}
-          </button>
-        )}
         {menu && (route !== "/" || compactMural) && (
           <button
             className="book-backdrop"
@@ -297,7 +282,7 @@ function App() {
               closeMobileSidebar={closeMobileSidebar}
               openMenu={requestedMenu}
               rememberMenu={() => setMenu(menu)}
-              tourSeen={store.data.profile.tour_seen && !replayTour}
+              editorVisible={!replayTour}
             />
           ) : route === "/hoje" ? (
             <Today store={loaded} />
@@ -321,7 +306,7 @@ function App() {
           )}
         </main>
       </div>
-      {(!store.data.profile.tour_seen || replayTour) && (
+      {replayTour && (
         <Tour
           onFinish={async () => {
             await store.mutate((data) => {

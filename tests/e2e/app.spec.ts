@@ -9,10 +9,9 @@ async function confirmAge(page: Page) {
 async function openApp(page: Page) {
   await page.goto("/");
   await confirmAge(page);
-  await page.getByRole("button", { name: "Pular apresentação" }).click();
+  await page.getByRole("button", { name: "Escolher um modelo" }).click();
   await page.getByRole("button", { name: "Recortes", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("button", { name: "Pular ajuda", exact: true }).click();
   await expect(
     page.getByRole("region", { name: "Ajuda do mural" }),
   ).toHaveCount(0);
@@ -36,11 +35,19 @@ async function tapPaper(page: Page) {
   await page.locator(".free-paper").click({ position: { x: 5, y: 5 } });
 }
 async function openSidebar(page: Page) {
-  const button = page.getByRole("button", { name: "Abrir menu", exact: true });
-  if (await button.isVisible()) await button.click();
-  const mural = page.getByRole("link", { name: "Meu mural", exact: true });
-  if ((await compactMural(page)) && (await mural.isVisible()))
-    await mural.click();
+  if (await compactMural(page)) {
+    if (
+      !(await page
+        .getByRole("button", { name: "Modelo da página" })
+        .isVisible())
+    )
+      await page
+        .getByRole("button", { name: "Adicionar", exact: true })
+        .click();
+  } else {
+    const menu = page.getByRole("button", { name: "Abrir menu", exact: true });
+    if (await menu.isVisible()) await menu.click();
+  }
 }
 
 async function chooseLayout(page: Page, name: string) {
@@ -108,7 +115,9 @@ test("quick mural: upload, touch placement, five layouts, edit, export and reope
       .click();
   await expect(page.locator('[data-slot="1"] .mural-card')).toBeVisible();
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Baixar mural", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Baixar esta página em PNG", exact: true })
+    .click();
   const file = await download;
   expect(file.suggestedFilename()).toBe("meu-mural-dos-sonhos.png");
   const bytes = await fs.readFile((await file.path())!);
@@ -167,7 +176,9 @@ test("complete backup round-trip includes original photos and rejects malformed 
   await uploadPhoto(page);
   await navigate(page, "/ajustes");
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Baixar cópia completa" }).click();
+  await page
+    .getByRole("button", { name: "Fazer backup do caderno inteiro" })
+    .click();
   const backup = await download;
   const contents = await fs.readFile((await backup.path())!);
   const payload = JSON.parse(contents.toString());
@@ -178,9 +189,8 @@ test("complete backup round-trip includes original photos and rejects malformed 
   await expect(page.getByLabel("Tenho 16 anos ou mais.")).toBeVisible();
   await page.getByLabel("Tenho 16 anos ou mais.").check();
   await page.getByRole("button", { name: "Montar meu mural" }).click();
-  await page.getByRole("button", { name: "Pular apresentação" }).click();
+  await page.getByRole("button", { name: "Escolher um modelo" }).click();
   await page.getByRole("button", { name: "Recortes", exact: true }).click();
-  await page.getByRole("button", { name: "Pular ajuda", exact: true }).click();
   await expect(page.locator(".mural-card")).toHaveCount(0);
   await navigate(page, "/ajustes");
   await page.getByLabel("Arquivo da cópia").setInputFiles({
@@ -403,6 +413,11 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await confirmAge(page);
+  await page.getByRole("button", { name: "Escolher um modelo" }).click();
+  await page.getByRole("button", { name: "Livre", exact: true }).click();
+  if (await compactMural(page))
+    await page.getByRole("button", { name: "Abrir menu" }).click();
+  await page.getByRole("button", { name: "Conhecer o app" }).click();
   for (const title of [
     "Junte ideias no mural",
     "Use uma folha para cada ideia",
@@ -412,11 +427,13 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
     await page.getByRole("button", { name: "Próximo", exact: true }).click();
   }
   await page.getByRole("button", { name: "Começar", exact: true }).click();
-  await page.getByRole("button", { name: "Livre", exact: true }).click();
+  const closeMenu = page.getByRole("button", { name: "Fechar menu" });
+  if ((await compactMural(page)) && (await closeMenu.isVisible()))
+    await closeMenu.click();
+
   await expect(
     page.getByRole("region", { name: "Editor livre" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Pular ajuda", exact: true }).click();
   await page
     .getByRole("button", { name: "Ajuda do mural", exact: true })
     .click();
@@ -659,7 +676,9 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Baixar mural", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Baixar esta página em PNG", exact: true })
+    .click();
   const file = await download;
   const bytes = await fs.readFile((await file.path())!);
   expect(bytes.subarray(1, 4).toString()).toBe("PNG");
@@ -679,7 +698,9 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
   });
   await navigate(page, "/ajustes");
   const backupDownload = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Baixar cópia completa" }).click();
+  await page
+    .getByRole("button", { name: "Fazer backup do caderno inteiro" })
+    .click();
   const backupFile = await backupDownload;
   const backup = JSON.parse(
     await fs.readFile((await backupFile.path())!, "utf-8"),
@@ -708,9 +729,8 @@ test("tablet keeps the sheet beside a hierarchical library and tools at the bott
   await page.setViewportSize({ width: 820, height: 1080 });
   await page.goto("/");
   await confirmAge(page);
-  await page.getByRole("button", { name: "Pular apresentação" }).click();
+  await page.getByRole("button", { name: "Escolher um modelo" }).click();
   await page.getByRole("button", { name: "Livre", exact: true }).click();
-  await page.getByRole("button", { name: "Pular ajuda" }).click();
   await openSidebar(page);
   const sidebar = page.getByRole("complementary", {
     name: "Menu e biblioteca",
@@ -735,7 +755,7 @@ test("tablet keeps the sheet beside a hierarchical library and tools at the bott
     sidebar.getByRole("link", { name: "Hoje", exact: true }),
   ).toBeVisible();
   await sidebar.getByRole("link", { name: "Meu mural", exact: true }).click();
-  await page.getByRole("button", { name: "Fechar menu", exact: true }).click();
+  await expect(sidebar).toBeHidden();
 
   await tapPaper(page);
   const dock = page.getByRole("complementary", {
@@ -902,7 +922,9 @@ test("auto assembly uses the layout, keeps its cards and exports a custom paper"
   );
   await expect(photos).toHaveCount(3);
   const pendingPng = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Baixar mural", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Baixar esta página em PNG", exact: true })
+    .click();
   const png = await pendingPng;
   const bytes = await fs.readFile((await png.path())!);
   const pixel = await page.evaluate(async (base64) => {
@@ -922,7 +944,9 @@ test("auto assembly uses the layout, keeps its cards and exports a custom paper"
 
   await navigate(page, "/ajustes");
   const pendingBackup = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Baixar cópia completa" }).click();
+  await page
+    .getByRole("button", { name: "Fazer backup do caderno inteiro" })
+    .click();
   const backup = await pendingBackup;
   const payload = JSON.parse(await fs.readFile((await backup.path())!, "utf8"));
   const { id: patternId } = payload.workspace.patterns[0];
@@ -1000,8 +1024,7 @@ test("guided first page adds photos, stickers and editable text to a template", 
 }) => {
   await page.goto("/");
   await confirmAge(page);
-  await page.getByRole("button", { name: "Pular apresentação" }).click();
-  await page.getByRole("button", { name: "Recortes", exact: true }).click();
+  await page.getByRole("button", { name: "Seguir guia passo a passo" }).click();
   const guide = page.getByRole("region", { name: "Ajuda do mural" });
   const next = guide.getByRole("button", { name: "Continuar", exact: true });
 
@@ -1100,7 +1123,7 @@ test("guided first page adds photos, stickers and editable text to a template", 
   if (await compactMural(page))
     await page.locator(".template-paper").click({ position: { x: 5, y: 5 } });
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Baixar mural" }).click();
+  await page.getByRole("button", { name: "Baixar esta página em PNG" }).click();
   expect((await download).suggestedFilename()).toBe("meu-mural-dos-sonhos.png");
   await page.reload();
   await expect(page.locator(".template-overlay .free-item")).toHaveCount(2);
@@ -1127,7 +1150,9 @@ test("page formats are saved and export wallpaper-sized PNGs", async ({
   }
   async function checkPng(width: number, height: number) {
     const pending = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Baixar mural" }).click();
+    await page
+      .getByRole("button", { name: "Baixar esta página em PNG" })
+      .click();
     const bytes = await fs.readFile((await (await pending).path())!);
     expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
       width,
@@ -1166,4 +1191,76 @@ test("page formats are saved and export wallpaper-sized PNGs", async ({
     "data-orientation",
     "landscape",
   );
+});
+
+test("first photo stays in its chosen slot and navigation returns to the sheet", async ({
+  page,
+}) => {
+  await openApp(page);
+  const choose = page.waitForEvent("filechooser");
+  await page
+    .getByRole("button", { name: "Adicionar foto ao espaço 3", exact: true })
+    .click();
+  const buffer = await fs.readFile(photo);
+  await (
+    await choose
+  ).setFiles(
+    ["Praia.png", "Serra.png"].map((name) => ({
+      name,
+      mimeType: "image/png",
+      buffer,
+    })),
+  );
+  await expect(page.locator('[data-slot="2"] img')).toHaveAttribute(
+    "alt",
+    "Praia",
+  );
+  await expect(page.locator(".mural-card img")).toHaveCount(1);
+  await page
+    .getByRole("button", { name: "Adicionar foto ao espaço 5", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Usar foto: Serra", exact: true })
+    .click();
+  await expect(page.locator('[data-slot="4"] img')).toHaveAttribute(
+    "alt",
+    "Serra",
+  );
+  if (await compactMural(page))
+    await page.getByRole("button", { name: "Abrir menu" }).click();
+  await page.getByRole("link", { name: "Hoje", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "O que vou fazer hoje?" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Visitar meu mural →" }),
+  ).toHaveCount(1);
+  const menu = page.getByRole("button", { name: "Abrir menu" });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("link", { name: "Meu mural", exact: true }).click();
+  await expect(page.locator('[data-slot="2"] img')).toHaveAttribute(
+    "alt",
+    "Praia",
+  );
+  if (await compactMural(page))
+    await expect(page.locator("#book-sidebar")).toBeHidden();
+  await page.reload();
+  await expect(page.locator('[data-slot="4"] img')).toHaveAttribute(
+    "alt",
+    "Serra",
+  );
+});
+
+test("first visit can assemble photos immediately", async ({ page }) => {
+  await page.goto("/");
+  await confirmAge(page);
+  await page.getByRole("button", { name: "Montar com minhas fotos" }).click();
+  await page.getByLabel("Carregar fotos para montar").setInputFiles(photo);
+  await page
+    .getByRole("button", { name: "Montar página", exact: true })
+    .click();
+  await expect(page.locator(".mural-card img")).toHaveCount(1);
+  await expect(
+    page.getByRole("region", { name: "Ajuda do mural" }),
+  ).toHaveCount(0);
 });

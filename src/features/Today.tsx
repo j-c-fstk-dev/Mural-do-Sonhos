@@ -32,6 +32,38 @@ export function Today({ store }: ScreenProps) {
       task.completed_at &&
       localDate(new Date(task.completed_at)) === date,
   );
+  const stepChoices = unscheduled.map((task) => (
+    <div className="pick-task" key={task.id}>
+      <span>{task.title}</span>
+      <button
+        className="secondary"
+        disabled={action.pending}
+        onClick={() =>
+          void action.run(
+            () =>
+              store.mutate((data) =>
+                changeTask(
+                  data,
+                  task.id,
+                  { scheduled_on: date },
+                  "Escolhi para hoje.",
+                ),
+              ),
+            "Passo escolhido para hoje.",
+          )
+        }
+      >
+        Escolher para hoje
+      </button>
+      <button
+        className="icon-button"
+        aria-label={`Editar: ${task.title}`}
+        onClick={() => setEdit(task)}
+      >
+        ↗
+      </button>
+    </div>
+  ));
   const review = store.data.reviews.some((row) => row.week_of === monday());
   return (
     <>
@@ -45,28 +77,6 @@ export function Today({ store }: ScreenProps) {
       >
         Escolha um passo pequeno para chegar mais perto do seu sonho.
       </PageTitle>
-      {!store.data.profile.journey_completed && (
-        <div className="welcome-note">
-          <Sparkles size={23} />
-          <div>
-            <strong>
-              {store.data.profile.journey_step
-                ? "Quer continuar as perguntas?"
-                : "Qual é o seu sonho?"}
-            </strong>
-            <p>
-              Responda a algumas perguntas para pensar em um sonho e no que
-              fazer primeiro.
-            </p>
-          </div>
-          <a href="#/jornada" className="button">
-            {store.data.profile.journey_step
-              ? "Continuar perguntas"
-              : "Responder perguntas"}{" "}
-            <ArrowRight size={17} />
-          </a>
-        </div>
-      )}
       <div className="today-grid">
         <section className="today-focus">
           <span className="eyebrow">MEU PASSO DE HOJE</span>
@@ -128,7 +138,11 @@ export function Today({ store }: ScreenProps) {
             </>
           ) : (
             <>
-              <h2>Quer escolher um passo?</h2>
+              <h2>
+                {!store.data.goals.length
+                  ? "Qual é sua primeira meta?"
+                  : "Quer escolher um passo?"}
+              </h2>
               <p>
                 {doneToday.length
                   ? "Você já deu um passo. Pode escolher outro ou parar por hoje."
@@ -138,6 +152,8 @@ export function Today({ store }: ScreenProps) {
                 <a href="#/plano" className="button">
                   Criar minha primeira meta
                 </a>
+              ) : unscheduled.length ? (
+                stepChoices
               ) : (
                 <button onClick={() => setEdit("new")}>
                   <Plus size={17} /> Criar um passo
@@ -175,58 +191,35 @@ export function Today({ store }: ScreenProps) {
           ))}
         </section>
       )}
-      <section className="surface">
-        <div className="section-heading">
+      {next && unscheduled.length > 0 && (
+        <section className="surface">
           <h2>Passos sem data</h2>
-          <a href="#/plano">Ver metas e passos →</a>
+          {stepChoices}
+        </section>
+      )}
+      {!store.data.profile.journey_completed && (
+        <div className="welcome-note">
+          <Sparkles size={23} />
+          <div>
+            <strong>
+              {store.data.profile.journey_step
+                ? "Quer continuar as perguntas?"
+                : "Qual é o seu sonho?"}
+            </strong>
+            <p>
+              Responda a algumas perguntas para pensar em um sonho e no que
+              fazer primeiro.
+            </p>
+          </div>
+          <a href="#/jornada" className="button">
+            {store.data.profile.journey_step
+              ? "Continuar perguntas"
+              : "Responder perguntas"}{" "}
+            <ArrowRight size={17} />
+          </a>
         </div>
-        {unscheduled.length ? (
-          unscheduled.map((task) => (
-            <div className="pick-task" key={task.id}>
-              <span>{task.title}</span>
-              <button
-                className="secondary"
-                disabled={action.pending}
-                onClick={() =>
-                  void action.run(
-                    () =>
-                      store.mutate((data) =>
-                        changeTask(
-                          data,
-                          task.id,
-                          { scheduled_on: date },
-                          "Escolhi para hoje.",
-                        ),
-                      ),
-                    "Passo escolhido para hoje.",
-                  )
-                }
-              >
-                Escolher para hoje
-              </button>
-              <button
-                className="icon-button"
-                aria-label={`Editar: ${task.title}`}
-                onClick={() => setEdit(task)}
-              >
-                ↗
-              </button>
-            </div>
-          ))
-        ) : (
-          <p className="muted">
-            Nenhum passo sem data. Você pode criar ou ajustar ações no seu
-            caminho.
-          </p>
-        )}
-      </section>
+      )}
       <section className="cards">
-        <article className="card lavender">
-          <p className="eyebrow">MEU MURAL</p>
-          <h2>Suas ideias na folha</h2>
-          <p>Junte fotos dos lugares e das coisas que você quer conhecer.</p>
-          <a href="#/">Visitar meu mural →</a>
-        </article>
         <article className="card sage">
           <p className="eyebrow">REVISÃO SEMANAL</p>
           <h2>

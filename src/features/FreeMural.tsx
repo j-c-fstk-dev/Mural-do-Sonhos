@@ -1141,7 +1141,7 @@ export function FreeMural({
               )
             }
           >
-            <Download size={17} /> Baixar mural
+            <Download size={17} /> Baixar esta página em PNG
           </button>
         </div>
       )}
