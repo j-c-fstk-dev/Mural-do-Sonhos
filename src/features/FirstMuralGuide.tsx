@@ -9,6 +9,12 @@ const steps = [
     hint: "Use Salvar título ou aperte Enter.",
   },
   {
+    target: "first-format",
+    title: "Escolha o formato da folha",
+    body: "Quer usar o mural como papel de parede do celular? Escolha Retrato. Para uma folha deitada, escolha Paisagem. Você pode manter o formato atual e tocar em Continuar.",
+    hint: "",
+  },
+  {
     target: "first-paper",
     title: "Escolha o fundo",
     body: "Toque numa cor, num papel pronto ou numa estampa para vestir a folha.",

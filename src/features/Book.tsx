@@ -116,6 +116,8 @@ export function Book({
   const guideTools = useCallback(
     (target?: string) => {
       if (!compact) openTools();
+      else if (target === "first-format")
+        setDock({ page: dockPage, context: "paper", tool: "paper" });
       else if (target === "paper" || target === "shapes" || target === "layers")
         setDock({ page: dockPage, context: "paper", tool: null });
     },
@@ -133,7 +135,11 @@ export function Book({
       const library = target === "text" || target === "stickers";
       if (library) openMenu();
       else if (compact) closeMobileSidebar();
-      if (target === "first-title" || target === "first-paper") {
+      if (
+        target === "first-title" ||
+        target === "first-paper" ||
+        target === "first-format"
+      ) {
         if (compact)
           setDock({
             page: dockPage,
@@ -401,7 +407,7 @@ export function Book({
           </div>
         </div>
         <div data-dock-field="paper">
-          <label>
+          <label data-guide="first-format">
             Formato da página
             <select
               value={
@@ -698,6 +704,7 @@ export function Book({
         <FirstMuralGuide
           completed={[
             !!paper.title.trim(),
+            true,
             pickedPaper ||
               paper.background !== "#fcf8ee" ||
               paper.texture !== "dots" ||

@@ -438,6 +438,7 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
     "format",
     "layers",
     "paper",
+    "first-format",
     "pages",
   ]) {
     await expect(
@@ -1029,6 +1030,20 @@ test("guided first page adds photos, stickers and editable text to a template", 
   const title = page.getByLabel("Título da página");
   await title.fill("Minha viagem dos sonhos");
   await page.getByRole("button", { name: "Salvar título" }).click();
+  await next.click();
+
+  const format = page.getByLabel("Formato da página");
+  await expect(format.locator("..")).toHaveAttribute(
+    "data-guide-active",
+    "true",
+  );
+  await expect(next).toBeEnabled();
+  await format.selectOption("portrait");
+  await expect(page.locator(".template-paper")).toHaveAttribute(
+    "data-orientation",
+    "portrait",
+  );
+  await format.selectOption("");
   await next.click();
 
   await expect(next).toBeDisabled();
