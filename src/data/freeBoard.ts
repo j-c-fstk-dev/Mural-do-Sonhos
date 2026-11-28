@@ -1,3 +1,10 @@
+import {
+  BOARD_WIDTH,
+  BOARD_HEIGHT,
+  boardHeight,
+  muralImageSize,
+} from "./muralFormat";
+export { BOARD_WIDTH, BOARD_HEIGHT } from "./muralFormat";
 import { download } from "./download";
 import { photoFrameColor } from "./photoFrames";
 import type { FreeItem, Workspace } from "./model";
@@ -5,8 +12,6 @@ import { drawPageBackground, fonts, shapes } from "./paper";
 import type { Repository } from "./repository";
 import { getSticker } from "./stickers";
 
-export const BOARD_WIDTH = 1000;
-export const BOARD_HEIGHT = 750;
 export const MIN_ITEM_WIDTH = 32;
 export const MAX_ITEM_WIDTH = BOARD_WIDTH;
 
@@ -80,6 +85,7 @@ export function fitItem(
   x: number,
   y: number,
   width = item.width,
+  pageHeight = BOARD_HEIGHT,
 ): FreeItem {
   const next = {
     ...item,
@@ -88,17 +94,22 @@ export function fitItem(
   return {
     ...next,
     x: Math.max(0, Math.min(BOARD_WIDTH - next.width, x)),
-    y: Math.max(0, Math.min(BOARD_HEIGHT - itemHeight(next), y)),
+    y: Math.max(0, Math.min(pageHeight - itemHeight(next), y)),
   };
 }
 
-export function initialPlacement(item: FreeItem, existing: FreeItem[]) {
+export function initialPlacement(
+  item: FreeItem,
+  existing: FreeItem[],
+  pageHeight = BOARD_HEIGHT,
+) {
   for (const cell of [4, 0, 2, 6, 8, 1, 3, 5, 7]) {
     const next = fitItem(
       item,
       (BOARD_WIDTH * (2 * (cell % 3) + 1)) / 6 - item.width / 2,
-      (BOARD_HEIGHT * (2 * Math.floor(cell / 3) + 1)) / 6 -
-        itemHeight(item) / 2,
+      (pageHeight * (2 * Math.floor(cell / 3) + 1)) / 6 - itemHeight(item) / 2,
+      item.width,
+      pageHeight,
     );
     if (
       !existing.some(
@@ -115,6 +126,8 @@ export function initialPlacement(item: FreeItem, existing: FreeItem[]) {
     item,
     260 + (existing.length % 6) * 24,
     260 + (existing.length % 6) * 24,
+    item.width,
+    pageHeight,
   );
 }
 
@@ -186,17 +199,13 @@ export function drawShape(ctx: CanvasRenderingContext2D, item: ShapeItem) {
 
 export async function exportFreeMural(data: Workspace, repository: Repository) {
   const canvas = document.createElement("canvas");
-  canvas.width = BOARD_WIDTH * 2;
-  canvas.height = BOARD_HEIGHT * 2;
+  const height = boardHeight(data.paper.orientation);
+  const size = muralImageSize(data.paper.orientation ?? "landscape");
+  canvas.width = size.width;
+  canvas.height = size.height;
   const ctx = canvas.getContext("2d")!;
-  ctx.scale(2, 2);
-  await drawPageBackground(
-    ctx,
-    data.paper,
-    BOARD_WIDTH,
-    BOARD_HEIGHT,
-    repository,
-  );
+  ctx.scale(size.width / BOARD_WIDTH, size.height / height);
+  await drawPageBackground(ctx, data.paper, BOARD_WIDTH, height, repository);
   await drawBoardItems(ctx, data.free_items, repository);
   const png = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {

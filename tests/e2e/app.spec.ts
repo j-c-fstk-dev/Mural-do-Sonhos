@@ -1093,3 +1093,62 @@ test("guided first page adds photos, stickers and editable text to a template", 
   await dockTool(page, "Tamanho");
   await expect(page.getByLabel("Tamanho da letra")).toHaveValue("30");
 });
+
+test("page formats are saved and export wallpaper-sized PNGs", async ({
+  page,
+}) => {
+  await openApp(page);
+  await uploadPhoto(page);
+  let paper = page.locator(".template-paper");
+  async function setFormat(orientation: string) {
+    if (await compactMural(page)) {
+      await paper.click({ position: { x: 3, y: 3 } });
+      await dockTool(page, "Fundo");
+    }
+    await page.getByLabel("Formato da página").selectOption(orientation);
+    await expect(paper).toHaveAttribute("data-orientation", orientation);
+    if (await compactMural(page))
+      await paper.click({ position: { x: 3, y: 3 } });
+  }
+  async function checkPng(width: number, height: number) {
+    const pending = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Baixar mural" }).click();
+    const bytes = await fs.readFile((await (await pending).path())!);
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
+      width,
+      height,
+    ]);
+  }
+  await setFormat("portrait");
+  const size = await paper.boundingBox();
+  expect(size!.width / size!.height).toBeCloseTo(9 / 16, 2);
+  await checkPng(1080, 1920);
+  await page.reload();
+  await expect(paper).toHaveAttribute("data-orientation", "portrait");
+  await setFormat("landscape");
+  await checkPng(2000, 1500);
+
+  await page.getByRole("button", { name: "Nova página", exact: true }).click();
+  const freePaper = page.locator(".free-paper");
+  await expect(freePaper).toBeVisible();
+  paper = page.locator(".book-paper-fit");
+  if (await compactMural(page)) {
+    await tapPaper(page);
+    await dockTool(page, "Fundo");
+  }
+  await page.getByLabel("Formato da página").selectOption("portrait");
+  await expect(paper).toHaveAttribute("data-orientation", "portrait");
+  if (await compactMural(page)) await tapPaper(page);
+  await page
+    .getByRole("button", { name: "Montar com fotos", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Escolher todas" }).click();
+  await page.getByRole("button", { name: "Montar página" }).click();
+  await expect(freePaper.locator(".free-item-photo")).toHaveCount(1);
+  await checkPng(1080, 1920);
+  await page.getByRole("button", { name: "Página anterior" }).click();
+  await expect(page.locator(".template-paper")).toHaveAttribute(
+    "data-orientation",
+    "landscape",
+  );
+});

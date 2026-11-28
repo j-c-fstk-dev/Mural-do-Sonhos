@@ -538,6 +538,7 @@ export function Mural({
           }}
           className={`mural-grid template-paper ${store.data.profile.template} ${selection ? "placing" : ""}`}
           data-texture={store.data.paper.texture}
+          data-orientation={store.data.paper.orientation}
           style={{ backgroundColor: store.data.paper.background }}
         >
           {Array.from({ length: slotCount }, (_, position) => {

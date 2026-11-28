@@ -13,7 +13,6 @@ export type AlignmentGuide = {
 };
 
 const size = { x: "width", y: "height" } as const;
-const page = { x: 0, y: 0, width: BOARD_WIDTH, height: BOARD_HEIGHT };
 
 function visualBounds(item: FreeItem): Bounds {
   const height = itemHeight(item);
@@ -35,7 +34,12 @@ function anchors(bounds: Bounds, axis: Axis) {
   return [bounds[axis], bounds[axis] + span / 2, bounds[axis] + span];
 }
 
-export function alignmentTargets(items: FreeItem[], movingId: string): Targets {
+export function alignmentTargets(
+  items: FreeItem[],
+  movingId: string,
+  pageHeight = BOARD_HEIGHT,
+): Targets {
+  const page = { x: 0, y: 0, width: BOARD_WIDTH, height: pageHeight };
   const targets: Targets = { x: [], y: [] };
   const add = (bounds: Bounds, isPage: boolean) => {
     for (const axis of ["x", "y"] as const) {
@@ -59,8 +63,9 @@ function nearestMatch(
   targets: Target[],
   tolerance: number,
   span: number,
+  dimension: number,
 ) {
-  const limit = Math.max(0, page[size[axis]] - span);
+  const limit = Math.max(0, dimension - span);
   let match: { target: Target; delta: number } | undefined;
   for (const anchor of anchors(bounds, axis)) {
     for (const target of targets) {
@@ -85,9 +90,19 @@ export function alignDraggedItem(
   item: FreeItem,
   targets: Targets,
   tolerance: Record<Axis, number>,
+  pageHeight = BOARD_HEIGHT,
 ) {
+  const page = { width: BOARD_WIDTH, height: pageHeight };
   const bounds = visualBounds(item);
-  const x = nearestMatch(item, bounds, "x", targets.x, tolerance.x, item.width);
+  const x = nearestMatch(
+    item,
+    bounds,
+    "x",
+    targets.x,
+    tolerance.x,
+    item.width,
+    page.width,
+  );
   const y = nearestMatch(
     item,
     bounds,
@@ -95,6 +110,7 @@ export function alignDraggedItem(
     targets.y,
     tolerance.y,
     itemHeight(item),
+    page.height,
   );
   const dx = x?.delta ?? 0;
   const dy = y?.delta ?? 0;
