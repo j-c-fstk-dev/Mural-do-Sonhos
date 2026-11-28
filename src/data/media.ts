@@ -1,6 +1,7 @@
+import { boardHeight, muralImageSize } from "./muralFormat";
 import { download } from "./download";
 export { download } from "./download";
-import { BOARD_WIDTH, BOARD_HEIGHT, drawBoardItems } from "./freeBoard";
+import { BOARD_WIDTH, drawBoardItems } from "./freeBoard";
 import { photoFrameColor } from "./photoFrames";
 import { drawPageBackground, fonts } from "./paper";
 import {
@@ -310,8 +311,15 @@ export async function exportMural(data: Workspace, repository: Repository) {
     cursorColumn += wide;
   }
   const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = Math.max(...slots.map((slot) => slot.y + slot.h)) + 65;
+  const naturalHeight = Math.max(...slots.map((slot) => slot.y + slot.h)) + 65;
+  const orientation = data.paper.orientation;
+  const size = orientation && muralImageSize(orientation);
+  canvas.width = size ? size.width : 1080;
+  canvas.height = size ? size.height : naturalHeight;
+  const height = (canvas.height * 1080) / canvas.width;
+  const pageTop = orientation ? 20 : 195;
+  const pageHeight = orientation ? height - 40 : naturalHeight - 220;
+  const slotScale = orientation ? pageHeight / (naturalHeight - 220) : 1;
   const ctx = canvas.getContext("2d")!;
   await drawPageBackground(
     ctx,
@@ -320,28 +328,38 @@ export async function exportMural(data: Workspace, repository: Repository) {
     canvas.height,
     repository,
   );
-  ctx.fillStyle = "#463c53";
-  ctx.font = "bold 37px Georgia";
-  ctx.fillText("Mural dos Sonhos", 40, 65);
-  ctx.fillStyle = data.paper.titleColor;
-  ctx.font = `24px ${fonts[data.paper.titleFont].family}`;
-  await document.fonts.load(ctx.font).catch(() => []);
-  wrap(
-    ctx,
-    data.paper.title || data.dream.description || "Mural dos Sonhos",
-    40,
-    112,
-    1000,
-    32,
-    3,
-  );
-  for (const { x, y, w, h, card, position } of slots) {
+  ctx.scale(canvas.width / 1080, canvas.width / 1080);
+  if (!orientation) {
+    ctx.fillStyle = "#463c53";
+    ctx.font = "bold 37px Georgia";
+    ctx.fillText("Mural dos Sonhos", 40, 65);
+    ctx.fillStyle = data.paper.titleColor;
+    ctx.font = `24px ${fonts[data.paper.titleFont].family}`;
+    await document.fonts.load(ctx.font).catch(() => []);
+    wrap(
+      ctx,
+      data.paper.title || data.dream.description || "Mural dos Sonhos",
+      40,
+      112,
+      1000,
+      32,
+      3,
+    );
+  }
+  for (const { x, y: naturalY, w, h: naturalH, card, position } of slots) {
+    const y = pageTop + (naturalY - 195) * slotScale;
+    const h = naturalH * slotScale;
     if (!card) continue;
     ctx.save();
     if (template === "scrapbook") {
       ctx.translate(x + w / 2, y + h / 2);
       ctx.rotate((position % 2 ? 1 : -1) * 0.022);
       ctx.translate(-x - w / 2, -y - h / 2);
+    }
+    if (orientation) {
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
     }
     const frame = card.asset_id
       ? (card.frame ?? (template === "polaroid" ? "polaroid" : undefined))
@@ -354,7 +372,8 @@ export async function exportMural(data: Workspace, repository: Repository) {
         ? "#fffdf9"
         : palette[card.color]);
     ctx.fillRect(x, y, w, h);
-    const imageHeight = h - 95;
+    const inset = orientation ? Math.min(14, h * 0.07) : 14;
+    const imageHeight = orientation ? h * (card.caption ? 0.72 : 0.88) : h - 95;
     if (card.asset_id) {
       const asset = await repository.asset(card.asset_id);
       if (!asset) throw new Error("Imagem não encontrada. Revise o mural.");
@@ -365,12 +384,12 @@ export async function exportMural(data: Workspace, repository: Repository) {
       );
       ctx.save();
       ctx.beginPath();
-      ctx.rect(x + 14, y + 14, w - 28, imageHeight);
+      ctx.rect(x + 14, y + inset, w - 28, imageHeight);
       ctx.clip();
       ctx.drawImage(
         image,
         x + w / 2 - (image.width * scale) / 2,
-        y + 14 + imageHeight / 2 - (image.height * scale) / 2,
+        y + inset + imageHeight / 2 - (image.height * scale) / 2,
         image.width * scale,
         image.height * scale,
       );
@@ -378,20 +397,36 @@ export async function exportMural(data: Workspace, repository: Repository) {
       image.close();
     } else {
       ctx.fillStyle = "#463c53";
-      ctx.font = `${w > 500 ? 32 : 25}px Georgia`;
+      const fontSize = Math.min(
+        w > 500 ? 32 : 25,
+        orientation ? h * 0.3 : Infinity,
+      );
+      const lineHeight = orientation ? fontSize * 1.4 : 35;
+      ctx.font = `${fontSize}px Georgia`;
       wrap(
         ctx,
         card.body,
         x + 22,
-        y + 50,
+        y + (orientation ? lineHeight : 50),
         w - 44,
-        35,
-        Math.floor((imageHeight - 30) / 35),
+        lineHeight,
+        Math.max(
+          1,
+          Math.floor((imageHeight - (orientation ? inset : 30)) / lineHeight),
+        ),
       );
     }
     ctx.fillStyle = "#463c53";
-    ctx.font = "19px sans-serif";
-    wrap(ctx, card.caption, x + 16, y + h - 50, w - 32, 25, 2);
+    ctx.font = `${orientation ? Math.min(19, h * 0.14) : 19}px sans-serif`;
+    wrap(
+      ctx,
+      card.caption,
+      x + 16,
+      y + h - (orientation ? Math.min(50, h * 0.12) : 50),
+      w - 32,
+      25,
+      orientation ? 1 : 2,
+    );
     if (template === "scrapbook" && !frameColor) {
       ctx.fillStyle = "#dfcda9b0";
       ctx.translate(x + w / 2, y);
@@ -400,21 +435,23 @@ export async function exportMural(data: Workspace, repository: Repository) {
     }
     ctx.restore();
   }
-  // Map the editable layer to the paper between the title and footer.
-  const paperTop = slots[0].y - 40;
-  const paperHeight = canvas.height - paperTop - 25;
   ctx.save();
-  ctx.translate(0, paperTop);
-  ctx.scale(canvas.width / BOARD_WIDTH, paperHeight / BOARD_HEIGHT);
+  ctx.translate(0, orientation ? 0 : pageTop);
+  ctx.scale(
+    1080 / BOARD_WIDTH,
+    (orientation ? height : pageHeight) / boardHeight(orientation),
+  );
   await drawBoardItems(
     ctx,
     data.free_items.filter((item) => item.kind !== "photo"),
     repository,
   );
   ctx.restore();
-  ctx.font = "16px sans-serif";
-  ctx.fillStyle = "#6c6074";
-  ctx.fillText("Um pequeno passo também é caminho.", 40, canvas.height - 20);
+  if (!orientation) {
+    ctx.font = "16px sans-serif";
+    ctx.fillStyle = "#6c6074";
+    ctx.fillText("Um pequeno passo também é caminho.", 40, canvas.height - 20);
+  }
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (value) =>

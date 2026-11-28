@@ -437,3 +437,10 @@
 [data-frame="film"] {
   --photo-frame-color: #302c32;
 }
+
+.book-paper-fit[data-orientation="portrait"] {
+  width: min(100%, calc(max(360px, 100dvh - 205px) * 9 / 16));
+}
+.book-paper-fit[data-orientation="portrait"] .free-paper {
+  aspect-ratio: 9 / 16;
+}

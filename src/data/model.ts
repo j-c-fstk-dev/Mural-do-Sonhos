@@ -1,3 +1,4 @@
+import { PORTRAIT_HEIGHT } from "./muralFormat";
 import {
   brandPapers,
   DEFAULT_BRAND_PAPER,
@@ -44,9 +45,9 @@ export type PhotoFrame = z.infer<typeof photoFrame>;
 const freeGeometry = {
   id,
   x: z.number().min(0).max(1000),
-  y: z.number().min(0).max(750),
+  y: z.number().min(0).max(PORTRAIT_HEIGHT),
   width: z.number().min(32).max(1000),
-  height: z.number().min(16).max(750).optional(),
+  height: z.number().min(16).max(PORTRAIT_HEIGHT).optional(),
   rotation: z.number().min(-180).max(180).default(0),
 };
 const freeItemSchema = z.discriminatedUnion("kind", [
@@ -88,6 +89,7 @@ const freeItems = z.array(freeItemSchema).max(FREE_ITEM_LIMIT);
 const paper = z
   .object({
     title: z.string().max(4000).default(""),
+    orientation: z.enum(["landscape", "portrait"]).optional(),
     titleFont: font.default("display"),
     titleColor: color.default("#493741"),
     background: color.default("#fcf8ee"),

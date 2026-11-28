@@ -1,9 +1,5 @@
-import {
-  BOARD_HEIGHT,
-  BOARD_WIDTH,
-  itemHeight,
-  MIN_ITEM_WIDTH,
-} from "./freeBoard";
+import { boardHeight } from "./muralFormat";
+import { BOARD_WIDTH, itemHeight, MIN_ITEM_WIDTH } from "./freeBoard";
 import {
   FREE_ITEM_LIMIT,
   makeId,
@@ -56,6 +52,7 @@ function assembleFree(data: Workspace, photos: Photo[], frame?: PhotoFrame) {
       "Esta página está cheia. Experimente montar em uma nova página.",
     );
 
+  const height = boardHeight(data.paper.orientation);
   const blocked = data.free_items.map((item) => {
     const height = itemHeight(item);
     const angle = (item.rotation * Math.PI) / 180;
@@ -82,7 +79,7 @@ function assembleFree(data: Workspace, photos: Photo[], frame?: PhotoFrame) {
     const minRows = Math.ceil(photos.length / columns);
     for (let rows = minRows; rows <= Math.min(minRows + 4, 12); rows++) {
       const cellW = (BOARD_WIDTH - gap) / columns;
-      const cellH = (BOARD_HEIGHT - gap) / rows;
+      const cellH = (height - gap) / rows;
       const boxes = [];
       let area = 0;
       let cell = 0;

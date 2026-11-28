@@ -1,3 +1,4 @@
+import { boardHeight } from "../data/muralFormat";
 import type { EditContext } from "./EditorDock";
 import {
   useEffect,
@@ -30,7 +31,6 @@ import { freePhotoRatio } from "../data/autoMural";
 import { LocalImage } from "../components/LocalImage";
 import { Feedback, type ScreenProps } from "../components/ui";
 import {
-  BOARD_HEIGHT,
   BOARD_WIDTH,
   drawShape,
   drawText,
@@ -106,11 +106,17 @@ const normalizeAngle = (angle: number) =>
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(value, max));
 
-function transformItem(drag: Drag, x: number, y: number): FreeItem {
+function transformItem(
+  drag: Drag,
+  x: number,
+  y: number,
+  pageHeight: number,
+): FreeItem {
   const { item, handle } = drag;
   const dx = x - drag.x;
   const dy = y - drag.y;
-  if (handle === "move") return fitItem(item, item.x + dx, item.y + dy);
+  if (handle === "move")
+    return fitItem(item, item.x + dx, item.y + dy, item.width, pageHeight);
   const height = itemHeight(item);
   const centerX = item.x + item.width / 2;
   const centerY = item.y + height / 2;
@@ -142,7 +148,7 @@ function transformItem(drag: Drag, x: number, y: number): FreeItem {
       : {
           ...item,
           width,
-          height: clamp(height + localY * vertical, 16, BOARD_HEIGHT),
+          height: clamp(height + localY * vertical, 16, pageHeight),
         };
   const resizedHeight = itemHeight(resized);
   const shiftX = ((width - item.width) * horizontal) / 2;
@@ -152,6 +158,8 @@ function transformItem(drag: Drag, x: number, y: number): FreeItem {
     resized,
     centerX + shiftX * cos - shiftY * sin - width / 2,
     centerY + shiftX * sin + shiftY * cos - resizedHeight / 2,
+    resized.width,
+    pageHeight,
   );
 }
 
@@ -441,6 +449,7 @@ export function FreeMural({
   const draggedClick = useRef(false);
   const action = useAction();
   const isTemplate = overlay !== undefined;
+  const pageHeight = boardHeight(store.data.paper.orientation);
   const items = isTemplate
     ? store.data.free_items.filter((item) => item.kind !== "photo")
     : store.data.free_items;
@@ -466,7 +475,13 @@ export function FreeMural({
   function previewItem(item: FreeItem) {
     if (preview?.item.id === item.id) return preview.item;
     if (item.kind === "text" && draftText?.id === item.id)
-      return fitItem({ ...item, body: draftText.body }, item.x, item.y);
+      return fitItem(
+        { ...item, body: draftText.body },
+        item.x,
+        item.y,
+        item.width,
+        pageHeight,
+      );
     return item;
   }
 
@@ -522,7 +537,7 @@ export function FreeMural({
           rotation: 0,
           width,
           height: asset
-            ? clamp(width / ratio, 16, BOARD_HEIGHT)
+            ? clamp(width / ratio, 16, pageHeight)
             : stickerRatio
               ? clamp(width / stickerRatio, 16, 170)
               : undefined,
@@ -530,7 +545,15 @@ export function FreeMural({
         await store.mutate((data) => {
           if (data.free_items.length >= FREE_ITEM_LIMIT)
             throw new Error("O limite desta página foi atingido.");
-          data.free_items.push(initialPlacement(item, items));
+          data.free_items.push(
+            initialPlacement(
+              item,
+              data.free_items.filter(
+                (entry) => !isTemplate || entry.kind !== "photo",
+              ),
+              pageHeight,
+            ),
+          );
         });
       })
       .then((ok) => {
@@ -583,6 +606,8 @@ export function FreeMural({
               { ...current, ...patch } as FreeItem,
               patch.x ?? current.x,
               patch.y ?? current.y,
+              patch.width ?? current.width,
+              pageHeight,
             ),
           );
       }),
@@ -621,7 +646,7 @@ export function FreeMural({
   function point(event: PointerEvent<HTMLButtonElement>) {
     const rect = board.current!.getBoundingClientRect();
     const scaleX = BOARD_WIDTH / rect.width;
-    const scaleY = BOARD_HEIGHT / rect.height;
+    const scaleY = pageHeight / rect.height;
     return {
       x: (event.clientX - rect.left) * scaleX,
       y: (event.clientY - rect.top) * scaleY,
@@ -635,13 +660,18 @@ export function FreeMural({
     position: ReturnType<typeof point>,
     pointerType: string,
   ) {
-    const item = transformItem(current, position.x, position.y);
+    const item = transformItem(current, position.x, position.y, pageHeight);
     const distance = pointerType === "touch" ? 8 : 5;
     return current.targets
-      ? alignDraggedItem(item, current.targets, {
-          x: distance * position.scaleX,
-          y: distance * position.scaleY,
-        })
+      ? alignDraggedItem(
+          item,
+          current.targets,
+          {
+            x: distance * position.scaleX,
+            y: distance * position.scaleY,
+          },
+          pageHeight,
+        )
       : { item, guides: [] };
   }
 
@@ -660,7 +690,10 @@ export function FreeMural({
       item,
       handle,
       moved: false,
-      targets: handle === "move" ? alignmentTargets(items, item.id) : undefined,
+      targets:
+        handle === "move"
+          ? alignmentTargets(items, item.id, pageHeight)
+          : undefined,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
@@ -894,7 +927,10 @@ export function FreeMural({
           sidebar,
         )}
       {renderSheet(
-        <div className={isTemplate ? "template-elements" : "book-paper-fit"}>
+        <div
+          className={isTemplate ? "template-elements" : "book-paper-fit"}
+          data-orientation={store.data.paper.orientation}
+        >
           <div
             className="free-paper"
             ref={board}
@@ -932,9 +968,9 @@ export function FreeMural({
                   key={item.id}
                   style={{
                     left: `${(shown.x / BOARD_WIDTH) * 100}%`,
-                    top: `${(shown.y / BOARD_HEIGHT) * 100}%`,
+                    top: `${(shown.y / pageHeight) * 100}%`,
                     width: `${(shown.width / BOARD_WIDTH) * 100}%`,
-                    height: `${(itemHeight(shown) / BOARD_HEIGHT) * 100}%`,
+                    height: `${(itemHeight(shown) / pageHeight) * 100}%`,
                     transform: `rotate(${shown.rotation}deg)`,
                   }}
                 >
@@ -997,11 +1033,11 @@ export function FreeMural({
                   axis === "x"
                     ? {
                         left: `clamp(1px, ${(position / BOARD_WIDTH) * 100}%, calc(100% - 1px))`,
-                        top: `${(from / BOARD_HEIGHT) * 100}%`,
-                        height: `${((to - from) / BOARD_HEIGHT) * 100}%`,
+                        top: `${(from / pageHeight) * 100}%`,
+                        height: `${((to - from) / pageHeight) * 100}%`,
                       }
                     : {
-                        top: `clamp(1px, ${(position / BOARD_HEIGHT) * 100}%, calc(100% - 1px))`,
+                        top: `clamp(1px, ${(position / pageHeight) * 100}%, calc(100% - 1px))`,
                         left: `${(from / BOARD_WIDTH) * 100}%`,
                         width: `${((to - from) / BOARD_WIDTH) * 100}%`,
                       }
@@ -1013,7 +1049,7 @@ export function FreeMural({
                 className="book-inline-position"
                 style={{
                   left: `${(selected.x / BOARD_WIDTH) * 100}%`,
-                  top: `${(selected.y / BOARD_HEIGHT) * 100}%`,
+                  top: `${(selected.y / pageHeight) * 100}%`,
                   width: `${(selected.width / BOARD_WIDTH) * 100}%`,
                 }}
               >
@@ -1038,9 +1074,9 @@ export function FreeMural({
                     aria-label="Mudar tamanho ou girar"
                     style={{
                       left: `${(shown.x / BOARD_WIDTH) * 100}%`,
-                      top: `${(shown.y / BOARD_HEIGHT) * 100}%`,
+                      top: `${(shown.y / pageHeight) * 100}%`,
                       width: `${(shown.width / BOARD_WIDTH) * 100}%`,
-                      height: `${(itemHeight(shown) / BOARD_HEIGHT) * 100}%`,
+                      height: `${(itemHeight(shown) / pageHeight) * 100}%`,
                       transform: `rotate(${shown.rotation}deg)`,
                     }}
                   >
@@ -1078,7 +1114,9 @@ export function FreeMural({
                         type="button"
                         className="book-edit-here"
                         aria-label="Editar texto na folha"
-                        data-inside={shown.y + itemHeight(shown) > 690}
+                        data-inside={
+                          shown.y + itemHeight(shown) > pageHeight - 60
+                        }
                         onClick={() => setInlineId(shown.id)}
                       >
                         <Pencil size={16} />
@@ -1176,7 +1214,7 @@ export function FreeMural({
                       <input
                         type="number"
                         min={16}
-                        max={750}
+                        max={Math.floor(pageHeight)}
                         value={Math.round(itemHeight(selected))}
                         onChange={(event) => {
                           if (event.target.value)
@@ -1184,7 +1222,7 @@ export function FreeMural({
                               height: clamp(
                                 event.target.valueAsNumber,
                                 16,
-                                BOARD_HEIGHT,
+                                pageHeight,
                               ),
                             });
                         }}

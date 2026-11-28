@@ -48,6 +48,11 @@ const steps = [
     body: "Em Título e papel, escreva um nome como “Viagem à praia”. Experimente trocar a cor ou as bolinhas do papel.",
   },
   {
+    target: "first-format",
+    title: "Escolha o formato da folha",
+    body: "Em Fundo, use Formato da página. Escolha Retrato para um papel de parede de celular ou Paisagem para uma folha deitada.",
+  },
+  {
     target: "pages",
     title: "Vire a página",
     body: "Use Nova página para guardar outra ideia. As setas voltam ou avançam no caderno.",
@@ -82,7 +87,11 @@ export function EditorGuide({
     if (["layout", "photos", "text", "stickers"].includes(step.target))
       openMenu();
     else if (compact) closeMenu();
-    if (["shapes", "layers", "paper", "format"].includes(step.target))
+    if (
+      ["shapes", "layers", "paper", "format", "first-format"].includes(
+        step.target,
+      )
+    )
       openTools(step.target);
   }, [step, openMenu, openTools, compact, closeMenu]);
   let targets = `[data-guide="${step.target}"]`;
