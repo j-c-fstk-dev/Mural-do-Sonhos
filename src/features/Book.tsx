@@ -70,6 +70,7 @@ export function Book({
     tool: EditTool | null;
   } | null>(null);
   const openTools = useCallback(() => setShowTools(true), []);
+  const titleInput = useRef<HTMLInputElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const editor = useRef<HTMLDivElement>(null);
   const [inspector, setInspector] = useState<HTMLDivElement | null>(null);
@@ -124,8 +125,7 @@ export function Book({
     !firstChoice &&
     !store.data.profile.editor_guide_seen &&
     !replayGuide;
-  const guiding =
-    tourSeen && !chooseLayout && !compose && !firstChoice && replayGuide;
+  const guiding = tourSeen && !firstChoice && replayGuide;
   const onGuideTarget = useCallback(
     (target: FirstMuralTarget) => {
       const library = target === "text" || target === "stickers";
@@ -315,6 +315,7 @@ export function Book({
             Título da página
             <input
               key={pageId ?? "first"}
+              ref={titleInput}
               defaultValue={
                 paper.title || (!pageId ? store.data.dream.description : "")
               }
@@ -328,6 +329,19 @@ export function Book({
               }}
             />
           </label>
+          {firstGuide && (
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => {
+                const value = titleInput.current?.value.trim();
+                if (value !== undefined && value !== paper.title)
+                  updatePaper({ title: value });
+              }}
+            >
+              Salvar título
+            </button>
+          )}
           <label>
             Fonte do título
             <select
@@ -653,7 +667,6 @@ export function Book({
           pending={action.pending}
           onSkip={finishGuide}
           onTarget={onGuideTarget}
-          onAssemble={() => setCompose(true)}
           onNewPage={() => addPage(true)}
         />
       )}
@@ -757,6 +770,7 @@ export function Book({
           openTools={guideTools}
           compact={compact}
           closeMenu={closeMobileSidebar}
+          hidden={chooseLayout || compose}
         />
       )}
     </>
