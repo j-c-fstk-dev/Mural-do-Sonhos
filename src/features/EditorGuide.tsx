@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { GuideFocus } from "./GuideFocus";
 
 const steps = [
   {
@@ -60,6 +61,7 @@ export function EditorGuide({
   openTools,
   compact,
   closeMenu,
+  hidden,
 }: {
   free: boolean;
   onFinish: () => void;
@@ -67,6 +69,7 @@ export function EditorGuide({
   openTools: (target?: string) => void;
   compact: boolean;
   closeMenu: () => void;
+  hidden: boolean;
 }) {
   const available = free
     ? steps
@@ -81,44 +84,18 @@ export function EditorGuide({
     else if (compact) closeMenu();
     if (["shapes", "layers", "paper", "format"].includes(step.target))
       openTools(step.target);
-    let highlighted: HTMLElement | null = null;
-    let frame = 0;
-    let attempts = 0;
-    function highlight() {
-      const matches = [
-        ...document.querySelectorAll<HTMLElement>(
-          `[data-guide="${step.target}"]`,
-        ),
-      ];
-      highlighted =
-        matches.find((element) => element.getClientRects().length > 0) ??
-        (step.target === "format"
-          ? document.querySelector<HTMLElement>(
-              compact ? '[data-guide="sheet"]' : "#book-inspector",
-            )
-          : null);
-      if (!highlighted && attempts++ < 12) {
-        frame = requestAnimationFrame(highlight);
-        return;
-      }
-      highlighted?.setAttribute("data-guide-active", "true");
-      highlighted?.scrollIntoView({ block: "center", inline: "nearest" });
-    }
-    frame = requestAnimationFrame(highlight);
-    return () => {
-      cancelAnimationFrame(frame);
-      highlighted?.removeAttribute("data-guide-active");
-    };
   }, [step, openMenu, openTools, compact, closeMenu]);
+  let targets = `[data-guide="${step.target}"]`;
+  if (step.target === "format")
+    targets = '[data-guide="format"], [data-guide="sheet"]';
+  if (step.target === "text" || step.target === "stickers") {
+    const picker =
+      step.target === "text" ? ".book-text-insert" : ".book-sticker-options";
+    targets = `${picker}, ${targets}[aria-expanded="false"]`;
+  }
 
   return (
-    <section
-      className="editor-guide"
-      aria-label="Ajuda do mural"
-      onKeyDown={(event) => {
-        if (event.key === "Escape") onFinish();
-      }}
-    >
+    <GuideFocus targets={targets} hidden={hidden} onClose={onFinish}>
       <div aria-live="polite">
         <p className="editor-guide-count">
           Passo {position + 1} de {available.length}
@@ -154,6 +131,6 @@ export function EditorGuide({
           {last ? "Pronto" : "Continuar"}
         </button>
       </div>
-    </section>
+    </GuideFocus>
   );
 }

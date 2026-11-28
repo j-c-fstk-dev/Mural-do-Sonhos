@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+import { GuideFocus } from "./GuideFocus";
 
 const steps = [
   {
     target: "first-title",
     title: "Dê um nome à página",
     body: "Escreva em Título da página, por exemplo “Minha viagem dos sonhos”. Aí você também pode mudar a letra e a cor do título.",
-    hint: "Escreva um título e toque fora do campo para salvar.",
+    hint: "Use Salvar título ou aperte Enter.",
   },
   {
     target: "first-paper",
@@ -32,7 +33,7 @@ const steps = [
     hint: "Coloque uma caixa de texto para continuar.",
   },
   {
-    target: "first-new-page",
+    target: "finish",
     title: "A primeira página está pronta!",
     body: "Agora crie uma folha nova e experimente montar do seu jeito.",
     hint: "",
@@ -47,7 +48,6 @@ export function FirstMuralGuide({
   pending,
   onSkip,
   onTarget,
-  onAssemble,
   onNewPage,
 }: {
   completed: boolean[];
@@ -55,50 +55,24 @@ export function FirstMuralGuide({
   pending: boolean;
   onSkip: () => void;
   onTarget: (target: FirstMuralTarget) => void;
-  onAssemble: () => void;
   onNewPage: () => void;
 }) {
   const [index, setIndex] = useState(0);
   const step = steps[index];
   const last = index === steps.length - 1;
-  useEffect(() => {
-    onTarget(step.target);
-    let target: HTMLElement | undefined;
-    let frame = 0;
-    let attempts = 0;
-    const highlight = () => {
-      target = [
-        ...document.querySelectorAll<HTMLElement>(
-          `[data-guide="${step.target}"]`,
-        ),
-      ].find((element) => element.getClientRects().length > 0);
-      if (!target && attempts++ < 12) {
-        frame = requestAnimationFrame(highlight);
-        return;
-      }
-      if (!target) return;
-      target.setAttribute("data-guide-active", "true");
-      const sidebar = target.closest(".book-sidebar");
-      if (sidebar) {
-        sidebar.scrollTop +=
-          target.getBoundingClientRect().top -
-          sidebar.getBoundingClientRect().top -
-          66;
-      }
-    };
-    frame = requestAnimationFrame(highlight);
-    return () => {
-      cancelAnimationFrame(frame);
-      target?.removeAttribute("data-guide-active");
-    };
-  }, [step, onTarget]);
+  useEffect(() => onTarget(step.target), [step, onTarget]);
+  let targets: string | null = `[data-guide="${step.target}"]`;
+  if (step.target === "text" || step.target === "stickers") {
+    const picker =
+      step.target === "text" ? ".book-text-insert" : ".book-sticker-options";
+    targets = completed[index]
+      ? null
+      : `${picker}, ${targets}[aria-expanded="false"]`;
+  }
+  if (last || (step.target === "assemble" && completed[index])) targets = null;
 
   return (
-    <section
-      className="first-mural-guide"
-      aria-label="Ajuda do mural"
-      hidden={hidden}
-    >
+    <GuideFocus targets={targets} hidden={hidden} onClose={onSkip}>
       <div aria-live="polite">
         <p className="editor-guide-count">
           Passo {index + 1} de {steps.length}
@@ -110,15 +84,9 @@ export function FirstMuralGuide({
         <button type="button" className="text-button" onClick={onSkip}>
           Pular ajuda
         </button>
-        {step.target === "assemble" && !completed[index] && (
-          <button type="button" onClick={onAssemble}>
-            Escolher fotos
-          </button>
-        )}
         {(step.target !== "assemble" || completed[index]) && (
           <button
             type="button"
-            data-guide={last ? "first-new-page" : undefined}
             disabled={pending || (!last && !completed[index])}
             onClick={last ? onNewPage : () => setIndex(index + 1)}
           >
@@ -127,6 +95,6 @@ export function FirstMuralGuide({
         )}
       </div>
       {!last && !completed[index] && <p className="small muted">{step.hint}</p>}
-    </section>
+    </GuideFocus>
   );
 }

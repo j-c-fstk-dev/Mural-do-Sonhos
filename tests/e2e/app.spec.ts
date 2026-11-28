@@ -1005,16 +1005,38 @@ test("guided first page adds photos, stickers and editable text to a template", 
   const next = guide.getByRole("button", { name: "Continuar", exact: true });
 
   await expect(next).toBeDisabled();
+  const assemble = page.locator('[data-guide="assemble"]');
+  await expect
+    .poll(() => assemble.evaluate((node) => !!node.closest("[inert]")))
+    .toBe(true);
+  const blockedButton = await assemble.boundingBox();
+  if (!blockedButton) throw new Error("Missing assembly button");
+  await page.mouse.click(
+    blockedButton.x + blockedButton.width / 2,
+    blockedButton.y + 5,
+  );
+  await expect(
+    page.getByRole("dialog", { name: "Montar com fotos" }),
+  ).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  expect(
+    await page.evaluate(() =>
+      Boolean(
+        document.activeElement?.closest(".editor-guide, [data-guide-active]"),
+      ),
+    ),
+  ).toBe(true);
   const title = page.getByLabel("Título da página");
   await title.fill("Minha viagem dos sonhos");
-  await title.press("Enter");
+  await page.getByRole("button", { name: "Salvar título" }).click();
   await next.click();
 
   await expect(next).toBeDisabled();
   await page.getByLabel("Desenho do papel").selectOption("gingham");
   await next.click();
 
-  await guide.getByRole("button", { name: "Escolher fotos" }).click();
+  await expect(assemble).toHaveAttribute("data-guide-active", "true");
+  await page.getByRole("button", { name: "Montar com fotos" }).click();
   const assembly = page.getByRole("dialog", { name: "Montar com fotos" });
   await assembly.getByLabel("Carregar fotos para montar").setInputFiles(photo);
   await assembly.getByLabel("Moldura da foto").selectOption("kraft");
@@ -1036,6 +1058,21 @@ test("guided first page adds photos, stickers and editable text to a template", 
   await expect(next).toBeDisabled();
   await page.getByRole("button", { name: "Texto", exact: true }).click();
   await page.getByRole("button", { name: /Frase curta/ }).click();
+
+  await next.click();
+  await guide.getByRole("button", { name: "Criar página 2" }).click();
+  await expect(page.getByText("Página 2 de 2")).toBeVisible();
+  await expect(guide).toHaveCount(0);
+  await expect
+    .poll(() => assemble.evaluate((node) => !!node.closest("[inert]")))
+    .toBe(false);
+  await expect(page.locator(".free-item")).toHaveCount(0);
+  await page.getByRole("button", { name: "Página anterior" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Minha viagem dos sonhos" }),
+  ).toBeVisible();
+  await expect(page.locator(".template-overlay .free-item")).toHaveCount(2);
+  await page.locator(".template-overlay .free-item-text").click();
   await dockTool(page, "Tamanho");
   const size = page.getByLabel("Tamanho da letra");
   await size.clear();
@@ -1045,16 +1082,8 @@ test("guided first page adds photos, stickers and editable text to a template", 
   await size.press("Enter");
   await expect(size).toHaveValue("30");
 
-  await next.click();
-  await guide.getByRole("button", { name: "Criar página 2" }).click();
-  await expect(page.getByText("Página 2 de 2")).toBeVisible();
-  await expect(guide).toHaveCount(0);
-  await expect(page.locator(".free-item")).toHaveCount(0);
-  await page.getByRole("button", { name: "Página anterior" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Minha viagem dos sonhos" }),
-  ).toBeVisible();
-  await expect(page.locator(".template-overlay .free-item")).toHaveCount(2);
+  if (await compactMural(page))
+    await page.locator(".template-paper").click({ position: { x: 5, y: 5 } });
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Baixar mural" }).click();
   expect((await download).suggestedFilename()).toBe("meu-mural-dos-sonhos.png");

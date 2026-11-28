@@ -857,7 +857,7 @@ export function FreeMural({
               </div>
             )}
             {library === "stickers" && (
-              <>
+              <div className="book-sticker-options">
                 <label>
                   Categoria
                   <select
@@ -888,7 +888,7 @@ export function FreeMural({
                     </button>
                   ))}
                 </div>
-              </>
+              </div>
             )}
           </div>,
           sidebar,
