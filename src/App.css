@@ -374,6 +374,19 @@ main {
   font-size: 11px;
   font-weight: 400;
 }
+.slot-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #fffaf4;
+  color: #554456;
+  font-size: 13px;
+  font-weight: 600;
+}
 .empty-slot:hover:not(:disabled) {
   background: #fffaf4;
   color: #756079;

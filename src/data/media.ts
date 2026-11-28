@@ -68,6 +68,7 @@ export async function compressImage(file: Blob): Promise<Asset> {
 export async function importGalleryPhotos(
   files: File[],
   mutate: Store["mutate"],
+  onImport?: (data: Workspace, first: Workspace["gallery"][number]) => void,
 ) {
   if (files.length > 40) throw new Error("A galeria comporta até 40 fotos.");
   const assets: Asset[] = [];
@@ -87,6 +88,7 @@ export async function importGalleryPhotos(
           "A galeria comporta até 40 fotos. Libere espaço para adicionar mais.",
         );
       data.gallery.push(...photos);
+      if (photos[0]) onImport?.(data, photos[0]);
     },
     { assets },
   );

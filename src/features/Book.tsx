@@ -41,14 +41,14 @@ export function Book({
   compact,
   sidebar,
   closeMobileSidebar,
-  tourSeen,
+  editorVisible,
   openMenu,
   rememberMenu,
 }: ScreenProps & {
   compact: boolean;
   sidebar: HTMLElement | null;
   closeMobileSidebar: () => void;
-  tourSeen: boolean;
+  editorVisible: boolean;
   openMenu: () => void;
   rememberMenu: () => void;
 }) {
@@ -124,12 +124,12 @@ export function Book({
     [compact, dockPage, openTools],
   );
   const firstGuide =
-    tourSeen &&
+    editorVisible &&
     !pageId &&
     !firstChoice &&
     !store.data.profile.editor_guide_seen &&
     !replayGuide;
-  const guiding = tourSeen && !firstChoice && replayGuide;
+  const guiding = editorVisible && !firstChoice && replayGuide;
   const onGuideTarget = useCallback(
     (target: FirstMuralTarget) => {
       const library = target === "text" || target === "stickers";
@@ -230,7 +230,10 @@ export function Book({
       });
   }
 
-  function selectLayout(template: Workspace["profile"]["template"]) {
+  function selectLayout(
+    template: Workspace["profile"]["template"],
+    start?: "photos" | "guide",
+  ) {
     void action
       .run(() =>
         store.mutate((data) => {
@@ -238,11 +241,13 @@ export function Book({
             data.pages.find((page) => page.id === pageId)!.template = template;
           else data.profile.template = template;
           data.profile.layout_chosen = true;
+          if (firstChoice) data.profile.editor_guide_seen = start !== "guide";
         }),
       )
       .then((ok) => {
         if (ok) {
           setChooseLayout(false);
+          if (start === "photos") setCompose(true);
           closeMobileSidebar();
         }
       });
@@ -572,7 +577,33 @@ export function Book({
           </button>,
           sidebar,
         )}
-      {tourSeen && (chooseLayout || firstChoice) && (
+      {editorVisible && firstChoice && !chooseLayout && (
+        <Modal
+          title="Como quer começar seu mural?"
+          onClose={() => selectLayout("scrapbook")}
+        >
+          <div className="book-start-actions">
+            <button
+              disabled={action.pending}
+              onClick={() => selectLayout("scrapbook", "photos")}
+            >
+              Montar com minhas fotos
+            </button>
+            <button className="secondary" onClick={() => setChooseLayout(true)}>
+              Escolher um modelo
+            </button>
+            <button
+              className="text-button"
+              disabled={action.pending}
+              onClick={() => selectLayout("scrapbook", "guide")}
+            >
+              Seguir guia passo a passo
+            </button>
+          </div>
+          <Feedback action={action} />
+        </Modal>
+      )}
+      {editorVisible && chooseLayout && (
         <Modal
           title="Escolha um modelo"
           onClose={() => {
@@ -679,14 +710,20 @@ export function Book({
         >
           <Images size={17} /> Montar com fotos
         </button>
+        {compact && (
+          <button type="button" className="text-button" onClick={openMenu}>
+            <Plus size={17} /> Adicionar
+          </button>
+        )}
         <button
           type="button"
           className="text-button book-help-button"
+          aria-label="Ajuda do mural"
           aria-expanded={guiding || firstGuide}
           disabled={firstGuide}
           onClick={() => setReplayGuide(true)}
         >
-          Ajuda do mural
+          {compact ? "Ajuda" : "Ajuda do mural"}
         </button>
         {!compact && (
           <button
@@ -733,7 +770,18 @@ export function Book({
           {assembled}
         </p>
       )}
-      <div className="book-editor" ref={editor}>
+      <div
+        className="book-editor"
+        ref={editor}
+        onClickCapture={(event) => {
+          if (
+            assembled &&
+            event.target instanceof Element &&
+            event.target.closest(".empty-slot")
+          )
+            setAssembled("");
+        }}
+      >
         <div className="book-stage" ref={stage}>
           <section
             onTouchStart={(event) => {
@@ -792,7 +840,6 @@ export function Book({
               closeMobileSidebar={closeMobileSidebar}
               showInspector={openTools}
               onContext={compact ? setContext : undefined}
-              openLibrary={openMenu}
             />
           </section>
         </div>

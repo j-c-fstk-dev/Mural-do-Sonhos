@@ -43,7 +43,7 @@ export function Settings({
               )
             }
           >
-            <Download size={17} /> Baixar cópia completa
+            <Download size={17} /> Fazer backup do caderno inteiro
           </button>
           {estimate?.usage !== undefined && (
             <p className="small muted">
