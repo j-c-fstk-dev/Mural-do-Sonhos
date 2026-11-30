@@ -198,6 +198,10 @@ export function drawShape(ctx: CanvasRenderingContext2D, item: ShapeItem) {
 }
 
 export async function exportFreeMural(data: Workspace, repository: Repository) {
+  download(await renderFreeMural(data, repository), "meu-mural-dos-sonhos.png");
+}
+
+export async function renderFreeMural(data: Workspace, repository: Repository) {
   const canvas = document.createElement("canvas");
   const height = boardHeight(data.paper.orientation);
   const size = muralImageSize(data.paper.orientation ?? "landscape");
@@ -213,7 +217,7 @@ export async function exportFreeMural(data: Workspace, repository: Repository) {
       else reject(new Error("Falha ao exportar o mural."));
     }, "image/png");
   });
-  download(png, "meu-mural-dos-sonhos.png");
+  return png;
 }
 
 export async function drawBoardItems(

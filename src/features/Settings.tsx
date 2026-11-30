@@ -8,7 +8,11 @@ import { InstallApp } from "./InstallApp";
 export function Settings({
   store,
   appInstall,
-}: ScreenProps & { appInstall: ReturnType<typeof useAppInstall> }) {
+  openAccount,
+}: ScreenProps & {
+  appInstall: ReturnType<typeof useAppInstall>;
+  openAccount?: () => void;
+}) {
   const action = useAction();
   const input = useRef<HTMLInputElement>(null);
   const [estimate, setEstimate] = useState<StorageEstimate | null>(null);
@@ -26,6 +30,15 @@ export function Settings({
         cópia.
       </PageTitle>
       <div className="settings-grid">
+        {openAccount && (
+          <section className="surface">
+            <h2>Minha assinatura</h2>
+            <p>Confira seu acesso ou saia da sua conta.</p>
+            <button className="secondary" onClick={openAccount}>
+              Ver minha assinatura
+            </button>
+          </section>
+        )}
         <section className="surface">
           <HardDrive size={25} />
           <h2>Guardar uma cópia</h2>

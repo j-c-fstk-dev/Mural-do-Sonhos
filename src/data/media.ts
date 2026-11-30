@@ -259,6 +259,10 @@ function wrap(
     );
 }
 export async function exportMural(data: Workspace, repository: Repository) {
+  download(await renderMural(data, repository), "meu-mural-dos-sonhos.png");
+}
+
+export async function renderMural(data: Workspace, repository: Repository) {
   const cards = sortedCards(data.cards);
   const template = data.profile.template;
   const columns = template === "mosaic" ? 4 : 3;
@@ -463,7 +467,7 @@ export async function exportMural(data: Workspace, repository: Repository) {
       "image/png",
     ),
   );
-  download(blob, "meu-mural-dos-sonhos.png");
+  return blob;
 }
 export function sortedCards(cards: Card[]) {
   return [...cards].sort((a, b) => a.position - b.position);
