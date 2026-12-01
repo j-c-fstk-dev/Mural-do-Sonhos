@@ -36,6 +36,7 @@ export function AiJourney({
   const saved = store.data.ai_journeys[draftKey] ?? {
     answers: [],
     extra: "",
+    focus: "",
     ideas: [],
     question: "",
     choice: "",
@@ -51,6 +52,8 @@ export function AiJourney({
   const [step, setStep] = useState(() =>
     Math.min(saved.answers.length, questions.length - 1),
   );
+  const [focus, setFocus] = useState(saved.focus ?? "");
+  const [refinement, setRefinement] = useState("");
   const [question, setQuestion] = useState(saved.question);
   const [extra, setExtra] = useState(saved.extra);
   const [ideas, setIdeas] = useState(saved.ideas);
@@ -63,11 +66,13 @@ export function AiJourney({
     values = answers,
     nextQuestion = question,
     nextIdeas = ideas,
+    nextFocus = focus,
   ) {
     return store.mutate((data) => {
       data.ai_journeys[draftKey] = {
         answers: values,
         extra,
+        focus: nextFocus,
         ideas: nextIdeas,
         question: nextQuestion,
         choice,
@@ -75,20 +80,25 @@ export function AiJourney({
     });
   }
 
-  function request(values: string[], clarification = "") {
+  function request(values: string[], clarification = "", chosenFocus = focus) {
     void action.run(async () => {
-      await persist(values);
+      await persist(values, question, ideas, chosenFocus);
       const answer = await suggest({
         mode: "plan",
         answers: values,
         extra: clarification,
+        focus: chosenFocus.trim(),
       });
       if (answer.kind === "question") {
-        await persist(values, answer.question, answer.ideas);
+        await persist(values, answer.question, answer.ideas, chosenFocus);
         setQuestion(answer.question);
         setIdeas(answer.ideas);
-      } else if (answer.kind === "plan") setDraft(answer.plan);
-      else throw new Error("A resposta não trouxe um plano. Tente novamente.");
+        setDraft(null);
+      } else if (answer.kind === "plan") {
+        setDraft(answer.plan);
+        setRefinement("");
+      } else
+        throw new Error("A resposta não trouxe um plano. Tente novamente.");
     });
   }
 
@@ -278,6 +288,42 @@ export function AiJourney({
               Salvar meu plano
             </button>
           </div>
+          {aiEnabled && answers.length === questions.length && (
+            <div>
+              <label>
+                O que você gostaria de mudar na sugestão?
+                <textarea
+                  rows={2}
+                  maxLength={500}
+                  value={refinement}
+                  disabled={action.pending}
+                  placeholder="Ex.: Quero cumprir meus compromissos. Duas horas é o tempo que tenho, não minha meta."
+                  onChange={(event) => setRefinement(event.target.value)}
+                />
+              </label>
+              <button
+                type="button"
+                className="secondary"
+                disabled={action.pending || !refinement.trim()}
+                onClick={() => {
+                  const revised = [focus.trim(), refinement.trim()]
+                    .filter(Boolean)
+                    .join(" — ")
+                    .slice(-800);
+                  setFocus(revised);
+                  request(
+                    answers,
+                    extra.trim() ||
+                      choice ||
+                      "Use a orientação revisada para refazer o rascunho.",
+                    revised,
+                  );
+                }}
+              >
+                Refazer sugestão
+              </button>
+            </div>
+          )}
           <Feedback action={action} />
         </form>
       </section>
@@ -343,6 +389,20 @@ export function AiJourney({
           />
         </label>
         {!question && <p className="small muted">{questions[step][1]}</p>}
+        {!question && final && (
+          <label>
+            O que você quer conseguir primeiro no dia a dia?{" "}
+            <span className="muted">(opcional)</span>
+            <textarea
+              rows={2}
+              maxLength={800}
+              value={focus}
+              disabled={action.pending}
+              placeholder="Ex.: Começar as tarefas importantes que costumo adiar."
+              onChange={(event) => setFocus(event.target.value)}
+            />
+          </label>
+        )}
         {question && ideas.length > 0 && (
           <fieldset disabled={action.pending}>
             <legend>Qual ideia você quer planejar primeiro?</legend>
