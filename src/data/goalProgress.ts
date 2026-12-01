@@ -1,0 +1,39 @@
+import {
+  progressLimits,
+  taskKey,
+  type StepContext,
+} from "../../supabase/functions/_shared/progress";
+import type { Goal, Task } from "./model";
+
+export function stepContext(
+  goal: Goal,
+  tasks: Task[],
+  completedId: string,
+  outcome: string,
+): StepContext {
+  const related = tasks.filter((task) => task.goal_id === goal.id);
+  const titles = (items: Task[]) =>
+    items
+      .slice(0, progressLimits.list)
+      .map((task) => task.title.slice(0, progressLimits.task));
+  return {
+    criterion: goal.success_criterion ?? "",
+    outcome: outcome.trim(),
+    done: titles(
+      related
+        .filter((task) => task.status === "done" && task.id !== completedId)
+        .sort((a, b) =>
+          (b.completed_at ?? "").localeCompare(a.completed_at ?? ""),
+        ),
+    ),
+    pending: titles(related.filter((task) => task.status === "pending")),
+  };
+}
+
+export function isDuplicateTask(title: string, goalId: string, tasks: Task[]) {
+  const key = taskKey(title);
+  return (
+    !!key &&
+    tasks.some((task) => task.goal_id === goalId && taskKey(task.title) === key)
+  );
+}

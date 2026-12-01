@@ -1,6 +1,13 @@
+import { progressLimits } from "./progress.ts";
+
 export type PlanDraft = {
   dream: string;
-  goals: { title: string; step: string; milestone?: string }[];
+  goals: {
+    title: string;
+    step: string;
+    milestone?: string;
+    criterion?: string;
+  }[];
 };
 export type Suggestion =
   | { kind: "plan"; plan: PlanDraft }
@@ -46,17 +53,20 @@ export function parseSuggestion(value: unknown): Suggestion {
             goal &&
             validText(goal.title) &&
             validText(goal.step) &&
-            (goal.milestone === undefined || validText(goal.milestone)),
+            (goal.milestone === undefined || validText(goal.milestone)) &&
+            (goal.criterion === undefined ||
+              validText(goal.criterion, progressLimits.criterion)),
         )
       )
         return {
           kind: "plan",
           plan: {
             dream: plan.dream.trim(),
-            goals: plan.goals.map(({ title, step, milestone }) => ({
+            goals: plan.goals.map(({ title, step, milestone, criterion }) => ({
               title: title.trim(),
               step: step.trim(),
               ...(milestone ? { milestone: milestone.trim() } : {}),
+              ...(criterion ? { criterion: criterion.trim() } : {}),
             })),
           },
         };

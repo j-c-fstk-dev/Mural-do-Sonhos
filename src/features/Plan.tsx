@@ -1,3 +1,4 @@
+import { Routine } from "./Routine";
 import { aiEnabled, suggest } from "../data/dreamAi";
 import {
   addDream,
@@ -142,6 +143,7 @@ function GoalEditor({
 }) {
   const [title, setTitle] = useState(goal?.title || "");
   const [date, setDate] = useState(goal?.target_date || "");
+  const [criterion, setCriterion] = useState(goal?.success_criterion ?? "");
   const [obstacle, setObstacle] = useState(goal?.obstacle || "");
   const [alternative, setAlternative] = useState(goal?.alternative || "");
   const action = useAction();
@@ -164,6 +166,7 @@ function GoalEditor({
                     {
                       title: title.trim(),
                       target_date: date || null,
+                      success_criterion: criterion.trim(),
                       obstacle,
                       alternative,
                       updated_at: now(),
@@ -175,6 +178,7 @@ function GoalEditor({
                     ...rowBase(),
                     dream_id: dreamId,
                     parent_goal_id: parentId,
+                    success_criterion: criterion.trim(),
                     title: title.trim(),
                     target_date: date || null,
                     obstacle,
@@ -196,6 +200,16 @@ function GoalEditor({
             maxLength={500}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
+          />
+        </label>
+        <label>
+          Como vou saber que consegui? <span className="muted">(opcional)</span>
+          <textarea
+            rows={2}
+            maxLength={500}
+            placeholder="Ex.: Registrar três sessões nesta semana."
+            value={criterion}
+            onChange={(event) => setCriterion(event.target.value)}
           />
         </label>
         <label>
@@ -326,6 +340,9 @@ export function TaskRow({
             ? " · pode replanejar"
             : ""}
         </span>
+        {task.outcome && (
+          <p className="small muted">Como foi: {task.outcome}</p>
+        )}
         <Feedback action={action} />
       </div>
       <div className="row-tools">
@@ -444,6 +461,15 @@ export function Plan({
             </button>
           </div>
         </div>
+        {goal.success_criterion && (
+          <p>
+            <strong>Como vou saber que consegui?</strong>{" "}
+            {goal.success_criterion}
+          </p>
+        )}
+        {goal.parent_goal_id && !shown.archived && (
+          <Routine store={store} goal={goal} />
+        )}
         {goal.reached_at && <p role="status">Meta alcançada</p>}
         {tasks.length > 0 && (
           <p className="small muted">

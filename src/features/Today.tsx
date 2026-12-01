@@ -1,3 +1,5 @@
+import { Routine } from "./Routine";
+import { currentRoutine } from "../data/routines";
 import { aiEnabled } from "../data/dreamAi";
 import { focusDream } from "../data/dreams";
 import { NextStep } from "./NextStep";
@@ -91,6 +93,17 @@ export function Today({ store }: ScreenProps) {
       >
         Escolha um passo pequeno para chegar mais perto do seu sonho.
       </PageTitle>
+      {store.data.goals
+        .filter((goal) => focusGoals.has(goal.id) && currentRoutine(goal))
+        .map((goal) => (
+          <Routine
+            key={goal.id}
+            store={store}
+            goal={goal}
+            today={date}
+            compact
+          />
+        ))}
       <div className="today-grid">
         <section className="today-focus">
           <span className="eyebrow">MEU PASSO DE HOJE</span>

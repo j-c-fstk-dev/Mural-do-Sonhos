@@ -38,3 +38,20 @@ Adicione `VITE_MURAL_AI=on` no escopo **Builds**, inicialmente em **Deploy Previ
 3. Em **Novo sonho**, crie outro plano à mão ou com ajuda da IA. Troque o foco e confirme que **Hoje** mostra os passos do sonho escolhido.
 4. Conclua a última tarefa e confira que a meta segue aberta. Confirme que alcançou o resultado para receber o convite de criar a próxima meta. Você também pode pedir uma sugestão e editá-la antes de salvar.
 5. Se a IA estiver indisponível, verifique que as respostas continuam no formulário e que **Montar à mão** abre um rascunho editável.
+
+## Testar uma meta que evolui
+
+1. Em uma meta pequena, preencha **Como vou saber que consegui?**. Exemplo: “Registrar três sessões nesta semana”.
+2. Conclua a primeira tarefa e preencha **Como foi?**. Exemplo: “Consegui 90 minutos e o celular me distraiu”. Para guardar a nota sem avançar, use **Salvar registro e sair**.
+3. Se já houver um passo pendente nessa meta, o app oferece escolhê-lo para hoje. Quando a lista não tiver pendências, peça um próximo passo. A IA recebe o critério, as tarefas recentes e a anotação, e o app bloqueia sugestões que repetem o texto de uma tarefa.
+4. Compare o resultado real com o critério antes de confirmar que a meta foi alcançada. A contagem de tarefas serve para acompanhar o trabalho feito.
+
+A atualização usa os mesmos Secrets e a mesma cota. Atualize o [index.ts independente](supabase-dashboard/index.ts) no painel do Supabase e teste na prévia que contém o novo formulário. Os campos novos ficam no caderno local.
+
+## Rotinas com várias sessões
+
+Em uma meta pequena, use **Planejar sessões** para escolher a atividade, a duração por sessão e os dias. A rotina também aparece em **Hoje** quando o sonho está em foco. Registre cada data como feita, parcial ou não feita, com minutos e uma nota opcional. Um registro parcial fica no histórico sem contar como sessão feita. Corrigir um registro atualiza aquela data.
+
+Quando tiver registrado todos os dias ou passar a última data, abra **Revisar período**. Compare o que fez com o combinado, escreva uma observação e escolha **Manter**, **Ajustar** ou **Aumentar**. Revise os dias e a duração antes de salvar. O período anterior fica no histórico da meta e o novo começa com os registros vazios. A meta ainda pede sua confirmação para ser marcada como alcançada.
+
+As sessões são salvas no caderno local e entram na cópia completa. Elas usam os mesmos Secrets e a mesma configuração do Supabase.
