@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { parseSuggestion, validText } from "../_shared/plan.ts";
-import { parseStepContext, tasksAreSimilar } from "../_shared/progress.ts";
+import { parseStepContext, repeatsCompletedStage, tasksAreSimilar } from "../_shared/progress.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -191,6 +191,13 @@ Deno.serve(async (req) => {
         ...(input.context?.done ?? []),
         ...(input.context?.pending ?? []),
       ];
+      const done = [input.completed, ...(input.context?.done ?? [])];
+      if (repeatsCompletedStage(suggestion.step, done)) {
+        const review = "Confira o que já foi entregue e identifique o que ainda falta para cumprir o critério da meta.";
+        if (!existing.some((title) => tasksAreSimilar(review, title)))
+          return json(200, { kind: "step", step: review });
+        return json(422, { error: "A sugestão repetiu uma etapa concluída." });
+      }
       if (existing.some((title) => tasksAreSimilar(suggestion.step, title)))
         return json(422, { error: "A sugestão repetiu um passo do plano." });
     }
