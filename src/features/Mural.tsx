@@ -551,16 +551,20 @@ export function Mural({
                 <p>Exemplo: uma foto do lugar que você quer visitar.</p>
               </div>
             )}
-            <button
-              className="text-button"
-              onClick={() => setEditor("quote")}
-              disabled={cards.length >= 40}
-            >
-              <Quote size={17} /> Adicionar frase
-            </button>
-            <a className="small" href="#/prompts">
-              Quer criar uma imagem? →
-            </a>
+            <div>
+              <button
+                className="text-button"
+                onClick={() => setEditor("quote")}
+                disabled={cards.length >= 40}
+              >
+                <Quote size={17} /> Adicionar frase
+              </button>
+            </div>
+            <div>
+              <a className="small" href="#/prompts">
+                Quer criar uma imagem? →
+              </a>
+            </div>
           </div>,
           sidebar,
         )}

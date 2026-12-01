@@ -18,7 +18,7 @@ export function PhotoFrameField({
           onChange((event.target.value || undefined) as PhotoFrame | undefined)
         }
       >
-        {fromLayout && <option value="">Do modelo da página</option>}
+        {fromLayout && <option value="">Padrão</option>}
         <option value="plain">Sem moldura</option>
         <option value="polaroid">Polaroide</option>
         <option value="album">Borda branca</option>
