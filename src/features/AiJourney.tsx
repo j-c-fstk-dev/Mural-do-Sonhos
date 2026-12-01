@@ -109,6 +109,10 @@ export function AiJourney({
           Deixe só o que faz sentido para você. Ao salvar, as metas entram no
           seu plano.
         </p>
+        <p className="small muted">
+          Se a meta pede várias sessões, escolha os dias em Planejar sessões
+          depois de salvar.
+        </p>
         <form
           onSubmit={(event) => {
             event.preventDefault();

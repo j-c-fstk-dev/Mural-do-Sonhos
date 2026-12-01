@@ -12,6 +12,42 @@ const id = z.uuid();
 const text = z.string().max(4000);
 const timestamp = z.iso.datetime();
 const date = z.iso.date();
+const routineCycle = z
+  .object({
+    id,
+    title: z.string().trim().min(1).max(160),
+    minutes: z.number().int().min(1).max(1440),
+    days: z.array(date).min(1).max(31),
+    records: z
+      .array(
+        z.object({
+          day: date,
+          status: z.enum(["done", "partial", "skipped"]),
+          minutes: z.number().int().min(0).max(1440),
+          note: z.string().max(400),
+        }),
+      )
+      .max(31),
+    review: z
+      .object({
+        decision: z.enum(["keep", "adjust", "increase"]),
+        note: z.string().max(400),
+      })
+      .nullable(),
+  })
+  .refine(
+    ({ days, records }) =>
+      days.every((day, i) => i === 0 || days[i - 1] < day) &&
+      new Set(records.map((record) => record.day)).size === records.length &&
+      records.every(
+        (record) =>
+          days.includes(record.day) &&
+          (record.status !== "done" || record.minutes > 0) &&
+          (record.status !== "skipped" || record.minutes === 0),
+      ),
+    { message: "Os dias ou registros da rotina são inválidos." },
+  );
+export type RoutineCycle = z.infer<typeof routineCycle>;
 export const answerKeys = [
   "start",
   "wish",
@@ -179,6 +215,7 @@ export const workspaceSchema = z
             .string()
             .max(progressLimits.criterion)
             .optional(),
+          routine_cycles: z.array(routineCycle).max(366).optional(),
           title: text.min(1),
           target_date: date.nullable(),
           obstacle: text,

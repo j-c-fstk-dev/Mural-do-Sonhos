@@ -1,3 +1,4 @@
+import { Routine } from "./Routine";
 import { aiEnabled, suggest } from "../data/dreamAi";
 import {
   addDream,
@@ -465,6 +466,9 @@ export function Plan({
             <strong>Como vou saber que consegui?</strong>{" "}
             {goal.success_criterion}
           </p>
+        )}
+        {goal.parent_goal_id && !shown.archived && (
+          <Routine store={store} goal={goal} />
         )}
         {goal.reached_at && <p role="status">Meta alcançada</p>}
         {tasks.length > 0 && (

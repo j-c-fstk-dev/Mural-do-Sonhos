@@ -270,3 +270,92 @@ test("a sugestão recebe o critério e o progresso da meta certa", async () => {
   );
   assert.equal(isDuplicateTask("Outra meta", goal.id, saved.tasks), false);
 });
+
+test("rotinas registram uma sessão por dia, contam só as feitas e mantêm períodos anteriores", async () => {
+  const { addPlan } = await import("../src/data/dreams");
+  const {
+    currentRoutine,
+    nextRoutineDates,
+    recordRoutine,
+    routineCanReview,
+    routineProgress,
+    scheduleRoutine,
+  } = await import("../src/data/routines");
+  const data = freshWorkspace();
+  addPlan(
+    data,
+    {
+      dream: "Manter a rotina",
+      goals: [
+        {
+          title: "Criar uma rotina",
+          milestone: "Testar a rotina",
+          step: "Preparar a agenda",
+        },
+      ],
+    },
+    [],
+  );
+  const goal = data.goals[1];
+  const plan = {
+    title: "Estudar",
+    minutes: 120,
+    days: ["2026-12-01", "2026-12-03", "2026-12-05"],
+  };
+  scheduleRoutine(goal, plan, undefined, undefined, "2026-12-01");
+  const cycle = currentRoutine(goal)!;
+  assert.throws(() =>
+    recordRoutine(
+      goal,
+      cycle.id,
+      { day: "2026-12-03", status: "done", minutes: 120, note: "" },
+      "2026-12-01",
+    ),
+  );
+  recordRoutine(
+    goal,
+    cycle.id,
+    { day: "2026-12-01", status: "partial", minutes: 90, note: "Barulho" },
+    "2026-12-01",
+  );
+  assert.equal(routineProgress(cycle).done, 0);
+  recordRoutine(
+    goal,
+    cycle.id,
+    { day: "2026-12-01", status: "done", minutes: 120, note: "Consegui" },
+    "2026-12-01",
+  );
+  assert.deepEqual(routineProgress(cycle), {
+    done: 1,
+    total: 3,
+    registered: 1,
+  });
+  assert.throws(() =>
+    scheduleRoutine(
+      goal,
+      { ...plan, days: plan.days.slice(1) },
+      cycle.id,
+      undefined,
+      "2026-12-01",
+    ),
+  );
+  assert.equal(routineCanReview(cycle, "2026-12-05"), false);
+  assert.equal(routineCanReview(cycle, "2026-12-06"), true);
+  assert.deepEqual(nextRoutineDates(cycle, "2026-12-06"), [
+    "2026-12-08",
+    "2026-12-10",
+    "2026-12-12",
+  ]);
+  scheduleRoutine(
+    goal,
+    { ...plan, days: nextRoutineDates(cycle, "2026-12-06") },
+    cycle.id,
+    { decision: "keep", note: "Funcionou" },
+    "2026-12-06",
+  );
+  const [saved] = workspaceSchema.parse(data).goals[1].routine_cycles!;
+  assert.equal(saved.records[0].note, "Consegui");
+  assert.equal(saved.review?.note, "Funcionou");
+  assert.equal(currentRoutine(goal)!.records.length, 0);
+  assert.equal(goal.reached_at, undefined);
+});

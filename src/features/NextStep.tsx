@@ -1,3 +1,4 @@
+import { currentRoutine } from "../data/routines";
 import { isDuplicateTask, stepContext } from "../data/goalProgress";
 import { aiEnabled, suggest } from "../data/dreamAi";
 import { useState } from "react";
@@ -34,6 +35,7 @@ export function NextStep({
   const [suggested, setSuggested] = useState<string | null>(null);
   const action = useAction();
   if (!goal || !dream) return null;
+  const routine = currentRoutine(goal);
   function writeOutcome(data: typeof store.data) {
     const entry = data.tasks.find(
       (item) => item.id === task.id && item.status === "done",
@@ -117,6 +119,7 @@ export function NextStep({
       <div className="inline-actions">
         {aiEnabled &&
           !next &&
+          !routine &&
           !goal.reached_at &&
           !confirmed &&
           suggested === null && (
@@ -191,6 +194,30 @@ export function NextStep({
           </>
         ) : (
           <>
+            {!next && routine && (
+              <a
+                className="button secondary"
+                href="#/hoje"
+                onClick={(event) => {
+                  event.preventDefault();
+                  void action
+                    .run(() =>
+                      store.mutate((data) => {
+                        writeOutcome(data);
+                        data.focus_dream_id = dream.id;
+                      }),
+                    )
+                    .then((ok) => {
+                      if (ok) {
+                        onClose();
+                        location.hash = "/hoje";
+                      }
+                    });
+                }}
+              >
+                Ver sessões da rotina
+              </a>
+            )}
             {next && (
               <button
                 className="secondary"

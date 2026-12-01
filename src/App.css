@@ -1583,3 +1583,18 @@ footer a {
   padding-inline-start: clamp(8px, 3vw, 20px);
   border-inline-start: 2px solid #ded3e6;
 }
+
+.routine-panel {
+  border: 1px solid #ded3e6;
+  border-radius: 12px;
+  background: #fbf7fc;
+  padding: 12px;
+  margin-block: 12px;
+}
+.routine-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding-inline-start: 18px;
+  font-size: 0.9rem;
+}
