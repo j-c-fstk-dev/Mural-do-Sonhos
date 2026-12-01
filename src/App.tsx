@@ -44,7 +44,7 @@ const routes = [
 function currentRoute() {
   return location.hash.slice(1) || "/";
 }
-function App() {
+function App({ openAccount }: { openAccount?: () => void }) {
   const store = useWorkspace();
   const [route, setRoute] = useState(currentRoute);
   const compact = useCompactEditor();
@@ -297,7 +297,11 @@ function App() {
           ) : route === "/prompts" ? (
             <Prompts store={loaded} />
           ) : route === "/ajustes" ? (
-            <Settings store={loaded} appInstall={appInstall} />
+            <Settings
+              store={loaded}
+              appInstall={appInstall}
+              openAccount={openAccount}
+            />
           ) : (
             <section className="empty-state">
               <h1 tabIndex={-1}>Esta página não existe.</h1>

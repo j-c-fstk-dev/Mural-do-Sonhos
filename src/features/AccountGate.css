@@ -1,0 +1,27 @@
+.account-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+.account-card {
+  width: min(100%, 440px);
+  background: #fffdf8;
+  border: 1px solid #e4d8e5;
+  border-radius: 16px;
+  padding: clamp(18px, 5vw, 32px);
+  overflow-wrap: anywhere;
+}
+.account-card form,
+.account-copies {
+  display: grid;
+  gap: 10px;
+}
+.account-card details {
+  margin-top: 18px;
+}
+.account-preview {
+  width: 100%;
+  max-height: 55dvh;
+  object-fit: contain;
+}
