@@ -1,5 +1,11 @@
-import { aiEnabled } from "../data/dreamAi";
-import { addDream, allDreams, focusDream, removeDream } from "../data/dreams";
+import { aiEnabled, suggest } from "../data/dreamAi";
+import {
+  addDream,
+  allDreams,
+  focusDream,
+  removeDream,
+  setGoalReached,
+} from "../data/dreams";
 import { NextStep } from "./NextStep";
 import { formatDate } from "../data/dates";
 import { useAction } from "../data/useAction";
@@ -124,15 +130,28 @@ function GoalEditor({
   store,
   goal,
   dreamId,
+  parentId,
+  previousGoal,
   onClose,
-}: ScreenProps & { goal?: Goal; dreamId: string; onClose: () => void }) {
+}: ScreenProps & {
+  goal?: Goal;
+  dreamId: string;
+  parentId?: string;
+  previousGoal?: Goal;
+  onClose: () => void;
+}) {
   const [title, setTitle] = useState(goal?.title || "");
   const [date, setDate] = useState(goal?.target_date || "");
   const [obstacle, setObstacle] = useState(goal?.obstacle || "");
   const [alternative, setAlternative] = useState(goal?.alternative || "");
   const action = useAction();
   return (
-    <Modal title={goal ? "Editar meta" : "Nova meta"} onClose={onClose}>
+    <Modal
+      title={
+        goal ? "Editar meta" : parentId ? "Nova meta pequena" : "Nova meta"
+      }
+      onClose={onClose}
+    >
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -150,15 +169,18 @@ function GoalEditor({
                       updated_at: now(),
                     },
                   );
-                else
+                else {
+                  if (parentId) setGoalReached(data, parentId, false);
                   data.goals.push({
                     ...rowBase(),
                     dream_id: dreamId,
+                    parent_goal_id: parentId,
                     title: title.trim(),
                     target_date: date || null,
                     obstacle,
                     alternative,
                   });
+                }
               }),
             )
             .then((ok) => {
@@ -202,6 +224,36 @@ function GoalEditor({
             onChange={(event) => setAlternative(event.target.value)}
           />
         </label>
+        {aiEnabled && previousGoal && (
+          <button
+            type="button"
+            className="secondary"
+            disabled={action.pending}
+            onClick={() =>
+              void action.run(async () => {
+                const dream = allDreams(store.data).find(
+                  (item) => item.id === dreamId,
+                );
+                const parent = store.data.goals.find(
+                  (item) => item.id === parentId,
+                );
+                const answer = await suggest({
+                  mode: "step",
+                  level: parent ? "milestone" : "goal",
+                  dream: dream?.description || previousGoal.title,
+                  goal: parent?.title ?? previousGoal.title,
+                  completed: previousGoal.title,
+                  time: dream?.available_time ?? "",
+                });
+                if (answer.kind !== "step")
+                  throw new Error("Tente pedir outra sugestão.");
+                setTitle(answer.step);
+              })
+            }
+          >
+            Sugerir próxima meta
+          </button>
+        )}
         <Feedback action={action} />
         <Submit pending={action.pending}>Salvar meta</Submit>
       </form>
@@ -299,7 +351,13 @@ export function TaskRow({
 export function Plan({
   store,
   newGoalDream,
-}: ScreenProps & { newGoalDream?: string }) {
+  newGoalParent,
+  previousGoalId,
+}: ScreenProps & {
+  newGoalDream?: string;
+  newGoalParent?: string;
+  previousGoalId?: string;
+}) {
   const [goalEditor, setGoalEditor] = useState<Goal | "new" | null>(() =>
     allDreams(store.data).some(
       (item) => item.id === newGoalDream && !item.archived,
@@ -308,6 +366,9 @@ export function Plan({
       : null,
   );
   const [taskEditor, setTaskEditor] = useState<Task | "new" | null>(null);
+  const [parentId, setParentId] = useState(newGoalParent);
+  const [previousId, setPreviousId] = useState(previousGoalId);
+  const [reachedGoal, setReachedGoal] = useState<Goal | null>(null);
   const [defaultGoal, setDefaultGoal] = useState("");
   const [editingDream, setEditingDream] = useState<"edit" | "new" | null>(null);
   const [viewId, setViewId] = useState<string | null>(newGoalDream ?? null);
@@ -327,18 +388,24 @@ export function Plan({
       return;
     await action.run(() =>
       store.mutate((data) => {
+        const goalIds = new Set([
+          goal.id,
+          ...data.goals
+            .filter((item) => item.parent_goal_id === goal.id)
+            .map((item) => item.id),
+        ]);
         const ids = new Set(
           data.tasks
-            .filter((task) => task.goal_id === goal.id)
+            .filter((task) => goalIds.has(task.goal_id))
             .map((task) => task.id),
         );
-        data.goals = data.goals.filter((row) => row.id !== goal.id);
+        data.goals = data.goals.filter((row) => !goalIds.has(row.id));
         data.tasks = data.tasks.filter((task) => !ids.has(task.id));
         data.events = data.events.filter((event) => !ids.has(event.task_id));
         [data.cards, ...data.pages.map((page) => page.cards)]
           .flat()
           .forEach((card) => {
-            if (card.goal_id === goal.id) {
+            if (card.goal_id && goalIds.has(card.goal_id)) {
               card.goal_id = null;
               card.updated_at = now();
             }
@@ -346,11 +413,128 @@ export function Plan({
       }),
     );
   }
+  function renderGoal(goal: Goal) {
+    const children = goals.filter((item) => item.parent_goal_id === goal.id);
+    const tasks = store.data.tasks.filter((task) => task.goal_id === goal.id);
+    const done = tasks.filter((task) => task.status === "done").length;
+    return (
+      <section className="goal-card" key={goal.id}>
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">
+              {goal.parent_goal_id ? "Meta pequena" : "Meta maior"} ·{" "}
+              {formatDate(goal.target_date)}
+            </p>
+            <h2>{goal.title}</h2>
+          </div>
+          <div className="row-tools">
+            <button
+              className="icon-button"
+              aria-label={`Editar meta: ${goal.title}`}
+              onClick={() => setGoalEditor(goal)}
+            >
+              <Pencil size={17} />
+            </button>
+            <button
+              className="icon-button"
+              aria-label={`Excluir meta: ${goal.title}`}
+              onClick={() => void removeGoal(goal)}
+            >
+              <Trash2 size={17} />
+            </button>
+          </div>
+        </div>
+        {goal.reached_at && <p role="status">Meta alcançada</p>}
+        {tasks.length > 0 && (
+          <p className="small muted">
+            {done} de {tasks.length} passos feitos
+          </p>
+        )}
+        {children.length > 0 && (
+          <p className="small muted">
+            {children.filter((child) => child.reached_at).length} de{" "}
+            {children.length} metas pequenas alcançadas
+          </p>
+        )}
+        {goal.obstacle && (
+          <p className="obstacle">
+            <strong>O que pode atrapalhar:</strong> {goal.obstacle}
+            <br />
+            <strong>O que posso fazer:</strong>{" "}
+            {goal.alternative || "Ainda não escrevi uma ideia."}
+          </p>
+        )}
+        <div>
+          {tasks.map((task) => (
+            <TaskRow
+              store={store}
+              task={task}
+              key={task.id}
+              onEdit={setTaskEditor}
+              onDone={
+                aiEnabled || !!goal.parent_goal_id ? setCompleted : undefined
+              }
+            />
+          ))}
+        </div>
+        <div className="inline-actions">
+          {!goal.parent_goal_id && (
+            <button
+              className="text-button"
+              disabled={shown.archived || store.data.goals.length >= 100}
+              onClick={() => {
+                setPreviousId(undefined);
+                setParentId(goal.id);
+                setGoalEditor("new");
+              }}
+            >
+              Adicionar meta pequena
+            </button>
+          )}
+          <button
+            className="text-button"
+            disabled={
+              shown.archived ||
+              (!goal.reached_at && children.some((child) => !child.reached_at))
+            }
+            onClick={() =>
+              void action
+                .run(() =>
+                  store.mutate((data) =>
+                    setGoalReached(data, goal.id, !goal.reached_at),
+                  ),
+                )
+                .then((ok) => {
+                  if (ok && !goal.reached_at) setReachedGoal(goal);
+                })
+            }
+          >
+            {goal.reached_at ? "Reabrir meta" : "Alcancei esta meta"}
+          </button>
+        </div>
+        {children.length > 0 && (
+          <div className="goal-list nested-goals">
+            {children.map(renderGoal)}
+          </div>
+        )}
+        <button
+          className="text-button"
+          disabled={shown.archived || store.data.tasks.length >= 2000}
+          onClick={() => {
+            setDefaultGoal(goal.id);
+            setTaskEditor("new");
+          }}
+        >
+          <Plus size={16} /> Adicionar passo
+        </button>
+      </section>
+    );
+  }
   return (
     <>
       <PageTitle eyebrow="MEU PLANO" title="Metas e passos">
-        Uma meta é algo que você quer conseguir. Um passo é o que você faz para
-        chegar lá.
+        Divida o sonho em metas maiores. Dentro delas, crie metas pequenas e
+        escolha uma tarefa para começar.
       </PageTitle>
       <section className="dream-banner">
         <span className="eyebrow">MEUS SONHOS</span>
@@ -461,7 +645,11 @@ export function Plan({
       <div className="section-heading">
         <h2>Minhas metas</h2>
         <button
-          onClick={() => setGoalEditor("new")}
+          onClick={() => {
+            setPreviousId(undefined);
+            setParentId(undefined);
+            setGoalEditor("new");
+          }}
           disabled={shown.archived || store.data.goals.length >= 100}
         >
           <Plus size={17} /> Nova meta
@@ -474,85 +662,65 @@ export function Plan({
             Exemplo: se seu sonho é tocar violão, uma meta pode ser aprender uma
             música.
           </p>
-          <button onClick={() => setGoalEditor("new")}>
+          <button
+            onClick={() => {
+              setPreviousId(undefined);
+              setParentId(undefined);
+              setGoalEditor("new");
+            }}
+          >
             Criar primeira meta
           </button>
         </Empty>
       )}
       <div className="goal-list">
-        {goals.map((goal) => {
-          const tasks = store.data.tasks.filter(
-            (task) => task.goal_id === goal.id,
-          );
-          const done = tasks.filter((task) => task.status === "done").length;
-          return (
-            <section className="goal-card" key={goal.id}>
-              <div className="section-heading">
-                <div>
-                  <p className="eyebrow">{formatDate(goal.target_date)}</p>
-                  <h2>{goal.title}</h2>
-                </div>
-                <div className="row-tools">
-                  <button
-                    className="icon-button"
-                    aria-label={`Editar meta: ${goal.title}`}
-                    onClick={() => setGoalEditor(goal)}
-                  >
-                    <Pencil size={17} />
-                  </button>
-                  <button
-                    className="icon-button"
-                    aria-label={`Excluir meta: ${goal.title}`}
-                    onClick={() => void removeGoal(goal)}
-                  >
-                    <Trash2 size={17} />
-                  </button>
-                </div>
-              </div>
-              <p className="small muted">
-                {done} de {tasks.length} passos feitos
-              </p>
-              {goal.obstacle && (
-                <p className="obstacle">
-                  <strong>O que pode atrapalhar:</strong> {goal.obstacle}
-                  <br />
-                  <strong>O que posso fazer:</strong>{" "}
-                  {goal.alternative || "Ainda não escrevi uma ideia."}
-                </p>
-              )}
-              <div>
-                {tasks.map((task) => (
-                  <TaskRow
-                    store={store}
-                    task={task}
-                    key={task.id}
-                    onEdit={setTaskEditor}
-                    onDone={aiEnabled ? setCompleted : undefined}
-                  />
-                ))}
-              </div>
-              <button
-                className="text-button"
-                disabled={shown.archived || store.data.tasks.length >= 2000}
-                onClick={() => {
-                  setDefaultGoal(goal.id);
-                  setTaskEditor("new");
-                }}
-              >
-                <Plus size={16} /> Adicionar passo
-              </button>
-            </section>
-          );
-        })}
+        {goals.filter((goal) => !goal.parent_goal_id).map(renderGoal)}
       </div>
       {goalEditor && (
         <GoalEditor
           store={store}
           dreamId={shown.id}
+          previousGoal={
+            goalEditor === "new"
+              ? goals.find((goal) => goal.id === previousId && goal.reached_at)
+              : undefined
+          }
+          parentId={
+            goalEditor === "new"
+              ? parentId
+              : (goalEditor.parent_goal_id ?? undefined)
+          }
           goal={goalEditor === "new" ? undefined : goalEditor}
           onClose={() => setGoalEditor(null)}
         />
       )}{" "}
+      {reachedGoal && (
+        <Modal title="Meta alcançada!" onClose={() => setReachedGoal(null)}>
+          <p>
+            Você alcançou “{reachedGoal.title}”. Quer planejar o próximo degrau?
+          </p>
+          <div className="inline-actions">
+            <button
+              onClick={() => {
+                setPreviousId(reachedGoal.id);
+                setParentId(reachedGoal.parent_goal_id ?? undefined);
+                setReachedGoal(null);
+                setGoalEditor("new");
+              }}
+            >
+              {reachedGoal.parent_goal_id
+                ? "Criar próxima meta pequena"
+                : "Criar próxima meta maior"}
+            </button>
+            <button
+              className="text-button"
+              onClick={() => setReachedGoal(null)}
+            >
+              Agora não
+            </button>
+          </div>
+        </Modal>
+      )}
       {taskEditor && (
         <TaskEditor
           store={store}

@@ -1,6 +1,6 @@
 export type PlanDraft = {
   dream: string;
-  goals: { title: string; step: string }[];
+  goals: { title: string; step: string; milestone?: string }[];
 };
 export type Suggestion =
   | { kind: "plan"; plan: PlanDraft }
@@ -42,16 +42,21 @@ export function parseSuggestion(value: unknown): Suggestion {
         plan.goals.length >= 1 &&
         plan.goals.length <= 3 &&
         plan.goals.every(
-          (goal) => goal && validText(goal.title) && validText(goal.step),
+          (goal) =>
+            goal &&
+            validText(goal.title) &&
+            validText(goal.step) &&
+            (goal.milestone === undefined || validText(goal.milestone)),
         )
       )
         return {
           kind: "plan",
           plan: {
             dream: plan.dream.trim(),
-            goals: plan.goals.map(({ title, step }) => ({
+            goals: plan.goals.map(({ title, step, milestone }) => ({
               title: title.trim(),
               step: step.trim(),
+              ...(milestone ? { milestone: milestone.trim() } : {}),
             })),
           },
         };

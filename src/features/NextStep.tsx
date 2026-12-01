@@ -1,7 +1,7 @@
 import { aiEnabled, suggest } from "../data/dreamAi";
 import { useState } from "react";
 import { Feedback, Modal, type ScreenProps } from "../components/ui";
-import { allDreams } from "../data/dreams";
+import { allDreams, setGoalReached } from "../data/dreams";
 import { changeTask, localDate, rowBase, type Task } from "../data/model";
 import { useAction } from "../data/useAction";
 
@@ -22,20 +22,28 @@ export function NextStep({
   const next = store.data.tasks.find(
     (item) => item.goal_id === task.goal_id && item.status === "pending",
   );
-  const complete = !next;
+  const [confirmed, setConfirmed] = useState(false);
+  const canConfirm =
+    !next &&
+    !goal?.reached_at &&
+    !store.data.goals.some(
+      (item) => item.parent_goal_id === goal?.id && !item.reached_at,
+    );
   const [suggested, setSuggested] = useState<string | null>(null);
   const action = useAction();
   if (!goal || !dream) return null;
   return (
     <Modal
-      title={complete ? "Meta concluída!" : "Passo feito!"}
+      title={confirmed ? "Meta alcançada!" : "Passo feito!"}
       onClose={onClose}
     >
-      <p>{complete ? goal.title : task.title}</p>
+      <p>{confirmed ? goal.title : task.title}</p>
       <p>
-        {complete
-          ? "Quer escolher outra meta para este sonho?"
-          : "Quer escolher o que fazer agora?"}
+        {confirmed
+          ? "Quer planejar o próximo degrau?"
+          : canConfirm
+            ? `Você já alcançou “${goal.title}”? Se ainda falta algo, acrescente outra tarefa.`
+            : "Quer escolher o que fazer agora?"}
       </p>
       {suggested !== null && (
         <form
@@ -76,7 +84,7 @@ export function NextStep({
       )}
       <Feedback action={action} />
       <div className="inline-actions">
-        {aiEnabled && !complete && suggested === null && (
+        {aiEnabled && !confirmed && suggested === null && (
           <button
             className="secondary"
             disabled={action.pending}
@@ -97,14 +105,35 @@ export function NextStep({
             Sugerir próximo passo
           </button>
         )}
-        {complete ? (
+        {canConfirm && !confirmed && (
+          <button
+            disabled={action.pending}
+            onClick={() =>
+              void action
+                .run(() =>
+                  store.mutate((data) => setGoalReached(data, goal.id, true)),
+                )
+                .then((ok) => {
+                  if (ok) {
+                    setSuggested(null);
+                    setConfirmed(true);
+                  }
+                })
+            }
+          >
+            Sim, alcancei esta meta
+          </button>
+        )}
+        {confirmed ? (
           <>
             <a
               className="button secondary"
-              href={`#/plano/nova-meta/${dream.id}`}
+              href={`#/plano/nova-meta/${dream.id}/${goal.parent_goal_id ?? ""}/${goal.id}`}
               onClick={onClose}
             >
-              Criar outra meta
+              {goal.parent_goal_id
+                ? "Criar próxima meta pequena"
+                : "Criar próxima meta maior"}
             </a>
             <a className="text-button" href="#/plano" onClick={onClose}>
               Ver meus sonhos
@@ -112,26 +141,31 @@ export function NextStep({
           </>
         ) : (
           <>
-            <button
-              className="secondary"
-              disabled={action.pending}
-              onClick={() => {
-                void action
-                  .run(() =>
-                    store.mutate((data) =>
-                      changeTask(data, next.id, { scheduled_on: localDate() }),
-                    ),
-                  )
-                  .then((ok) => {
-                    if (ok) {
-                      onClose();
-                      location.hash = "/hoje";
-                    }
-                  });
-              }}
-            >
-              Escolher para hoje: {next.title}
-            </button>
+            {next && (
+              <button
+                className="secondary"
+                disabled={action.pending}
+                onClick={() => {
+                  void action
+                    .run(() =>
+                      store.mutate((data) => {
+                        changeTask(data, next.id, {
+                          scheduled_on: localDate(),
+                        });
+                        data.focus_dream_id = dream.id;
+                      }),
+                    )
+                    .then((ok) => {
+                      if (ok) {
+                        onClose();
+                        location.hash = "/hoje";
+                      }
+                    });
+                }}
+              >
+                Escolher para hoje: {next.title}
+              </button>
+            )}
             <button
               className="secondary"
               disabled={action.pending}

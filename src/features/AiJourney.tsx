@@ -119,6 +119,7 @@ export function AiJourney({
                 .map((goal) => ({
                   title: goal.title.trim(),
                   step: goal.step.trim(),
+                  milestone: goal.milestone?.trim(),
                 })),
             };
             if (!plan.dream) return;
@@ -152,7 +153,7 @@ export function AiJourney({
           </label>
           {draft.goals.map((goal, index) => (
             <fieldset key={index}>
-              <legend>Meta {index + 1}</legend>
+              <legend>Meta maior {index + 1}</legend>
               <label>
                 O que quero conseguir
                 <input
@@ -172,7 +173,24 @@ export function AiJourney({
                 />
               </label>
               <label>
-                Primeiro passo
+                Meta pequena
+                <input
+                  maxLength={500}
+                  value={goal.milestone ?? ""}
+                  onChange={(event) =>
+                    setDraft({
+                      ...draft,
+                      goals: draft.goals.map((item, i) =>
+                        i === index
+                          ? { ...item, milestone: event.target.value }
+                          : item,
+                      ),
+                    })
+                  }
+                />
+              </label>
+              <label>
+                Primeira tarefa
                 <input
                   maxLength={500}
                   value={goal.step}
@@ -188,6 +206,12 @@ export function AiJourney({
                   }
                 />
               </label>
+              {goal.milestone?.trim() && goal.step.trim() && (
+                <p className="small muted">
+                  “{goal.step}” ajuda você a alcançar “{goal.milestone}”. Essa
+                  meta pequena faz parte de “{goal.title}”.
+                </p>
+              )}
               <button
                 type="button"
                 className="text-button"

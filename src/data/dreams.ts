@@ -60,10 +60,19 @@ export function addPlan(
       alternative: "",
     };
     data.goals.push(goal);
+    const milestone = entry.milestone
+      ? {
+          ...goal,
+          ...rowBase(),
+          parent_goal_id: goal.id,
+          title: entry.milestone,
+        }
+      : null;
+    if (milestone) data.goals.push(milestone);
     if (entry.step)
       data.tasks.push({
         ...rowBase(),
-        goal_id: goal.id,
+        goal_id: milestone?.id ?? goal.id,
         title: entry.step,
         scheduled_on: null,
         status: "pending",
@@ -110,4 +119,24 @@ export function removeDream(data: Workspace, id: string) {
   } else
     data.other_dreams = data.other_dreams.filter((dream) => dream.id !== id);
   if (data.focus_dream_id === id) data.focus_dream_id = null;
+}
+
+export function setGoalReached(data: Workspace, id: string, reached: boolean) {
+  const goal = data.goals.find((item) => item.id === id);
+  if (!goal) throw new Error("Meta indisponível.");
+  if (
+    reached &&
+    data.goals.some((item) => item.parent_goal_id === id && !item.reached_at)
+  )
+    throw new Error("Confirme primeiro as metas pequenas desta meta.");
+  const stamp = now();
+  goal.reached_at = reached ? stamp : null;
+  goal.updated_at = stamp;
+  if (!reached && goal.parent_goal_id) {
+    const parent = data.goals.find((item) => item.id === goal.parent_goal_id);
+    if (parent?.reached_at) {
+      parent.reached_at = null;
+      parent.updated_at = stamp;
+    }
+  }
 }

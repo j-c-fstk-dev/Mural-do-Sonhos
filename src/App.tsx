@@ -293,6 +293,8 @@ function App({ openAccount }: { openAccount?: () => void }) {
               key={route}
               store={loaded}
               newGoalDream={route.split("/")[3]}
+              newGoalParent={route.split("/")[4] || undefined}
+              previousGoalId={route.split("/")[5]}
             />
           ) : route === "/jornada" ? (
             aiEnabled ? (

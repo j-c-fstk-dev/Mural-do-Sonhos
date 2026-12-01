@@ -156,3 +156,40 @@ test("AI suggestions accept structured plans and reject empty or oversized propo
   );
   assert.throws(() => parseSuggestion({ kind: "step", step: "a".repeat(501) }));
 });
+
+test("a tarefa feita não conclui a meta pequena nem a meta maior", async () => {
+  const { addPlan, setGoalReached } = await import("../src/data/dreams");
+  const { parseSuggestion } =
+    await import("../supabase/functions/_shared/plan");
+  const result = parseSuggestion({
+    kind: "plan",
+    plan: {
+      dream: "Viajar em família",
+      goals: [
+        {
+          title: "Planejar a viagem",
+          milestone: "Descobrir o custo",
+          step: "Comparar dois destinos",
+        },
+      ],
+    },
+  });
+  assert.equal(result.kind, "plan");
+  if (result.kind !== "plan") return;
+  const data = freshWorkspace();
+  addPlan(data, result.plan, []);
+  const [goal, milestone] = data.goals;
+  assert.equal(milestone.parent_goal_id, goal.id);
+  assert.equal(data.tasks[0].goal_id, milestone.id);
+  changeTask(data, data.tasks[0].id, { status: "done" });
+  assert.equal(milestone.reached_at, undefined);
+  assert.throws(() => setGoalReached(data, goal.id, true));
+  setGoalReached(data, milestone.id, true);
+  setGoalReached(data, goal.id, true);
+  assert.ok(goal.reached_at);
+  setGoalReached(data, milestone.id, false);
+  assert.equal(goal.reached_at, null);
+  assert.equal(workspaceSchema.parse(data).tasks[0].status, "done");
+  milestone.parent_goal_id = milestone.id;
+  assert.equal(workspaceSchema.safeParse(data).success, false);
+});

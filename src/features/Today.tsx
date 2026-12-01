@@ -38,6 +38,7 @@ export function Today({ store }: ScreenProps) {
     .sort((a, b) => (a.scheduled_on || "").localeCompare(b.scheduled_on || ""));
   const unscheduled = pending.filter((task) => !task.scheduled_on);
   const next = due[0];
+  const nextGoal = store.data.goals.find((goal) => goal.id === next?.goal_id);
   const image = store.data.cards.find((card) => card.kind === "image");
   const doneToday = store.data.tasks.filter(
     (task) =>
@@ -96,12 +97,9 @@ export function Today({ store }: ScreenProps) {
           {next ? (
             <>
               <h2>{next.title}</h2>
-              <p>
-                {
-                  store.data.goals.find((goal) => goal.id === next.goal_id)
-                    ?.title
-                }
-              </p>
+              {nextGoal && (
+                <p>Isso ajuda você a alcançar “{nextGoal.title}”.</p>
+              )}
               {next.scheduled_on && next.scheduled_on < date && (
                 <p className="small">
                   A data passou. Você pode marcar outro dia ou mudar o passo.
@@ -120,7 +118,8 @@ export function Today({ store }: ScreenProps) {
                         "Passo marcado como feito.",
                       )
                       .then((ok) => {
-                        if (ok && aiEnabled) setCompleted(next);
+                        if (ok && (aiEnabled || nextGoal?.parent_goal_id))
+                          setCompleted(next);
                       })
                   }
                 >
@@ -212,7 +211,14 @@ export function Today({ store }: ScreenProps) {
               store={store}
               task={task}
               onEdit={setEdit}
-              onDone={aiEnabled ? setCompleted : undefined}
+              onDone={
+                aiEnabled ||
+                store.data.goals.some(
+                  (goal) => goal.id === task.goal_id && goal.parent_goal_id,
+                )
+                  ? setCompleted
+                  : undefined
+              }
             />
           ))}
         </section>

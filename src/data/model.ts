@@ -172,6 +172,8 @@ export const workspaceSchema = z
         z.object({
           ...base,
           dream_id: id,
+          parent_goal_id: id.nullable().optional(),
+          reached_at: timestamp.nullable().optional(),
           title: text.min(1),
           target_date: date.nullable(),
           obstacle: text,
@@ -278,6 +280,23 @@ export const workspaceSchema = z
     )
       ctx.addIssue({ code: "custom", message: "Página ativa inválida." });
     const goals = new Set(data.goals.map((goal) => goal.id));
+    const goalsById = new Map(data.goals.map((goal) => [goal.id, goal]));
+    if (
+      data.goals.some((goal) => {
+        if (!goal.parent_goal_id) return false;
+        const parent = goalsById.get(goal.parent_goal_id);
+        return (
+          !parent ||
+          parent.id === goal.id ||
+          !!parent.parent_goal_id ||
+          parent.dream_id !== goal.dream_id
+        );
+      })
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Meta maior de referência inválida.",
+      });
     const tasks = new Set(data.tasks.map((task) => task.id));
     if (
       (data.focus_dream_id !== null && !dreamIds.has(data.focus_dream_id)) ||
