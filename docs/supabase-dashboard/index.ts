@@ -52,6 +52,28 @@ export function tasksAreSimilar(first: string, second: string) {
   );
 }
 
+const ordinalStages = [
+  "primeir[ao]", "segund[ao]", "terceir[ao]", "quart[ao]", "quint[ao]",
+  "sext[ao]", "setim[ao]", "oitav[ao]", "non[ao]", "decim[ao]",
+];
+
+function actionStage(title: string) {
+  const normalized = taskKey(title);
+  if (!/\b(?:comec|inici|fac|fazer|execut|realiz|trabalh|conclu|continu)\p{L}*/u.test(normalized))
+    return null;
+  const stages = new Set<number>();
+  for (const [index, ordinal] of ordinalStages.entries()) {
+    if (new RegExp(`\\b(?:${ordinal} (?:parte|etapa)|(?:parte|etapa) ${index + 1})\\b`).test(normalized))
+      stages.add(index + 1);
+  }
+  return stages.size === 1 ? [...stages][0] : null;
+}
+
+export function repeatsCompletedStage(suggestion: string, completed: string[]) {
+  const stage = actionStage(suggestion);
+  return stage !== null && completed.some((title) => actionStage(title) === stage);
+}
+
 export function parseStepContext(value: unknown): StepContext | null {
   if (!value || typeof value !== "object") return null;
   const { criterion, outcome, done, pending, observations } =
@@ -359,6 +381,13 @@ Deno.serve(async (req) => {
         ...(input.context?.done ?? []),
         ...(input.context?.pending ?? []),
       ];
+      const done = [input.completed, ...(input.context?.done ?? [])];
+      if (repeatsCompletedStage(suggestion.step, done)) {
+        const review = "Confira o que já foi entregue e identifique o que ainda falta para cumprir o critério da meta.";
+        if (!existing.some((title) => tasksAreSimilar(review, title)))
+          return json(200, { kind: "step", step: review });
+        return json(422, { error: "A sugestão repetiu uma etapa concluída." });
+      }
       if (existing.some((title) => tasksAreSimilar(suggestion.step, title)))
         return json(422, { error: "A sugestão repetiu um passo do plano." });
     }
