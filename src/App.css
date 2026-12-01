@@ -1577,3 +1577,9 @@ footer a {
 .install-app li + li {
   margin-top: 5px;
 }
+
+.nested-goals {
+  margin-block: 12px;
+  padding-inline-start: clamp(8px, 3vw, 20px);
+  border-inline-start: 2px solid #ded3e6;
+}

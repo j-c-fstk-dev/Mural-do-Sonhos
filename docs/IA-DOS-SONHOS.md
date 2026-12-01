@@ -1,0 +1,40 @@
+# Jornada com IA
+
+A Jornada gera sugestões. O plano só muda quando a pessoa confirma **Salvar meu plano**. As respostas e o caderno ficam no navegador. Quando a pessoa pede uma sugestão, a função envia ao provedor as respostas da jornada ou o sonho, a meta, o passo concluído e o tempo disponível. Fotos e páginas não entram na chamada.
+
+## Supabase
+
+1. No **SQL Editor**, execute a migration [202612010001_mural_ai_quota.sql](../supabase/migrations/202612010001_mural_ai_quota.sql). Ela usa a tabela de acesso manual já instalada no projeto e permite até 12 pedidos por conta por dia UTC.
+2. Em **Edge Functions → Secrets**, cadastre as três variáveis da tabela abaixo. Use as credenciais de um provedor por vez.
+3. Pelo navegador, abra **Edge Functions → mural-plan → Code**, substitua o `index.ts` inteiro pelo [arquivo pronto para colar](supabase-dashboard/index.ts) e publique. Para o primeiro deploy, use **Deploy a new function → Via Editor** e o nome `mural-plan`. Em **Details**, desative a verificação legada de JWT dessa função. O código valida a sessão antes de chamar a IA.
+
+   Se preferir usar a CLI do Supabase:
+
+   ```bash
+   supabase login
+   supabase functions deploy mural-plan --project-ref SEU_PROJECT_REF --no-verify-jwt
+   ```
+
+   A função confere o JWT da pessoa pelo Supabase Auth antes de consultar a liberação e a cota no banco. A chave do modelo permanece nos Secrets do Supabase. Nenhuma chave do modelo vai para variáveis VITE ou para o Git.
+
+## Escolher o provedor
+
+| Secret              | Z.AI            | OpenAI                  | Anthropic           |
+| ------------------- | --------------- | ----------------------- | ------------------- |
+| `MURAL_AI_PROVIDER` | `zai`           | `openai`                | `anthropic`         |
+| `MURAL_AI_MODEL`    | `glm-4.7-flash` | `gpt-4.1-mini`          | `claude-haiku-5-5`  |
+| `MURAL_AI_API_KEY`  | Chave da Z.AI   | Chave do projeto OpenAI | Chave da Claude API |
+
+A Z.AI usa a API padrão em `api.z.ai/api/paas/v4`. Confirme que o Flash está disponível na conta. A Anthropic usa a API nativa Messages. Para os presets, deixe `MURAL_AI_BASE_URL` ausente. Se já cadastrou essa variável, remova-a antes de selecionar OpenAI. A troca é manual nos Secrets, sem build novo no Netlify. Não há fallback automático para um modelo pago.
+
+## Netlify
+
+Adicione `VITE_MURAL_AI=on` no escopo **Builds**, inicialmente em **Deploy Previews**. As variáveis de acesso ao Supabase já usadas pelo login devem estar no mesmo contexto, com `VITE_MURAL_ACCESS=on`. Gere um novo build da prévia. A jornada assistida fica desativada nos builds sem essa variável.
+
+## Teste na prévia
+
+1. Entre com uma conta liberada. Em **Metas e passos → Me ajude a montar meu plano**, responda às perguntas. Para testar dois sonhos, escreva que quer viajar com a família e aprender violão. Se a IA pedir para escolher, confirme um e deixe marcado **Guardar as outras ideias em Meus sonhos**.
+2. Edite o rascunho e salve. Em **Metas e passos**, a meta pequena aparece dentro da meta maior. Em **Hoje**, escolha a primeira tarefa.
+3. Em **Novo sonho**, crie outro plano à mão ou com ajuda da IA. Troque o foco e confirme que **Hoje** mostra os passos do sonho escolhido.
+4. Conclua a última tarefa e confira que a meta segue aberta. Confirme que alcançou o resultado para receber o convite de criar a próxima meta. Você também pode pedir uma sugestão e editá-la antes de salvar.
+5. Se a IA estiver indisponível, verifique que as respostas continuam no formulário e que **Montar à mão** abre um rascunho editável.

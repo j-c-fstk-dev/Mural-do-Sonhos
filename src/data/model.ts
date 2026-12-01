@@ -136,12 +136,44 @@ export const workspaceSchema = z
       active_page: id.nullable().default(null),
       intention: text,
     }),
-    dream: z.object({ ...base, description: text, answers: answersSchema }),
+    dream: z.object({
+      ...base,
+      description: text,
+      answers: answersSchema,
+      archived: z.boolean().default(false),
+      available_time: z.string().max(800).default(""),
+    }),
+    other_dreams: z
+      .array(
+        z.object({
+          ...base,
+          description: text.min(1),
+          archived: z.boolean().default(false),
+          available_time: z.string().max(800).default(""),
+        }),
+      )
+      .max(30)
+      .default([]),
+    focus_dream_id: id.nullable().default(null),
+    ai_journeys: z
+      .record(
+        z.string(),
+        z.object({
+          answers: z.array(z.string().max(800)).max(5),
+          extra: z.string().max(800),
+          ideas: z.array(z.string().max(500)).max(4),
+          question: z.string().max(500),
+          choice: z.string().max(500),
+        }),
+      )
+      .default({}),
     goals: z
       .array(
         z.object({
           ...base,
           dream_id: id,
+          parent_goal_id: id.nullable().optional(),
+          reached_at: timestamp.nullable().optional(),
           title: text.min(1),
           target_date: date.nullable(),
           obstacle: text,
@@ -209,7 +241,10 @@ export const workspaceSchema = z
       .max(1000),
   })
   .superRefine((data, ctx) => {
+    const dreams = [data.dream, ...data.other_dreams];
+    const dreamIds = new Set(dreams.map((dream) => dream.id));
     const groups = [
+      dreams,
       data.goals,
       data.tasks,
       data.cards,
@@ -245,9 +280,27 @@ export const workspaceSchema = z
     )
       ctx.addIssue({ code: "custom", message: "Página ativa inválida." });
     const goals = new Set(data.goals.map((goal) => goal.id));
+    const goalsById = new Map(data.goals.map((goal) => [goal.id, goal]));
+    if (
+      data.goals.some((goal) => {
+        if (!goal.parent_goal_id) return false;
+        const parent = goalsById.get(goal.parent_goal_id);
+        return (
+          !parent ||
+          parent.id === goal.id ||
+          !!parent.parent_goal_id ||
+          parent.dream_id !== goal.dream_id
+        );
+      })
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Meta maior de referência inválida.",
+      });
     const tasks = new Set(data.tasks.map((task) => task.id));
     if (
-      data.goals.some((goal) => goal.dream_id !== data.dream.id) ||
+      (data.focus_dream_id !== null && !dreamIds.has(data.focus_dream_id)) ||
+      data.goals.some((goal) => !dreamIds.has(goal.dream_id)) ||
       allCards.some((card) => card.dream_id !== data.dream.id) ||
       data.reviews.some((review) => review.dream_id !== data.dream.id)
     )

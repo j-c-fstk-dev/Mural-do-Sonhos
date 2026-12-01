@@ -1,3 +1,5 @@
+import { AiJourney } from "./features/AiJourney";
+import { aiEnabled } from "./data/dreamAi";
 import { useCompactEditor } from "./features/useCompactEditor";
 import { useAction } from "./data/useAction";
 import { useCallback, useEffect, useState } from "react";
@@ -286,10 +288,26 @@ function App({ openAccount }: { openAccount?: () => void }) {
             />
           ) : route === "/hoje" ? (
             <Today store={loaded} />
-          ) : route === "/plano" ? (
-            <Plan store={loaded} />
+          ) : route === "/plano" || route.startsWith("/plano/nova-meta/") ? (
+            <Plan
+              key={route}
+              store={loaded}
+              newGoalDream={route.split("/")[3]}
+              newGoalParent={route.split("/")[4] || undefined}
+              previousGoalId={route.split("/")[5]}
+            />
           ) : route === "/jornada" ? (
-            <Journey store={loaded} />
+            aiEnabled ? (
+              <AiJourney store={loaded} />
+            ) : (
+              <Journey store={loaded} />
+            )
+          ) : route === "/novo-sonho" || route.startsWith("/novo-sonho/") ? (
+            <AiJourney
+              key={route}
+              store={loaded}
+              dreamId={route.split("/")[2]}
+            />
           ) : route === "/revisao" ? (
             <Review store={loaded} />
           ) : route === "/historico" ? (
