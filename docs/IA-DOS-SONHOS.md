@@ -5,7 +5,7 @@ A Jornada gera sugestões. O plano só muda quando a pessoa confirma **Salvar me
 ## Supabase
 
 1. No **SQL Editor**, execute a migration [202612010001_mural_ai_quota.sql](../supabase/migrations/202612010001_mural_ai_quota.sql). Ela usa a tabela de acesso manual já instalada no projeto e permite até 12 pedidos por conta por dia UTC.
-2. Em **Edge Functions → Secrets**, cadastre `MURAL_AI_API_KEY` com a chave do provedor e `MURAL_AI_MODEL` com o identificador do modelo disponível para sua conta. Para um provedor compatível com Chat Completions diferente da OpenAI, cadastre também `MURAL_AI_BASE_URL` com a URL base da API, até o prefixo anterior a `/chat/completions`. Para OpenAI, a URL base já vem definida.
+2. Em **Edge Functions → Secrets**, cadastre as três variáveis da tabela abaixo. Use as credenciais de um provedor por vez.
 3. No terminal, a partir deste repositório, publique a função com a CLI do Supabase:
 
    ```bash
@@ -14,6 +14,16 @@ A Jornada gera sugestões. O plano só muda quando a pessoa confirma **Salvar me
    ```
 
    A função confere o JWT da pessoa pelo Supabase Auth antes de consultar a liberação e a cota no banco. A chave do modelo permanece nos Secrets do Supabase. Nenhuma chave do modelo vai para variáveis VITE ou para o Git.
+
+## Escolher o provedor
+
+| Secret | Z.AI | OpenAI | Anthropic |
+| --- | --- | --- | --- |
+| `MURAL_AI_PROVIDER` | `zai` | `openai` | `anthropic` |
+| `MURAL_AI_MODEL` | `glm-4.7-flash` | `gpt-4.1-mini` | `claude-haiku-5-5` |
+| `MURAL_AI_API_KEY` | Chave da Z.AI | Chave do projeto OpenAI | Chave da Claude API |
+
+A Z.AI usa a API padrão em `api.z.ai/api/paas/v4`. Confirme que o Flash está disponível na conta. A Anthropic usa a API nativa Messages. Para os presets, deixe `MURAL_AI_BASE_URL` ausente. Se já cadastrou essa variável, remova-a antes de selecionar OpenAI. A troca é manual nos Secrets, sem build novo no Netlify. Não há fallback automático para um modelo pago.
 
 ## Netlify
 
