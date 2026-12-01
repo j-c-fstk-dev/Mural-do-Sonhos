@@ -28,7 +28,8 @@ Deno.serve(async (req) => {
   const key = Deno.env.get("SUPABASE_ANON_KEY") ?? req.headers.get("apikey");
   const apiKey = Deno.env.get("MURAL_AI_API_KEY");
   const model = Deno.env.get("MURAL_AI_MODEL");
-  if (!url || !key || !apiKey || !model)
+  const provider = Deno.env.get("MURAL_AI_PROVIDER") ?? "openai";
+  if (!url || !key || !apiKey || !model || !["zai", "openai", "anthropic"].includes(provider))
     return json(503, { error: "IA indisponível." });
 
   let input;
@@ -85,29 +86,54 @@ Deno.serve(async (req) => {
     if (quota !== "allowed")
       return json(403, { error: "Acesso à IA inativo." });
 
-    const endpoint =
-      Deno.env.get("MURAL_AI_BASE_URL") ?? "https://api.openai.com/v1";
+    const claude = provider === "anthropic";
+    const zai = provider === "zai";
+    const endpoint = claude
+      ? "https://api.anthropic.com/v1"
+      : zai
+        ? "https://api.z.ai/api/paas/v4"
+        : Deno.env.get("MURAL_AI_BASE_URL") ?? "https://api.openai.com/v1";
+    const userMessage = { role: "user", content: JSON.stringify(input) };
+    const body = claude
+      ? { model, system: prompt, max_tokens: 1000, messages: [userMessage] }
+      : {
+          model,
+          ...(zai
+            ? {
+                max_tokens: 1000,
+                ...(/^glm-4\.7(?:-|$)/i.test(model)
+                  ? { thinking: { type: "disabled" } }
+                  : {}),
+              }
+            : { max_completion_tokens: 1000 }),
+          response_format: { type: "json_object" },
+          messages: [{ role: "system", content: prompt }, userMessage],
+        };
     const response = await fetch(
-      `${endpoint.replace(/\/+$/, "")}/chat/completions`,
+      `${endpoint.replace(/\/+$/, "")}/${claude ? "messages" : "chat/completions"}`,
       {
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
+          ...(claude ? { "anthropic-version": "2026-10-21" } : {}),
         },
         signal: AbortSignal.timeout(24_000),
-        body: JSON.stringify({
-          model,
-          messages: [
-            { role: "system", content: prompt },
-            { role: "user", content: JSON.stringify(input) },
-          ],
-        }),
+        body: JSON.stringify(body),
       },
     );
-    if (!response.ok) return json(502, { error: "O modelo não respondeu." });
+    if (!response.ok) {
+      console.warn("mural-plan upstream", provider, response.status);
+      return json(502, { error: "O modelo não respondeu." });
+    }
     const payload = await response.json();
-    const content = payload?.choices?.[0]?.message?.content;
+    const content = claude
+      ? (Array.isArray(payload?.content)
+          ? payload.content.flatMap((block: { type?: string; text?: string }) =>
+              block.type === "text" && typeof block.text === "string" ? [block.text] : [],
+            ).join("")
+          : null)
+      : payload?.choices?.[0]?.message?.content;
     if (typeof content !== "string" || content.length > 16_000)
       throw new Error();
     const suggestion = parseSuggestion(
