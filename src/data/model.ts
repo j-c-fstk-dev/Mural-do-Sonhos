@@ -1,3 +1,4 @@
+import { progressLimits } from "../../supabase/functions/_shared/progress";
 import { PORTRAIT_HEIGHT } from "./muralFormat";
 import {
   brandPapers,
@@ -174,6 +175,10 @@ export const workspaceSchema = z
           dream_id: id,
           parent_goal_id: id.nullable().optional(),
           reached_at: timestamp.nullable().optional(),
+          success_criterion: z
+            .string()
+            .max(progressLimits.criterion)
+            .optional(),
           title: text.min(1),
           target_date: date.nullable(),
           obstacle: text,
@@ -190,6 +195,7 @@ export const workspaceSchema = z
           scheduled_on: date.nullable(),
           status: z.enum(["pending", "done"]),
           completed_at: timestamp.nullable(),
+          outcome: z.string().max(progressLimits.outcome).optional(),
         }),
       )
       .max(2000),

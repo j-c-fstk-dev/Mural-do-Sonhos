@@ -193,3 +193,80 @@ test("a tarefa feita não conclui a meta pequena nem a meta maior", async () => 
   milestone.parent_goal_id = milestone.id;
   assert.equal(workspaceSchema.safeParse(data).success, false);
 });
+
+test("a sugestão recebe o critério e o progresso da meta certa", async () => {
+  const { addPlan } = await import("../src/data/dreams");
+  const { isDuplicateTask, stepContext } =
+    await import("../src/data/goalProgress");
+  const { parseStepContext } =
+    await import("../supabase/functions/_shared/progress");
+  const data = freshWorkspace();
+  addPlan(
+    data,
+    {
+      dream: "Manter a rotina",
+      goals: [
+        {
+          title: "Criar uma rotina",
+          milestone: "Testar a rotina",
+          criterion: "Registrar três sessões",
+          step: "Fazer a primeira sessão",
+        },
+      ],
+    },
+    [],
+  );
+  const [root, goal] = data.goals;
+  const [session] = data.tasks;
+  changeTask(data, session.id, { status: "done" });
+  session.outcome = "Fiz 90 minutos";
+  data.tasks.push(
+    {
+      ...rowBase(),
+      goal_id: goal.id,
+      title: "Escolher horário",
+      scheduled_on: null,
+      status: "done",
+      completed_at: "2026-12-01T10:00:00.000Z",
+    },
+    {
+      ...rowBase(),
+      goal_id: goal.id,
+      title: "Registrar segunda sessão",
+      scheduled_on: null,
+      status: "pending",
+      completed_at: null,
+    },
+    {
+      ...rowBase(),
+      goal_id: root.id,
+      title: "Outra meta",
+      scheduled_on: null,
+      status: "pending",
+      completed_at: null,
+    },
+  );
+  const saved = workspaceSchema.parse(data);
+  assert.equal(saved.tasks[0].outcome, "Fiz 90 minutos");
+  const context = stepContext(
+    saved.goals[1],
+    saved.tasks,
+    session.id,
+    " Fiz 90 minutos ",
+  );
+  assert.deepEqual(parseStepContext(context), {
+    criterion: "Registrar três sessões",
+    outcome: "Fiz 90 minutos",
+    done: ["Escolher horário"],
+    pending: ["Registrar segunda sessão"],
+  });
+  assert.equal(
+    parseStepContext({ ...context, pending: ["a".repeat(161)] }),
+    null,
+  );
+  assert.equal(
+    isDuplicateTask("  escolher horario!!", goal.id, saved.tasks),
+    true,
+  );
+  assert.equal(isDuplicateTask("Outra meta", goal.id, saved.tasks), false);
+});

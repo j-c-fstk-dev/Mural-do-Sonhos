@@ -1,3 +1,4 @@
+import { isDuplicateTask, stepContext } from "../data/goalProgress";
 import { aiEnabled, suggest } from "../data/dreamAi";
 import { useState } from "react";
 import { Feedback, Modal, type ScreenProps } from "../components/ui";
@@ -22,6 +23,7 @@ export function NextStep({
   const next = store.data.tasks.find(
     (item) => item.goal_id === task.goal_id && item.status === "pending",
   );
+  const [outcome, setOutcome] = useState(task.outcome ?? "");
   const [confirmed, setConfirmed] = useState(false);
   const canConfirm =
     !next &&
@@ -32,6 +34,14 @@ export function NextStep({
   const [suggested, setSuggested] = useState<string | null>(null);
   const action = useAction();
   if (!goal || !dream) return null;
+  function writeOutcome(data: typeof store.data) {
+    const entry = data.tasks.find(
+      (item) => item.id === task.id && item.status === "done",
+    );
+    if (!entry) throw new Error("O passo precisa estar marcado como feito.");
+    entry.outcome = outcome.trim();
+  }
+
   return (
     <Modal
       title={confirmed ? "Meta alcançada!" : "Passo feito!"}
@@ -45,6 +55,24 @@ export function NextStep({
             ? `Você já alcançou “${goal.title}”? Se ainda falta algo, acrescente outra tarefa.`
             : "Quer escolher o que fazer agora?"}
       </p>
+      {goal.success_criterion && !confirmed && (
+        <p>
+          <strong>Como vou saber que consegui?</strong> {goal.success_criterion}
+        </p>
+      )}
+      {!confirmed && (
+        <label>
+          Como foi? <span className="muted">(opcional)</span>
+          <textarea
+            rows={2}
+            maxLength={400}
+            value={outcome}
+            disabled={action.pending}
+            placeholder="Ex.: Fiz 90 minutos. O celular me distraiu."
+            onChange={(event) => setOutcome(event.target.value)}
+          />
+        </label>
+      )}
       {suggested !== null && (
         <form
           onSubmit={(event) => {
@@ -55,6 +83,9 @@ export function NextStep({
                 store.mutate((data) => {
                   if (!data.goals.some((item) => item.id === goal.id))
                     throw new Error("Essa meta foi removida.");
+                  if (isDuplicateTask(suggested, goal.id, data.tasks))
+                    throw new Error("Esse passo já existe. Escolha outro.");
+                  writeOutcome(data);
                   data.tasks.push({
                     ...rowBase(),
                     goal_id: goal.id,
@@ -84,34 +115,53 @@ export function NextStep({
       )}
       <Feedback action={action} />
       <div className="inline-actions">
-        {aiEnabled && !confirmed && suggested === null && (
-          <button
-            className="secondary"
-            disabled={action.pending}
-            onClick={() =>
-              void action.run(async () => {
-                const answer = await suggest({
-                  mode: "step",
-                  dream: dream.description || goal.title,
-                  goal: goal.title,
-                  completed: task.title,
-                  time: dream.available_time,
-                });
-                if (answer.kind === "step") setSuggested(answer.step);
-                else throw new Error("Tente pedir outra sugestão.");
-              })
-            }
-          >
-            Sugerir próximo passo
-          </button>
-        )}
+        {aiEnabled &&
+          !next &&
+          !goal.reached_at &&
+          !confirmed &&
+          suggested === null && (
+            <button
+              className="secondary"
+              disabled={action.pending}
+              onClick={() =>
+                void action.run(async () => {
+                  await store.mutate(writeOutcome);
+                  const answer = await suggest({
+                    mode: "step",
+                    dream: dream.description || goal.title,
+                    goal: goal.title,
+                    completed: task.title,
+                    time: dream.available_time,
+                    context: stepContext(
+                      goal,
+                      store.data.tasks,
+                      task.id,
+                      outcome,
+                    ),
+                  });
+                  if (answer.kind === "step") {
+                    if (isDuplicateTask(answer.step, goal.id, store.data.tasks))
+                      throw new Error(
+                        "A sugestão repetiu um passo do plano. Você pode criar outro passo.",
+                      );
+                    setSuggested(answer.step);
+                  } else throw new Error("Tente pedir outra sugestão.");
+                })
+              }
+            >
+              Sugerir próximo passo
+            </button>
+          )}
         {canConfirm && !confirmed && (
           <button
             disabled={action.pending}
             onClick={() =>
               void action
                 .run(() =>
-                  store.mutate((data) => setGoalReached(data, goal.id, true)),
+                  store.mutate((data) => {
+                    writeOutcome(data);
+                    setGoalReached(data, goal.id, true);
+                  }),
                 )
                 .then((ok) => {
                   if (ok) {
@@ -149,6 +199,7 @@ export function NextStep({
                   void action
                     .run(() =>
                       store.mutate((data) => {
+                        writeOutcome(data);
                         changeTask(data, next.id, {
                           scheduled_on: localDate(),
                         });
@@ -169,11 +220,32 @@ export function NextStep({
             <button
               className="secondary"
               disabled={action.pending}
-              onClick={() => onCreate(goal.id)}
+              onClick={() =>
+                void action
+                  .run(() => store.mutate(writeOutcome))
+                  .then((ok) => {
+                    if (ok) onCreate(goal.id);
+                  })
+              }
             >
               Criar um passo
             </button>
           </>
+        )}
+        {!confirmed && outcome.trim() !== (task.outcome ?? "") && (
+          <button
+            className="text-button"
+            disabled={action.pending}
+            onClick={() =>
+              void action
+                .run(() => store.mutate(writeOutcome))
+                .then((ok) => {
+                  if (ok) onClose();
+                })
+            }
+          >
+            Salvar registro e sair
+          </button>
         )}
         <button className="text-button" onClick={onClose}>
           Agora não

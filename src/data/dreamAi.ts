@@ -19,7 +19,9 @@ export async function suggest(payload: Record<string, unknown>) {
         ? "Você atingiu o limite de sugestões de hoje."
         : status === 403
           ? "Seu acesso à IA precisa estar ativo."
-          : "A IA não respondeu agora. Tente de novo ou continue à mão.",
+          : status === 422
+            ? "A sugestão repetiu um passo do plano. Você pode criar outro passo."
+            : "A IA não respondeu agora. Tente de novo ou continue à mão.",
     );
   }
   return parseSuggestion(data);

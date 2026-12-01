@@ -66,6 +66,7 @@ export function addPlan(
           ...rowBase(),
           parent_goal_id: goal.id,
           title: entry.milestone,
+          success_criterion: entry.criterion,
         }
       : null;
     if (milestone) data.goals.push(milestone);

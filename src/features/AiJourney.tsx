@@ -120,6 +120,7 @@ export function AiJourney({
                   title: goal.title.trim(),
                   step: goal.step.trim(),
                   milestone: goal.milestone?.trim(),
+                  criterion: goal.criterion?.trim(),
                 })),
             };
             if (!plan.dream) return;
@@ -189,6 +190,26 @@ export function AiJourney({
                   }
                 />
               </label>
+              {goal.milestone?.trim() && (
+                <label>
+                  Como vou saber que consegui?
+                  <input
+                    maxLength={500}
+                    placeholder="Ex.: Fazer a rotina em três dias que eu escolher."
+                    value={goal.criterion ?? ""}
+                    onChange={(event) =>
+                      setDraft({
+                        ...draft,
+                        goals: draft.goals.map((item, i) =>
+                          i === index
+                            ? { ...item, criterion: event.target.value }
+                            : item,
+                        ),
+                      })
+                    }
+                  />
+                </label>
+              )}
               <label>
                 Primeira tarefa
                 <input
