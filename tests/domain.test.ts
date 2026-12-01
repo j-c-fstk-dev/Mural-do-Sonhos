@@ -225,6 +225,7 @@ test("a sugestão recebe o critério e o progresso da meta certa", async () => {
       ...rowBase(),
       goal_id: goal.id,
       title: "Escolher horário",
+      outcome: "De manhã funcionou melhor.",
       scheduled_on: null,
       status: "done",
       completed_at: "2026-12-01T10:00:00.000Z",
@@ -258,6 +259,9 @@ test("a sugestão recebe o critério e o progresso da meta certa", async () => {
     criterion: "Registrar três sessões",
     outcome: "Fiz 90 minutos",
     done: ["Escolher horário"],
+    observations: [
+      { task: "Escolher horário", outcome: "De manhã funcionou melhor." },
+    ],
     pending: ["Registrar segunda sessão"],
   });
   assert.equal(
@@ -358,4 +362,29 @@ test("rotinas registram uma sessão por dia, contam só as feitas e mantêm per�
   assert.equal(saved.review?.note, "Funcionou");
   assert.equal(currentRoutine(goal)!.records.length, 0);
   assert.equal(goal.reached_at, undefined);
+});
+
+test("barra reformulações da rotina sem bloquear uma tarefa de avanço", async () => {
+  const { tasksAreSimilar } =
+    await import("../supabase/functions/_shared/progress");
+  const previous =
+    "Anote no papel tudo que te distraiu na última sessão (ex: horas, que horas e o que foi). Com base nisso, escolha um único lugar para fazer a próxima sessão.";
+  assert.equal(
+    tasksAreSimilar(
+      previous,
+      "Anote no papel tudo que te distraiu na última sessão (horas, que horas e o que foi) e escolha um único lugar para fazer a próxima sessão.",
+    ),
+    true,
+  );
+  assert.equal(
+    tasksAreSimilar(
+      previous,
+      "Divida a próxima tarefa em duas partes e faça só a primeira antes da pausa.",
+    ),
+    false,
+  );
+  assert.equal(
+    tasksAreSimilar("Estudar matemática", "Estudar português"),
+    false,
+  );
 });

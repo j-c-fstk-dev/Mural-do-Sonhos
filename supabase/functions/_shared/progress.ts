@@ -10,6 +10,7 @@ export interface StepContext {
   outcome: string;
   done: string[];
   pending: string[];
+  observations?: { task: string; outcome: string }[];
 }
 
 export function taskKey(title: string) {
@@ -21,9 +22,37 @@ export function taskKey(title: string) {
     .trim();
 }
 
+// A conservative lexical check catches light rewrites without blocking
+// different actions that happen to refer to the same activity.
+const filler = new Set(
+  "para com sem por uma um das dos nos nas que isso tudo voce seu sua antes depois durante pela pelo nessa nesta nessa nesse ultima ultimo proxima proximo".split(
+    " ",
+  ),
+);
+
+export function tasksAreSimilar(first: string, second: string) {
+  const a = taskKey(first);
+  const b = taskKey(second);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const words = (value: string) =>
+    new Set(
+      value.split(" ").filter((word) => word.length >= 3 && !filler.has(word)),
+    );
+  const left = words(a);
+  const right = words(b);
+  const shared = [...left].filter((word) => right.has(word)).length;
+  return (
+    shared >= 5 &&
+    shared / Math.min(left.size, right.size) >= 0.85 &&
+    shared / Math.max(left.size, right.size) >= 0.65
+  );
+}
+
 export function parseStepContext(value: unknown): StepContext | null {
   if (!value || typeof value !== "object") return null;
-  const { criterion, outcome, done, pending } = value as Partial<StepContext>;
+  const { criterion, outcome, done, pending, observations } =
+    value as Partial<StepContext>;
   const validList = (list: unknown): list is string[] =>
     Array.isArray(list) &&
     list.length <= progressLimits.list &&
@@ -40,5 +69,25 @@ export function parseStepContext(value: unknown): StepContext | null {
     !validList(pending)
   )
     return null;
-  return { criterion, outcome, done, pending };
+  if (
+    observations !== undefined &&
+    (!Array.isArray(observations) ||
+      observations.length > 5 ||
+      observations.some(
+        (entry) =>
+          !entry ||
+          typeof entry.task !== "string" ||
+          entry.task.length > progressLimits.task ||
+          typeof entry.outcome !== "string" ||
+          entry.outcome.length > progressLimits.outcome,
+      ))
+  )
+    return null;
+  return {
+    criterion,
+    outcome,
+    done,
+    pending,
+    ...(observations ? { observations } : {}),
+  };
 }

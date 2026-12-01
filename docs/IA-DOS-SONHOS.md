@@ -55,3 +55,9 @@ Em uma meta pequena, use **Planejar sessões** para escolher a atividade, a dura
 Quando tiver registrado todos os dias ou passar a última data, abra **Revisar período**. Compare o que fez com o combinado, escreva uma observação e escolha **Manter**, **Ajustar** ou **Aumentar**. Revise os dias e a duração antes de salvar. O período anterior fica no histórico da meta e o novo começa com os registros vazios. A meta ainda pede sua confirmação para ser marcada como alcançada.
 
 As sessões são salvas no caderno local e entram na cópia completa. Elas usam os mesmos Secrets e a mesma configuração do Supabase.
+
+## Melhorar uma sugestão
+
+Na última pergunta da Jornada, descreva o que quer conseguir primeiro. Se o rascunho não servir, explique o que precisa mudar e clique em **Refazer sugestão**. O novo rascunho pode ser editado antes de salvar.
+
+Ao sugerir o próximo passo, a IA recebe também até cinco anotações anteriores daquela meta. O app bloqueia tarefas com texto muito parecido. A comparação usa palavras em comum, por isso pode deixar passar reformulações mais distantes.

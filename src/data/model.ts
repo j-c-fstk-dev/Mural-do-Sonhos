@@ -198,6 +198,7 @@ export const workspaceSchema = z
         z.object({
           answers: z.array(z.string().max(800)).max(5),
           extra: z.string().max(800),
+          focus: z.string().max(800).optional(),
           ideas: z.array(z.string().max(500)).max(4),
           question: z.string().max(500),
           choice: z.string().max(500),
