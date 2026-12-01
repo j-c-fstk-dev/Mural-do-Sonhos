@@ -15,7 +15,7 @@ Esta etapa libera o editor por conta e por data. A autorização é manual duran
    <p>Digite o código na mesma tela em que você pediu o acesso.</p>
    ```
 
-4. Para um teste fechado, o SMTP padrão envia apenas para endereços autorizados da equipe do projeto. Para testar com outras pessoas, configure **Custom SMTP** em Authentication com seu provedor de envio e um remetente verificado. Configure códigos de seis dígitos e, se ajustar o tempo, use 600 segundos para começar.
+4. Para um teste fechado, o SMTP padrão envia apenas para endereços autorizados da equipe do projeto. Para testar com outras pessoas, configure **Custom SMTP** em Authentication com seu provedor de envio e um remetente verificado. O campo do app aceita códigos de seis a oito dígitos. Se ajustar o tempo de validade, use 600 segundos para começar.
 5. Em **Connect** ou **Settings → API Keys**, copie a URL do projeto e a chave **Publishable**. No repositório, copie `.env.example` para `.env.local` e preencha:
 
    ```dotenv
