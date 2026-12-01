@@ -1,0 +1,39 @@
+begin;
+
+create table mural_private.ai_quota (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  day date not null,
+  requests integer not null check (requests between 1 and 12)
+);
+alter table mural_private.ai_quota enable row level security;
+revoke all on mural_private.ai_quota from public, anon, authenticated;
+
+create function public.mural_claim_ai_request()
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  caller uuid := auth.uid();
+  today_utc date := (now() at time zone 'UTC')::date;
+begin
+  if not exists (
+    select 1 from mural_private.manual_access
+    where user_id = caller and valid_until > now()
+  ) then
+    return 'denied';
+  end if;
+  insert into mural_private.ai_quota as quota (user_id, day, requests)
+  values (caller, today_utc, 1)
+  on conflict (user_id) do update set
+    day = excluded.day,
+    requests = case when quota.day = excluded.day then quota.requests + 1 else 1 end
+  where quota.day <> excluded.day or quota.requests < 12;
+  return case when found then 'allowed' else 'limited' end;
+end;
+$$;
+
+revoke all on function public.mural_claim_ai_request() from public, anon, authenticated;
+grant execute on function public.mural_claim_ai_request() to authenticated;
+commit;

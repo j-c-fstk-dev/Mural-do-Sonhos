@@ -1,3 +1,6 @@
+import { aiEnabled } from "../data/dreamAi";
+import { focusDream } from "../data/dreams";
+import { NextStep } from "./NextStep";
 import { formatDate } from "../data/dates";
 import { useAction } from "../data/useAction";
 import { useEffect, useState } from "react";
@@ -10,6 +13,8 @@ export function Today({ store }: ScreenProps) {
   const [date, setDate] = useState(localDate);
   const [edit, setEdit] = useState<Task | "new" | null>(null);
   const action = useAction();
+  const [completed, setCompleted] = useState<Task | null>(null);
+  const [defaultGoal, setDefaultGoal] = useState<string>();
   useEffect(() => {
     const timer = setInterval(() => setDate(localDate()), 30000);
     const wake = () => setDate(localDate());
@@ -19,7 +24,15 @@ export function Today({ store }: ScreenProps) {
       document.removeEventListener("visibilitychange", wake);
     };
   }, []);
-  const pending = store.data.tasks.filter((task) => task.status === "pending");
+  const dream = focusDream(store.data);
+  const focusGoals = new Set(
+    store.data.goals
+      .filter((goal) => goal.dream_id === dream.id && !dream.archived)
+      .map((goal) => goal.id),
+  );
+  const pending = store.data.tasks.filter(
+    (task) => focusGoals.has(task.goal_id) && task.status === "pending",
+  );
   const due = pending
     .filter((task) => task.scheduled_on && task.scheduled_on <= date)
     .sort((a, b) => (a.scheduled_on || "").localeCompare(b.scheduled_on || ""));
@@ -98,13 +111,17 @@ export function Today({ store }: ScreenProps) {
                 <button
                   disabled={action.pending}
                   onClick={() =>
-                    void action.run(
-                      () =>
-                        store.mutate((data) =>
-                          changeTask(data, next.id, { status: "done" }),
-                        ),
-                      "Passo marcado como feito.",
-                    )
+                    void action
+                      .run(
+                        () =>
+                          store.mutate((data) =>
+                            changeTask(data, next.id, { status: "done" }),
+                          ),
+                        "Passo marcado como feito.",
+                      )
+                      .then((ok) => {
+                        if (ok && aiEnabled) setCompleted(next);
+                      })
                   }
                 >
                   <Check size={17} /> Fiz esse passo
@@ -139,7 +156,7 @@ export function Today({ store }: ScreenProps) {
           ) : (
             <>
               <h2>
-                {!store.data.goals.length
+                {!focusGoals.size
                   ? "Qual é sua primeira meta?"
                   : "Quer escolher um passo?"}
               </h2>
@@ -148,7 +165,7 @@ export function Today({ store }: ScreenProps) {
                   ? "Você já deu um passo. Pode escolher outro ou parar por hoje."
                   : "Escolha algo que você consiga fazer hoje."}
               </p>
-              {!store.data.goals.length ? (
+              {!focusGoals.size ? (
                 <a href="#/plano" className="button">
                   Criar minha primeira meta
                 </a>
@@ -176,9 +193,12 @@ export function Today({ store }: ScreenProps) {
             </span>
           )}
           <p>
-            {store.data.dream.description ||
+            {dream.description ||
               "Coloque na folha algo que você quer fazer um dia."}
           </p>
+          {store.data.other_dreams.length > 0 && (
+            <a href="#/plano">Ver meus sonhos →</a>
+          )}
           <a href="#/">Visitar meu mural →</a>
         </aside>
       </div>
@@ -187,7 +207,13 @@ export function Today({ store }: ScreenProps) {
           <h2>Outros passos para hoje</h2>
           <p className="muted">Escolha o que quiser fazer.</p>
           {due.slice(1).map((task) => (
-            <TaskRow key={task.id} store={store} task={task} onEdit={setEdit} />
+            <TaskRow
+              key={task.id}
+              store={store}
+              task={task}
+              onEdit={setEdit}
+              onDone={aiEnabled ? setCompleted : undefined}
+            />
           ))}
         </section>
       )}
@@ -249,11 +275,27 @@ export function Today({ store }: ScreenProps) {
         </article>
       </section>
       <p className="footer-note">{store.data.profile.intention}</p>
+      {completed && (
+        <NextStep
+          store={store}
+          task={completed}
+          onClose={() => setCompleted(null)}
+          onCreate={(goalId) => {
+            setCompleted(null);
+            setDefaultGoal(goalId);
+            setEdit("new");
+          }}
+        />
+      )}
       {edit && (
         <TaskEditor
           store={store}
+          defaultGoal={defaultGoal}
           task={edit === "new" ? undefined : edit}
-          onClose={() => setEdit(null)}
+          onClose={() => {
+            setDefaultGoal(undefined);
+            setEdit(null);
+          }}
         />
       )}
     </>

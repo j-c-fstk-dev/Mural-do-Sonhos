@@ -110,3 +110,49 @@ test("IndexedDB repository keeps photos, replaces atomically, rejects invalid da
   assert.equal((await localRepository.assets()).length, 0);
   assert.equal((await localRepository.load()).gallery.length, 0);
 });
+
+test("dreams keep independent plans and deleting one preserves the other", async () => {
+  const { addPlan, addDream, focusDream, removeDream } =
+    await import("../src/data/dreams");
+  const data = freshWorkspace();
+  addPlan(
+    data,
+    {
+      dream: "Viajar com a família",
+      goals: [{ title: "Escolher destino", step: "Comparar duas cidades" }],
+    },
+    ["Tocar violão"],
+  );
+  const [guitar] = data.other_dreams;
+  addPlan(
+    data,
+    {
+      dream: "Tocar violão",
+      goals: [{ title: "Tocar uma música", step: "Escolher uma música" }],
+    },
+    [],
+    guitar.id,
+  );
+  assert.equal(workspaceSchema.parse(data).goals.length, 2);
+  assert.equal(focusDream(data).id, guitar.id);
+  guitar.archived = true;
+  assert.equal(focusDream(data).id, data.dream.id);
+  guitar.archived = false;
+  removeDream(data, data.dream.id);
+  assert.equal(workspaceSchema.parse(data).tasks.length, 1);
+  assert.equal(data.goals[0].dream_id, guitar.id);
+  assert.equal(addDream(data, "Aprender a desenhar").id, data.dream.id);
+});
+
+test("AI suggestions accept structured plans and reject empty or oversized proposals", async () => {
+  const { parseSuggestion } =
+    await import("../supabase/functions/_shared/plan");
+  assert.deepEqual(
+    parseSuggestion({ kind: "step", step: " Pesquisar duas opções " }),
+    { kind: "step", step: "Pesquisar duas opções" },
+  );
+  assert.throws(() =>
+    parseSuggestion({ kind: "plan", plan: { dream: "Viajar", goals: [] } }),
+  );
+  assert.throws(() => parseSuggestion({ kind: "step", step: "a".repeat(501) }));
+});
