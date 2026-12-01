@@ -17,6 +17,14 @@
   display: grid;
   gap: 10px;
 }
+.account-card > button {
+  display: block;
+}
+
+.account-card > button + button {
+  margin-top: 8px;
+}
+
 .account-card details {
   margin-top: 18px;
 }
