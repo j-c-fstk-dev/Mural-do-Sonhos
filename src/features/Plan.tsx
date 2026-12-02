@@ -282,38 +282,40 @@ function GoalEditor({
             onChange={(event) => setAlternative(event.target.value)}
           />
         </label>
-        {aiEnabled && previousGoal && (
-          <button
-            type="button"
-            className="secondary"
-            disabled={action.pending}
-            onClick={() =>
-              void action.run(async () => {
-                const dream = allDreams(store.data).find(
-                  (item) => item.id === dreamId,
-                );
-                const parent = store.data.goals.find(
-                  (item) => item.id === parentId,
-                );
-                const answer = await suggest({
-                  mode: "step",
-                  level: parent ? "milestone" : "goal",
-                  dream: dream?.description || previousGoal.title,
-                  goal: parent?.title ?? previousGoal.title,
-                  completed: previousGoal.title,
-                  time: dream?.available_time ?? "",
-                });
-                if (answer.kind !== "step")
-                  throw new Error("Tente pedir outra sugestão.");
-                setTitle(answer.step);
-              })
-            }
-          >
-            Sugerir próxima meta
-          </button>
-        )}
         <Feedback action={action} />
-        <Submit pending={action.pending}>Salvar meta</Submit>
+        <div className="inline-actions">
+          {aiEnabled && previousGoal && (
+            <button
+              type="button"
+              className="secondary"
+              disabled={action.pending}
+              onClick={() =>
+                void action.run(async () => {
+                  const dream = allDreams(store.data).find(
+                    (item) => item.id === dreamId,
+                  );
+                  const parent = store.data.goals.find(
+                    (item) => item.id === parentId,
+                  );
+                  const answer = await suggest({
+                    mode: "step",
+                    level: parent ? "milestone" : "goal",
+                    dream: dream?.description || previousGoal.title,
+                    goal: parent?.title ?? previousGoal.title,
+                    completed: previousGoal.title,
+                    time: dream?.available_time ?? "",
+                  });
+                  if (answer.kind !== "step")
+                    throw new Error("Tente pedir outra sugestão.");
+                  setTitle(answer.step);
+                })
+              }
+            >
+              Sugerir próxima meta
+            </button>
+          )}
+          <Submit pending={action.pending}>Salvar meta</Submit>
+        </div>
       </form>
     </Modal>
   );
@@ -1012,12 +1014,14 @@ export function Plan({
               />
             </label>
             <Feedback action={action} />
-            <Submit pending={action.pending}>Salvar sonho</Submit>
-            {editingDream === "new" && aiEnabled && (
-              <a href="#/novo-sonho" onClick={() => setEditingDream(null)}>
-                Criar com ajuda da IA →
-              </a>
-            )}
+            <div className="inline-actions">
+              <Submit pending={action.pending}>Salvar sonho</Submit>
+              {editingDream === "new" && aiEnabled && (
+                <a href="#/novo-sonho" onClick={() => setEditingDream(null)}>
+                  Criar com ajuda da IA →
+                </a>
+              )}
+            </div>
           </form>
         </Modal>
       )}
