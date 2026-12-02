@@ -1,7 +1,16 @@
+import { ProgressReport } from "./ProgressReport";
+import { focusDream } from "../data/dreams";
+import { nextRoutineDay } from "../data/routines";
 import { formatDate } from "../data/dates";
 import { useAction } from "../data/useAction";
 import { useState } from "react";
-import { monday, now, rowBase, type Review as ReviewRow } from "../data/model";
+import {
+  localDate,
+  monday,
+  now,
+  rowBase,
+  type Review as ReviewRow,
+} from "../data/model";
 import {
   Feedback,
   PageTitle,
@@ -9,7 +18,12 @@ import {
   type ScreenProps,
 } from "../components/ui";
 export function Review({ store }: ScreenProps) {
-  const current = store.data.reviews.find((row) => row.week_of === monday());
+  const dream = focusDream(store.data);
+  return <DreamReview key={dream.id} store={store} dreamId={dream.id} />;
+}
+function DreamReview({ store, dreamId }: ScreenProps & { dreamId: string }) {
+  const reviews = store.data.reviews.filter((row) => row.dream_id === dreamId);
+  const current = reviews.find((row) => row.week_of === monday());
   const [editingId, setEditingId] = useState(current?.id || "");
   const [wins, setWins] = useState(current?.wins || "");
   const [challenges, setChallenges] = useState(current?.challenges || "");
@@ -22,7 +36,9 @@ export function Review({ store }: ScreenProps) {
     setNext(row.next_step);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  const selected = store.data.reviews.find((row) => row.id === editingId);
+  const selected = reviews.find((row) => row.id === editingId);
+  const start = selected?.week_of || monday();
+  const end = [nextRoutineDay(start, 6), localDate()].sort()[0];
   return (
     <>
       <PageTitle eyebrow="COMO FOI?" title="Minha semana">
@@ -33,6 +49,27 @@ export function Review({ store }: ScreenProps) {
           <p className="eyebrow">
             SEMANA DE {formatDate(selected?.week_of || monday())}
           </p>
+          <ProgressReport
+            key={start}
+            store={store}
+            dreamId={dreamId}
+            start={start}
+            end={end}
+            period="week"
+            notes={[wins, challenges, next]}
+            onUse={(report) => {
+              if (
+                (wins || challenges || next) &&
+                !window.confirm(
+                  "Trocar o texto dos três campos pelo rascunho da IA?",
+                )
+              )
+                return;
+              setWins(report.wins);
+              setChallenges(report.challenges);
+              setNext(report.next);
+            }}
+          />
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -40,8 +77,14 @@ export function Review({ store }: ScreenProps) {
                 () =>
                   store.mutate((data) => {
                     const existing =
-                      data.reviews.find((row) => row.id === editingId) ||
-                      data.reviews.find((row) => row.week_of === monday());
+                      data.reviews.find(
+                        (row) =>
+                          row.dream_id === dreamId && row.id === editingId,
+                      ) ||
+                      data.reviews.find(
+                        (row) =>
+                          row.dream_id === dreamId && row.week_of === monday(),
+                      );
                     if (existing)
                       Object.assign(existing, {
                         wins: wins.trim(),
@@ -52,7 +95,7 @@ export function Review({ store }: ScreenProps) {
                     else
                       data.reviews.unshift({
                         ...rowBase(),
-                        dream_id: data.dream.id,
+                        dream_id: dreamId,
                         week_of: monday(),
                         wins: wins.trim(),
                         challenges: challenges.trim(),
@@ -103,10 +146,10 @@ export function Review({ store }: ScreenProps) {
         </section>
         <aside className="surface review-history">
           <h2>Semanas passadas</h2>
-          {!store.data.reviews.length && (
+          {!reviews.length && (
             <p className="muted">Suas anotações vão aparecer aqui.</p>
           )}
-          {store.data.reviews.map((row) => (
+          {reviews.map((row) => (
             <button
               key={row.id}
               className={`review-link ${editingId === row.id ? "active" : ""}`}
@@ -120,9 +163,7 @@ export function Review({ store }: ScreenProps) {
             <button
               className="secondary"
               onClick={() => {
-                const row = store.data.reviews.find(
-                  (item) => item.week_of === monday(),
-                );
+                const row = reviews.find((item) => item.week_of === monday());
                 setEditingId(row?.id || "");
                 setWins(row?.wins || "");
                 setChallenges(row?.challenges || "");

@@ -1,6 +1,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { parseSuggestion, validText } from "../_shared/plan.ts";
-import { parseStepContext, repeatsCompletedStage, tasksAreSimilar } from "../_shared/progress.ts";
+import {
+  parseStepContext,
+  repeatsCompletedStage,
+  tasksAreSimilar,
+} from "../_shared/progress.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -19,7 +23,9 @@ As respostas seguem esta ordem: desejo, motivo, recursos, obstáculo, tempo. Se 
 Quando houver mais de um sonho, intenção ampla sem situação concreta, ou uma dúvida que impeça um plano útil, faça uma única pergunta curta com {"kind":"question","question":"pergunta","ideas":["sonho A","sonho B"]}. Use ideas vazio quando não houver opções. Para intenção ampla como "ter mais disciplina", pergunte em que situação a pessoa quer ver mudança primeiro, com exemplos curtos na pergunta. Só faça pergunta extra quando extra estiver vazio. Se houver extra, monte o plano mesmo que a resposta seja que ainda não sabe.
 Para mode=step retorne {"kind":"step","step":"próximo passo pequeno"} baseado na meta, no passo concluído e no tempo disponível. Não repita o passo feito. Se mode=step trouxer level=milestone, escreva em step o resultado verificável da próxima meta pequena dentro da meta maior. Se level=goal, escreva em step a próxima meta maior do sonho. Nos dois casos, use a conquista em completed como ponto de partida e não a repita. Para uma tarefa comum, se context estiver presente, leia criterion (resultado esperado), done (tarefas já feitas), pending (tarefas previstas) e outcome (o que a pessoa observou na última tarefa). Leia também observations, que inclui anotações de tentativas anteriores. Identifique o que ainda falta e sugira apenas uma ação nova. Se a pessoa já anotou distrações ou mudou de lugar, não peça de novo para anotar ou escolher o local. Se ela diz que foi difícil ficar duas horas em uma coisa só, sugira um teste menor ou dividir o trabalho em etapas, se isso couber no objetivo dela. Dê uma ação concreta e, quando couber, um jeito breve de ver se ajudou. Não repita nem reformule uma tarefa feita ou prevista. Só volte à preparação se o relato mostrar um problema específico que exige ajuste. Se a pessoa já testou a rotina, ajude a registrar o resultado, testar um ajuste ou avançar para a próxima sessão. Repetir pode ser progresso se for uma nova sessão identificável, com uma finalidade e registro claros; não invente datas ou quantidades. Para mode=plan, proponha um critério observável que a pessoa possa editar. Se a meta depender de frequência, diferencie preparar, fazer e registrar. Evite exigir constância perfeita ou aumentar a carga sem evidência.
 Antes de propor um plano, separe três coisas: meta maior = mudança desejada; meta pequena = entrega ou resultado constatável que avança essa mudança; primeira tarefa = ação imediatamente executável. A meta pequena e seu critério devem descrever progresso real, não a preparação da tarefa. Se a pessoa quer avançar numa pendência em três dias, exemplo de meta pequena: "Concluir uma parte da pendência em cada um dos três dias escolhidos"; critério: "Ter três partes concluídas, uma em cada dia"; tarefa: "Escolher a pendência e concluir a primeira parte que cabe em 25 minutos". Esses números pertencem ao exemplo e só devem aparecer quando a pessoa os informar.
-Antes de sugerir um próximo passo, faça internamente um inventário do que as anotações dizem que de fato aconteceu e do que ainda falta. Um relato explícito de que uma etapa foi feita é mais informativo que o título da tarefa. Se a pessoa já terminou a primeira parte e já sabe a segunda, sugira executar a segunda parte diretamente. Se a tarefa de fazer a segunda parte já foi marcada como feita, não volte para ela, nem peça título, objetivo, estimativa, nova divisão ou registro daquela parte. Avance à próxima etapa quando houver uma identificável. Se o resultado estiver completo ou não houver dados suficientes sobre o que falta, sugira conferir o critério de sucesso ou verificar qual entrega ainda está pendente. Nunca invente que uma etapa foi concluída. Sugira uma ação principal, com até duas frases curtas.`;
+Antes de sugerir um próximo passo, faça internamente um inventário do que as anotações dizem que de fato aconteceu e do que ainda falta. Um relato explícito de que uma etapa foi feita é mais informativo que o título da tarefa. Se a pessoa já terminou a primeira parte e já sabe a segunda, sugira executar a segunda parte diretamente. Se a tarefa de fazer a segunda parte já foi marcada como feita, não volte para ela, nem peça título, objetivo, estimativa, nova divisão ou registro daquela parte. Avance à próxima etapa quando houver uma identificável. Se o resultado estiver completo ou não houver dados suficientes sobre o que falta, sugira conferir o critério de sucesso ou verificar qual entrega ainda está pendente. Nunca invente que uma etapa foi concluída. Prospecção, resposta, proposta aceita, execução, entrega e pagamento são resultados distintos. Uma tarefa marcada como feita não comprova interesse, contratação, entrega ou pagamento. Se o resultado depender de alguém, só avance com confirmação explícita nas anotações. Sugira uma ação principal, com até duas frases curtas.
+Para mode=report, retorne {"kind":"report","report":{"wins":"conquistas registradas e ligação com o sonho","challenges":"dificuldades observadas","next":"próxima direção e uma ação concreta"}}. Use apenas os registros para afirmar o que ocorreu. Se não houver evidência de contratação, entrega ou pagamento, não trate esses eventos como fatos. Diferencie tentativa, tarefa feita e resultado confirmado.
+Para mode=step com level=first, proponha uma primeira ação concreta que a pessoa possa fazer sozinha para a meta e seu critério. O campo completed pode estar vazio. Em uma meta de conseguir freelancer, comece por procurar uma oportunidade real ou preparar uma proposta, conforme o contexto. Não presuma interesse, contratação, cliente, prazo, entrega ou pagamento.`;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -53,10 +59,35 @@ Deno.serve(async (req) => {
   let input;
   try {
     const raw = await req.text();
-    if (raw.length > 24_000)
+    if (raw.length > 32_000)
       return json(413, { error: "Respostas muito longas." });
     const value = JSON.parse(raw);
+    const validList = (
+      list: unknown,
+      count: number,
+      limit: number,
+    ): list is string[] =>
+      Array.isArray(list) &&
+      list.length <= count &&
+      list.every((item) => validText(item, limit));
     if (
+      value?.mode === "report" &&
+      (value.period === "day" || value.period === "week") &&
+      validText(value.dream, 600) &&
+      validList(value.entries, 25, 600) &&
+      validList(value.goals, 12, 500) &&
+      validList(value.notes, 3, 600) &&
+      (value.entries.length || value.notes.length)
+    ) {
+      input = {
+        mode: "report",
+        period: value.period,
+        dream: value.dream,
+        entries: value.entries,
+        goals: value.goals,
+        notes: value.notes,
+      };
+    } else if (
       value?.mode === "plan" &&
       Array.isArray(value.answers) &&
       value.answers.length === 5 &&
@@ -74,9 +105,9 @@ Deno.serve(async (req) => {
       };
     } else if (
       value?.mode === "step" &&
-      [value.dream, value.goal, value.completed].every((entry) =>
-        validText(entry, 4000),
-      ) &&
+      [value.dream, value.goal].every((entry) => validText(entry, 4000)) &&
+      (validText(value.completed, 4000) ||
+        (value.level === "first" && value.completed === "")) &&
       typeof value.time === "string" &&
       value.time.length <= 800
     ) {
@@ -92,7 +123,9 @@ Deno.serve(async (req) => {
         goal: value.goal,
         completed: value.completed,
         time: value.time,
-        ...(value.level === "milestone" || value.level === "goal"
+        ...(value.level === "milestone" ||
+        value.level === "goal" ||
+        value.level === "first"
           ? { level: value.level }
           : {}),
       };
@@ -179,13 +212,18 @@ Deno.serve(async (req) => {
     );
     if (
       (input.mode === "step") !== (suggestion.kind === "step") ||
+      (input.mode === "report") !== (suggestion.kind === "report") ||
       (suggestion.kind === "plan" &&
         (suggestion.plan.goals.length !== 1 ||
           !suggestion.plan.goals[0].milestone)) ||
       (input.mode === "plan" && input.extra && suggestion.kind === "question")
     )
       throw new Error();
-    if (input.mode === "step" && !input.level && suggestion.kind === "step") {
+    if (
+      input.mode === "step" &&
+      (!input.level || input.level === "first") &&
+      suggestion.kind === "step"
+    ) {
       const existing = [
         input.completed,
         ...(input.context?.done ?? []),
@@ -193,7 +231,8 @@ Deno.serve(async (req) => {
       ];
       const done = [input.completed, ...(input.context?.done ?? [])];
       if (repeatsCompletedStage(suggestion.step, done)) {
-        const review = "Confira o que já foi entregue e identifique o que ainda falta para cumprir o critério da meta.";
+        const review =
+          "Confira o que já foi entregue e identifique o que ainda falta para cumprir o critério da meta.";
         if (!existing.some((title) => tasksAreSimilar(review, title)))
           return json(200, { kind: "step", step: review });
         return json(422, { error: "A sugestão repetiu uma etapa concluída." });

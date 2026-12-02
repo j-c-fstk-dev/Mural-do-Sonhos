@@ -1,0 +1,100 @@
+import { useState } from "react";
+import { Feedback, type ScreenProps } from "../components/ui";
+import { formatDate } from "../data/dates";
+import { aiEnabled, suggest } from "../data/dreamAi";
+import { reportContext } from "../data/report";
+import { useAction } from "../data/useAction";
+import type { Report } from "../../supabase/functions/_shared/plan";
+
+export function ProgressReport({
+  store,
+  dreamId,
+  start,
+  end,
+  period,
+  notes,
+  onUse,
+}: ScreenProps & {
+  dreamId: string;
+  start: string;
+  end: string;
+  period: "day" | "week";
+  notes?: string[];
+  onUse?: (report: Report) => void;
+}) {
+  const dream = [store.data.dream, ...store.data.other_dreams].find(
+    (item) => item.id === dreamId,
+  );
+  const { entries, goals } = reportContext(store.data, dreamId, start, end);
+  const [report, setReport] = useState<Report>();
+  const action = useAction();
+  const hasEvidence = entries.length > 0 || notes?.some((note) => note.trim());
+  return (
+    <section className="surface">
+      <h2>{period === "day" ? "Relatório do dia" : "Registros da semana"}</h2>
+      {dream?.description && <p className="small muted">{dream.description}</p>}
+      {entries.length ? (
+        <ul>
+          {entries.map((entry, i) => (
+            <li key={i}>
+              {formatDate(entry.day)} · {entry.text}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">Ainda não há registros neste período.</p>
+      )}
+      {aiEnabled && (
+        <button
+          type="button"
+          className="secondary"
+          disabled={action.pending || !hasEvidence}
+          onClick={() =>
+            void action.run(async () => {
+              const result = await suggest({
+                mode: "report",
+                period,
+                dream: dream?.description.slice(0, 600) || "Meu sonho",
+                entries: entries
+                  .slice(0, 25)
+                  .map((entry) => `${entry.day} · ${entry.text}`.slice(0, 600)),
+                goals: goals.slice(0, 12).map((goal) => goal.slice(0, 500)),
+                notes:
+                  notes
+                    ?.map((note) => note.trim().slice(0, 600))
+                    .filter(Boolean) ?? [],
+              });
+              if (result.kind !== "report")
+                throw new Error(
+                  "A IA não devolveu um relatório. Tente novamente.",
+                );
+              setReport(result.report);
+            })
+          }
+        >
+          Gerar relatório com IA
+        </button>
+      )}
+      <Feedback action={action} />
+      {report && (
+        <div aria-live="polite">
+          <h3>O que você conquistou</h3>
+          <p>{report.wins}</p>
+          <h3>O que merece atenção</h3>
+          <p>{report.challenges}</p>
+          <h3>Para onde seguir</h3>
+          <p>{report.next}</p>
+          {onUse && (
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => onUse(report)}
+            >
+              Usar como rascunho
+            </button>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

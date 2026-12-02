@@ -1,3 +1,4 @@
+import { ProgressReport } from "./ProgressReport";
 import { Routine } from "./Routine";
 import { currentRoutine } from "../data/routines";
 import { aiEnabled } from "../data/dreamAi";
@@ -80,7 +81,9 @@ export function Today({ store }: ScreenProps) {
       </button>
     </div>
   ));
-  const review = store.data.reviews.some((row) => row.week_of === monday());
+  const review = store.data.reviews.some(
+    (row) => row.dream_id === dream.id && row.week_of === monday(),
+  );
   return (
     <>
       <PageTitle
@@ -264,6 +267,14 @@ export function Today({ store }: ScreenProps) {
           </a>
         </div>
       )}
+      <ProgressReport
+        key={dream.id + date}
+        store={store}
+        dreamId={dream.id}
+        start={date}
+        end={date}
+        period="day"
+      />
       <section className="cards">
         <article className="card sage">
           <p className="eyebrow">REVISÃO SEMANAL</p>

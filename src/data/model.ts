@@ -346,7 +346,7 @@ export const workspaceSchema = z
       (data.focus_dream_id !== null && !dreamIds.has(data.focus_dream_id)) ||
       data.goals.some((goal) => !dreamIds.has(goal.dream_id)) ||
       allCards.some((card) => card.dream_id !== data.dream.id) ||
-      data.reviews.some((review) => review.dream_id !== data.dream.id)
+      data.reviews.some((review) => !dreamIds.has(review.dream_id))
     )
       ctx.addIssue({
         code: "custom",
