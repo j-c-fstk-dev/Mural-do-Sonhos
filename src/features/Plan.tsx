@@ -1,3 +1,6 @@
+import { currentRoutine } from "../data/routines";
+import { PlanTour } from "./PlanTour";
+import { reportContext } from "../data/report";
 import { stepContext } from "../data/goalProgress";
 import { Routine } from "./Routine";
 import { aiEnabled, suggest } from "../data/dreamAi";
@@ -16,6 +19,7 @@ import { Plus, Pencil, Trash2, Check, CalendarDays } from "lucide-react";
 import {
   changeTask,
   localDate,
+  monday,
   now,
   rowBase,
   type Goal,
@@ -415,6 +419,7 @@ export function Plan({
   newGoalParent?: string;
   previousGoalId?: string;
 }) {
+  const [showTour, setShowTour] = useState(false);
   const [goalEditor, setGoalEditor] = useState<Goal | "new" | null>(() =>
     allDreams(store.data).some(
       (item) => item.id === newGoalDream && !item.archived,
@@ -434,6 +439,30 @@ export function Plan({
   const focused = focusDream(store.data);
   const shown = dreams.find((item) => item.id === viewId) ?? focused;
   const goals = store.data.goals.filter((goal) => goal.dream_id === shown.id);
+  const nextStep = shown.archived
+    ? undefined
+    : store.data.tasks
+        .filter(
+          (task) =>
+            task.status === "pending" &&
+            goals.some((goal) => goal.id === task.goal_id && !goal.reached_at),
+        )
+        .sort((a, b) =>
+          (a.scheduled_on ?? "9999").localeCompare(b.scheduled_on ?? "9999"),
+        )[0];
+  const sessionGoal = shown.archived
+    ? undefined
+    : goals.find((goal) => {
+        const routine = goal.reached_at ? undefined : currentRoutine(goal);
+        return routine?.days.some(
+          (day) => !routine.records.some((record) => record.day === day),
+        );
+      });
+  const nextGoal =
+    goals.find((goal) => goal.id === nextStep?.goal_id) ??
+    sessionGoal ??
+    goals.find((goal) => goal.parent_goal_id && !goal.reached_at);
+  const week = reportContext(store.data, shown.id, monday(), localDate());
   const [dream, setDream] = useState(shown.description);
   const action = useAction();
   async function removeGoal(goal: Goal) {
@@ -475,7 +504,12 @@ export function Plan({
     const tasks = store.data.tasks.filter((task) => task.goal_id === goal.id);
     const done = tasks.filter((task) => task.status === "done").length;
     return (
-      <section className="goal-card" key={goal.id}>
+      <section
+        className="goal-card"
+        id={`plan-goal-${goal.id}`}
+        tabIndex={-1}
+        key={goal.id}
+      >
         <div className="section-heading">
           <div>
             <p className="eyebrow">
@@ -623,7 +657,76 @@ export function Plan({
         Divida o sonho em metas maiores. Dentro delas, crie metas pequenas e
         escolha uma tarefa para começar.
       </PageTitle>
-      <section className="dream-banner">
+      <nav
+        className="inline-actions plan-sections"
+        aria-label="Seções de Metas e sonhos"
+      >
+        {[
+          "Meu próximo passo",
+          "Meus sonhos",
+          "Minhas metas",
+          "Meu progresso",
+        ].map((section, i) => (
+          <button
+            className="secondary"
+            key={section}
+            onClick={() => {
+              const target = document.getElementById(`plan-section-${i}`);
+              target?.focus({ preventScroll: true });
+              target?.scrollIntoView({ block: "start" });
+            }}
+          >
+            {section}
+          </button>
+        ))}
+        <button className="text-button" onClick={() => setShowTour(true)}>
+          Ver tutorial
+        </button>
+      </nav>
+      <section
+        className="surface plan-section"
+        id="plan-section-0"
+        tabIndex={-1}
+      >
+        <h2>Meu próximo passo</h2>
+        {nextStep ? (
+          <p>{nextStep.title}</p>
+        ) : (
+          !sessionGoal && (
+            <p>
+              {shown.archived
+                ? "Este sonho está pausado."
+                : "Escolha uma meta e adicione um passo ou planeje sessões."}
+            </p>
+          )
+        )}
+        {sessionGoal && (
+          <Routine
+            key={sessionGoal.id}
+            store={store}
+            goal={sessionGoal}
+            compact
+          />
+        )}
+        {nextGoal && !shown.archived && (
+          <button
+            className="secondary"
+            onClick={() => {
+              const goal = document.getElementById(`plan-goal-${nextGoal.id}`);
+              goal?.focus({ preventScroll: true });
+              goal?.scrollIntoView({ block: "start" });
+            }}
+          >
+            Abrir meta
+          </button>
+        )}
+      </section>
+      <section
+        className="dream-banner plan-section"
+        id="plan-section-1"
+        tabIndex={-1}
+        aria-label="Meus sonhos"
+      >
         <span className="eyebrow">MEUS SONHOS</span>
         <h2>{shown.description || "Qual é o seu sonho?"}</h2>
         {dreams.length > 1 && (
@@ -729,7 +832,11 @@ export function Plan({
           )}
         </div>
       </section>
-      <div className="section-heading">
+      <div
+        className="section-heading plan-section"
+        id="plan-section-2"
+        tabIndex={-1}
+      >
         <h2>Minhas metas</h2>
         <button
           onClick={() => {
@@ -763,6 +870,42 @@ export function Plan({
       <div className="goal-list">
         {goals.filter((goal) => !goal.parent_goal_id).map(renderGoal)}
       </div>
+      <section
+        className="surface plan-section"
+        id="plan-section-3"
+        tabIndex={-1}
+      >
+        <h2>Meu progresso</h2>
+        {week.entries.length ? (
+          <ul>
+            {week.entries.map((entry, index) => (
+              <li key={index}>
+                {formatDate(entry.day)} · {entry.text}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>
+            Os passos feitos, as sessões e as metas alcançadas aparecem aqui.
+          </p>
+        )}
+        {shown.id === focused.id && (
+          <div className="inline-actions">
+            <a href="#/hoje">Relatório do dia</a>
+            <a href="#/revisao">Relatório da semana</a>
+          </div>
+        )}
+      </section>
+      {showTour && (
+        <PlanTour
+          onClose={() => setShowTour(false)}
+          onCreate={() => {
+            setShowTour(false);
+            setDream("");
+            setEditingDream("new");
+          }}
+        />
+      )}
       {goalEditor && (
         <GoalEditor
           store={store}

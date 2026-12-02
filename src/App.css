@@ -1598,3 +1598,56 @@ footer a {
   padding-inline-start: 18px;
   font-size: 0.9rem;
 }
+
+.plan-sections {
+  margin-block: 1rem;
+}
+
+.plan-sections button {
+  white-space: normal;
+}
+
+.plan-section,
+[id^="plan-goal-"] {
+  margin-block: 1rem;
+  scroll-margin-top: 1rem;
+}
+
+.plan-tour-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+}
+
+.plan-tour-sections li {
+  border-radius: 0.5rem;
+  padding: 0.3rem 0.65rem;
+}
+
+.plan-tour-sections [aria-current] {
+  outline: 2px solid currentColor;
+  font-weight: 700;
+}
+
+.plan-tour-example {
+  padding-block: 0.75rem;
+}
+
+.plan-tour-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1rem;
+}
+
+.plan-tour-days label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.plan-tour-days input {
+  width: auto;
+}
