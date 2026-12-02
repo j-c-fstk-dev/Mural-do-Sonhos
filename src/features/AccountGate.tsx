@@ -256,33 +256,37 @@ export function AccountGate({
                     ? "Conecte-se à internet para confirmar seu acesso e voltar a editar."
                     : "Sua conta está sem acesso à edição. Você pode baixar uma cópia dos murais deste navegador."}
             </p>
-            {canEdit && (
-              <button onClick={() => setAccount(false)}>Voltar ao mural</button>
-            )}
-            <button
-              className="text-button"
-              onClick={() => setRefresh((value) => value + 1)}
-            >
-              Verificar acesso
-            </button>
-            <button
-              className="text-button"
-              disabled={pending}
-              onClick={() =>
-                void run(async () => {
-                  const { error: failure } = await client.auth.signOut({
-                    scope: "local",
-                  });
-                  if (failure) throw failure;
-                  setAccount(false);
-                  setChecked(false);
-                  setSentTo("");
-                  setCode("");
-                }, "Não foi possível sair da conta. Tente novamente.")
-              }
-            >
-              Sair da conta
-            </button>
+            <div className="account-actions">
+              {canEdit && (
+                <button onClick={() => setAccount(false)}>
+                  Voltar ao mural
+                </button>
+              )}
+              <button
+                className="text-button"
+                onClick={() => setRefresh((value) => value + 1)}
+              >
+                Verificar acesso
+              </button>
+              <button
+                className="text-button"
+                disabled={pending}
+                onClick={() =>
+                  void run(async () => {
+                    const { error: failure } = await client.auth.signOut({
+                      scope: "local",
+                    });
+                    if (failure) throw failure;
+                    setAccount(false);
+                    setChecked(false);
+                    setSentTo("");
+                    setCode("");
+                  }, "Não foi possível sair da conta. Tente novamente.")
+                }
+              >
+                Sair da conta
+              </button>
+            </div>
           </>
         )}
         {error && (
