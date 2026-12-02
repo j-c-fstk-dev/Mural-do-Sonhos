@@ -9,7 +9,9 @@ export type PlanDraft = {
     criterion?: string;
   }[];
 };
+export type Report = { wins: string; challenges: string; next: string };
 export type Suggestion =
+  | { kind: "report"; report: Report }
   | { kind: "plan"; plan: PlanDraft }
   | { kind: "step"; step: string }
   | { kind: "question"; question: string; ideas: string[] };
@@ -24,6 +26,23 @@ export function validText(value: unknown, limit = 500): value is string {
 
 export function parseSuggestion(value: unknown): Suggestion {
   if (typeof value === "object" && value !== null && "kind" in value) {
+    if (value.kind === "report" && "report" in value) {
+      const report = value.report as Partial<Report> | null;
+      if (
+        report &&
+        validText(report.wins, 1200) &&
+        validText(report.challenges, 1200) &&
+        validText(report.next, 1200)
+      )
+        return {
+          kind: "report",
+          report: {
+            wins: report.wins.trim(),
+            challenges: report.challenges.trim(),
+            next: report.next.trim(),
+          },
+        };
+    }
     if (value.kind === "step" && "step" in value && validText(value.step))
       return { kind: "step", step: value.step.trim() };
     if (

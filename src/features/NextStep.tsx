@@ -35,6 +35,16 @@ export function NextStep({
   const [suggested, setSuggested] = useState<string | null>(null);
   const action = useAction();
   if (!goal || !dream) return null;
+  const parent = store.data.goals.find(
+    (item) => item.id === goal.parent_goal_id,
+  );
+  const nextParentId = parent?.reached_at ? "" : (goal.parent_goal_id ?? "");
+  const parentReady =
+    parent &&
+    !parent.reached_at &&
+    !store.data.goals.some(
+      (item) => item.parent_goal_id === parent.id && !item.reached_at,
+    );
   const routine = currentRoutine(goal);
   function writeOutcome(data: typeof store.data) {
     const entry = data.tasks.find(
@@ -177,14 +187,38 @@ export function NextStep({
             Sim, alcancei esta meta
           </button>
         )}
+        {confirmed && parentReady && (
+          <div>
+            <p>
+              Você alcançou todas as metas pequenas de “{parent.title}”. Já
+              conseguiu o resultado maior?
+            </p>
+            <button
+              type="button"
+              className="secondary"
+              disabled={action.pending}
+              onClick={() =>
+                void action.run(
+                  () =>
+                    store.mutate((data) =>
+                      setGoalReached(data, parent.id, true),
+                    ),
+                  "Meta maior alcançada.",
+                )
+              }
+            >
+              Sim, alcancei a meta maior
+            </button>
+          </div>
+        )}
         {confirmed ? (
           <>
             <a
               className="button secondary"
-              href={`#/plano/nova-meta/${dream.id}/${goal.parent_goal_id ?? ""}/${goal.id}`}
+              href={`#/plano/nova-meta/${dream.id}/${nextParentId}/${parent?.reached_at ? parent.id : goal.id}`}
               onClick={onClose}
             >
-              {goal.parent_goal_id
+              {nextParentId
                 ? "Criar próxima meta pequena"
                 : "Criar próxima meta maior"}
             </a>

@@ -1,3 +1,4 @@
+import { stepContext } from "../data/goalProgress";
 import { Routine } from "./Routine";
 import { aiEnabled, suggest } from "../data/dreamAi";
 import {
@@ -51,6 +52,13 @@ export function TaskEditor({
   );
   const [date, setDate] = useState(task?.scheduled_on || "");
   const action = useAction();
+  const selectedGoal = options.find((goal) => goal.id === goalId);
+  const canSuggest =
+    aiEnabled &&
+    !task &&
+    selectedGoal?.parent_goal_id &&
+    !selectedGoal.reached_at &&
+    !store.data.tasks.some((item) => item.goal_id === goalId);
   return (
     <Modal title={task ? "Editar passo" : "Novo passo"} onClose={onClose}>
       <form
@@ -90,14 +98,46 @@ export function TaskEditor({
             autoFocus
             required
             maxLength={500}
+            disabled={action.pending}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
           />
         </label>
+        {canSuggest && selectedGoal && (
+          <button
+            type="button"
+            className="secondary"
+            disabled={action.pending || !!title.trim()}
+            onClick={() =>
+              void action.run(async () => {
+                const dream = allDreams(store.data).find(
+                  (item) => item.id === selectedGoal.dream_id,
+                );
+                const result = await suggest({
+                  mode: "step",
+                  level: "first",
+                  dream: dream?.description || selectedGoal.title,
+                  goal: selectedGoal.title,
+                  completed: "",
+                  time: dream?.available_time || "",
+                  context: stepContext(selectedGoal, store.data.tasks, "", ""),
+                });
+                if (result.kind !== "step")
+                  throw new Error(
+                    "A IA não sugeriu um passo. Tente novamente.",
+                  );
+                setTitle(result.step);
+              })
+            }
+          >
+            Sugerir primeiro passo com IA
+          </button>
+        )}
         <label>
           Para qual meta?
           <select
             required
+            disabled={action.pending}
             value={goalId}
             onChange={(event) => setGoalId(event.target.value)}
           >
@@ -482,6 +522,13 @@ export function Plan({
             {children.length} metas pequenas alcançadas
           </p>
         )}
+        {!goal.reached_at && children.length > 0 && (
+          <p className="small muted">
+            {children.every((child) => child.reached_at)
+              ? "Todas as metas pequenas foram alcançadas. Se você conseguiu o resultado maior, confirme abaixo."
+              : "Alcance as metas pequenas para poder confirmar a meta maior."}
+          </p>
+        )}
         {goal.obstacle && (
           <p className="obstacle">
             <strong>O que pode atrapalhar:</strong> {goal.obstacle}
@@ -535,7 +582,11 @@ export function Plan({
                 })
             }
           >
-            {goal.reached_at ? "Reabrir meta" : "Alcancei esta meta"}
+            {goal.reached_at
+              ? "Reabrir meta"
+              : goal.parent_goal_id
+                ? "Alcancei esta meta"
+                : "Alcancei a meta maior"}
           </button>
         </div>
         {children.length > 0 && (
@@ -543,6 +594,16 @@ export function Plan({
             {children.map(renderGoal)}
           </div>
         )}
+        {aiEnabled &&
+          goal.parent_goal_id &&
+          !tasks.length &&
+          !goal.reached_at &&
+          !shown.archived && (
+            <p className="small muted">
+              Em Adicionar passo, você pode pedir uma ideia à IA ou escrever seu
+              primeiro passo.
+            </p>
+          )}
         <button
           className="text-button"
           disabled={shown.archived || store.data.tasks.length >= 2000}

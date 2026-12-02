@@ -61,3 +61,11 @@ As sessões são salvas no caderno local e entram na cópia completa. Elas usam 
 Na última pergunta da Jornada, descreva o que quer conseguir primeiro. Se o rascunho não servir, explique o que precisa mudar e clique em **Refazer sugestão**. O novo rascunho pode ser editado antes de salvar.
 
 Ao sugerir o próximo passo, a IA recebe também até cinco anotações anteriores daquela meta. O app bloqueia tarefas com texto muito parecido. A comparação usa palavras em comum, por isso pode deixar passar reformulações mais distantes.
+
+## Relatórios de progresso
+
+Em **Hoje**, veja os passos concluídos, as metas alcançadas e as sessões registradas no dia. Em **Minha semana**, veja os registros da semana do sonho em foco. As anotações de cada passo entram junto com o título da meta.
+
+Ao clicar em **Gerar relatório com IA**, o app envia ao provedor as anotações e os registros recentes do período e as metas daquele sonho. O resumo do dia aparece na tela. Na semana, você pode usar a sugestão como rascunho, editar e salvar. Cada geração usa uma solicitação da cota diária compartilhada.
+
+Para habilitar o relatório e a sugestão do primeiro passo de uma meta pequena, publique o [index.ts independente](supabase-dashboard/index.ts) no editor da função `mural-plan`. A atualização usa os Secrets e a cota existentes.

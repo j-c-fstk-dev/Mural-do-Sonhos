@@ -388,3 +388,43 @@ test("barra reformulações da rotina sem bloquear uma tarefa de avanço", async
     false,
   );
 });
+
+test("reports use completion dates and keep notes from different dreams separate", async () => {
+  const { reportContext } = await import("../src/data/report");
+  const { addDream } = await import("../src/data/dreams");
+  const data = migrateLegacy({
+    dream: "Primeiro sonho",
+    goal: "Portfólio",
+    action: "Publicar exemplo",
+  });
+  const [goal] = data.goals;
+  const completed = "2026-12-02T12:00:00";
+  Object.assign(data.tasks[0], {
+    status: "done",
+    completed_at: completed,
+    scheduled_on: "2026-12-01",
+    outcome: "Recebi uma resposta",
+  });
+  const other = addDream(data, "Outro sonho");
+  const otherGoal = { ...goal, ...rowBase(), dream_id: other.id };
+  data.goals.push(otherGoal);
+  data.tasks.push({
+    ...data.tasks[0],
+    ...rowBase(),
+    goal_id: otherGoal.id,
+    outcome: "Outra anotação",
+  });
+  assert.deepEqual(
+    reportContext(data, data.dream.id, "2026-12-01", "2026-12-01").entries,
+    [],
+  );
+  const { entries } = reportContext(
+    data,
+    data.dream.id,
+    "2026-11-30",
+    "2026-12-06",
+  );
+  assert.equal(entries.length, 1);
+  assert.match(entries[0].text, /Recebi uma resposta/);
+  assert.doesNotMatch(entries[0].text, /Outra anotação/);
+});
