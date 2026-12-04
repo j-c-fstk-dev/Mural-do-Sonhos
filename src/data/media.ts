@@ -1,5 +1,6 @@
 import { boardHeight, muralImageSize } from "./muralFormat";
 import { download } from "./download";
+import { backupFileName, saveBackupInfo } from "./backupInfo";
 export { download } from "./download";
 import { BOARD_WIDTH, drawBoardItems } from "./freeBoard";
 import { photoFrameColor } from "./photoFrames";
@@ -118,7 +119,7 @@ function base64(blob: Blob) {
     reader.readAsDataURL(blob);
   });
 }
-export async function exportBackup(data: Workspace, repository: Repository) {
+async function buildBackup(data: Workspace, repository: Repository) {
   const ids = new Set(
     [...data.gallery, ...data.patterns].map((photo) => photo.id),
   );
@@ -153,9 +154,57 @@ export async function exportBackup(data: Workspace, repository: Repository) {
   );
   if (file.size > 60 * 1024 * 1024)
     throw new Error(
-      "O backup excede 60 MB. Reduza o número de imagens antes de exportar.",
+      "A cópia passa de 60 MB. Tire algumas fotos antes de guardar.",
     );
-  download(file, "mural-dos-sonhos-backup.json");
+  return file;
+}
+
+export async function exportBackup(data: Workspace, repository: Repository) {
+  const file = await buildBackup(data, repository);
+  const name = backupFileName();
+  download(file, name);
+  saveBackupInfo({ at: now(), name, size: file.size, method: "download" });
+}
+
+function backupShareFile(blob: Blob, name: string) {
+  return new File([blob], name, { type: "application/json" });
+}
+
+/** Whether this browser can send a backup file through the share menu. */
+export function canShareBackup() {
+  try {
+    return (
+      typeof navigator.share === "function" &&
+      !!navigator.canShare?.({
+        files: [backupShareFile(new Blob(["{}"]), backupFileName())],
+      })
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Sends the backup through the system share menu. Returns false if cancelled. */
+export async function shareBackup(data: Workspace, repository: Repository) {
+  const blob = await buildBackup(data, repository);
+  const name = backupFileName();
+  const file = backupShareFile(blob, name);
+  if (!navigator.canShare?.({ files: [file] }))
+    throw new Error(
+      "Este aparelho não consegue enviar a cópia. Use Baixar cópia.",
+    );
+  try {
+    await navigator.share({
+      files: [file],
+      title: "Cópia do Mural dos Sonhos",
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError")
+      return false;
+    throw error;
+  }
+  saveBackupInfo({ at: now(), name, size: file.size, method: "share" });
+  return true;
 }
 const backupSchema = z.object({
   format: z.literal("mural-dos-sonhos"),

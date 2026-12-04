@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { useWorkspace } from "./data/useWorkspace";
+import { backupIsDue, useBackupInfo } from "./data/backupInfo";
+import { useTheme } from "./data/theme";
 import { Feedback } from "./components/ui";
 import { Book } from "./features/Book";
 import { Tour } from "./features/Tour";
@@ -72,6 +74,8 @@ function App({ openAccount }: { openAccount?: () => void }) {
   const [offline, setOffline] = useState(!navigator.onLine);
   const appInstall = useAppInstall();
   const action = useAction();
+  const backup = useBackupInfo();
+  const theme = useTheme();
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
@@ -124,6 +128,9 @@ function App({ openAccount }: { openAccount?: () => void }) {
       </main>
     );
   const loaded = { ...store, data: store.data };
+  const backupDue =
+    backupIsDue(backup) &&
+    (store.data.gallery.length > 0 || store.data.goals.length > 0);
   if (!store.data.profile.age_confirmed)
     return (
       <main className="age-screen">
@@ -216,12 +223,13 @@ function App({ openAccount }: { openAccount?: () => void }) {
           href="#/ajustes"
           className="book-local"
           title="Seus dados ficam só neste aparelho. Toque para guardar uma cópia."
-          aria-label={
+          aria-label={`${
             offline
-              ? "Sem conexão. Seus dados ficam só neste aparelho. Guardar uma cópia"
-              : "Salvo só neste aparelho. Guardar uma cópia"
-          }
+              ? "Sem conexão. Seus dados ficam só neste aparelho."
+              : "Salvo só neste aparelho."
+          } ${backupDue ? "Está na hora de guardar uma cópia" : "Guardar uma cópia"}`}
         >
+          {backupDue && <span className="backup-dot" aria-hidden="true" />}
           <CloudOff size={15} />{" "}
           {offline ? "Sem conexão" : "Salvo só neste aparelho"}
         </a>
@@ -332,6 +340,7 @@ function App({ openAccount }: { openAccount?: () => void }) {
               store={loaded}
               appInstall={appInstall}
               openAccount={openAccount}
+              theme={theme}
             />
           ) : (
             <section className="empty-state">

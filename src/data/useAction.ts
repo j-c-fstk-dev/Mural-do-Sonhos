@@ -3,13 +3,16 @@ export function useAction() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  async function run(work: () => Promise<unknown>, success = "") {
+  async function run<T>(
+    work: () => Promise<T>,
+    success: string | ((result: T) => string) = "",
+  ) {
     setPending(true);
     setError("");
     setMessage("");
     try {
-      await work();
-      setMessage(success);
+      const result = await work();
+      setMessage(typeof success === "function" ? success(result) : success);
       return true;
     } catch (cause) {
       setError(

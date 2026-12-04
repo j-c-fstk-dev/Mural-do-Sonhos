@@ -1143,6 +1143,11 @@ export function FreeMural({
           >
             <Download size={17} /> Baixar esta página em PNG
           </button>
+          {!items.length && (
+            <p className="small muted">
+              Coloque uma foto ou um texto na página para poder baixar a imagem.
+            </p>
+          )}
         </div>
       )}
       <Feedback action={action} />

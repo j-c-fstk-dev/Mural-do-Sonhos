@@ -23,7 +23,7 @@
 }
 .brand small {
   display: block;
-  color: #928497;
+  color: #6c5e70;
   font-size: 10px;
   letter-spacing: 1px;
   font-weight: 400;
@@ -41,7 +41,7 @@
   font-size: 12px;
   padding: 11px 14px;
   border-radius: 9px;
-  color: #807285;
+  color: #6d5f72;
 }
 .app-header nav a.active {
   background: #eae2ef;
@@ -60,7 +60,7 @@
   gap: 15px;
   background: #efece4;
   border-block: 1px solid #e6e0d7;
-  color: #7a716a;
+  color: #6a615a;
   font-size: 11px;
 }
 .local-banner span,
@@ -85,7 +85,7 @@ main {
   margin-bottom: 12px;
 }
 .page-subtitle {
-  color: #817285;
+  color: #6e5f72;
   margin-top: 0;
   max-width: 700px;
   font-size: 14px;
@@ -140,7 +140,7 @@ main {
   flex-direction: column;
   gap: 10px;
   background: #fffaf7;
-  color: #796b81;
+  color: #6c5e74;
   border: 2px solid transparent;
   border-radius: 11px;
   padding: 11px 11px 12px;
@@ -317,7 +317,7 @@ main {
 .gallery-empty {
   padding: 26px 6px;
   text-align: center;
-  color: #9d8da6;
+  color: #6d5e76;
 }
 .gallery-empty svg {
   margin: auto;
@@ -373,7 +373,7 @@ main {
   height: 230px;
   background: #fffaf466;
   border: 1.5px dashed #cdbfb9;
-  color: #a08f9c;
+  color: #6f5f6b;
   border-radius: 7px;
   font-size: 11px;
   font-weight: 400;
@@ -393,7 +393,7 @@ main {
 }
 .empty-slot:hover:not(:disabled) {
   background: #fffaf4;
-  color: #756079;
+  color: #725d76;
 }
 .mural-card {
   position: relative;
@@ -596,6 +596,7 @@ main {
 }
 .toolbar > button {
   font-size: 13px;
+  min-height: 44px;
 }
 .image-placeholder {
   display: flex;
@@ -674,22 +675,22 @@ main {
   align-items: center;
   gap: 5px;
   font-size: 11px;
-  color: #928595;
+  color: #6c5f6e;
   margin-top: 6px;
 }
 .is-done strong {
-  color: #928595;
+  color: #6c5f6e;
   text-decoration: line-through;
 }
 .task-body .date-past {
-  color: #93684a;
+  color: #845a3c;
 }
 .obstacle {
   background: #f3f0e9;
   padding: 14px;
   border-radius: 9px;
   font-size: 12px;
-  color: #796c7c;
+  color: #6c5f6f;
 }
 .obstacle strong {
   font-weight: 600;
@@ -719,7 +720,7 @@ main {
 }
 .journey > p,
 .journey form > p {
-  color: #7d6d87;
+  color: #6d5d77;
   font-size: 14px;
 }
 .journey .eyebrow {
@@ -729,7 +730,7 @@ main {
   display: flex;
   justify-content: space-between;
   font-size: 11px;
-  color: #8c7898;
+  color: #705d7b;
   margin-bottom: 7px;
 }
 progress {
@@ -786,7 +787,7 @@ progress {
 }
 .today-focus p {
   font-size: 13px;
-  color: #796681;
+  color: #705d78;
 }
 .vision-peek {
   background: #f2e4d9;
@@ -839,7 +840,7 @@ progress {
 .welcome-note p {
   font-size: 12px;
   margin: 6px 0 0;
-  color: #82754d;
+  color: #6f623b;
 }
 .welcome-note .button {
   font-size: 12px;
@@ -884,7 +885,7 @@ progress {
   text-align: center;
   font-family: Georgia, serif;
   font-style: italic;
-  color: #94839b;
+  color: #6d5d74;
   padding: 28px 0;
 }
 .review-layout {
@@ -896,7 +897,7 @@ progress {
   display: block;
   text-align: left;
   background: #f5f0f6;
-  color: #706077;
+  color: #6d5d74;
   width: 100%;
   padding: 15px;
   margin-bottom: 12px;
@@ -944,12 +945,12 @@ progress {
 }
 .timeline p {
   font-size: 13px;
-  color: #8a7a91;
+  color: #6d5d73;
   margin: 6px 0;
 }
 .timeline time {
   font-size: 11px;
-  color: #9b8ba1;
+  color: #6d5e72;
 }
 .prompt-layout,
 .settings-grid {
@@ -984,7 +985,7 @@ progress {
 }
 .settings-grid p {
   font-size: 13px;
-  color: #7e6e86;
+  color: #6e5e76;
 }
 .settings-grid svg {
   color: #9479a5;
@@ -1009,7 +1010,7 @@ progress {
 }
 .empty-state p {
   font-size: 14px;
-  color: #82708b;
+  color: #6f5d78;
 }
 .empty-state h2 {
   font-size: 27px;
@@ -1072,7 +1073,7 @@ dialog::backdrop {
   font-size: 45px;
 }
 .age-screen section > p {
-  color: #82708b;
+  color: #6f5d78;
 }
 .age-screen form {
   margin-top: 30px;
@@ -1099,13 +1100,13 @@ dialog::backdrop {
   margin-top: 20px;
 }
 .age-art em {
-  color: #9d789e;
+  color: #977298;
 }
 .age-art small {
   display: block;
   font-size: 12px;
   margin-top: 45px;
-  color: #9b819e;
+  color: #745b77;
   letter-spacing: 1px;
 }
 footer {
@@ -1117,14 +1118,14 @@ footer {
   margin-top: 45px;
   padding: 24px 0 35px;
   font-size: 11px;
-  color: #9a8a9e;
+  color: #6d5e71;
 }
 footer > div {
   display: flex;
   gap: 22px;
 }
 footer a {
-  color: #8d7b96;
+  color: #6f5e78;
 }
 .pwa-toast {
   position: fixed;
@@ -1615,6 +1616,28 @@ footer a {
   white-space: normal;
 }
 
+@media (max-width: 700px) {
+  /* Section shortcuts become one scrollable row instead of a stack. */
+  .plan-sections {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    margin-inline: -4px;
+    padding-inline: 4px;
+  }
+  .plan-sections button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 8px 14px;
+    border-radius: 999px;
+  }
+}
+
+.plan-starting-note {
+  margin-top: 0;
+}
+
 .plan-section,
 [id^="plan-goal-"] {
   margin-block: 1rem;
@@ -1645,4 +1668,74 @@ footer a {
   display: grid;
   justify-items: start;
   gap: 0.75rem;
+}
+
+.backup-last {
+  display: grid;
+  gap: 4px;
+  margin-block: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e4d8e5;
+  border-radius: 11px;
+  background: #f5f0f6;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.backup-last.due {
+  border-color: #ecd9ce;
+  background: #faf0e9;
+}
+
+/* Touch targets on content screens. The mural editor keeps its own sizes. */
+.book-main:not(.book-main-editor) :is(button, .button, summary) {
+  min-height: 44px;
+}
+.book-main:not(.book-main-editor)
+  :is(div, section, article, aside, nav, header, footer, form)
+  > a:not(.button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.mural-backup-hint {
+  margin-bottom: 6px;
+}
+.mural-backup-link {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+.theme-options {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+.theme-options label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1px solid #ded3e6;
+  border-radius: 11px;
+  cursor: pointer;
+}
+.theme-options label:has(input:checked) {
+  border-color: #61506e;
+  background: #f3eef5;
+}
+.theme-options input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #61506e;
+}
+.theme-options span {
+  display: grid;
+}
+.theme-options small {
+  color: #6d5f72;
 }

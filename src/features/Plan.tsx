@@ -465,6 +465,13 @@ export function Plan({
     sessionGoal ??
     goals.find((goal) => goal.parent_goal_id && !goal.reached_at);
   const week = reportContext(store.data, shown.id, monday(), localDate());
+  // First use: no dream written and no goals yet. Show only the dream card,
+  // so the order on screen follows sonho → metas → passos.
+  const starting =
+    !shown.description &&
+    !shown.archived &&
+    goals.length === 0 &&
+    dreams.length === 1;
   const [dream, setDream] = useState(shown.description);
   const action = useAction();
   async function removeGoal(goal: Goal) {
@@ -659,78 +666,92 @@ export function Plan({
         O sonho é o que você quer. As metas são as etapas até ele. Os passos são
         o que você faz em um dia.
       </PageTitle>
-      <nav
-        className="inline-actions plan-sections"
-        aria-label="Seções de Metas e sonhos"
-      >
-        {[
-          "Meu próximo passo",
-          "Meus sonhos",
-          "Minhas metas",
-          "Meu progresso",
-        ].map((section, i) => (
-          <button
-            className="secondary"
-            key={section}
-            onClick={() => {
-              const target = document.getElementById(`plan-section-${i}`);
-              target?.focus({ preventScroll: true });
-              target?.scrollIntoView({ block: "start" });
-            }}
-          >
-            {section}
+      {!starting && (
+        <nav
+          className="inline-actions plan-sections"
+          aria-label="Seções de Metas e sonhos"
+        >
+          {[
+            "Meu próximo passo",
+            "Meus sonhos",
+            "Minhas metas",
+            "Meu progresso",
+          ].map((section, i) => (
+            <button
+              className="secondary"
+              key={section}
+              onClick={() => {
+                const target = document.getElementById(`plan-section-${i}`);
+                target?.focus({ preventScroll: true });
+                target?.scrollIntoView({ block: "start" });
+              }}
+            >
+              {section}
+            </button>
+          ))}
+          <button className="text-button" onClick={() => setShowTour(true)}>
+            Ver tutorial
           </button>
-        ))}
-        <button className="text-button" onClick={() => setShowTour(true)}>
-          Ver tutorial
-        </button>
-      </nav>
-      <section
-        className="surface plan-section"
-        id="plan-section-0"
-        tabIndex={-1}
-      >
-        <h2>Meu próximo passo</h2>
-        {nextStep ? (
-          <p>{nextStep.title}</p>
-        ) : (
-          !sessionGoal && (
-            <p>
-              {shown.archived
-                ? "Este sonho está pausado."
-                : "Escolha uma meta e adicione um passo ou planeje sessões."}
-            </p>
-          )
-        )}
-        {sessionGoal && (
-          <Routine
-            key={sessionGoal.id}
-            store={store}
-            goal={sessionGoal}
-            compact
-          />
-        )}
-        {nextGoal && !shown.archived && (
-          <button
-            className="secondary"
-            onClick={() => {
-              const goal = document.getElementById(`plan-goal-${nextGoal.id}`);
-              goal?.focus({ preventScroll: true });
-              goal?.scrollIntoView({ block: "start" });
-            }}
-          >
-            Abrir meta
-          </button>
-        )}
-      </section>
+        </nav>
+      )}
+      {!starting && (
+        <section
+          className="surface plan-section"
+          id="plan-section-0"
+          tabIndex={-1}
+        >
+          <h2>Meu próximo passo</h2>
+          {nextStep ? (
+            <p>{nextStep.title}</p>
+          ) : (
+            !sessionGoal && (
+              <p>
+                {shown.archived
+                  ? "Este sonho está pausado."
+                  : "Escolha uma meta e adicione um passo ou planeje sessões."}
+              </p>
+            )
+          )}
+          {sessionGoal && (
+            <Routine
+              key={sessionGoal.id}
+              store={store}
+              goal={sessionGoal}
+              compact
+            />
+          )}
+          {nextGoal && !shown.archived && (
+            <button
+              className="secondary"
+              onClick={() => {
+                const goal = document.getElementById(
+                  `plan-goal-${nextGoal.id}`,
+                );
+                goal?.focus({ preventScroll: true });
+                goal?.scrollIntoView({ block: "start" });
+              }}
+            >
+              Abrir meta
+            </button>
+          )}
+        </section>
+      )}
       <section
         className="dream-banner plan-section"
         id="plan-section-1"
         tabIndex={-1}
         aria-label="Meus sonhos"
       >
-        <span className="eyebrow">MEUS SONHOS</span>
+        <span className="eyebrow">
+          {starting ? "PRIMEIRO, O SONHO" : "MEUS SONHOS"}
+        </span>
         <h2>{shown.description || "Qual é o seu sonho?"}</h2>
+        {!shown.description && (
+          <p>
+            Escreva com as suas palavras o que você quer para a sua vida.
+            Depois, você divide o sonho em metas e passos.
+          </p>
+        )}
         {dreams.length > 1 && (
           <label>
             Qual sonho você quer ver?
@@ -748,24 +769,37 @@ export function Plan({
           </label>
         )}
         <div className="inline-actions">
-          <button
-            className="text-button"
-            onClick={() => {
-              setDream(shown.description);
-              setEditingDream("edit");
-            }}
-          >
-            <Pencil size={15} /> Editar meu sonho
-          </button>
-          <button
-            className="secondary"
-            onClick={() => {
-              setDream("");
-              setEditingDream("new");
-            }}
-          >
-            Novo sonho
-          </button>
+          {shown.description || shown.archived ? (
+            <button
+              className="text-button"
+              onClick={() => {
+                setDream(shown.description);
+                setEditingDream("edit");
+              }}
+            >
+              <Pencil size={15} /> Editar meu sonho
+            </button>
+          ) : (
+            <button
+              onClick={() => {
+                setDream("");
+                setEditingDream("edit");
+              }}
+            >
+              <Pencil size={17} /> Escrever meu sonho
+            </button>
+          )}
+          {shown.description && (
+            <button
+              className="secondary"
+              onClick={() => {
+                setDream("");
+                setEditingDream("new");
+              }}
+            >
+              Novo sonho
+            </button>
+          )}
           {aiEnabled ? (
             <a
               href={
@@ -834,70 +868,88 @@ export function Plan({
           )}
         </div>
       </section>
-      <div
-        className="section-heading plan-section"
-        id="plan-section-2"
-        tabIndex={-1}
-      >
-        <h2>Minhas metas</h2>
-        <button
-          onClick={() => {
-            setPreviousId(undefined);
-            setParentId(undefined);
-            setGoalEditor("new");
-          }}
-          disabled={shown.archived || store.data.goals.length >= 100}
-        >
-          <Plus size={17} /> Nova meta
-        </button>
-      </div>
-      <Feedback action={action} />
-      {!goals.length && !shown.archived && (
-        <Empty title="Crie uma meta">
-          <p>
-            Exemplo: se seu sonho é tocar violão, uma meta pode ser aprender uma
-            música.
+      {starting && (
+        <div className="plan-starting-note">
+          <p className="muted">
+            Depois de escrever o sonho, aparecem aqui as metas, os passos e o
+            seu progresso.
           </p>
-          <button
-            onClick={() => {
-              setPreviousId(undefined);
-              setParentId(undefined);
-              setGoalEditor("new");
-            }}
-          >
-            Criar primeira meta
+          <button className="text-button" onClick={() => setShowTour(true)}>
+            Ver como funciona
           </button>
-        </Empty>
+        </div>
       )}
-      <div className="goal-list">
-        {goals.filter((goal) => !goal.parent_goal_id).map(renderGoal)}
-      </div>
-      <section
-        className="surface plan-section"
-        id="plan-section-3"
-        tabIndex={-1}
-      >
-        <h2>Meu progresso</h2>
-        {week.entries.length ? (
-          <ul>
-            {week.entries.map((entry, index) => (
-              <li key={index}>
-                {formatDate(entry.day)} · {entry.text}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>
-            Os passos feitos, as sessões e as metas alcançadas aparecem aqui.
-          </p>
-        )}
-        {shown.id === focused.id && (
-          <div className="inline-actions">
-            <a href="#/hoje">Relatório do dia</a>
-            <a href="#/revisao">Relatório da semana</a>
+      {!starting && (
+        <>
+          <div
+            className="section-heading plan-section"
+            id="plan-section-2"
+            tabIndex={-1}
+          >
+            <h2>Minhas metas</h2>
+            {goals.length > 0 && (
+              <button
+                onClick={() => {
+                  setPreviousId(undefined);
+                  setParentId(undefined);
+                  setGoalEditor("new");
+                }}
+                disabled={shown.archived || store.data.goals.length >= 100}
+              >
+                <Plus size={17} /> Nova meta
+              </button>
+            )}
           </div>
-        )}
-      </section>
+          <Feedback action={action} />
+          {!goals.length && !shown.archived && (
+            <Empty title="Crie uma meta">
+              <p>
+                Exemplo: se seu sonho é tocar violão, uma meta pode ser aprender
+                uma música.
+              </p>
+              <button
+                onClick={() => {
+                  setPreviousId(undefined);
+                  setParentId(undefined);
+                  setGoalEditor("new");
+                }}
+              >
+                Criar primeira meta
+              </button>
+            </Empty>
+          )}
+          <div className="goal-list">
+            {goals.filter((goal) => !goal.parent_goal_id).map(renderGoal)}
+          </div>
+          <section
+            className="surface plan-section"
+            id="plan-section-3"
+            tabIndex={-1}
+          >
+            <h2>Meu progresso</h2>
+            {week.entries.length ? (
+              <ul>
+                {week.entries.map((entry, index) => (
+                  <li key={index}>
+                    {formatDate(entry.day)} · {entry.text}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>
+                Os passos feitos, as sessões e as metas alcançadas aparecem
+                aqui.
+              </p>
+            )}
+            {shown.id === focused.id && (
+              <div className="inline-actions">
+                <a href="#/hoje">Relatório do dia</a>
+                <a href="#/revisao">Relatório da semana</a>
+              </div>
+            )}
+          </section>
+        </>
+      )}
       {showTour && (
         <PlanTour
           onClose={() => setShowTour(false)}

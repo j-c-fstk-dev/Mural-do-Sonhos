@@ -47,3 +47,13 @@ O UUID do perfil local não é uma credencial. No primeiro login, pedir confirma
 Até 40 fotos e 40 recortes. Entrada JPG/PNG/WebP de até 10 MB, saída de até 1600 px e 2 MB. Sem SVG, fetch de imagens por URL ou conteúdo HTML do usuário. Backups completos de até 60 MB são JSON sem criptografia e precisam ser guardados com cuidado. Importação valida estrutura, vínculos, IDs, dimensões e decodificação das imagens antes de substituir tudo numa transação.
 
 A instalação requer HTTPS ou localhost e navegador compatível. Offline funciona depois que a interface foi carregada e o service worker assumiu o controle. Não existe sincronização entre origens, navegadores ou aparelhos; trocar o domínio exige exportar/importar backup.
+
+## Tema escuro
+
+O plugin `build/darkTheme.ts` roda no build (PostCSS, configurado em `vite.config.ts`). Ele troca cada cor literal dos CSS de `src/` por uma variável `--c-rrggbb` e gera a versão escura em OKLCH: mesmo tom, claridade espelhada para tons de ameixa, sem chegar ao preto. Escreva cores normalmente no CSS; elas entram no tema escuro sozinhas. Para ajustar uma cor específica, use a opção `overrides`.
+
+A folha do mural (`.free-paper`, `.template-paper`) e o título da página continuam claros, porque mostram a imagem que será exportada. Diálogos voltam ao tema escuro. A escolha fica em `localStorage['mural:theme']` (`auto`, `light` ou `dark`) e é aplicada antes da primeira pintura por um script em `index.html`.
+
+## Última cópia
+
+`src/data/backupInfo.ts` guarda em `localStorage['mural:last-backup:v1']` a data, o nome, o tamanho e a forma (download ou compartilhamento) da última cópia. Fica fora do workspace, então restaurar uma cópia não altera esse registro. O app usa isso para mostrar onde procurar o arquivo e lembrar a pessoa depois de 7 dias.
