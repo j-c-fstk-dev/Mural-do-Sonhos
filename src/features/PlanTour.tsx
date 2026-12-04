@@ -1,191 +1,162 @@
 import { useState } from "react";
 import { Modal } from "../components/ui";
 
-const activities = ["desenhar", "ler", "ouvir música", "dançar"];
-const days = [
-  "Segunda",
-  "Terça",
-  "Quarta",
-  "Quinta",
-  "Sexta",
-  "Sábado",
-  "Domingo",
-];
-const sections = [
-  "Meus sonhos",
-  "Minhas metas",
-  "Meu próximo passo",
-  "Meu progresso",
-];
-const steps = [
-  { section: 0, title: "Escolha algo de que você gosta" },
-  { section: 1, title: "Transforme o sonho em metas" },
-  { section: 2, title: "Experimente marcar um passo" },
-  { section: 1, title: "Planeje uma atividade que se repete" },
-  { section: 2, title: "Registre sua primeira sessão" },
-  { section: 3, title: "Veja o que você fez" },
+type Step = {
+  // Index of the section on this screen (0 to 3), or null when no section applies.
+  section: number | null;
+  title: string;
+  list?: string[];
+  what?: string;
+  why?: string;
+  how?: string;
+};
+
+// Section indexes match the ids plan-section-0 to plan-section-3 in Plan.tsx.
+const steps: Step[] = [
+  {
+    section: null,
+    title: "Como esta tela funciona",
+    what: "Esta tela organiza o caminho até os seus sonhos em três partes:",
+    list: [
+      "Sonho: o que você quer para a sua vida.",
+      "Meta: uma etapa que leva ao sonho. Uma meta maior pode ter metas pequenas dentro.",
+      "Passo: uma ação que você faz de uma vez.",
+    ],
+    how: "Vamos ver cada parte, uma por vez. Você pode pular a qualquer momento.",
+  },
+  {
+    section: 1,
+    title: "Meus sonhos",
+    what: "É o seu sonho, escrito com as suas palavras.",
+    why: "Ele dá direção para tudo o que aparece nesta tela.",
+    how: "Toque em Novo sonho para escrever. Você pode ter mais de um, pausar um deles e voltar depois. Se apagar um sonho, as metas e os passos dele também são apagados. As fotos do mural continuam guardadas.",
+  },
+  {
+    section: 2,
+    title: "Minhas metas",
+    what: "São as etapas que levam ao seu sonho.",
+    why: "Dividir o sonho em partes pequenas, que cabem na sua semana.",
+    how: "Toque em Nova meta. Dentro de uma meta, toque em Adicionar meta pequena. Uma meta maior só pode ser alcançada depois que as metas pequenas dentro dela forem alcançadas.",
+  },
+  {
+    section: 2,
+    title: "Passos",
+    what: "São ações que você faz uma vez só.",
+    why: "Mostrar o que fazer agora, sem precisar pensar no sonho inteiro.",
+    how: "Dentro de uma meta, toque em Adicionar passo. Quando terminar, marque o passo como concluído. Os passos feitos aparecem em Meu progresso.",
+  },
+  {
+    section: 2,
+    title: "Sessões",
+    what: "Use quando uma mesma atividade se repete em dias diferentes.",
+    why: "Ajuda a manter um hábito, um pouco de cada vez.",
+    how: "Dentro de uma meta pequena, toque em Planejar sessões e escolha os dias. Quando fizer a sessão, toque em Registrar sessão e conte como foi. A nota é opcional.",
+  },
+  {
+    section: 0,
+    title: "Meu próximo passo",
+    what: "Mostra o que fazer agora, escolhido a partir das suas metas.",
+    why: "Você não precisa decidir sozinho por onde começar.",
+    how: "Se o passo não couber hoje, você pode mudar o dia ou o passo.",
+  },
+  {
+    section: 3,
+    title: "Meu progresso",
+    what: "Mostra o que você já fez: passos, sessões e metas alcançadas.",
+    why: "Ver que você avança, mesmo quando o caminho é devagar.",
+    how: "Quando o sonho está focado em Hoje, aparecem aqui os links Relatório do dia e Relatório da semana.",
+  },
 ];
 
 export function PlanTour({
   onClose,
   onCreate,
+  onShowSection,
 }: {
   onClose: () => void;
   onCreate: () => void;
+  onShowSection: (section: number) => void;
 }) {
   const [index, setIndex] = useState(0);
-  const [activity, setActivity] = useState("");
-  const [selected, setSelected] = useState<string[]>([]);
-  const [note, setNote] = useState("");
-  const [week, setWeek] = useState(false);
+  const isFinal = index === steps.length;
   const step = steps[index];
-  const next = () => setIndex(index + 1);
+  const total = steps.length + 1;
+
   return (
-    <Modal title="Aprenda a montar seu plano" onClose={onClose}>
-      <p className="small muted">
-        Etapa {index + 1} de {steps.length} · Este exemplo é só para praticar.
+    <Modal title="Como usar esta tela" onClose={onClose}>
+      <p className="small muted" aria-live="polite">
+        Passo {index + 1} de {total}
       </p>
-      <ol className="plan-tour-sections" aria-label="Seções de Metas e sonhos">
-        {sections.map((section, i) => (
-          <li
-            key={section}
-            aria-current={i === step.section ? "step" : undefined}
-          >
-            {section}
-          </li>
-        ))}
-      </ol>
-      <div className="plan-tour-example" aria-live="polite">
-        <h3>{step.title}</h3>
-        {index === 0 && (
-          <>
-            <p>
-              Um sonho é algo que você quer para sua vida. Vamos praticar com
-              “Ter mais tempo para fazer algo de que gosto”.
-            </p>
-            <div className="inline-actions">
-              {activities.map((item) => (
-                <button
-                  key={item}
-                  onClick={() => {
-                    setActivity(item);
-                    next();
-                  }}
-                >
-                  {item.charAt(0).toUpperCase() + item.slice(1)}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-        {index === 1 && (
-          <>
-            <p>
-              <strong>Meta maior</strong> · Ter um momento para {activity} toda
-              semana.
-            </p>
-            <p>
-              <strong>Meta pequena</strong> ·{" "}
-              {activity.charAt(0).toUpperCase() + activity.slice(1)} duas vezes
-              nesta semana.
-            </p>
-            <p>
-              <strong>Como vou saber que consegui?</strong> Quando eu fizer isso
-              em dois dias diferentes.
-            </p>
-            <button onClick={next}>Ver meu primeiro passo</button>
-          </>
-        )}
-        {index === 2 && (
-          <>
-            <p>
-              Um passo é algo que você faz uma vez. Seu primeiro passo de
-              exemplo é escolher o que vai usar ou fazer nesses momentos.
-            </p>
-            <button onClick={next}>Marcar passo como feito</button>
-          </>
-        )}
-        {index === 3 && (
-          <>
-            <p>
-              Vai repetir uma atividade em vários dias? Use{" "}
-              <strong>Planejar sessões</strong>. Escolha dois dias para{" "}
-              {activity} por 10 minutos.
-            </p>
-            <fieldset className="plan-tour-days">
-              <legend>Dias das sessões</legend>
-              {days.map((day) => (
-                <label key={day}>
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(day)}
-                    disabled={selected.length === 2 && !selected.includes(day)}
-                    onChange={() =>
-                      setSelected(
-                        selected.includes(day)
-                          ? selected.filter((item) => item !== day)
-                          : [...selected, day],
-                      )
-                    }
-                  />
-                  {day}
-                </label>
-              ))}
-            </fieldset>
-            <button disabled={selected.length !== 2} onClick={next}>
-              Salvar sessões de exemplo
-            </button>
-          </>
-        )}
-        {index === 4 && (
-          <>
-            <p>
-              Imagine que você conseguiu {activity} por 10 minutos na{" "}
-              {days.find((day) => selected.includes(day))?.toLowerCase()}.
-              Registre como foi.
-            </p>
-            <label>
-              Como foi? <span className="muted">(opcional)</span>
-              <textarea
-                rows={2}
-                maxLength={240}
-                value={note}
-                onChange={(event) => setNote(event.target.value)}
-                placeholder="Ex.: depois do lanche foi mais fácil."
-              />
-            </label>
-            <button onClick={next}>Registrar sessão feita</button>
-          </>
-        )}
-        {index === 5 && (
-          <>
-            <p>
-              <strong>1 de 2 sessões feitas</strong> · Falta mais um dia para
-              alcançar a meta pequena.
-            </p>
-            <h4>{week ? "Relatório da semana" : "Relatório do dia"}</h4>
-            <p>Você conseguiu {activity} por 10 minutos.</p>
-            {note.trim() && (
+      {step && (
+        <>
+          <div className="plan-tour-step" aria-live="polite">
+            <h3>{step.title}</h3>
+            {step.what && <p>{step.what}</p>}
+            {step.list && (
+              <ul>
+                {step.list.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+            {step.why && (
               <p>
-                <strong>Como foi?</strong> {note.trim()}
+                <strong>Para que serve:</strong> {step.why}
               </p>
             )}
-            {week ? (
-              <>
-                <p>
-                  Um próximo passo pode ser reservar o mesmo horário no outro
-                  dia que você escolheu.
-                </p>
-                <button onClick={onCreate}>Criar meu sonho</button>
-              </>
-            ) : (
-              <button onClick={() => setWeek(true)}>
-                Ver relatório da semana
-              </button>
+            {step.how && (
+              <p>
+                <strong>Como funciona:</strong> {step.how}
+              </p>
             )}
-          </>
-        )}
-      </div>
+          </div>
+          {step.section !== null && (
+            <button
+              className="secondary"
+              onClick={() => onShowSection(step.section as number)}
+            >
+              Ver esta parte na tela
+            </button>
+          )}
+        </>
+      )}
+      {isFinal && (
+        <div className="plan-tour-step" aria-live="polite">
+          <h3>Pronto para começar</h3>
+          <p>Você já conhece as partes desta tela.</p>
+          <p>
+            Comece criando o seu sonho. Você pode rever este tutorial pelo
+            botão Ver tutorial.
+          </p>
+          <div className="inline-actions">
+            <button onClick={onCreate}>Criar meu sonho</button>
+            <button className="secondary" onClick={onClose}>
+              Fechar
+            </button>
+          </div>
+        </div>
+      )}
+      {!isFinal && (
+        <div className="inline-actions plan-tour-nav">
+          <button
+            className="secondary"
+            disabled={index === 0}
+            onClick={() => setIndex(index - 1)}
+          >
+            Voltar
+          </button>
+          <button onClick={() => setIndex(index + 1)}>
+            {index === steps.length - 1 ? "Terminar" : "Próximo"}
+          </button>
+        </div>
+      )}
+      {isFinal && (
+        <div className="inline-actions plan-tour-nav">
+          <button className="secondary" onClick={() => setIndex(index - 1)}>
+            Voltar
+          </button>
+        </div>
+      )}
       <button className="text-button" onClick={onClose}>
         Pular tutorial
       </button>

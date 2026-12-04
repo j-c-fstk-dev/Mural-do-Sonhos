@@ -1613,43 +1613,24 @@ footer a {
   scroll-margin-top: 1rem;
 }
 
-.plan-tour-sections {
-  display: flex;
-  flex-wrap: wrap;
+.plan-tour-step {
+  display: grid;
   gap: 0.5rem;
-  list-style: none;
-  padding: 0;
-}
-
-.plan-tour-sections li {
-  border-radius: 0.5rem;
-  padding: 0.3rem 0.65rem;
-}
-
-.plan-tour-sections [aria-current] {
-  outline: 2px solid currentColor;
-  font-weight: 700;
-}
-
-.plan-tour-example {
   padding-block: 0.75rem;
 }
 
-.plan-tour-days {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-block: 1rem;
+.plan-tour-step h3 {
+  margin: 0;
 }
 
-.plan-tour-days label {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
+.plan-tour-step ul {
+  margin: 0;
+  padding-left: 1.25rem;
 }
 
-.plan-tour-days input {
-  width: auto;
+.plan-tour-nav {
+  justify-content: space-between;
+  margin-top: 0.5rem;
 }
 
 .account-actions {

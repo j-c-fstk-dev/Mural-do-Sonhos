@@ -906,6 +906,14 @@ export function Plan({
             setDream("");
             setEditingDream("new");
           }}
+          onShowSection={(section) => {
+            setShowTour(false);
+            window.setTimeout(() => {
+              const target = document.getElementById(`plan-section-${section}`);
+              target?.focus({ preventScroll: true });
+              target?.scrollIntoView({ block: "start" });
+            }, 50);
+          }}
         />
       )}
       {goalEditor && (
