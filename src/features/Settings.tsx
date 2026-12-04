@@ -26,8 +26,8 @@ export function Settings({
   return (
     <>
       <PageTitle eyebrow="SEUS ARQUIVOS" title="Cópias e ajustes">
-        Seu mural fica neste navegador. Para abrir em outro aparelho, guarde uma
-        cópia.
+        Seu mural fica só neste aparelho. Guarde uma cópia de vez em quando para
+        não perder nada e para abrir o mural em outro aparelho.
       </PageTitle>
       <div className="settings-grid">
         {openAccount && (

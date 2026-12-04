@@ -17,6 +17,7 @@ import { createPortal } from "react-dom";
 import {
   Check,
   ChevronLeft,
+  ImagePlus,
   ChevronRight,
   LayoutTemplate,
   Images,
@@ -73,6 +74,7 @@ export function Book({
   } | null>(null);
   const openTools = useCallback(() => setShowTools(true), []);
   const titleInput = useRef<HTMLInputElement>(null);
+  const patternInput = useRef<HTMLInputElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const editor = useRef<HTMLDivElement>(null);
   const [inspector, setInspector] = useState<HTMLDivElement | null>(null);
@@ -510,19 +512,27 @@ export function Book({
                 ))}
               </div>
             </details>
-            <label>
-              Colocar uma estampa
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={action.pending || store.data.patterns.length >= 40}
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  event.currentTarget.value = "";
-                  if (file) importPattern(file);
-                }}
-              />
-            </label>
+            <button
+              type="button"
+              className="secondary"
+              disabled={action.pending || store.data.patterns.length >= 40}
+              onClick={() => patternInput.current?.click()}
+            >
+              <ImagePlus size={17} /> Colocar uma estampa
+            </button>
+            <input
+              ref={patternInput}
+              className="sr-only"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              aria-label="Colocar uma estampa"
+              disabled={action.pending || store.data.patterns.length >= 40}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (file) importPattern(file);
+              }}
+            />
             {store.data.patterns.length > 0 && (
               <>
                 <label>

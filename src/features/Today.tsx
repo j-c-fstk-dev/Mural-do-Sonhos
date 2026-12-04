@@ -172,13 +172,15 @@ export function Today({ store }: ScreenProps) {
             <>
               <h2>
                 {!focusGoals.size
-                  ? "Qual é sua primeira meta?"
+                  ? "Crie sua primeira meta"
                   : "Quer escolher um passo?"}
               </h2>
               <p>
-                {doneToday.length
-                  ? "Você já deu um passo. Pode escolher outro ou parar por hoje."
-                  : "Escolha algo que você consiga fazer hoje."}
+                {!focusGoals.size
+                  ? "Uma meta é uma etapa do seu sonho. Depois, você escolhe um passo pequeno para fazer hoje."
+                  : doneToday.length
+                    ? "Você já deu um passo. Pode escolher outro ou parar por hoje."
+                    : "Escolha algo que você consiga fazer hoje."}
               </p>
               {!focusGoals.size ? (
                 <a href="#/plano" className="button">
@@ -214,7 +216,9 @@ export function Today({ store }: ScreenProps) {
           {store.data.other_dreams.length > 0 && (
             <a href="#/plano">Ver meus sonhos →</a>
           )}
-          <a href="#/">Visitar meu mural →</a>
+          <a href="#/" className="button secondary">
+            Visitar meu mural →
+          </a>
         </aside>
       </div>
       {due.length > 1 && (

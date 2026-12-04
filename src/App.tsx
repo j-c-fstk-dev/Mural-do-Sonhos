@@ -38,11 +38,13 @@ const routes = [
   { path: "/hoje", name: "Hoje", icon: CalendarCheck },
   { path: "/plano", name: "Metas e passos", icon: Compass },
   { path: "/revisao", name: "Minha semana", icon: Sparkles },
+  { path: "/ajustes", name: "Cópias e ajustes", icon: SettingsIcon },
   { path: "/jornada", name: "Perguntas sobre meu sonho", icon: BookOpen },
   { path: "/historico", name: "O que já fiz", icon: HistoryIcon },
   { path: "/prompts", name: "Criar imagens com IA", icon: Lightbulb },
-  { path: "/ajustes", name: "Cópias e ajustes", icon: SettingsIcon },
 ];
+// The first entries stay visible; the rest go under "Mais opções".
+const mainRoutes = 5;
 function currentRoute() {
   return location.hash.slice(1) || "/";
 }
@@ -139,8 +141,8 @@ function App({ openAccount }: { openAccount?: () => void }) {
           <h1 tabIndex={-1}>Monte um mural dos seus sonhos</h1>
           <p>Junte fotos, frases e figurinhas em um caderno feito por você.</p>
           <p className="small muted">
-            Suas fotos e seus textos ficam neste navegador. Você pode guardar
-            uma cópia nas configurações.
+            Suas fotos e seus textos ficam só neste aparelho. Para não perder
+            nada, guarde uma cópia em Cópias e ajustes.
           </p>
           <form
             onSubmit={(event) => {
@@ -210,10 +212,19 @@ function App({ openAccount }: { openAccount?: () => void }) {
           </span>{" "}
           Mural dos Sonhos
         </a>
-        <span className="book-local" title="Os dados ficam neste navegador">
+        <a
+          href="#/ajustes"
+          className="book-local"
+          title="Seus dados ficam só neste aparelho. Toque para guardar uma cópia."
+          aria-label={
+            offline
+              ? "Sem conexão. Seus dados ficam só neste aparelho. Guardar uma cópia"
+              : "Salvo só neste aparelho. Guardar uma cópia"
+          }
+        >
           <CloudOff size={15} />{" "}
-          {offline ? "Sem conexão" : "Salvo neste navegador"}
-        </span>
+          {offline ? "Sem conexão" : "Salvo só neste aparelho"}
+        </a>
       </header>
       <div
         className="book-shell"
@@ -248,13 +259,15 @@ function App({ openAccount }: { openAccount?: () => void }) {
           >
             <summary>Ir para outra parte do app</summary>
             <nav aria-label="Navegação principal">
-              {navLinks.slice(0, 4)}
+              {navLinks.slice(0, mainRoutes)}
               <details
                 className="book-nav-more"
-                open={routes.slice(4).some((item) => item.path === route)}
+                open={routes
+                  .slice(mainRoutes)
+                  .some((item) => item.path === route)}
               >
                 <summary>Mais opções</summary>
-                {navLinks.slice(4)}
+                {navLinks.slice(mainRoutes)}
               </details>
             </nav>
           </details>

@@ -656,8 +656,8 @@ export function Plan({
   return (
     <>
       <PageTitle eyebrow="MEU PLANO" title="Metas e passos">
-        Divida o sonho em metas maiores. Dentro delas, crie metas pequenas e
-        escolha uma tarefa para começar.
+        O sonho é o que você quer. As metas são as etapas até ele. Os passos são
+        o que você faz em um dia.
       </PageTitle>
       <nav
         className="inline-actions plan-sections"
@@ -905,6 +905,14 @@ export function Plan({
             setShowTour(false);
             setDream("");
             setEditingDream("new");
+          }}
+          onShowSection={(section) => {
+            setShowTour(false);
+            window.setTimeout(() => {
+              const target = document.getElementById(`plan-section-${section}`);
+              target?.focus({ preventScroll: true });
+              target?.scrollIntoView({ block: "start" });
+            }, 50);
           }}
         />
       )}

@@ -816,8 +816,8 @@ export function Mural({
           </button>
         </div>
         <p className="small muted">
-          Para levar suas fotos a outro aparelho, guarde uma cópia em Cópias e
-          ajustes.
+          Suas fotos ficam só neste aparelho.{" "}
+          <a href="#/ajustes">Guardar uma cópia</a>
         </p>
       </section>
       {editor && (
