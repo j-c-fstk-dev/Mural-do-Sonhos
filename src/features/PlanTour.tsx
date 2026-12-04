@@ -125,8 +125,8 @@ export function PlanTour({
           <h3>Pronto para começar</h3>
           <p>Você já conhece as partes desta tela.</p>
           <p>
-            Comece criando o seu sonho. Você pode rever este tutorial pelo
-            botão Ver tutorial.
+            Comece criando o seu sonho. Você pode rever este tutorial pelo botão
+            Ver tutorial.
           </p>
           <div className="inline-actions">
             <button onClick={onCreate}>Criar meu sonho</button>

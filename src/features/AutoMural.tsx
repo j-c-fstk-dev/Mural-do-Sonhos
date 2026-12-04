@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { ImagePlus } from "lucide-react";
 import { LocalImage } from "../components/LocalImage";
 import { PhotoFrameField } from "../components/PhotoFrameField";
 import { Feedback, Modal, type ScreenProps } from "../components/ui";
@@ -18,6 +19,7 @@ export function AutoMural({
   const [chosen, setChosen] = useState<string[]>([]);
   const [frame, setFrame] = useState<PhotoFrame>();
   const action = useAction();
+  const fileInput = useRef<HTMLInputElement>(null);
   const photos = store.data.gallery;
   const free = store.data.profile.template === "free";
   const selected = photos.filter((photo) => chosen.includes(photo.id));
@@ -60,26 +62,34 @@ export function AutoMural({
           Escolha as fotos. A gente coloca nos espaços livres e você pode mudar
           tudo depois.
         </p>
-        <label>
-          Carregar fotos para montar
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            disabled={action.pending || photos.length >= 40}
-            onChange={(event) => {
-              const files = Array.from(event.target.files ?? []);
-              event.target.value = "";
-              if (!files.length) return;
-              void action.run(async () => {
-                const added = await importGalleryPhotos(files, store.mutate);
-                setChosen((current) => [
-                  ...new Set([...current, ...added.map((photo) => photo.id)]),
-                ]);
-              });
-            }}
-          />
-        </label>
+        <button
+          type="button"
+          className="upload-button auto-mural-upload"
+          disabled={action.pending || photos.length >= 40}
+          onClick={() => fileInput.current?.click()}
+        >
+          <ImagePlus size={20} /> Escolher fotos do aparelho
+        </button>
+        <input
+          ref={fileInput}
+          className="sr-only"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          aria-label="Carregar fotos para montar"
+          disabled={action.pending || photos.length >= 40}
+          onChange={(event) => {
+            const files = Array.from(event.target.files ?? []);
+            event.target.value = "";
+            if (!files.length) return;
+            void action.run(async () => {
+              const added = await importGalleryPhotos(files, store.mutate);
+              setChosen((current) => [
+                ...new Set([...current, ...added.map((photo) => photo.id)]),
+              ]);
+            });
+          }}
+        />
         {photos.length > 0 && (
           <>
             <div className="auto-mural-select">
