@@ -207,6 +207,76 @@ test("a tarefa feita não conclui a meta pequena nem a meta maior", async () => 
   assert.equal(workspaceSchema.safeParse(data).success, false);
 });
 
+test("a IA sugere uma rotina com ritmo leve e datas espalhadas", async () => {
+  const { parseSuggestion } =
+    await import("../supabase/functions/_shared/plan");
+  const { spreadRoutineDays, routineRequest } =
+    await import("../src/data/routines");
+  const { keepDreamGoing } = await import("../src/data/dreams");
+  assert.deepEqual(
+    parseSuggestion({
+      kind: "routine",
+      routine: {
+        title: " Ler antes de dormir ",
+        minutes: 20,
+        per_week: 3,
+        reason: "Ler funcionou nas três noites.",
+      },
+    }),
+    {
+      kind: "routine",
+      routine: {
+        title: "Ler antes de dormir",
+        minutes: 20,
+        perWeek: 3,
+        reason: "Ler funcionou nas três noites.",
+      },
+    },
+  );
+  for (const routine of [
+    { title: "Ler", minutes: 2, per_week: 3, reason: "x" },
+    { title: "Ler", minutes: 20, per_week: 8, reason: "x" },
+    { title: "Ler", minutes: 20.5, per_week: 3, reason: "x" },
+    { title: "", minutes: 20, per_week: 3, reason: "x" },
+  ])
+    assert.throws(() => parseSuggestion({ kind: "routine", routine }));
+  assert.deepEqual(spreadRoutineDays("2026-12-07", 3), [
+    "2026-12-07",
+    "2026-12-09",
+    "2026-12-11",
+    "2026-12-14",
+    "2026-12-16",
+    "2026-12-18",
+  ]);
+  assert.equal(spreadRoutineDays("2026-12-07", 7).length, 14);
+  assert.deepEqual(spreadRoutineDays("2026-12-07", 1), [
+    "2026-12-07",
+    "2026-12-14",
+  ]);
+  const data = freshWorkspace();
+  data.dream.description = "Dormir melhor";
+  data.dream.available_time = "30 minutos à noite";
+  const goal = keepDreamGoing(data, data.dream.id);
+  data.tasks.push({
+    ...rowBase(),
+    goal_id: goal.id,
+    title: "Ler 20 minutos",
+    scheduled_on: null,
+    status: "done",
+    completed_at: new Date().toISOString(),
+    outcome: "Dormi antes das 23h",
+  });
+  assert.deepEqual(routineRequest(data, goal), {
+    mode: "routine",
+    dream: "Dormir melhor",
+    goal: "Manter: Dormir melhor",
+    criterion: "",
+    time: "30 minutos à noite",
+    done: ["Ler 20 minutos · Como foi: Dormi antes das 23h"],
+    keep: true,
+  });
+});
+
 test("o sonho realizado pode continuar com uma rotina", async () => {
   const dreams = await import("../src/data/dreams");
   const data = freshWorkspace();

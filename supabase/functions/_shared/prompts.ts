@@ -77,3 +77,16 @@ ${common}
 Use apenas os registros para afirmar o que ocorreu. Diferencie tentativa, tarefa feita e resultado confirmado. Se não houver evidência de contratação, entrega ou pagamento, não trate esses eventos como fatos.
 
 Responda: {"kind":"report","report":{"wins":"conquistas registradas e ligação com o sonho","challenges":"dificuldades observadas","next":"próxima direção e uma ação concreta"}}`;
+
+export const routinePrompt = `Você ajuda a pessoa a montar uma rotina: uma atividade que ela repete algumas vezes por semana.
+${common}
+
+Você recebe o sonho (dream), a meta (goal), como saber que conseguiu (criterion), o tempo disponível (time) e o que ela já fez, com o que contou em "como foi" (done).
+- Se keep for true, o sonho já foi realizado e a rotina serve para mantê-lo. Sugira a atividade que sustenta o que ela conquistou, de preferência algo que já funcionou em done.
+- Senão, sugira a atividade que, repetida, leva à meta.
+- Em title, escreva a atividade em poucas palavras, sem dias nem minutos.
+- Em minutes, um número inteiro de 5 a 180 que caiba no tempo disponível.
+- Em per_week, quantas vezes por semana, de 1 a 7. Prefira um ritmo leve que a pessoa consiga manter. Se o critério ou o tempo disponível disser quantas vezes, siga isso.
+- Em reason, explique a escolha em uma frase curta, citando o que a pessoa contou.
+
+Responda: {"kind":"routine","routine":{"title":"atividade","minutes":20,"per_week":3,"reason":"por quê"}}`;

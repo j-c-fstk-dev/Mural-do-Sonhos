@@ -19,6 +19,7 @@ import {
   nextGoalPrompt,
   planPrompt,
   reportPrompt,
+  routinePrompt,
   stepPrompt,
 } from "../_shared/prompts.ts";
 
@@ -194,6 +195,15 @@ Deno.serve(async (req) => {
         entries: string[];
         goals: string[];
         notes: string[];
+      }
+    | {
+        mode: "routine";
+        dream: string;
+        goal: string;
+        criterion: string;
+        time: string;
+        done: string[];
+        keep: boolean;
       };
   try {
     const raw = await req.text();
@@ -224,6 +234,26 @@ Deno.serve(async (req) => {
         entries: value.entries,
         goals: value.goals,
         notes: value.notes,
+      };
+    } else if (
+      value?.mode === "routine" &&
+      validText(value.dream, 4000) &&
+      validText(value.goal, 4000) &&
+      typeof value.criterion === "string" &&
+      value.criterion.length <= 800 &&
+      typeof value.time === "string" &&
+      value.time.length <= 800 &&
+      validList(value.done, 12, 600) &&
+      typeof value.keep === "boolean"
+    ) {
+      input = {
+        mode: "routine",
+        dream: value.dream,
+        goal: value.goal,
+        criterion: value.criterion,
+        time: value.time,
+        done: value.done,
+        keep: value.keep,
       };
     } else if (
       value?.mode === "plan" &&
@@ -322,9 +352,11 @@ Deno.serve(async (req) => {
         ? planPrompt
         : input.mode === "report"
           ? reportPrompt
-          : step
-            ? stepPrompt
-            : nextGoalPrompt;
+          : input.mode === "routine"
+            ? routinePrompt
+            : step
+              ? stepPrompt
+              : nextGoalPrompt;
     const firstTurn = JSON.stringify(
       step ? stepModelInput(input as StepInput) : input,
     );
@@ -403,6 +435,7 @@ Deno.serve(async (req) => {
             if (
               (input.mode === "step") !== (suggestion.kind === "step") ||
               (input.mode === "report") !== (suggestion.kind === "report") ||
+              (input.mode === "routine") !== (suggestion.kind === "routine") ||
               (suggestion.kind === "plan" &&
                 (suggestion.plan.goals.length !== 1 ||
                   !suggestion.plan.goals[0].milestone)) ||
