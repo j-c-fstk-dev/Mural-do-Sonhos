@@ -14,7 +14,11 @@ import {
   type Suggestion,
   validText,
 } from "../_shared/plan.ts";
-import { parseStepContext, tasksAreSimilar } from "../_shared/progress.ts";
+import {
+  parseStepContext,
+  restatesDream,
+  tasksAreSimilar,
+} from "../_shared/progress.ts";
 import {
   nextGoalPrompt,
   planPrompt,
@@ -364,6 +368,9 @@ Deno.serve(async (req) => {
     // keep 20 seconds for the fallback so a slow first model cannot use it up.
     const deadline = Date.now() + 55_000;
     let rejection: Rejection | null = null;
+    // A plan whose goal repeats the dream is asked again, but still beats an
+    // error if the model keeps answering the same way.
+    let restated: Suggestion | null = null;
     if (attempts.length === 1 && provider !== "zai")
       console.warn("mural-plan no fallback", "MURAL_AI_ZAI_FALLBACK_API_KEY");
 
@@ -432,6 +439,34 @@ Deno.serve(async (req) => {
               );
               continue;
             }
+            const dreams =
+              input.mode === "plan"
+                ? [input.answers[0]]
+                : input.mode === "step" && input.level === "goal"
+                  ? [input.dream]
+                  : [];
+            const goalTitle =
+              suggestion.kind === "plan"
+                ? suggestion.plan.goals[0]?.title
+                : suggestion.kind === "step" && input.mode === "step"
+                  ? suggestion.step
+                  : undefined;
+            if (suggestion.kind === "plan") dreams.push(suggestion.plan.dream);
+            if (
+              goalTitle &&
+              dreams.some((dream) => restatesDream(goalTitle, dream))
+            ) {
+              console.warn("mural-plan rejected", "goal restates dream");
+              restated = suggestion;
+              turns.push(
+                { role: "assistant", text },
+                {
+                  role: "user",
+                  text: `A meta maior "${goalTitle}" repete o sonho. Sugira uma etapa grande do caminho até o sonho, com outras palavras e um resultado diferente.`,
+                },
+              );
+              continue;
+            }
             if (
               (input.mode === "step") !== (suggestion.kind === "step") ||
               (input.mode === "report") !== (suggestion.kind === "report") ||
@@ -459,6 +494,7 @@ Deno.serve(async (req) => {
         return json(200, suggestion);
       }
     }
+    if (restated) return json(200, restated);
     if (step && rejection) {
       const stepInput = input as StepInput;
       if (rejection.reason === "bookkeeping")

@@ -61,6 +61,25 @@ export function tasksAreSimilar(first: string, second: string) {
   );
 }
 
+/**
+ * A bigger goal that only restates the dream: the same words, the dream with
+ * a few words added ("... em seis meses") or almost all of its words.
+ */
+export function restatesDream(goal: string, dream: string) {
+  const a = taskKey(goal);
+  const b = taskKey(dream);
+  if (!a || !b) return false;
+  if (a === b || a.startsWith(`${b} `) || b.includes(a)) return true;
+  const words = (value: string) =>
+    new Set(
+      value.split(" ").filter((word) => word.length >= 3 && !filler.has(word)),
+    );
+  const left = words(a);
+  const right = words(b);
+  const shared = [...left].filter((word) => right.has(word)).length;
+  return shared >= 2 && shared / left.size >= 0.8 && shared / right.size >= 0.8;
+}
+
 export type StepType = "preparar" | "fazer" | "registrar" | "conferir";
 
 // Tasks that only write down or check what happened. Two of them in a row
