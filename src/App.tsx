@@ -17,8 +17,10 @@ import {
   Lightbulb,
   Settings as SettingsIcon,
   Sparkles,
+  UserRound,
   X,
 } from "lucide-react";
+import type { Account } from "./features/AccountGate";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { useWorkspace } from "./data/useWorkspace";
 import { backupIsDue, useBackupInfo } from "./data/backupInfo";
@@ -50,7 +52,7 @@ const mainRoutes = 5;
 function currentRoute() {
   return location.hash.slice(1) || "/";
 }
-function App({ openAccount }: { openAccount?: () => void }) {
+function App({ account }: { account?: Account }) {
   const store = useWorkspace();
   const [route, setRoute] = useState(currentRoute);
   const compact = useCompactEditor();
@@ -285,6 +287,15 @@ function App({ openAccount }: { openAccount?: () => void }) {
           >
             <Sparkles size={16} /> Conhecer o app
           </button>
+          {account && (
+            <button
+              className="text-button book-tour-link"
+              onClick={account.open}
+              title={account.email}
+            >
+              <UserRound size={16} /> Minha conta
+            </button>
+          )}
           <div ref={setSidebar} className="book-library" />
         </aside>
         <main
@@ -339,7 +350,7 @@ function App({ openAccount }: { openAccount?: () => void }) {
             <Settings
               store={loaded}
               appInstall={appInstall}
-              openAccount={openAccount}
+              account={account}
               theme={theme}
             />
           ) : (
