@@ -19,13 +19,38 @@ A Jornada gera sugestões. O plano só muda quando a pessoa confirma **Salvar me
 
 ## Escolher o provedor
 
-| Secret              | Z.AI            | OpenAI                  | Anthropic           |
-| ------------------- | --------------- | ----------------------- | ------------------- |
-| `MURAL_AI_PROVIDER` | `zai`           | `openai`                | `anthropic`         |
-| `MURAL_AI_MODEL`    | `glm-4.7-flash` | `gpt-4.1-mini`          | `claude-haiku-5-5`  |
-| `MURAL_AI_API_KEY`  | Chave da Z.AI   | Chave do projeto OpenAI | Chave da Claude API |
+| Secret              | Z.AI            | Gemini                    | OpenAI                  | Anthropic           |
+| ------------------- | --------------- | ------------------------- | ----------------------- | ------------------- |
+| `MURAL_AI_PROVIDER` | `zai`           | `gemini`                  | `openai`                | `anthropic`         |
+| `MURAL_AI_MODEL`    | `glm-4.7-flash` | Modelo Flash do Gemini    | `gpt-4.1-mini`          | `claude-haiku-5-5`  |
+| `MURAL_AI_API_KEY`  | Chave da Z.AI   | Chave do Google AI Studio | Chave do projeto OpenAI | Chave da Claude API |
 
-A Z.AI usa a API padrão em `api.z.ai/api/paas/v4`. Confirme que o Flash está disponível na conta. A Anthropic usa a API nativa Messages. Para os presets, deixe `MURAL_AI_BASE_URL` ausente. Se já cadastrou essa variável, remova-a antes de selecionar OpenAI. A troca é manual nos Secrets, sem build novo no Netlify. Não há fallback automático para um modelo pago.
+A Z.AI usa a API padrão em `api.z.ai/api/paas/v4`. Confirme que o Flash está disponível na conta. A Anthropic usa a API nativa Messages. O Gemini usa a API `generateContent`. Para os presets, deixe `MURAL_AI_BASE_URL` ausente. Se já cadastrou essa variável, remova-a antes de selecionar OpenAI. A troca é manual nos Secrets, sem build novo no Netlify. Não há fallback automático para um modelo pago.
+
+**Reserva gratuita (opcional).** Com outro provedor principal, cadastre `MURAL_AI_ZAI_FALLBACK_API_KEY` com uma chave da Z.AI. Se o provedor principal falhar ou responder fora do formato, a função tenta o `glm-4.7-flash`. Para outro modelo da Z.AI, use `MURAL_AI_ZAI_FALLBACK_MODEL`. As tentativas dividem cerca de 50 segundos e contam como um único pedido da cota.
+
+**Raciocínio (thinking).** O pensamento do modelo conta no limite de 2000 tokens da resposta. A função usa um nível baixo nos modelos Gemini 3 ou mais novos e um orçamento pequeno no Gemini 2.5. Ela desliga o pensamento no GLM-4.7 e no Claude Haiku.
+
+### Usar o Claude Haiku (Anthropic)
+
+1. Crie uma conta em **platform.claude.com** (Claude Console). Essa conta é separada da assinatura do claude.ai. Os planos Pro e Max não incluem uso da API.
+2. Em **Billing**, compre créditos pré-pagos. O valor mínimo é pequeno. Deixe a **recarga automática desligada**: quando os créditos acabam, a API recusa os pedidos e não gera cobrança extra.
+3. Em **Limits**, defina um limite de gasto mensal menor que o crédito comprado.
+4. Em **API Keys**, crie uma chave só para o Mural (por exemplo, `mural-plan`) e cole em `MURAL_AI_API_KEY` nos Secrets do Supabase. A chave aparece uma vez. Não envie a chave por chat nem a coloque no Git.
+
+Com `claude-haiku-5-5`, a função desliga o raciocínio estendido (thinking). Assim a resposta inteira cabe no limite e o custo fica menor. Quando os créditos acabam, a pessoa vê a mensagem de IA indisponível e pode montar o plano à mão.
+
+## Como a IA escolhe o próximo passo
+
+Quando a pessoa conclui um passo e pede uma sugestão, o app envia cada passo feito da meta com a data e o texto de **Como foi**. O modelo escreve primeiro o que as provas mostram e o que falta para o critério. Depois escolhe uma de três respostas:
+
+- **Passo:** uma ação nova, que cabe no tempo disponível.
+- **Meta alcançada:** o app mostra “Parece que você já alcançou esta meta” e a explicação. A pessoa confirma ou responde **Ainda não**. Depois de confirmar, o app convida a criar a próxima meta pequena.
+- **Pergunta:** quando falta um fato que só a pessoa sabe, como “Em 02/12 você conseguiu?”. A resposta fica guardada em **Como foi**, e o app pede a sugestão de novo, desta vez sem permitir outra pergunta.
+
+A função recusa um passo que repete ou reformula outro da meta. Ela também recusa um segundo passo seguido de anotar ou conferir. Nesses casos, pede uma nova resposta ao modelo uma vez, explicando o problema. Se o modelo insistir em anotar, a função pergunta à pessoa se o critério já aconteceu.
+
+O arquivo [index.ts independente](supabase-dashboard/index.ts) é gerado a partir de `supabase/functions`. Depois de mudar a função, rode `npm run build:dashboard`. O teste `npm test` falha se a cópia estiver desatualizada.
 
 ## Netlify
 
