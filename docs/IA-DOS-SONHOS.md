@@ -27,6 +27,15 @@ A Jornada gera sugestões. O plano só muda quando a pessoa confirma **Salvar me
 
 A Z.AI usa a API padrão em `api.z.ai/api/paas/v4`. Confirme que o Flash está disponível na conta. A Anthropic usa a API nativa Messages. Para os presets, deixe `MURAL_AI_BASE_URL` ausente. Se já cadastrou essa variável, remova-a antes de selecionar OpenAI. A troca é manual nos Secrets, sem build novo no Netlify. Não há fallback automático para um modelo pago.
 
+### Usar o Claude Haiku (Anthropic)
+
+1. Crie uma conta em **platform.claude.com** (Claude Console). Essa conta é separada da assinatura do claude.ai. Os planos Pro e Max não incluem uso da API.
+2. Em **Billing**, compre créditos pré-pagos. O valor mínimo é pequeno. Deixe a **recarga automática desligada**: quando os créditos acabam, a API recusa os pedidos e não gera cobrança extra.
+3. Em **Limits**, defina um limite de gasto mensal menor que o crédito comprado.
+4. Em **API Keys**, crie uma chave só para o Mural (por exemplo, `mural-plan`) e cole em `MURAL_AI_API_KEY` nos Secrets do Supabase. A chave aparece uma vez. Não envie a chave por chat nem a coloque no Git.
+
+Com `claude-haiku-5-5`, a função desliga o raciocínio estendido (thinking). Assim a resposta inteira cabe nos 1000 tokens e o custo fica menor. Quando os créditos acabam, a pessoa vê a mensagem de IA indisponível e pode montar o plano à mão.
+
 ## Netlify
 
 Adicione `VITE_MURAL_AI=on` no escopo **Builds**, inicialmente em **Deploy Previews**. As variáveis de acesso ao Supabase já usadas pelo login devem estar no mesmo contexto, com `VITE_MURAL_ACCESS=on`. Gere um novo build da prévia. A jornada assistida fica desativada nos builds sem essa variável.

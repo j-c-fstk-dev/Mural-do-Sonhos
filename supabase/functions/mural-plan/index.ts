@@ -162,7 +162,17 @@ Deno.serve(async (req) => {
         : (Deno.env.get("MURAL_AI_BASE_URL") ?? "https://api.openai.com/v1");
     const userMessage = { role: "user", content: JSON.stringify(input) };
     const body = claude
-      ? { model, system: prompt, max_tokens: 1000, messages: [userMessage] }
+      ? {
+          model,
+          system: prompt,
+          max_tokens: 1000,
+          // Haiku thinks by default, and thinking would share the 1000 tokens
+          // with the JSON answer. This short task does not need it.
+          ...(/^claude-haiku-5/i.test(model)
+            ? { thinking: { type: "disabled" } }
+            : {}),
+          messages: [userMessage],
+        }
       : {
           model,
           ...(zai
@@ -181,9 +191,11 @@ Deno.serve(async (req) => {
       {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${apiKey}`,
+          // Anthropic API keys go in x-api-key, not in a Bearer header.
+          ...(claude
+            ? { "x-api-key": apiKey, "anthropic-version": "2026-10-21" }
+            : { Authorization: `Bearer ${apiKey}` }),
           "Content-Type": "application/json",
-          ...(claude ? { "anthropic-version": "2026-10-21" } : {}),
         },
         signal: AbortSignal.timeout(24_000),
         body: JSON.stringify(body),
