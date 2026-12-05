@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AiWorking } from "../components/AiWorking";
 import { Feedback, type ScreenProps } from "../components/ui";
 import { formatDate } from "../data/dates";
 import { aiEnabled, suggest } from "../data/dreamAi";
@@ -76,6 +77,7 @@ export function ProgressReport({
         </button>
       )}
       <Feedback action={action} />
+      <AiWorking />
       {report && (
         <div aria-live="polite">
           <h3>O que você conquistou</h3>

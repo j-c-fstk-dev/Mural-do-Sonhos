@@ -891,16 +891,24 @@ Deno.serve(async (req) => {
     const firstTurn = JSON.stringify(
       step ? stepModelInput(input as StepInput) : input,
     );
-    // Edge functions have a limited run time: share it among all calls.
-    const deadline = Date.now() + 50_000;
+    // Edge functions have a limited run time: share it among all calls, and
+    // keep 20 seconds for the fallback so a slow first model cannot use it up.
+    const deadline = Date.now() + 55_000;
     let rejection: Rejection | null = null;
+    if (attempts.length === 1 && provider !== "zai")
+      console.warn("mural-plan no fallback", "MURAL_AI_ZAI_FALLBACK_API_KEY");
 
-    for (const attempt of attempts) {
+    for (const [index, attempt] of attempts.entries()) {
+      const attemptDeadline =
+        index < attempts.length - 1 ? deadline - 20_000 : deadline;
       const turns: Turn[] = [{ role: "user", text: firstTurn }];
       // One extra try with feedback when the step repeats the plan.
       for (let round = 0; round < 2; round++) {
-        const left = deadline - Date.now();
-        if (left < 4_000) break;
+        const left = attemptDeadline - Date.now();
+        if (left < 4_000) {
+          console.warn("mural-plan out of time", attempt.provider);
+          break;
+        }
         let text: string;
         try {
           text = await callModel(
@@ -908,7 +916,7 @@ Deno.serve(async (req) => {
             system,
             turns,
             step && attempt.provider === "gemini" ? stepAnswerSchema : null,
-            Math.min(left, 25_000),
+            Math.min(left, 20_000),
           );
         } catch (error) {
           console.warn(

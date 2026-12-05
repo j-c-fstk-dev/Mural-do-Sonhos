@@ -23,13 +23,18 @@ export function Routine({
   goal,
   today = localDate(),
   compact = false,
+  startPlanning = false,
 }: ScreenProps & {
   goal: Goal;
   today?: string;
   compact?: boolean;
+  /** Opens the planner on mount, for a routine the person just asked for. */
+  startPlanning?: boolean;
 }) {
   const active = currentRoutine(goal);
-  const [screen, setScreen] = useState<Screen | null>(null);
+  const [screen, setScreen] = useState<Screen | null>(
+    startPlanning && !active ? "plan" : null,
+  );
   const [nextReview, setNextReview] = useState<RoutineReview>();
   if (!active && compact) return null;
   const progress = active && routineProgress(active);

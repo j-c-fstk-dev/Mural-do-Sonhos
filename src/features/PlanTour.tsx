@@ -29,12 +29,12 @@ const steps: Step[] = [
     title: "Meus sonhos",
     what: "É o seu sonho, escrito com as suas palavras.",
     why: "Ele dá direção para tudo o que aparece nesta tela.",
-    how: "Toque em Novo sonho para escrever. Você pode ter mais de um, pausar um deles e voltar depois. Se apagar um sonho, as metas e os passos dele também são apagados. As fotos do mural continuam guardadas.",
+    how: "No botão ⋯ ao lado do sonho, você edita, cria um novo sonho, pausa, marca como realizado ou exclui. Se apagar um sonho, as metas e os passos dele também são apagados. As fotos do mural continuam guardadas.",
   },
   {
     section: 2,
     title: "Minhas metas",
-    what: "São as etapas que levam ao seu sonho.",
+    what: "São as etapas que levam ao seu sonho. Cada meta aparece fechada, com o progresso e o próximo passo. Toque no título para abrir.",
     why: "Dividir o sonho em partes pequenas, que cabem na sua semana.",
     how: "Toque em Nova meta maior para criar uma etapa grande do sonho. Dentro dela, toque em Adicionar meta pequena para criar um resultado menor, que dá para conferir. Uma meta maior só pode ser alcançada depois que as metas pequenas dentro dela forem alcançadas.",
   },
@@ -62,9 +62,9 @@ const steps: Step[] = [
   {
     section: 3,
     title: "Meu progresso",
-    what: "Mostra o que você já fez: passos, sessões e metas alcançadas.",
+    what: "Mostra as últimas conquistas da semana: passos, sessões e metas alcançadas.",
     why: "Ver que você avança, mesmo quando o caminho é devagar.",
-    how: "Quando o sonho está focado em Hoje, aparecem aqui os links Relatório do dia e Relatório da semana.",
+    how: "Toque em Ver tudo o que já fiz para ver o histórico completo. Quando o sonho está focado em Hoje, aparecem também os relatórios do dia e da semana.",
   },
 ];
 

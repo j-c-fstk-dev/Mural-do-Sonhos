@@ -238,3 +238,14 @@ fieldset {
     transition: none !important;
   }
 }
+.notice.ai-working {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: #f1eaf5;
+  color: #4d3d5e;
+  border: 1px solid #ddd0e6;
+}
+.notice.ai-working svg {
+  flex: none;
+}

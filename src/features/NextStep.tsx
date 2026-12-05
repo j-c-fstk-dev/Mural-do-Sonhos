@@ -2,6 +2,7 @@ import { currentRoutine } from "../data/routines";
 import { isDuplicateTask, stepContext, withAnswer } from "../data/goalProgress";
 import { aiEnabled, suggest } from "../data/dreamAi";
 import { useState } from "react";
+import { AiWorking } from "../components/AiWorking";
 import { Feedback, Modal, type ScreenProps } from "../components/ui";
 import { allDreams, setGoalReached } from "../data/dreams";
 import { changeTask, localDate, rowBase, type Task } from "../data/model";
@@ -252,6 +253,7 @@ export function NextStep({
         </form>
       )}
       <Feedback action={action} />
+      <AiWorking />
       <div className="inline-actions">
         {aiEnabled &&
           !next &&

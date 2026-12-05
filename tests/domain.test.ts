@@ -207,6 +207,51 @@ test("a tarefa feita não conclui a meta pequena nem a meta maior", async () => 
   assert.equal(workspaceSchema.safeParse(data).success, false);
 });
 
+test("o sonho realizado pode continuar com uma rotina", async () => {
+  const dreams = await import("../src/data/dreams");
+  const data = freshWorkspace();
+  const old = workspaceSchema.parse({
+    ...data,
+    dream: { ...data.dream, achieved_at: undefined },
+  });
+  assert.equal(old.dream.achieved_at, null);
+  assert.equal(old.dream.maintenance_goal_id, null);
+  data.dream.description = "Correr uma prova de 5 km";
+  assert.equal(dreams.dreamLooksAchieved(data, data.dream), false);
+  data.goals.push({
+    ...rowBase(),
+    dream_id: data.dream.id,
+    title: "Correr 5 km sem parar",
+    target_date: null,
+    obstacle: "",
+    alternative: "",
+  });
+  const [goal] = data.goals;
+  assert.equal(dreams.dreamLooksAchieved(data, data.dream), false);
+  dreams.setGoalReached(data, goal.id, true);
+  assert.equal(dreams.dreamLooksAchieved(data, data.dream), true);
+  dreams.setDreamAchieved(data, data.dream.id, true);
+  assert.ok(data.dream.achieved_at);
+  assert.equal(dreams.dreamLooksAchieved(data, data.dream), false);
+  const keep = dreams.keepDreamGoing(data, data.dream.id);
+  assert.equal(dreams.keepDreamGoing(data, data.dream.id), keep);
+  assert.equal(data.dream.maintenance_goal_id, keep.id);
+  assert.equal(keep.title, "Manter: Correr uma prova de 5 km");
+  assert.deepEqual(
+    dreams.rootGoals(data, data.dream).map((item) => item.id),
+    [goal.id],
+  );
+  assert.equal(workspaceSchema.safeParse(data).success, true);
+  dreams.setDreamAchieved(data, data.dream.id, false);
+  assert.equal(dreams.dreamLooksAchieved(data, data.dream), true);
+  dreams.stopKeepingDream(data, data.dream.id);
+  assert.equal(data.dream.maintenance_goal_id, null);
+  assert.ok(keep.reached_at);
+  dreams.removeDream(data, data.dream.id);
+  assert.equal(data.dream.achieved_at, null);
+  assert.equal(data.goals.length, 0);
+});
+
 test("a sugestão recebe o critério e o progresso da meta certa", async () => {
   const { addPlan } = await import("../src/data/dreams");
   const { isDuplicateTask, stepContext } =

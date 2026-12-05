@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AiWorking } from "../components/AiWorking";
 import { Feedback, type ScreenProps } from "../components/ui";
 import { addPlan, allDreams } from "../data/dreams";
 import { aiEnabled, suggest } from "../data/dreamAi";
@@ -325,6 +326,7 @@ export function AiJourney({
             </div>
           )}
           <Feedback action={action} />
+          <AiWorking />
         </form>
       </section>
     );
@@ -455,6 +457,7 @@ export function AiJourney({
           </button>
         </div>
         <Feedback action={action} />
+        <AiWorking />
       </form>
       <div className="inline-actions">
         <button
