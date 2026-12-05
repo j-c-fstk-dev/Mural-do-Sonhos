@@ -1,5 +1,8 @@
+import { Sparkles } from "lucide-react";
 import { useState } from "react";
+import { AiWorking } from "../components/AiWorking";
 import { Feedback, Modal, type ScreenProps } from "../components/ui";
+import { aiEnabled, suggest } from "../data/dreamAi";
 import { formatDate } from "../data/dates";
 import { localDate, type Goal, type RoutineCycle } from "../data/model";
 import {
@@ -9,7 +12,9 @@ import {
   recordRoutine,
   routineCanReview,
   routineProgress,
+  routineRequest,
   scheduleRoutine,
+  spreadRoutineDays,
   type RoutineReview,
 } from "../data/routines";
 import { useAction } from "../data/useAction";
@@ -184,6 +189,8 @@ function RoutinePlanner({
     cycle && review ? nextRoutineDates(cycle, today) : (cycle?.days ?? [today]),
   );
   const action = useAction();
+  const ai = useAction();
+  const [reason, setReason] = useState("");
   const min =
     cycle && review
       ? [today, nextRoutineDay(cycle.days.at(-1)!, 1)].sort().at(-1)!
@@ -203,6 +210,40 @@ function RoutinePlanner({
             ? "Mude os dias ou a duração para caber melhor na sua rotina."
             : "Escolha em quais dias vai fazer esta atividade."}
       </p>
+      {aiEnabled && !cycle && (
+        <>
+          <button
+            type="button"
+            className="secondary"
+            disabled={ai.pending || action.pending}
+            onClick={() =>
+              void ai.run(async () => {
+                const result = await suggest(routineRequest(store.data, goal));
+                if (result.kind !== "routine")
+                  throw new Error(
+                    "A IA não devolveu uma rotina. Tente de novo ou monte à mão.",
+                  );
+                const { routine } = result;
+                setTitle(routine.title);
+                setMinutes(String(routine.minutes));
+                setDays(spreadRoutineDays(today, routine.perWeek));
+                setReason(
+                  `${routine.perWeek}× por semana, ${routine.minutes} min. ${routine.reason}`,
+                );
+              })
+            }
+          >
+            <Sparkles size={16} aria-hidden="true" /> Sugerir com IA
+          </button>
+          <Feedback action={ai} />
+          <AiWorking />
+          {reason && (
+            <p className="notice" aria-live="polite">
+              {reason} Confira e ajuste antes de salvar.
+            </p>
+          )}
+        </>
+      )}
       <form
         onSubmit={(event) => {
           event.preventDefault();

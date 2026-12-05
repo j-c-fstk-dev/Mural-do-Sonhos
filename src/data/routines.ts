@@ -1,4 +1,11 @@
-import { makeId, localDate, type Goal, type RoutineCycle } from "./model";
+import {
+  makeId,
+  localDate,
+  type Goal,
+  type RoutineCycle,
+  type Workspace,
+} from "./model";
+import { allDreams } from "./dreams";
 
 export type RoutinePlan = Pick<RoutineCycle, "title" | "minutes" | "days">;
 export type RoutineRecord = RoutineCycle["records"][number];
@@ -95,4 +102,52 @@ export function nextRoutineDates(cycle: RoutineCycle, today: string) {
   );
   const shift = weeks * 7;
   return cycle.days.map((day) => nextRoutineDay(day, shift));
+}
+
+/**
+ * Spreads sessions evenly over the next weeks, starting today: three a week
+ * fall about every two days.
+ */
+export function spreadRoutineDays(today: string, perWeek: number, weeks = 2) {
+  const count = Math.min(31, Math.max(1, Math.round(perWeek)) * weeks);
+  const days = Array.from({ length: count }, (_, index) =>
+    nextRoutineDay(today, Math.floor((index * 7) / perWeek)),
+  );
+  return [...new Set(days)];
+}
+
+/** What the AI needs to suggest a routine for a goal. */
+export function routineRequest(data: Workspace, goal: Goal) {
+  const dream = allDreams(data).find((item) => item.id === goal.dream_id);
+  const parent = data.goals.find((item) => item.id === goal.parent_goal_id);
+  const ids = new Set(
+    data.goals
+      .filter((item) => item.dream_id === goal.dream_id)
+      .map((item) => item.id),
+  );
+  const done = data.tasks
+    .filter(
+      (task) =>
+        ids.has(task.goal_id) && task.status === "done" && task.completed_at,
+    )
+    .sort((a, b) => b.completed_at!.localeCompare(a.completed_at!))
+    .slice(0, 12)
+    .map((task) =>
+      `${task.title}${task.outcome ? ` · Como foi: ${task.outcome}` : ""}`.slice(
+        0,
+        600,
+      ),
+    );
+  return {
+    mode: "routine",
+    dream: (dream?.description || "Meu sonho").slice(0, 4000),
+    goal: (parent ? `${parent.title} → ${goal.title}` : goal.title).slice(
+      0,
+      4000,
+    ),
+    criterion: (goal.success_criterion ?? "").slice(0, 800),
+    time: (dream?.available_time ?? "").slice(0, 800),
+    done,
+    keep: !!dream && dream.maintenance_goal_id === goal.id,
+  };
 }

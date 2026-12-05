@@ -33,15 +33,28 @@ export function ProgressReport({
   return (
     <section className="surface">
       <h2>{period === "day" ? "Relatório do dia" : "Registros da semana"}</h2>
-      {dream?.description && <p className="small muted">{dream.description}</p>}
+      {dream?.description && (
+        <p className="small muted">Sonho: {dream.description}</p>
+      )}
       {entries.length ? (
-        <ul>
+        <ol className="timeline report-timeline">
           {entries.map((entry, i) => (
             <li key={i}>
-              {formatDate(entry.day)} · {entry.text}
+              <span className="timeline-dot" />
+              <div>
+                <span className="eyebrow">{entry.label}</span>
+                <h3>{entry.title}</h3>
+                {entry.goal && <p>Meta: {entry.goal}</p>}
+                {entry.detail && (
+                  <p className="timeline-note">
+                    <strong>Como foi:</strong> {entry.detail}
+                  </p>
+                )}
+                <time dateTime={entry.day}>{formatDate(entry.day)}</time>
+              </div>
             </li>
           ))}
-        </ul>
+        </ol>
       ) : (
         <p className="muted">Ainda não há registros neste período.</p>
       )}

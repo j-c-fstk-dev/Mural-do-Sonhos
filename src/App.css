@@ -915,6 +915,29 @@ progress {
   grid-template-columns: 1.7fr 1fr;
   gap: 25px;
 }
+.review-main {
+  display: grid;
+  gap: 25px;
+  align-content: start;
+  min-width: 0;
+}
+.review-main > .surface {
+  margin: 0;
+}
+.review-history {
+  align-self: start;
+}
+.report-timeline {
+  margin: 18px 0 8px;
+}
+.report-timeline li:last-child {
+  padding-bottom: 8px;
+}
+.timeline .timeline-note {
+  background: #f7f2f8;
+  border-radius: 10px;
+  padding: 8px 12px;
+}
 .review-link {
   display: block;
   text-align: left;

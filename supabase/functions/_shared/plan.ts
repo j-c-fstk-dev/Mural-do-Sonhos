@@ -10,8 +10,16 @@ export type PlanDraft = {
   }[];
 };
 export type Report = { wins: string; challenges: string; next: string };
+/** A recurring activity: what to do, for how long and how often. */
+export type RoutineDraft = {
+  title: string;
+  minutes: number;
+  perWeek: number;
+  reason: string;
+};
 export type Suggestion =
   | { kind: "report"; report: Report }
+  | { kind: "routine"; routine: RoutineDraft }
   | { kind: "plan"; plan: PlanDraft }
   | { kind: "step"; step: string; criterion?: string }
   | { kind: "reached"; reason: string }
@@ -41,6 +49,31 @@ export function parseSuggestion(value: unknown): Suggestion {
             wins: report.wins.trim(),
             challenges: report.challenges.trim(),
             next: report.next.trim(),
+          },
+        };
+    }
+    if (value.kind === "routine" && "routine" in value) {
+      const routine = value.routine as Record<string, unknown> | null;
+      const minutes = Number(routine?.minutes);
+      const perWeek = Number(routine?.per_week ?? routine?.perWeek);
+      if (
+        routine &&
+        validText(routine.title, 160) &&
+        validText(routine.reason, 400) &&
+        Number.isInteger(minutes) &&
+        minutes >= 5 &&
+        minutes <= 180 &&
+        Number.isInteger(perWeek) &&
+        perWeek >= 1 &&
+        perWeek <= 7
+      )
+        return {
+          kind: "routine",
+          routine: {
+            title: String(routine.title).trim(),
+            minutes,
+            perWeek,
+            reason: String(routine.reason).trim(),
           },
         };
     }

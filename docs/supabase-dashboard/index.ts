@@ -220,8 +220,16 @@ export type PlanDraft = {
   }[];
 };
 export type Report = { wins: string; challenges: string; next: string };
+/** A recurring activity: what to do, for how long and how often. */
+export type RoutineDraft = {
+  title: string;
+  minutes: number;
+  perWeek: number;
+  reason: string;
+};
 export type Suggestion =
   | { kind: "report"; report: Report }
+  | { kind: "routine"; routine: RoutineDraft }
   | { kind: "plan"; plan: PlanDraft }
   | { kind: "step"; step: string; criterion?: string }
   | { kind: "reached"; reason: string }
@@ -251,6 +259,31 @@ export function parseSuggestion(value: unknown): Suggestion {
             wins: report.wins.trim(),
             challenges: report.challenges.trim(),
             next: report.next.trim(),
+          },
+        };
+    }
+    if (value.kind === "routine" && "routine" in value) {
+      const routine = value.routine as Record<string, unknown> | null;
+      const minutes = Number(routine?.minutes);
+      const perWeek = Number(routine?.per_week ?? routine?.perWeek);
+      if (
+        routine &&
+        validText(routine.title, 160) &&
+        validText(routine.reason, 400) &&
+        Number.isInteger(minutes) &&
+        minutes >= 5 &&
+        minutes <= 180 &&
+        Number.isInteger(perWeek) &&
+        perWeek >= 1 &&
+        perWeek <= 7
+      )
+        return {
+          kind: "routine",
+          routine: {
+            title: String(routine.title).trim(),
+            minutes,
+            perWeek,
+            reason: String(routine.reason).trim(),
           },
         };
     }
@@ -398,6 +431,19 @@ ${common}
 Use apenas os registros para afirmar o que ocorreu. Diferencie tentativa, tarefa feita e resultado confirmado. Se não houver evidência de contratação, entrega ou pagamento, não trate esses eventos como fatos.
 
 Responda: {"kind":"report","report":{"wins":"conquistas registradas e ligação com o sonho","challenges":"dificuldades observadas","next":"próxima direção e uma ação concreta"}}`;
+
+export const routinePrompt = `Você ajuda a pessoa a montar uma rotina: uma atividade que ela repete algumas vezes por semana.
+${common}
+
+Você recebe o sonho (dream), a meta (goal), como saber que conseguiu (criterion), o tempo disponível (time) e o que ela já fez, com o que contou em "como foi" (done).
+- Se keep for true, o sonho já foi realizado e a rotina serve para mantê-lo. Sugira a atividade que sustenta o que ela conquistou, de preferência algo que já funcionou em done.
+- Senão, sugira a atividade que, repetida, leva à meta.
+- Em title, escreva a atividade em poucas palavras, sem dias nem minutos.
+- Em minutes, um número inteiro de 5 a 180 que caiba no tempo disponível.
+- Em per_week, quantas vezes por semana, de 1 a 7. Prefira um ritmo leve que a pessoa consiga manter. Se o critério ou o tempo disponível disser quantas vezes, siga isso.
+- Em reason, explique a escolha em uma frase curta, citando o que a pessoa contou.
+
+Responda: {"kind":"routine","routine":{"title":"atividade","minutes":20,"per_week":3,"reason":"por quê"}}`;
 
 // The next-step answer. The model first writes what the evidence shows and
 // what is missing, then decides: a new step, "goal reached" or one question.
@@ -757,6 +803,15 @@ Deno.serve(async (req) => {
         entries: string[];
         goals: string[];
         notes: string[];
+      }
+    | {
+        mode: "routine";
+        dream: string;
+        goal: string;
+        criterion: string;
+        time: string;
+        done: string[];
+        keep: boolean;
       };
   try {
     const raw = await req.text();
@@ -787,6 +842,26 @@ Deno.serve(async (req) => {
         entries: value.entries,
         goals: value.goals,
         notes: value.notes,
+      };
+    } else if (
+      value?.mode === "routine" &&
+      validText(value.dream, 4000) &&
+      validText(value.goal, 4000) &&
+      typeof value.criterion === "string" &&
+      value.criterion.length <= 800 &&
+      typeof value.time === "string" &&
+      value.time.length <= 800 &&
+      validList(value.done, 12, 600) &&
+      typeof value.keep === "boolean"
+    ) {
+      input = {
+        mode: "routine",
+        dream: value.dream,
+        goal: value.goal,
+        criterion: value.criterion,
+        time: value.time,
+        done: value.done,
+        keep: value.keep,
       };
     } else if (
       value?.mode === "plan" &&
@@ -885,9 +960,11 @@ Deno.serve(async (req) => {
         ? planPrompt
         : input.mode === "report"
           ? reportPrompt
-          : step
-            ? stepPrompt
-            : nextGoalPrompt;
+          : input.mode === "routine"
+            ? routinePrompt
+            : step
+              ? stepPrompt
+              : nextGoalPrompt;
     const firstTurn = JSON.stringify(
       step ? stepModelInput(input as StepInput) : input,
     );
@@ -966,6 +1043,7 @@ Deno.serve(async (req) => {
             if (
               (input.mode === "step") !== (suggestion.kind === "step") ||
               (input.mode === "report") !== (suggestion.kind === "report") ||
+              (input.mode === "routine") !== (suggestion.kind === "routine") ||
               (suggestion.kind === "plan" &&
                 (suggestion.plan.goals.length !== 1 ||
                   !suggestion.plan.goals[0].milestone)) ||

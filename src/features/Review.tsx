@@ -45,10 +45,7 @@ function DreamReview({ store, dreamId }: ScreenProps & { dreamId: string }) {
         Anote o que aconteceu e o que você quer tentar na próxima semana.
       </PageTitle>
       <div className="review-layout">
-        <section className="surface">
-          <p className="eyebrow">
-            SEMANA DE {formatDate(selected?.week_of || monday())}
-          </p>
+        <div className="review-main">
           <ProgressReport
             key={start}
             store={store}
@@ -68,82 +65,92 @@ function DreamReview({ store, dreamId }: ScreenProps & { dreamId: string }) {
               setWins(report.wins);
               setChallenges(report.challenges);
               setNext(report.next);
+              document
+                .getElementById("review-form")
+                ?.scrollIntoView({ behavior: "smooth" });
             }}
           />
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void action.run(
-                () =>
-                  store.mutate((data) => {
-                    const existing =
-                      data.reviews.find(
-                        (row) =>
-                          row.dream_id === dreamId && row.id === editingId,
-                      ) ||
-                      data.reviews.find(
-                        (row) =>
-                          row.dream_id === dreamId && row.week_of === monday(),
-                      );
-                    if (existing)
-                      Object.assign(existing, {
-                        wins: wins.trim(),
-                        challenges: challenges.trim(),
-                        next_step: next.trim(),
-                        updated_at: now(),
-                      });
-                    else
-                      data.reviews.unshift({
-                        ...rowBase(),
-                        dream_id: dreamId,
-                        week_of: monday(),
-                        wins: wins.trim(),
-                        challenges: challenges.trim(),
-                        next_step: next.trim(),
-                      });
-                  }),
-                "Sua semana foi salva.",
-              );
-            }}
-          >
-            <label>
-              O que deu certo?
-              <textarea
-                required
-                rows={3}
-                maxLength={4000}
-                value={wins}
-                onChange={(event) => setWins(event.target.value)}
-              />
-            </label>
-            <label>
-              O que foi difícil?
-              <textarea
-                rows={3}
-                maxLength={4000}
-                value={challenges}
-                onChange={(event) => setChallenges(event.target.value)}
-              />
-            </label>
-            <label>
-              O que você quer tentar agora?
-              <textarea
-                rows={3}
-                maxLength={4000}
-                value={next}
-                onChange={(event) => setNext(event.target.value)}
-              />
-            </label>
-            <p className="small muted">
-              Se quiser mudar um passo, abra Metas e passos.
+          <section className="surface" id="review-form">
+            <p className="eyebrow">
+              SEMANA DE {formatDate(start)} A {formatDate(end)}
             </p>
-            <Feedback action={action} />
-            <div className="inline-actions">
-              <Submit pending={action.pending}>Salvar minha semana</Submit>
-              <a href="#/plano">Ver metas e passos →</a>
-            </div>
-          </form>
-        </section>
+            <h2>Como foi sua semana?</h2>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void action.run(
+                  () =>
+                    store.mutate((data) => {
+                      const existing =
+                        data.reviews.find(
+                          (row) =>
+                            row.dream_id === dreamId && row.id === editingId,
+                        ) ||
+                        data.reviews.find(
+                          (row) =>
+                            row.dream_id === dreamId &&
+                            row.week_of === monday(),
+                        );
+                      if (existing)
+                        Object.assign(existing, {
+                          wins: wins.trim(),
+                          challenges: challenges.trim(),
+                          next_step: next.trim(),
+                          updated_at: now(),
+                        });
+                      else
+                        data.reviews.unshift({
+                          ...rowBase(),
+                          dream_id: dreamId,
+                          week_of: monday(),
+                          wins: wins.trim(),
+                          challenges: challenges.trim(),
+                          next_step: next.trim(),
+                        });
+                    }),
+                  "Sua semana foi salva.",
+                );
+              }}
+            >
+              <label>
+                O que deu certo?
+                <textarea
+                  required
+                  rows={3}
+                  maxLength={4000}
+                  value={wins}
+                  onChange={(event) => setWins(event.target.value)}
+                />
+              </label>
+              <label>
+                O que foi difícil?
+                <textarea
+                  rows={3}
+                  maxLength={4000}
+                  value={challenges}
+                  onChange={(event) => setChallenges(event.target.value)}
+                />
+              </label>
+              <label>
+                O que você quer tentar agora?
+                <textarea
+                  rows={3}
+                  maxLength={4000}
+                  value={next}
+                  onChange={(event) => setNext(event.target.value)}
+                />
+              </label>
+              <p className="small muted">
+                Se quiser mudar um passo, abra Metas e passos.
+              </p>
+              <Feedback action={action} />
+              <div className="inline-actions">
+                <Submit pending={action.pending}>Salvar minha semana</Submit>
+                <a href="#/plano">Ver metas e passos →</a>
+              </div>
+            </form>
+          </section>
+        </div>
         <aside className="surface review-history">
           <h2>Semanas passadas</h2>
           {!reviews.length && (

@@ -937,7 +937,7 @@ export function Plan({
                 {week.entries.slice(0, 3).map((entry, index) => (
                   <li key={index}>
                     <span className="small muted">{formatDate(entry.day)}</span>{" "}
-                    {entry.text.split(" · Como foi:")[0]}
+                    {entry.label}: {entry.title}
                   </li>
                 ))}
               </ul>
