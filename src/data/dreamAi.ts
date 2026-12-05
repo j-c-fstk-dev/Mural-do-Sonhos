@@ -1,10 +1,38 @@
+import { useEffect, useState } from "react";
 import { accessClient } from "./access";
 import { parseSuggestion } from "../../supabase/functions/_shared/plan";
 
 export const aiEnabled =
   !!accessClient && import.meta.env.VITE_MURAL_AI === "on";
 
+// How many AI requests are running, so screens can show that the AI works.
+let running = 0;
+const busyEvent = "mural:ai-busy";
+function setRunning(change: number) {
+  running += change;
+  window.dispatchEvent(new Event(busyEvent));
+}
+
+export function useAiBusy() {
+  const [busy, setBusy] = useState(running > 0);
+  useEffect(() => {
+    const update = () => setBusy(running > 0);
+    window.addEventListener(busyEvent, update);
+    return () => window.removeEventListener(busyEvent, update);
+  }, []);
+  return busy;
+}
+
 export async function suggest(payload: Record<string, unknown>) {
+  setRunning(1);
+  try {
+    return await request(payload);
+  } finally {
+    setRunning(-1);
+  }
+}
+
+async function request(payload: Record<string, unknown>) {
   if (!aiEnabled || !accessClient || !navigator.onLine)
     throw new Error(
       "A ajuda com IA precisa de conexão. Você pode montar o plano à mão.",

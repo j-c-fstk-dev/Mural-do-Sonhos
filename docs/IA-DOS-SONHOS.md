@@ -27,7 +27,9 @@ A Jornada gera sugestões. O plano só muda quando a pessoa confirma **Salvar me
 
 A Z.AI usa a API padrão em `api.z.ai/api/paas/v4`. Confirme que o Flash está disponível na conta. A Anthropic usa a API nativa Messages. O Gemini usa a API `generateContent`. Para os presets, deixe `MURAL_AI_BASE_URL` ausente. Se já cadastrou essa variável, remova-a antes de selecionar OpenAI. A troca é manual nos Secrets, sem build novo no Netlify. Não há fallback automático para um modelo pago.
 
-**Reserva gratuita (opcional).** Com outro provedor principal, cadastre `MURAL_AI_ZAI_FALLBACK_API_KEY` com uma chave da Z.AI. Se o provedor principal falhar ou responder fora do formato, a função tenta o `glm-4.7-flash`. Para outro modelo da Z.AI, use `MURAL_AI_ZAI_FALLBACK_MODEL`. As tentativas dividem cerca de 50 segundos e contam como um único pedido da cota.
+**Reserva gratuita (opcional).** Com outro provedor principal, cadastre `MURAL_AI_ZAI_FALLBACK_API_KEY` com uma chave da Z.AI. Se o provedor principal falhar ou responder fora do formato, a função tenta o `glm-4.7-flash`. Para outro modelo da Z.AI, use `MURAL_AI_ZAI_FALLBACK_MODEL`. As tentativas dividem cerca de 55 segundos, com pelo menos 20 segundos guardados para a reserva, e contam como um único pedido da cota. Nos logs da função (**Edge Functions → mural-plan → Logs**), `mural-plan upstream` mostra o erro de cada provedor e `mural-plan no fallback` avisa que a chave da reserva não está cadastrada.
+
+Enquanto a IA trabalha, o app mostra “A IA está preparando a sugestão”. Depois de 12 segundos, avisa que pode tentar outra IA e levar até um minuto.
 
 **Raciocínio (thinking).** O pensamento do modelo conta no limite de 2000 tokens da resposta. A função usa um nível baixo nos modelos Gemini 3 ou mais novos e um orçamento pequeno no Gemini 2.5. Ela desliga o pensamento no GLM-4.7 e no Claude Haiku.
 

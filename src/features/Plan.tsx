@@ -3,6 +3,7 @@ import { PlanTour } from "./PlanTour";
 import { reportContext } from "../data/report";
 import { stepContext } from "../data/goalProgress";
 import { Routine } from "./Routine";
+import { AiWorking } from "../components/AiWorking";
 import { aiEnabled, suggest } from "../data/dreamAi";
 import {
   addDream,
@@ -161,6 +162,7 @@ export function TaskEditor({
           />
         </label>
         <Feedback action={action} />
+        <AiWorking />
         <div className="actions">
           <button className="secondary" type="button" onClick={onClose}>
             Cancelar
@@ -306,6 +308,7 @@ function GoalEditor({
           />
         </label>
         <Feedback action={action} />
+        <AiWorking />
         <div className="inline-actions">
           {aiEnabled && !goal && (
             <button
