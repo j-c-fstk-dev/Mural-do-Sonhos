@@ -14,7 +14,7 @@ import {
   type Suggestion,
   validText,
 } from "../_shared/plan.ts";
-import { parseStepContext } from "../_shared/progress.ts";
+import { parseStepContext, tasksAreSimilar } from "../_shared/progress.ts";
 import {
   nextGoalPrompt,
   planPrompt,
@@ -244,8 +244,11 @@ Deno.serve(async (req) => {
     } else if (
       value?.mode === "step" &&
       [value.dream, value.goal].every((entry) => validText(entry, 4000)) &&
+      // A goal can be suggested without a previous one: completed is empty.
       (validText(value.completed, 4000) ||
-        (value.level === "first" && value.completed === "")) &&
+        (["first", "milestone", "goal"].includes(value.level) &&
+          value.completed === "")) &&
+      (value.existing === undefined || validList(value.existing, 15, 500)) &&
       typeof value.time === "string" &&
       value.time.length <= 800
     ) {
@@ -270,6 +273,7 @@ Deno.serve(async (req) => {
         completed: value.completed,
         time: value.time,
         ...(level ? { level } : {}),
+        ...(value.existing?.length ? { existing: value.existing } : {}),
         // Goal reached and questions only make sense after a finished task.
         allowed: level ? ["step"] : allowed,
       };
@@ -370,6 +374,24 @@ Deno.serve(async (req) => {
             suggestion = answer.suggestion;
           } else {
             suggestion = parseSuggestion(readJson(text));
+            const existing =
+              input.mode === "step" ? (input.existing ?? []) : [];
+            const copy =
+              suggestion.kind === "step" &&
+              existing.find((title) =>
+                tasksAreSimilar((suggestion as { step: string }).step, title),
+              );
+            if (copy) {
+              console.warn("mural-plan rejected", "existing goal");
+              turns.push(
+                { role: "assistant", text },
+                {
+                  role: "user",
+                  text: `A meta sugerida repete a meta "${copy}", que já existe. Sugira uma meta diferente.`,
+                },
+              );
+              continue;
+            }
             if (
               (input.mode === "step") !== (suggestion.kind === "step") ||
               (input.mode === "report") !== (suggestion.kind === "report") ||

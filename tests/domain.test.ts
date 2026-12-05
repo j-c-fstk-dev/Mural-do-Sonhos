@@ -155,6 +155,19 @@ test("AI suggestions accept structured plans and reject empty or oversized propo
     parseSuggestion({ kind: "plan", plan: { dream: "Viajar", goals: [] } }),
   );
   assert.throws(() => parseSuggestion({ kind: "step", step: "a".repeat(501) }));
+  // Goal suggestions also bring a criterion the person can edit.
+  assert.deepEqual(
+    parseSuggestion({
+      kind: "step",
+      step: "Dormir antes das 23h",
+      criterion: " Cinco noites na semana ",
+    }),
+    {
+      kind: "step",
+      step: "Dormir antes das 23h",
+      criterion: "Cinco noites na semana",
+    },
+  );
 });
 
 test("a tarefa feita não conclui a meta pequena nem a meta maior", async () => {

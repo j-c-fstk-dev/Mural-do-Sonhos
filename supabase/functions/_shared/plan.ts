@@ -13,7 +13,7 @@ export type Report = { wins: string; challenges: string; next: string };
 export type Suggestion =
   | { kind: "report"; report: Report }
   | { kind: "plan"; plan: PlanDraft }
-  | { kind: "step"; step: string }
+  | { kind: "step"; step: string; criterion?: string }
   | { kind: "reached"; reason: string }
   | { kind: "question"; question: string; ideas: string[] };
 
@@ -45,7 +45,15 @@ export function parseSuggestion(value: unknown): Suggestion {
         };
     }
     if (value.kind === "step" && "step" in value && validText(value.step))
-      return { kind: "step", step: value.step.trim() };
+      return {
+        kind: "step",
+        step: value.step.trim(),
+        // Goal suggestions also bring how to know the goal was reached.
+        ...("criterion" in value &&
+        validText(value.criterion, progressLimits.criterion)
+          ? { criterion: value.criterion.trim() }
+          : {}),
+      };
     if (
       value.kind === "reached" &&
       "reason" in value &&

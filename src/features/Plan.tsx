@@ -191,13 +191,36 @@ function GoalEditor({
   const [obstacle, setObstacle] = useState(goal?.obstacle || "");
   const [alternative, setAlternative] = useState(goal?.alternative || "");
   const action = useAction();
+  const dream = allDreams(store.data).find((item) => item.id === dreamId);
+  const parent = store.data.goals.find((item) => item.id === parentId);
+  const small = !!parentId;
+  // Goals at the same level, so the AI does not suggest one that exists.
+  const siblings = store.data.goals.filter(
+    (item) =>
+      item.dream_id === dreamId &&
+      (item.parent_goal_id ?? undefined) === parentId &&
+      item.id !== goal?.id,
+  );
   return (
     <Modal
       title={
-        goal ? "Editar meta" : parentId ? "Nova meta pequena" : "Nova meta"
+        goal
+          ? small
+            ? "Editar meta pequena"
+            : "Editar meta maior"
+          : small
+            ? "Nova meta pequena"
+            : "Nova meta maior"
       }
       onClose={onClose}
     >
+      {!goal && (
+        <p className="small muted">
+          {parent
+            ? `Ela fica dentro de “${parent.title}”. É um resultado que dá para conferir em poucos dias ou semanas.`
+            : "É uma etapa grande do seu sonho. Depois você pode dividir em metas pequenas."}
+        </p>
+      )}
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -284,34 +307,42 @@ function GoalEditor({
         </label>
         <Feedback action={action} />
         <div className="inline-actions">
-          {aiEnabled && previousGoal && (
+          {aiEnabled && !goal && (
             <button
               type="button"
               className="secondary"
               disabled={action.pending}
               onClick={() =>
                 void action.run(async () => {
-                  const dream = allDreams(store.data).find(
-                    (item) => item.id === dreamId,
-                  );
-                  const parent = store.data.goals.find(
-                    (item) => item.id === parentId,
-                  );
                   const answer = await suggest({
                     mode: "step",
-                    level: parent ? "milestone" : "goal",
-                    dream: dream?.description || previousGoal.title,
-                    goal: parent?.title ?? previousGoal.title,
-                    completed: previousGoal.title,
+                    level: small ? "milestone" : "goal",
+                    dream:
+                      dream?.description ||
+                      parent?.title ||
+                      previousGoal?.title ||
+                      "Sonho sem descrição",
+                    // For a first goal, the dream itself is the reference.
+                    goal:
+                      parent?.title ||
+                      previousGoal?.title ||
+                      dream?.description ||
+                      "Primeira meta do sonho",
+                    completed: previousGoal?.title ?? "",
                     time: dream?.available_time ?? "",
+                    existing: siblings
+                      .slice(0, 15)
+                      .map((item) => item.title.slice(0, 500)),
                   });
                   if (answer.kind !== "step")
                     throw new Error("Tente pedir outra sugestão.");
                   setTitle(answer.step);
+                  if (answer.criterion && !criterion.trim())
+                    setCriterion(answer.criterion);
                 })
               }
             >
-              Sugerir próxima meta
+              {previousGoal ? "Sugerir próxima meta" : "Sugerir meta com IA"}
             </button>
           )}
           <Submit pending={action.pending}>Salvar meta</Submit>
@@ -896,13 +927,13 @@ export function Plan({
                 }}
                 disabled={shown.archived || store.data.goals.length >= 100}
               >
-                <Plus size={17} /> Nova meta
+                <Plus size={17} /> Nova meta maior
               </button>
             )}
           </div>
           <Feedback action={action} />
           {!goals.length && !shown.archived && (
-            <Empty title="Crie uma meta">
+            <Empty title="Crie sua primeira meta maior">
               <p>
                 Exemplo: se seu sonho é tocar violão, uma meta pode ser aprender
                 uma música.
