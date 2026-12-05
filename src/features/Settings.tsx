@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Download,
   HardDrive,
+  LogOut,
   Palette,
   Share2,
   Trash2,
@@ -26,6 +27,7 @@ import { Feedback, PageTitle, type ScreenProps } from "../components/ui";
 import type { useAppInstall } from "../pwa";
 import { InstallApp } from "./InstallApp";
 import type { ThemeChoice, useTheme } from "../data/theme";
+import type { Account } from "./AccountGate";
 
 const themeOptions: { value: ThemeChoice; label: string; hint: string }[] = [
   { value: "auto", label: "Automático", hint: "Segue o tema do aparelho." },
@@ -39,11 +41,11 @@ const themeOptions: { value: ThemeChoice; label: string; hint: string }[] = [
 export function Settings({
   store,
   appInstall,
-  openAccount,
+  account,
   theme: [themeChoice, chooseTheme],
 }: ScreenProps & {
   appInstall: ReturnType<typeof useAppInstall>;
-  openAccount?: () => void;
+  account?: Account;
   theme: ReturnType<typeof useTheme>;
 }) {
   const action = useAction();
@@ -64,15 +66,7 @@ export function Settings({
         não perder nada e para abrir o mural em outro aparelho.
       </PageTitle>
       <div className="settings-grid">
-        {openAccount && (
-          <section className="surface">
-            <h2>Minha assinatura</h2>
-            <p>Confira seu acesso ou saia da sua conta.</p>
-            <button className="secondary" onClick={openAccount}>
-              Ver minha assinatura
-            </button>
-          </section>
-        )}
+        {account && <AccountCard account={account} />}
         <section className="surface">
           <HardDrive size={25} />
           <h2>Guardar uma cópia</h2>
@@ -270,5 +264,48 @@ export function Settings({
         <p className="small muted">Versão {__APP_VERSION__}</p>
       </section>
     </>
+  );
+}
+
+function AccountCard({ account }: { account: Account }) {
+  const action = useAction();
+  return (
+    <section className="surface" aria-labelledby="account-card-title">
+      <h2 id="account-card-title">Minha conta</h2>
+      <p>
+        Você entrou como <strong>{account.email || "sua conta"}</strong>.
+      </p>
+      <p className="small muted">
+        Para entrar com outro e-mail, saia da conta. Seus murais, metas e
+        anotações continuam salvos neste aparelho.
+      </p>
+      <Feedback action={action} />
+      <div className="inline-actions">
+        <button className="secondary" onClick={account.open}>
+          Ver minha assinatura
+        </button>
+        <button
+          className="text-button"
+          disabled={action.pending}
+          onClick={() => {
+            if (
+              !window.confirm(
+                "Sair da conta? Seus murais continuam salvos neste aparelho.",
+              )
+            )
+              return;
+            void action.run(() =>
+              account.signOut().catch(() => {
+                throw new Error(
+                  "Não foi possível sair da conta. Tente novamente.",
+                );
+              }),
+            );
+          }}
+        >
+          <LogOut size={16} aria-hidden="true" /> Sair da conta
+        </button>
+      </div>
+    </section>
   );
 }

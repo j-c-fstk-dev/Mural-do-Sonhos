@@ -12,12 +12,20 @@ import { download, exportBackup, renderMural } from "../data/media";
 import { localRepository } from "../data/repository";
 import "./AccountGate.css";
 
+/** The signed-in account, for the app's menu and settings. */
+export type Account = {
+  email: string;
+  open: () => void;
+  /** Signs out on this device. Throws when it cannot. */
+  signOut: () => Promise<void>;
+};
+
 export function AccountGate({
   client,
   children,
 }: {
   client: SupabaseClient;
-  children: (openAccount: () => void) => ReactNode;
+  children: (account: Account) => ReactNode;
 }) {
   const [session, setSession] = useState<Session | null | undefined>();
   const [email, setEmail] = useState("");
@@ -152,15 +160,30 @@ export function AccountGate({
     }, "Não foi possível enviar o código. Confira o e-mail e aguarde um minuto antes de tentar novamente.");
   }
 
+  async function signOut() {
+    const { error: failure } = await client.auth.signOut({ scope: "local" });
+    if (failure) throw failure;
+    setAccount(false);
+    setChecked(false);
+    setSentTo("");
+    setCode("");
+    setEmail("");
+  }
+
   const canEdit = !!userId && grantIsValid(grant, userId, now);
-  if (canEdit && !account) return children(() => setAccount(true));
+  if (canEdit && !account)
+    return children({
+      email: session?.user.email ?? "",
+      open: () => setAccount(true),
+      signOut,
+    });
 
   return (
     <main className="account-screen">
       <section className="account-card" aria-labelledby="account-title">
         <p className="eyebrow">Mural dos Sonhos</p>
         <h1 id="account-title">
-          {session ? "Minha assinatura" : "Entrar no Mural"}
+          {session ? "Minha conta" : "Entrar no Mural"}
         </h1>
         {session === undefined ? (
           <p role="status">Abrindo sua conta…</p>
@@ -272,16 +295,10 @@ export function AccountGate({
                 className="text-button"
                 disabled={pending}
                 onClick={() =>
-                  void run(async () => {
-                    const { error: failure } = await client.auth.signOut({
-                      scope: "local",
-                    });
-                    if (failure) throw failure;
-                    setAccount(false);
-                    setChecked(false);
-                    setSentTo("");
-                    setCode("");
-                  }, "Não foi possível sair da conta. Tente novamente.")
+                  void run(
+                    signOut,
+                    "Não foi possível sair da conta. Tente novamente.",
+                  )
                 }
               >
                 Sair da conta

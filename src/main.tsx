@@ -15,7 +15,7 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     {accessClient ? (
       <AccountGate client={accessClient}>
-        {(openAccount) => <App openAccount={openAccount} />}
+        {(account) => <App account={account} />}
       </AccountGate>
     ) : accessEnabled ? (
       <main className="loading-screen">
