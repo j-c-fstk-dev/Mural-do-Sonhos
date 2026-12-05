@@ -28,6 +28,7 @@ export function Today({ store }: ScreenProps) {
     };
   }, []);
   const dream = focusDream(store.data);
+  const needsDream = !dream.description && !dream.archived;
   const focusGoals = new Set(
     store.data.goals
       .filter((goal) => goal.dream_id === dream.id && !dream.archived)
@@ -171,18 +172,26 @@ export function Today({ store }: ScreenProps) {
           ) : (
             <>
               <h2>
-                {!focusGoals.size
-                  ? "Crie sua primeira meta"
-                  : "Quer escolher um passo?"}
+                {needsDream
+                  ? "Qual é o seu sonho?"
+                  : !focusGoals.size
+                    ? "Crie sua primeira meta"
+                    : "Quer escolher um passo?"}
               </h2>
               <p>
-                {!focusGoals.size
-                  ? "Uma meta é uma etapa do seu sonho. Depois, você escolhe um passo pequeno para fazer hoje."
-                  : doneToday.length
-                    ? "Você já deu um passo. Pode escolher outro ou parar por hoje."
-                    : "Escolha algo que você consiga fazer hoje."}
+                {needsDream
+                  ? "Escreva o que você quer para a sua vida. Depois, você divide o sonho em metas e passos."
+                  : !focusGoals.size
+                    ? "Uma meta é uma etapa do seu sonho. Depois, você escolhe um passo pequeno para fazer hoje."
+                    : doneToday.length
+                      ? "Você já deu um passo. Pode escolher outro ou parar por hoje."
+                      : "Escolha algo que você consiga fazer hoje."}
               </p>
-              {!focusGoals.size ? (
+              {needsDream ? (
+                <a href="#/plano" className="button">
+                  Escrever meu sonho
+                </a>
+              ) : !focusGoals.size ? (
                 <a href="#/plano" className="button">
                   Criar minha primeira meta
                 </a>
@@ -256,7 +265,7 @@ export function Today({ store }: ScreenProps) {
             <strong>
               {store.data.profile.journey_step
                 ? "Quer continuar as perguntas?"
-                : "Qual é o seu sonho?"}
+                : "Não sabe por onde começar?"}
             </strong>
             <p>
               Responda a algumas perguntas para pensar em um sonho e no que

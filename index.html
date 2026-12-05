@@ -5,10 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="apple-mobile-web-app-title" content="Mural dos Sonhos" />
     <meta name="theme-color" content="#61506e" />
-    <meta name="description" content="Monte seu mural de sonhos com fotos, frases e cinco layouts. Simples e com a sua cara." />
+    <meta
+      name="description"
+      content="Monte seu mural de sonhos com fotos, frases e cinco layouts. Simples e com a sua cara."
+    />
     <link rel="icon" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <title>Mural dos Sonhos</title>
+    <script>
+      // Apply the saved theme before the first paint to avoid a light flash.
+      try {
+        var choice = localStorage.getItem("mural:theme");
+        var dark =
+          choice === "dark" ||
+          (choice !== "light" &&
+            matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      } catch (error) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

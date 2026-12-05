@@ -17,6 +17,7 @@
 .book-header .brand {
   font-size: 16px;
   gap: 6px;
+  min-height: 44px;
 }
 .book-header .brand-symbol {
   font-size: 27px;
@@ -40,6 +41,13 @@
 }
 .book-local:hover {
   text-decoration: underline;
+}
+.book-local .backup-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b4593f;
+  flex: none;
 }
 .book-shell {
   display: grid;
@@ -188,6 +196,14 @@
     animation: none;
   }
 }
+/* In dark mode the page title sits on a paper-colored label, so the color the
+   person picked for the image stays readable. */
+:root[data-theme="dark"] .book-page-title {
+  width: fit-content;
+  padding-inline: 16px;
+  border-radius: 10px;
+  background: #fbf6ee;
+}
 .book-page-title {
   margin: 0 auto 12px;
   max-width: 34ch;
@@ -282,7 +298,7 @@
   border: 1px solid #e2d6e2;
   border-radius: 6px;
   background-color: #fffdf9;
-  color: #8f5d79;
+  color: #865570;
   box-shadow: none;
 }
 .book-presets button[aria-pressed="true"] {

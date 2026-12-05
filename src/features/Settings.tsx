@@ -1,17 +1,50 @@
 import { useAction } from "../data/useAction";
 import { useEffect, useRef, useState } from "react";
-import { Download, HardDrive, Trash2, Upload } from "lucide-react";
-import { exportBackup, readBackup } from "../data/media";
+import {
+  Download,
+  HardDrive,
+  Palette,
+  Share2,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import {
+  canShareBackup,
+  exportBackup,
+  readBackup,
+  shareBackup,
+} from "../data/media";
+import {
+  backupIsDue,
+  backupReminderDays,
+  formatBackupDate,
+  formatBytes,
+  useBackupInfo,
+  whereToFind,
+} from "../data/backupInfo";
 import { Feedback, PageTitle, type ScreenProps } from "../components/ui";
 import type { useAppInstall } from "../pwa";
 import { InstallApp } from "./InstallApp";
+import type { ThemeChoice, useTheme } from "../data/theme";
+
+const themeOptions: { value: ThemeChoice; label: string; hint: string }[] = [
+  { value: "auto", label: "Automático", hint: "Segue o tema do aparelho." },
+  { value: "light", label: "Claro", hint: "Fundo creme e lilás." },
+  {
+    value: "dark",
+    label: "Escuro",
+    hint: "Tons de ameixa, mais suave à noite.",
+  },
+];
 export function Settings({
   store,
   appInstall,
   openAccount,
+  theme: [themeChoice, chooseTheme],
 }: ScreenProps & {
   appInstall: ReturnType<typeof useAppInstall>;
   openAccount?: () => void;
+  theme: ReturnType<typeof useTheme>;
 }) {
   const action = useAction();
   const input = useRef<HTMLInputElement>(null);
@@ -22,7 +55,8 @@ export function Settings({
       .then(setEstimate)
       .catch(() => {});
   }, [store.data]);
-  const mb = (value: number) => `${(value / 1024 / 1024).toFixed(1)} MB`;
+  const backup = useBackupInfo();
+  const [canShare] = useState(canShareBackup);
   return (
     <>
       <PageTitle eyebrow="SEUS ARQUIVOS" title="Cópias e ajustes">
@@ -43,33 +77,76 @@ export function Settings({
           <HardDrive size={25} />
           <h2>Guardar uma cópia</h2>
           <p>
-            A cópia leva suas páginas, fotos, metas e anotações. Guarde o
-            arquivo em um lugar seguro. Qualquer pessoa com o arquivo pode abrir
-            a cópia.
+            A cópia é um arquivo com suas páginas, fotos, metas e anotações. Com
+            ela, você abre o mural em outro aparelho ou recupera tudo se os
+            dados do navegador forem apagados.
           </p>
-          <button
-            disabled={action.pending}
-            onClick={() =>
-              void action.run(
-                () => exportBackup(store.data, store.repository),
-                "Sua cópia está pronta.",
-              )
-            }
+          <div
+            className={`backup-last ${backupIsDue(backup) ? "due" : ""}`}
+            role="status"
           >
-            <Download size={17} /> Fazer backup do caderno inteiro
-          </button>
+            {backup ? (
+              <>
+                <strong>Última cópia: {formatBackupDate(backup.at)}</strong>
+                <span>
+                  {backup.name} · {formatBytes(backup.size)}
+                </span>
+                <span>{whereToFind(backup)}</span>
+                {backupIsDue(backup) && (
+                  <span>
+                    Já faz mais de {backupReminderDays} dias. Que tal guardar
+                    uma cópia nova?
+                  </span>
+                )}
+              </>
+            ) : (
+              <strong>Você ainda não guardou nenhuma cópia.</strong>
+            )}
+          </div>
+          <div className="inline-actions">
+            <button
+              disabled={action.pending}
+              onClick={() =>
+                void action.run(
+                  () => exportBackup(store.data, store.repository),
+                  "Sua cópia foi baixada.",
+                )
+              }
+            >
+              <Download size={17} /> Baixar cópia
+            </button>
+            {canShare && (
+              <button
+                className="secondary"
+                disabled={action.pending}
+                onClick={() =>
+                  void action.run(
+                    () => shareBackup(store.data, store.repository),
+                    (sent) => (sent ? "Sua cópia foi enviada." : ""),
+                  )
+                }
+              >
+                <Share2 size={17} /> Enviar cópia para…
+              </button>
+            )}
+          </div>
+          <p className="small muted">
+            Dica: guarde a cópia no Google Drive, no iCloud ou no seu e-mail.
+            Assim você não perde nada se trocar de aparelho. Qualquer pessoa com
+            o arquivo pode abrir a cópia, então guarde em um lugar só seu.
+          </p>
           {estimate?.usage !== undefined && (
             <p className="small muted">
-              Espaço usado pelo app: {mb(estimate.usage)}
+              Espaço usado pelo app: {formatBytes(estimate.usage)}
               {estimate.quota
-                ? ` de ${mb(estimate.quota)} disponíveis no navegador`
+                ? ` de ${formatBytes(estimate.quota)} disponíveis`
                 : ""}
               .
             </p>
           )}
           <p className="small muted">
-            Se limpar os dados do navegador, você pode perder seu mural. Guarde
-            uma cópia para poder abrir de novo.
+            Se você limpar os dados do navegador, o mural pode ser apagado. Você
+            pode pedir ao navegador para evitar isso.
           </p>
           <button
             className="text-button"
@@ -78,25 +155,25 @@ export function Settings({
               void action.run(async () => {
                 if (!navigator.storage?.persist)
                   throw new Error(
-                    "Seu navegador não tem essa opção. Você ainda pode baixar uma cópia.",
+                    "Seu navegador não tem essa opção. Guarde uma cópia para não perder nada.",
                   );
                 const granted = await navigator.storage.persist();
                 if (!granted)
                   throw new Error(
-                    "O navegador não aceitou o pedido. Você ainda pode baixar uma cópia.",
+                    "O navegador não aceitou o pedido. Guarde uma cópia para não perder nada.",
                   );
-              }, "O navegador aceitou proteger os arquivos.")
+              }, "Pronto. O navegador vai evitar apagar seus dados.")
             }
           >
-            Pedir proteção para os arquivos
+            Pedir ao navegador para não apagar meus dados
           </button>
         </section>
         <section className="surface">
           <Upload size={25} />
           <h2>Abrir uma cópia antiga</h2>
           <p>
-            Escolha uma cópia que você baixou. Ela vai substituir tudo que está
-            salvo neste navegador.
+            Escolha uma cópia que você guardou. Ela vai substituir tudo que está
+            salvo neste aparelho.
           </p>
           <button
             className="secondary"
@@ -128,10 +205,36 @@ export function Settings({
             }}
           />
         </section>
+        <section className="surface">
+          <Palette size={25} />
+          <h2>Aparência</h2>
+          <p>
+            Escolha as cores do app. A folha do mural continua clara, do jeito
+            que vai ficar na imagem.
+          </p>
+          <fieldset className="theme-options">
+            <legend className="sr-only">Tema</legend>
+            {themeOptions.map((option) => (
+              <label key={option.value}>
+                <input
+                  type="radio"
+                  name="theme"
+                  value={option.value}
+                  checked={themeChoice === option.value}
+                  onChange={() => chooseTheme(option.value)}
+                />
+                <span>
+                  <strong>{option.label}</strong>
+                  <small>{option.hint}</small>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        </section>
         <InstallApp {...appInstall} />
         <section className="surface danger-zone">
           <Trash2 size={25} />
-          <h2>Apagar tudo deste navegador</h2>
+          <h2>Apagar tudo deste aparelho</h2>
           <p>
             Isso apaga as páginas, fotos, metas e anotações. Guarde uma cópia se
             quiser abrir o mural de novo.
@@ -140,7 +243,7 @@ export function Settings({
             className="danger"
             disabled={action.pending}
             onClick={() => {
-              if (!confirm("Apagar tudo que você guardou neste navegador?"))
+              if (!confirm("Apagar tudo que você guardou neste aparelho?"))
                 return;
               void action
                 .run(() => store.clear())
@@ -161,9 +264,10 @@ export function Settings({
           mesmo perfil do navegador pode ver o que você fez.
         </p>
         <p>
-          Suas fotos ficam no aparelho. Esta versão é grátis e não tem anúncios.
-          O serviço que mantém o site no ar pode registrar visitas.
+          Suas fotos ficam no aparelho. O app não tem anúncios. O serviço que
+          mantém o site no ar pode registrar visitas.
         </p>
+        <p className="small muted">Versão {__APP_VERSION__}</p>
       </section>
     </>
   );

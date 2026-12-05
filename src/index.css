@@ -160,14 +160,14 @@ fieldset {
   line-height: 1.6;
 }
 .muted {
-  color: #7b7180;
+  color: #6a606e;
   font-weight: 400;
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 1.7px;
   font-weight: 700;
-  color: #7c6b88;
+  color: #6d5d79;
   text-transform: uppercase;
 }
 .secondary {
@@ -192,7 +192,7 @@ fieldset {
 }
 .icon-button {
   background: transparent;
-  color: #706277;
+  color: #6d5f74;
   border-radius: 7px;
   padding: 8px;
   min-height: 34px;

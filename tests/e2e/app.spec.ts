@@ -176,10 +176,13 @@ test("complete backup round-trip includes original photos and rejects malformed 
   await uploadPhoto(page);
   await navigate(page, "/ajustes");
   const download = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Fazer backup do caderno inteiro" })
-    .click();
+  await page.getByRole("button", { name: "Baixar cópia", exact: true }).click();
   const backup = await download;
+  expect(backup.suggestedFilename()).toMatch(
+    /^mural-dos-sonhos-copia-\d{4}-\d{2}-\d{2}\.json$/,
+  );
+  // The settings card shows a preview of the last copy.
+  await expect(page.getByText(/Última cópia: hoje/)).toBeVisible();
   const contents = await fs.readFile((await backup.path())!);
   const payload = JSON.parse(contents.toString());
   expect(payload.assets).toHaveLength(1);
@@ -221,7 +224,14 @@ test("optional goals, actions, history and weekly review persist", async ({
 }) => {
   await openApp(page);
   await navigate(page, "/plano");
-  await page.getByRole("button", { name: "Nova meta", exact: true }).click();
+  // First use asks for the dream before goals.
+  await expect(page.getByText("Minhas metas")).toHaveCount(0);
+  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
+  await page
+    .getByLabel("O que você quer fazer um dia?")
+    .fill("Trabalhar com ilustração");
+  await page.getByRole("button", { name: "Salvar sonho" }).click();
+  await page.getByRole("button", { name: "Criar primeira meta" }).click();
   await page.getByLabel("O que você quer conseguir?").fill("Montar portfólio");
   await page.getByRole("button", { name: "Salvar meta" }).click();
   await page.getByRole("button", { name: "Adicionar passo" }).click();
@@ -698,9 +708,7 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
   });
   await navigate(page, "/ajustes");
   const backupDownload = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Fazer backup do caderno inteiro" })
-    .click();
+  await page.getByRole("button", { name: "Baixar cópia", exact: true }).click();
   const backupFile = await backupDownload;
   const backup = JSON.parse(
     await fs.readFile((await backupFile.path())!, "utf-8"),
@@ -944,9 +952,7 @@ test("auto assembly uses the layout, keeps its cards and exports a custom paper"
 
   await navigate(page, "/ajustes");
   const pendingBackup = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Fazer backup do caderno inteiro" })
-    .click();
+  await page.getByRole("button", { name: "Baixar cópia", exact: true }).click();
   const backup = await pendingBackup;
   const payload = JSON.parse(await fs.readFile((await backup.path())!, "utf8"));
   const { id: patternId } = payload.workspace.patterns[0];

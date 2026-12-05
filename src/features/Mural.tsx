@@ -797,7 +797,7 @@ export function Mural({
             disabled={slotCount >= 40}
             onClick={() => setExtraSlots((value) => value + 6)}
           >
-            <Plus size={17} /> Adicionar espaços
+            <Plus size={17} /> Mais espaços para fotos
           </button>
           <button
             disabled={
@@ -815,10 +815,18 @@ export function Mural({
             <Download size={17} /> Baixar esta página em PNG
           </button>
         </div>
-        <p className="small muted">
-          Suas fotos ficam só neste aparelho.{" "}
-          <a href="#/ajustes">Guardar uma cópia</a>
+        {!cards.length &&
+          !store.data.free_items.some((item) => item.kind !== "photo") && (
+            <p className="small muted">
+              Coloque uma foto ou um texto na página para poder baixar a imagem.
+            </p>
+          )}
+        <p className="small muted mural-backup-hint">
+          Suas fotos ficam só neste aparelho.
         </p>
+        <a href="#/ajustes" className="button secondary mural-backup-link">
+          Guardar uma cópia
+        </a>
       </section>
       {editor && (
         <CardEditor
