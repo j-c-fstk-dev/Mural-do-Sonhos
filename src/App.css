@@ -642,21 +642,43 @@ main {
   padding: 15px 0;
   border-bottom: 1px solid #ece5e9;
 }
+/* The circle stays 25px; the button around it is a 44px touch target. */
 .task-check {
-  width: 25px;
-  height: 25px;
-  min-width: 25px;
-  border: 1.5px solid #b6a6c0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -9.5px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  padding: 2px;
-  background: #fff;
+  background: transparent !important;
   color: #fff;
 }
+.task-check::before {
+  content: "";
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  box-sizing: border-box;
+  border: 1.5px solid #b6a6c0;
+  border-radius: 50%;
+  background: #fff;
+}
+.task-check svg {
+  position: relative;
+}
 .task-check:hover {
-  background: #e0d2e8 !important;
   color: #625075 !important;
 }
-.is-done .task-check {
+.task-check:hover::before {
+  background: #e0d2e8;
+}
+.is-done .task-check::before {
   background: #897299;
   border-color: #897299;
 }
@@ -1738,4 +1760,18 @@ footer a {
 }
 .theme-options small {
   color: #6d5f72;
+}
+
+/* AI verdict in the "Passo feito" dialog: goal looks reached, or a question. */
+.ai-verdict {
+  display: grid;
+  gap: 8px;
+  margin-block: 12px;
+  padding: 12px 14px;
+  border-left: 4px solid #897299;
+  border-radius: 8px;
+  background: #f6f0f8;
+}
+.ai-verdict p {
+  margin: 0;
 }

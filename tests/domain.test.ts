@@ -255,15 +255,31 @@ test("a sugestão recebe o critério e o progresso da meta certa", async () => {
     session.id,
     " Fiz 90 minutos ",
   );
+  const finishedOn = localDate(new Date(session.completed_at!));
   assert.deepEqual(parseStepContext(context), {
     criterion: "Registrar três sessões",
     outcome: "Fiz 90 minutos",
-    done: ["Escolher horário"],
-    observations: [
-      { task: "Escolher horário", outcome: "De manhã funcionou melhor." },
+    completedOn: finishedOn,
+    done: [
+      {
+        task: "Escolher horário",
+        on: localDate(new Date("2026-12-01T10:00:00.000Z")),
+        outcome: "De manhã funcionou melhor.",
+      },
     ],
     pending: ["Registrar segunda sessão"],
   });
+  // An app that was not reloaded still sends the older shape.
+  assert.deepEqual(
+    parseStepContext({
+      criterion: "Registrar três sessões",
+      outcome: "",
+      done: ["Escolher horário"],
+      observations: [{ task: "Escolher horário", outcome: "Funcionou." }],
+      pending: [],
+    })?.done,
+    [{ task: "Escolher horário", outcome: "Funcionou." }],
+  );
   assert.equal(
     parseStepContext({ ...context, pending: ["a".repeat(161)] }),
     null,
@@ -427,4 +443,153 @@ test("reports use completion dates and keep notes from different dreams separate
   assert.equal(entries.length, 1);
   assert.match(entries[0].text, /Recebi uma resposta/);
   assert.doesNotMatch(entries[0].text, /Outra anotação/);
+});
+
+test("a IA de próximo passo pode dizer que a meta foi alcançada ou perguntar", async () => {
+  const { parseStepAnswer, reviewStepAnswer, stepModelInput, parseAllowed } =
+    await import("../supabase/functions/_shared/decision");
+  const { parseSuggestion } =
+    await import("../supabase/functions/_shared/plan");
+  const input = {
+    mode: "step" as const,
+    dream: "Dormir mais cedo",
+    goal: "Desligar o celular trinta minutos antes de dormir",
+    completed: "Anotar em um papel se conseguiu desligar as telas no horário",
+    time: "",
+    allowed: ["step", "reached", "question"] as (
+      "step" | "reached" | "question"
+    )[],
+    context: {
+      criterion: "Desligar no horário em três dias da semana",
+      outcome: "",
+      completedOn: "2026-12-03",
+      done: [
+        {
+          task: "Deixar o celular carregando longe da cama",
+          on: "2026-12-02",
+          outcome: "Consegui",
+        },
+        { task: "Definir um alarme", on: "2026-12-01" },
+      ],
+      pending: [],
+    },
+  };
+  const model = stepModelInput(input);
+  assert.equal(model.dias_com_passo_feito, 3);
+  assert.equal(model.feitos_antes[1].como_foi, "(sem anotação)");
+  assert.deepEqual(model.respostas_permitidas, [
+    "passo",
+    "alcancada",
+    "perguntar",
+  ]);
+
+  const reached = parseStepAnswer(
+    {
+      feito: "Conseguiu em três dias.",
+      falta: "Nada.",
+      decisao: "alcancada",
+      tipo: "conferir",
+      texto: "Você conseguiu em 01/12, 02/12 e 03/12.",
+      opcoes: [],
+    },
+    input.allowed,
+  );
+  assert.deepEqual(reached.suggestion, {
+    kind: "reached",
+    reason: "Você conseguiu em 01/12, 02/12 e 03/12.",
+  });
+  assert.equal(reviewStepAnswer(input, reached), null);
+  assert.deepEqual(parseSuggestion(reached.suggestion), reached.suggestion);
+
+  const asked = parseStepAnswer(
+    {
+      decisao: "perguntar",
+      texto: "Em 01/12 você conseguiu?",
+      opcoes: ["Sim", "Não", ""],
+    },
+    input.allowed,
+  );
+  assert.deepEqual(asked.suggestion, {
+    kind: "question",
+    question: "Em 01/12 você conseguiu?",
+    ideas: ["Sim", "Não"],
+  });
+  assert.throws(() =>
+    parseStepAnswer({ decisao: "perguntar", texto: "Conseguiu?" }, ["step"]),
+  );
+
+  // After a note-taking step, another note or check goes back to the model.
+  const record = parseStepAnswer(
+    {
+      decisao: "passo",
+      tipo: "conferir",
+      texto:
+        "Conferir o papel com os registros dos três dias para ver em quantos deles conseguiu.",
+    },
+    input.allowed,
+  );
+  assert.equal(reviewStepAnswer(input, record)?.reason, "bookkeeping");
+  const unlabeled = parseStepAnswer(
+    {
+      decisao: "passo",
+      texto: "Escrever em um papel quantos dias desta semana você conseguiu.",
+    },
+    input.allowed,
+  );
+  assert.equal(reviewStepAnswer(input, unlabeled)?.reason, "bookkeeping");
+  const action = parseStepAnswer(
+    {
+      decisao: "passo",
+      tipo: "fazer",
+      texto:
+        "Hoje, terceira tentativa: deixe o celular carregando na sala às 22h.",
+    },
+    input.allowed,
+  );
+  assert.equal(reviewStepAnswer(input, action), null);
+  const repeated = parseStepAnswer(
+    {
+      decisao: "passo",
+      tipo: "fazer",
+      texto: "Deixar o celular carregando longe da cama",
+    },
+    input.allowed,
+  );
+  assert.equal(reviewStepAnswer(input, repeated)?.reason, "repeat");
+
+  assert.deepEqual(parseAllowed(undefined), ["step"]);
+  assert.equal(parseAllowed(["reached"]), null);
+});
+
+test("só passos de anotar ou conferir contam como registro", async () => {
+  const { bookkeepingType } =
+    await import("../supabase/functions/_shared/progress");
+  assert.equal(bookkeepingType("Anotar se conseguiu hoje"), "registrar");
+  assert.equal(
+    bookkeepingType("Verificar no papel se conseguiu desligar o celular"),
+    "conferir",
+  );
+  assert.equal(bookkeepingType("Escrever o primeiro capítulo"), null);
+  assert.equal(bookkeepingType("Marcar uma consulta com a dentista"), null);
+  assert.equal(bookkeepingType("Deixar o celular longe da cama"), null);
+});
+
+test("a resposta à pergunta da IA entra em Como foi", async () => {
+  const { withAnswer } = await import("../src/data/goalProgress");
+  assert.equal(
+    withAnswer(" Consegui. ", "Em 01/12 você conseguiu?", "Sim"),
+    "Consegui.\nEm 01/12 você conseguiu? Sim",
+  );
+  assert.ok(withAnswer("a".repeat(400), "Pergunta?", "Sim").length <= 400);
+});
+
+test("a cópia da função para o painel do Supabase está atualizada", async () => {
+  const { buildDashboardFunction } =
+    // @ts-expect-error The build script is plain JavaScript.
+    await import("../scripts/build-dashboard-function.mjs");
+  const { readFileSync } = await import("node:fs");
+  assert.equal(
+    readFileSync("docs/supabase-dashboard/index.ts", "utf8"),
+    await buildDashboardFunction(),
+  );
 });

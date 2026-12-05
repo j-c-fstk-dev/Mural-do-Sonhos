@@ -1,5 +1,5 @@
 import { currentRoutine } from "../data/routines";
-import { isDuplicateTask, stepContext } from "../data/goalProgress";
+import { isDuplicateTask, stepContext, withAnswer } from "../data/goalProgress";
 import { aiEnabled, suggest } from "../data/dreamAi";
 import { useState } from "react";
 import { Feedback, Modal, type ScreenProps } from "../components/ui";
@@ -33,6 +33,13 @@ export function NextStep({
       (item) => item.parent_goal_id === goal?.id && !item.reached_at,
     );
   const [suggested, setSuggested] = useState<string | null>(null);
+  // The AI can also say the goal looks reached, or ask one question first.
+  const [reached, setReached] = useState<string | null>(null);
+  const [question, setQuestion] = useState<{
+    question: string;
+    ideas: string[];
+  } | null>(null);
+  const [answer, setAnswer] = useState("");
   const action = useAction();
   if (!goal || !dream) return null;
   const parent = store.data.goals.find(
@@ -46,12 +53,64 @@ export function NextStep({
       (item) => item.parent_goal_id === parent.id && !item.reached_at,
     );
   const routine = currentRoutine(goal);
-  function writeOutcome(data: typeof store.data) {
+  function writeOutcome(data: typeof store.data, note = outcome) {
     const entry = data.tasks.find(
       (item) => item.id === task.id && item.status === "done",
     );
     if (!entry) throw new Error("O passo precisa estar marcado como feito.");
-    entry.outcome = outcome.trim();
+    entry.outcome = note.trim();
+  }
+  // Saves the note, then asks for the next step. After the person answers a
+  // question, the AI must decide without asking again.
+  function askAi(note: string, canAsk: boolean) {
+    if (!goal || !dream) return;
+    void action.run(async () => {
+      await store.mutate((data) => writeOutcome(data, note));
+      const result = await suggest({
+        mode: "step",
+        dream: dream.description || goal.title,
+        goal: goal.title,
+        completed: task.title,
+        time: dream.available_time,
+        allowed: canAsk ? ["step", "reached", "question"] : ["step", "reached"],
+        context: stepContext(goal, store.data.tasks, task.id, note),
+      });
+      if (result.kind === "reached") return setReached(result.reason);
+      if (result.kind === "question")
+        return setQuestion({ question: result.question, ideas: result.ideas });
+      if (result.kind !== "step")
+        throw new Error("Tente pedir outra sugestão.");
+      if (isDuplicateTask(result.step, goal.id, store.data.tasks))
+        throw new Error(
+          "A sugestão repetiu um passo do plano. Você pode criar outro passo.",
+        );
+      setSuggested(result.step);
+    });
+  }
+  function answerQuestion(reply: string) {
+    if (!question || !reply.trim()) return;
+    const note = withAnswer(outcome, question.question, reply);
+    setOutcome(note);
+    setQuestion(null);
+    setAnswer("");
+    askAi(note, false);
+  }
+  function confirmReached() {
+    if (!goal) return;
+    void action
+      .run(() =>
+        store.mutate((data) => {
+          writeOutcome(data);
+          setGoalReached(data, goal.id, true);
+        }),
+      )
+      .then((ok) => {
+        if (ok) {
+          setSuggested(null);
+          setReached(null);
+          setConfirmed(true);
+        }
+      });
   }
 
   return (
@@ -84,6 +143,73 @@ export function NextStep({
             onChange={(event) => setOutcome(event.target.value)}
           />
         </label>
+      )}
+      {reached !== null && !confirmed && (
+        <div className="ai-verdict" role="status">
+          <p>
+            <strong>Parece que você já alcançou esta meta.</strong>
+          </p>
+          <p>{reached}</p>
+          <p className="small muted">
+            Confira com o seu critério. Se ainda falta algo, crie outro passo.
+          </p>
+          <div className="inline-actions">
+            <button disabled={action.pending} onClick={confirmReached}>
+              Sim, alcancei esta meta
+            </button>
+            <button
+              className="secondary"
+              disabled={action.pending}
+              onClick={() => setReached(null)}
+            >
+              Ainda não
+            </button>
+          </div>
+        </div>
+      )}
+      {question !== null && (
+        <form
+          className="ai-verdict"
+          onSubmit={(event) => {
+            event.preventDefault();
+            answerQuestion(answer);
+          }}
+        >
+          <p>
+            <strong>Antes de sugerir, uma pergunta:</strong> {question.question}
+          </p>
+          {question.ideas.length > 0 && (
+            <div className="inline-actions">
+              {question.ideas.map((idea) => (
+                <button
+                  key={idea}
+                  type="button"
+                  className="secondary"
+                  disabled={action.pending}
+                  onClick={() => answerQuestion(idea)}
+                >
+                  {idea}
+                </button>
+              ))}
+            </div>
+          )}
+          <label>
+            {question.ideas.length ? "Ou escreva sua resposta" : "Sua resposta"}
+            <input
+              maxLength={200}
+              value={answer}
+              disabled={action.pending}
+              onChange={(event) => setAnswer(event.target.value)}
+            />
+          </label>
+          <button
+            className="secondary"
+            disabled={action.pending || !answer.trim()}
+          >
+            Responder
+          </button>
+          <p className="small muted">Sua resposta fica guardada em Como foi.</p>
+        </form>
       )}
       {suggested !== null && (
         <form
@@ -132,58 +258,19 @@ export function NextStep({
           !routine &&
           !goal.reached_at &&
           !confirmed &&
+          !reached &&
+          !question &&
           suggested === null && (
             <button
               className="secondary"
               disabled={action.pending}
-              onClick={() =>
-                void action.run(async () => {
-                  await store.mutate(writeOutcome);
-                  const answer = await suggest({
-                    mode: "step",
-                    dream: dream.description || goal.title,
-                    goal: goal.title,
-                    completed: task.title,
-                    time: dream.available_time,
-                    context: stepContext(
-                      goal,
-                      store.data.tasks,
-                      task.id,
-                      outcome,
-                    ),
-                  });
-                  if (answer.kind === "step") {
-                    if (isDuplicateTask(answer.step, goal.id, store.data.tasks))
-                      throw new Error(
-                        "A sugestão repetiu um passo do plano. Você pode criar outro passo.",
-                      );
-                    setSuggested(answer.step);
-                  } else throw new Error("Tente pedir outra sugestão.");
-                })
-              }
+              onClick={() => askAi(outcome, true)}
             >
               Sugerir próximo passo
             </button>
           )}
-        {canConfirm && !confirmed && (
-          <button
-            disabled={action.pending}
-            onClick={() =>
-              void action
-                .run(() =>
-                  store.mutate((data) => {
-                    writeOutcome(data);
-                    setGoalReached(data, goal.id, true);
-                  }),
-                )
-                .then((ok) => {
-                  if (ok) {
-                    setSuggested(null);
-                    setConfirmed(true);
-                  }
-                })
-            }
-          >
+        {canConfirm && !confirmed && !reached && (
+          <button disabled={action.pending} onClick={confirmReached}>
             Sim, alcancei esta meta
           </button>
         )}

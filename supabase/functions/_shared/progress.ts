@@ -5,12 +5,24 @@ export const progressLimits = {
   list: 15,
 };
 
+/** A finished task with the evidence the person left: the date and a note. */
+export interface DoneTask {
+  task: string;
+  /** Local date the task was marked as done (YYYY-MM-DD). */
+  on?: string;
+  /** What the person wrote in "Como foi?". */
+  outcome?: string;
+}
+
 export interface StepContext {
   criterion: string;
+  /** Note about the task that was just finished. */
   outcome: string;
-  done: string[];
+  /** Local date the task that was just finished was marked as done. */
+  completedOn?: string;
+  /** Other finished tasks of this goal, newest first. */
+  done: DoneTask[];
   pending: string[];
-  observations?: { task: string; outcome: string }[];
 }
 
 export function taskKey(title: string) {
@@ -25,7 +37,7 @@ export function taskKey(title: string) {
 // A conservative lexical check catches light rewrites without blocking
 // different actions that happen to refer to the same activity.
 const filler = new Set(
-  "para com sem por uma um das dos nos nas que isso tudo voce seu sua antes depois durante pela pelo nessa nesta nessa nesse ultima ultimo proxima proximo".split(
+  "para com sem por uma um das dos nos nas que isso tudo voce seu sua antes depois durante pela pelo nessa nesta nesse ultima ultimo proxima proximo hoje amanha".split(
     " ",
   ),
 );
@@ -49,18 +61,56 @@ export function tasksAreSimilar(first: string, second: string) {
   );
 }
 
+export type StepType = "preparar" | "fazer" | "registrar" | "conferir";
+
+// Tasks that only write down or check what happened. Two of them in a row
+// make no progress: the second one should be a question or the next action.
+// A verb such as "escrever" or "marcar" only counts when the task is about
+// notes or results, so "escrever o primeiro capítulo" stays an action.
+const recordVerb = /^(?:anot|registr|escrev|marc|preench)/u;
+const reviewVerb =
+  /^(?:confer|verific|compar|revis|avali|cont(?:ar|e|a)\b|analis)/u;
+const alwaysBookkeeping = /^(?:anot|confer)/u;
+const logWords =
+  /\b(?:papel|caderno|planilha|diario|registros?|anotac\p{L}*|quant[ao]s?|se (?:conseguiu|consegui|cumpriu)|resultados?|como foi|progresso|criterio)\b/u;
+
+export function bookkeepingType(title: string): StepType | null {
+  const words = taskKey(title);
+  const record = recordVerb.test(words);
+  const review = reviewVerb.test(words);
+  if (!record && !review) return null;
+  if (!alwaysBookkeeping.test(words) && !logWords.test(words)) return null;
+  return record ? "registrar" : "conferir";
+}
+
 const ordinalStages = [
-  "primeir[ao]", "segund[ao]", "terceir[ao]", "quart[ao]", "quint[ao]",
-  "sext[ao]", "setim[ao]", "oitav[ao]", "non[ao]", "decim[ao]",
+  "primeir[ao]",
+  "segund[ao]",
+  "terceir[ao]",
+  "quart[ao]",
+  "quint[ao]",
+  "sext[ao]",
+  "setim[ao]",
+  "oitav[ao]",
+  "non[ao]",
+  "decim[ao]",
 ];
 
 function actionStage(title: string) {
   const normalized = taskKey(title);
-  if (!/\b(?:comec|inici|fac|fazer|execut|realiz|trabalh|conclu|continu)\p{L}*/u.test(normalized))
+  if (
+    !/\b(?:comec|inici|fac|fazer|execut|realiz|trabalh|conclu|continu)\p{L}*/u.test(
+      normalized,
+    )
+  )
     return null;
   const stages = new Set<number>();
   for (const [index, ordinal] of ordinalStages.entries()) {
-    if (new RegExp(`\\b(?:${ordinal} (?:parte|etapa)|(?:parte|etapa) ${index + 1})\\b`).test(normalized))
+    if (
+      new RegExp(
+        `\\b(?:${ordinal} (?:parte|etapa)|(?:parte|etapa) ${index + 1})\\b`,
+      ).test(normalized)
+    )
       stages.add(index + 1);
   }
   return stages.size === 1 ? [...stages][0] : null;
@@ -68,48 +118,85 @@ function actionStage(title: string) {
 
 export function repeatsCompletedStage(suggestion: string, completed: string[]) {
   const stage = actionStage(suggestion);
-  return stage !== null && completed.some((title) => actionStage(title) === stage);
+  return (
+    stage !== null && completed.some((title) => actionStage(title) === stage)
+  );
 }
 
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Distinct days with a finished task, the one just finished included. */
+export function daysWithProgress(context: StepContext) {
+  const days = new Set(
+    [context.completedOn, ...context.done.map((entry) => entry.on)].filter(
+      (day): day is string => !!day,
+    ),
+  );
+  return days.size;
+}
+
+// Accepts the current shape and the older one (done as titles plus a separate
+// observations list), so an app that was not reloaded keeps working.
 export function parseStepContext(value: unknown): StepContext | null {
   if (!value || typeof value !== "object") return null;
-  const { criterion, outcome, done, pending, observations } =
-    value as Partial<StepContext>;
-  const validList = (list: unknown): list is string[] =>
-    Array.isArray(list) &&
-    list.length <= progressLimits.list &&
-    list.every(
-      (title) =>
-        typeof title === "string" && title.length <= progressLimits.task,
-    );
+  const { criterion, outcome, completedOn, done, pending, observations } =
+    value as Record<string, unknown>;
+  const title = (entry: unknown): entry is string =>
+    typeof entry === "string" && entry.length <= progressLimits.task;
+  const note = (entry: unknown): entry is string =>
+    typeof entry === "string" && entry.length <= progressLimits.outcome;
+  const day = (entry: unknown): entry is string =>
+    typeof entry === "string" && datePattern.test(entry);
   if (
     typeof criterion !== "string" ||
     criterion.length > progressLimits.criterion ||
-    typeof outcome !== "string" ||
-    outcome.length > progressLimits.outcome ||
-    !validList(done) ||
-    !validList(pending)
+    !note(outcome) ||
+    (completedOn !== undefined && !day(completedOn)) ||
+    !Array.isArray(done) ||
+    done.length > progressLimits.list ||
+    !Array.isArray(pending) ||
+    pending.length > progressLimits.list ||
+    !pending.every(title)
   )
     return null;
-  if (
-    observations !== undefined &&
-    (!Array.isArray(observations) ||
-      observations.length > 5 ||
-      observations.some(
-        (entry) =>
-          !entry ||
-          typeof entry.task !== "string" ||
-          entry.task.length > progressLimits.task ||
-          typeof entry.outcome !== "string" ||
-          entry.outcome.length > progressLimits.outcome,
-      ))
-  )
-    return null;
+  const parsedDone: DoneTask[] = [];
+  for (const entry of done) {
+    if (title(entry)) {
+      parsedDone.push({ task: entry });
+      continue;
+    }
+    if (!entry || typeof entry !== "object") return null;
+    const { task, on, outcome: result } = entry as Record<string, unknown>;
+    if (
+      !title(task) ||
+      (on !== undefined && !day(on)) ||
+      (result !== undefined && !note(result))
+    )
+      return null;
+    parsedDone.push({
+      task,
+      ...(on ? { on } : {}),
+      ...(result?.trim() ? { outcome: result.trim() } : {}),
+    });
+  }
+  if (observations !== undefined) {
+    if (!Array.isArray(observations) || observations.length > 5) return null;
+    for (const entry of observations) {
+      const { task, outcome: result } = (entry ?? {}) as Record<
+        string,
+        unknown
+      >;
+      if (!title(task) || !note(result)) return null;
+      const match = parsedDone.find((item) => item.task === task);
+      if (match && !match.outcome && result.trim())
+        match.outcome = result.trim();
+    }
+  }
   return {
     criterion,
-    outcome,
-    done,
+    outcome: outcome.trim(),
+    ...(completedOn ? { completedOn } : {}),
+    done: parsedDone,
     pending,
-    ...(observations ? { observations } : {}),
   };
 }

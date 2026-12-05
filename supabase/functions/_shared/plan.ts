@@ -14,6 +14,7 @@ export type Suggestion =
   | { kind: "report"; report: Report }
   | { kind: "plan"; plan: PlanDraft }
   | { kind: "step"; step: string }
+  | { kind: "reached"; reason: string }
   | { kind: "question"; question: string; ideas: string[] };
 
 export function validText(value: unknown, limit = 500): value is string {
@@ -45,6 +46,12 @@ export function parseSuggestion(value: unknown): Suggestion {
     }
     if (value.kind === "step" && "step" in value && validText(value.step))
       return { kind: "step", step: value.step.trim() };
+    if (
+      value.kind === "reached" &&
+      "reason" in value &&
+      validText(value.reason, 600)
+    )
+      return { kind: "reached", reason: value.reason.trim() };
     if (
       value.kind === "question" &&
       "question" in value &&
