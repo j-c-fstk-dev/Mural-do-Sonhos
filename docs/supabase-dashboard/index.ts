@@ -179,11 +179,13 @@ export function parseStepContext(value: unknown): StepContext | null {
       (result !== undefined && !note(result))
     )
       return null;
-    parsedDone.push({
-      task,
-      ...(on ? { on } : {}),
-      ...(result?.trim() ? { outcome: result.trim() } : {}),
-    });
+    // Explicit type checks, because the Supabase editor does not narrow
+    // these values from the test above.
+    const item: DoneTask = { task: task as string };
+    if (typeof on === "string") item.on = on;
+    if (typeof result === "string" && result.trim())
+      item.outcome = result.trim();
+    parsedDone.push(item);
   }
   if (observations !== undefined) {
     if (!Array.isArray(observations) || observations.length > 5) return null;
@@ -192,6 +194,7 @@ export function parseStepContext(value: unknown): StepContext | null {
         string,
         unknown
       >;
+      if (typeof task !== "string" || typeof result !== "string") return null;
       if (!title(task) || !note(result)) return null;
       const match = parsedDone.find((item) => item.task === task);
       if (match && !match.outcome && result.trim())
@@ -199,11 +202,11 @@ export function parseStepContext(value: unknown): StepContext | null {
     }
   }
   return {
-    criterion,
-    outcome: outcome.trim(),
-    ...(completedOn ? { completedOn } : {}),
+    criterion: criterion as string,
+    outcome: (outcome as string).trim(),
+    ...(typeof completedOn === "string" ? { completedOn } : {}),
     done: parsedDone,
-    pending,
+    pending: pending as string[],
   };
 }
 
@@ -487,7 +490,7 @@ export function parseStepAnswer(
   const kind = decisions[String(answer.decisao)];
   if (!kind || !allowed.includes(kind) || !validText(answer.texto, 600))
     throw new Error("Resposta de IA inválida.");
-  const text = answer.texto.trim();
+  const text = String(answer.texto).trim();
   const type = stepTypes.includes(answer.tipo as StepType)
     ? (answer.tipo as StepType)
     : null;
