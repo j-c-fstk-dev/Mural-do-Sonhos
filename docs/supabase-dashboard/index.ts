@@ -67,6 +67,25 @@ export function tasksAreSimilar(first: string, second: string) {
   );
 }
 
+/**
+ * A bigger goal that only restates the dream: the same words, the dream with
+ * a few words added ("... em seis meses") or almost all of its words.
+ */
+export function restatesDream(goal: string, dream: string) {
+  const a = taskKey(goal);
+  const b = taskKey(dream);
+  if (!a || !b) return false;
+  if (a === b || a.startsWith(`${b} `) || b.includes(a)) return true;
+  const words = (value: string) =>
+    new Set(
+      value.split(" ").filter((word) => word.length >= 3 && !filler.has(word)),
+    );
+  const left = words(a);
+  const right = words(b);
+  const shared = [...left].filter((word) => right.has(word)).length;
+  return shared >= 2 && shared / left.size >= 0.8 && shared / right.size >= 0.8;
+}
+
 export type StepType = "preparar" | "fazer" | "registrar" | "conferir";
 
 // Tasks that only write down or check what happened. Two of them in a row
@@ -363,7 +382,7 @@ ${common}
 As respostas seguem esta ordem: desejo, motivo, recursos, obstáculo, tempo. Se focus estiver preenchido, use-o como direção para o primeiro resultado, dando prioridade à orientação mais recente. O tempo disponível é um limite, não o objetivo: não transforme "duas horas livres" em meta, a menos que a pessoa peça.
 
 Separe três coisas:
-- meta maior: a mudança desejada;
+- meta maior: uma etapa grande do caminho até o sonho, diferente do próprio sonho. Não repita nem reformule o sonho como meta. Para "conseguir um emprego remoto como programador", uma meta maior seria "Montar um portfólio com três projetos" ou "Preparar currículo e perfil para vagas remotas", não "Conseguir um emprego remoto";
 - meta pequena: um resultado que dá para constatar e que avança essa mudança (não a preparação da tarefa);
 - primeira tarefa: uma ação que a pessoa pode fazer já, dentro do tempo disponível.
 Proponha um critério observável para a meta pequena, que a pessoa possa editar. Se a meta depender de frequência, diga quantas vezes só se a pessoa informou. Evite exigir constância perfeita.
@@ -416,7 +435,7 @@ export const nextGoalPrompt = `Você ajuda a pessoa a escolher uma meta para o s
 ${common}
 
 Uma meta maior é uma etapa grande do sonho. Uma meta pequena fica dentro de uma meta maior: é um resultado que dá para conferir, que cabe em poucos dias ou semanas.
-- Se level=goal, sugira uma meta maior para o sonho em dream.
+- Se level=goal, sugira uma meta maior para o sonho em dream: uma etapa do caminho, nunca o próprio sonho com outras palavras.
 - Se level=milestone, sugira uma meta pequena dentro da meta maior em goal.
 - Se completed estiver preenchido, é a meta que a pessoa acabou de alcançar: use-a como ponto de partida e sugira o próximo degrau, sem repeti-la. Se estiver vazio, sugira a primeira meta que faz sentido.
 - Não repita nem reformule as metas em existing.
@@ -972,6 +991,9 @@ Deno.serve(async (req) => {
     // keep 20 seconds for the fallback so a slow first model cannot use it up.
     const deadline = Date.now() + 55_000;
     let rejection: Rejection | null = null;
+    // A plan whose goal repeats the dream is asked again, but still beats an
+    // error if the model keeps answering the same way.
+    let restated: Suggestion | null = null;
     if (attempts.length === 1 && provider !== "zai")
       console.warn("mural-plan no fallback", "MURAL_AI_ZAI_FALLBACK_API_KEY");
 
@@ -1040,6 +1062,34 @@ Deno.serve(async (req) => {
               );
               continue;
             }
+            const dreams =
+              input.mode === "plan"
+                ? [input.answers[0]]
+                : input.mode === "step" && input.level === "goal"
+                  ? [input.dream]
+                  : [];
+            const goalTitle =
+              suggestion.kind === "plan"
+                ? suggestion.plan.goals[0]?.title
+                : suggestion.kind === "step" && input.mode === "step"
+                  ? suggestion.step
+                  : undefined;
+            if (suggestion.kind === "plan") dreams.push(suggestion.plan.dream);
+            if (
+              goalTitle &&
+              dreams.some((dream) => restatesDream(goalTitle, dream))
+            ) {
+              console.warn("mural-plan rejected", "goal restates dream");
+              restated = suggestion;
+              turns.push(
+                { role: "assistant", text },
+                {
+                  role: "user",
+                  text: `A meta maior "${goalTitle}" repete o sonho. Sugira uma etapa grande do caminho até o sonho, com outras palavras e um resultado diferente.`,
+                },
+              );
+              continue;
+            }
             if (
               (input.mode === "step") !== (suggestion.kind === "step") ||
               (input.mode === "report") !== (suggestion.kind === "report") ||
@@ -1067,6 +1117,7 @@ Deno.serve(async (req) => {
         return json(200, suggestion);
       }
     }
+    if (restated) return json(200, restated);
     if (step && rejection) {
       const stepInput = input as StepInput;
       if (rejection.reason === "bookkeeping")

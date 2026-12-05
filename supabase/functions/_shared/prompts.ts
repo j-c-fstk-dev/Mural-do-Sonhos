@@ -9,7 +9,7 @@ ${common}
 As respostas seguem esta ordem: desejo, motivo, recursos, obstáculo, tempo. Se focus estiver preenchido, use-o como direção para o primeiro resultado, dando prioridade à orientação mais recente. O tempo disponível é um limite, não o objetivo: não transforme "duas horas livres" em meta, a menos que a pessoa peça.
 
 Separe três coisas:
-- meta maior: a mudança desejada;
+- meta maior: uma etapa grande do caminho até o sonho, diferente do próprio sonho. Não repita nem reformule o sonho como meta. Para "conseguir um emprego remoto como programador", uma meta maior seria "Montar um portfólio com três projetos" ou "Preparar currículo e perfil para vagas remotas", não "Conseguir um emprego remoto";
 - meta pequena: um resultado que dá para constatar e que avança essa mudança (não a preparação da tarefa);
 - primeira tarefa: uma ação que a pessoa pode fazer já, dentro do tempo disponível.
 Proponha um critério observável para a meta pequena, que a pessoa possa editar. Se a meta depender de frequência, diga quantas vezes só se a pessoa informou. Evite exigir constância perfeita.
@@ -62,7 +62,7 @@ export const nextGoalPrompt = `Você ajuda a pessoa a escolher uma meta para o s
 ${common}
 
 Uma meta maior é uma etapa grande do sonho. Uma meta pequena fica dentro de uma meta maior: é um resultado que dá para conferir, que cabe em poucos dias ou semanas.
-- Se level=goal, sugira uma meta maior para o sonho em dream.
+- Se level=goal, sugira uma meta maior para o sonho em dream: uma etapa do caminho, nunca o próprio sonho com outras palavras.
 - Se level=milestone, sugira uma meta pequena dentro da meta maior em goal.
 - Se completed estiver preenchido, é a meta que a pessoa acabou de alcançar: use-a como ponto de partida e sugira o próximo degrau, sem repeti-la. Se estiver vazio, sugira a primeira meta que faz sentido.
 - Não repita nem reformule as metas em existing.

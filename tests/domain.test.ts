@@ -207,6 +207,26 @@ test("a tarefa feita não conclui a meta pequena nem a meta maior", async () => 
   assert.equal(workspaceSchema.safeParse(data).success, false);
 });
 
+test("a meta maior não pode só repetir o sonho", async () => {
+  const { restatesDream } =
+    await import("../supabase/functions/_shared/progress");
+  const dream = "conseguir um emprego remoto como programador";
+  for (const goal of [
+    "Conseguir um emprego remoto como programador",
+    "Conseguir um emprego remoto como programador em seis meses",
+    "Conseguir emprego como programador remoto",
+    "Emprego remoto",
+  ])
+    assert.equal(restatesDream(goal, dream), true, goal);
+  for (const goal of [
+    "Montar um portfólio com três projetos",
+    "Preparar currículo e perfil para vagas remotas",
+    "Conseguir as primeiras entrevistas como programador",
+  ])
+    assert.equal(restatesDream(goal, dream), false, goal);
+  assert.equal(restatesDream("Juntar dinheiro para viajar", "viajar"), false);
+});
+
 test("a IA sugere uma rotina com ritmo leve e datas espalhadas", async () => {
   const { parseSuggestion } =
     await import("../supabase/functions/_shared/plan");
