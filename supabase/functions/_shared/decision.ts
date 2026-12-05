@@ -112,7 +112,7 @@ export function parseStepAnswer(
   const kind = decisions[String(answer.decisao)];
   if (!kind || !allowed.includes(kind) || !validText(answer.texto, 600))
     throw new Error("Resposta de IA inválida.");
-  const text = answer.texto.trim();
+  const text = String(answer.texto).trim();
   const type = stepTypes.includes(answer.tipo as StepType)
     ? (answer.tipo as StepType)
     : null;
