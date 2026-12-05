@@ -158,6 +158,13 @@ const cards = z
   )
   .max(40);
 
+// A dream the person said they achieved. When it has to keep happening, a
+// goal with recurring sessions keeps it alive (maintenance_goal_id).
+const dreamOutcome = {
+  achieved_at: timestamp.nullable().default(null),
+  maintenance_goal_id: id.nullable().default(null),
+};
+
 export const workspaceSchema = z
   .object({
     schema_version: z.literal(2),
@@ -179,6 +186,7 @@ export const workspaceSchema = z
       answers: answersSchema,
       archived: z.boolean().default(false),
       available_time: z.string().max(800).default(""),
+      ...dreamOutcome,
     }),
     other_dreams: z
       .array(
@@ -187,6 +195,7 @@ export const workspaceSchema = z
           description: text.min(1),
           archived: z.boolean().default(false),
           available_time: z.string().max(800).default(""),
+          ...dreamOutcome,
         }),
       )
       .max(30)

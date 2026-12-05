@@ -8,15 +8,23 @@ import { aiEnabled, suggest } from "../data/dreamAi";
 import {
   addDream,
   allDreams,
+  dreamLooksAchieved,
   focusDream,
+  keepDreamGoing,
+  maintenanceGoal,
   removeDream,
+  rootGoals,
+  setDreamAchieved,
   setGoalReached,
+  stopKeepingDream,
 } from "../data/dreams";
+import { Menu } from "../components/Menu";
+import { GoalCard, type GoalCardProps } from "./GoalCard";
 import { NextStep } from "./NextStep";
 import { formatDate } from "../data/dates";
 import { useAction } from "../data/useAction";
 import { useState } from "react";
-import { Plus, Pencil, Trash2, Check, CalendarDays } from "lucide-react";
+import { Plus, Pencil } from "lucide-react";
 import {
   changeTask,
   localDate,
@@ -354,97 +362,7 @@ function GoalEditor({
     </Modal>
   );
 }
-export function TaskRow({
-  store,
-  task,
-  onEdit,
-  onDone,
-}: ScreenProps & {
-  task: Task;
-  onEdit: (task: Task) => void;
-  onDone?: (task: Task) => void;
-}) {
-  const action = useAction();
-  async function remove() {
-    if (!confirm("Apagar este passo e as mudanças dele?")) return;
-    await action.run(() =>
-      store.mutate((data) => {
-        data.tasks = data.tasks.filter((row) => row.id !== task.id);
-        data.events = data.events.filter((row) => row.task_id !== task.id);
-      }),
-    );
-  }
-  return (
-    <div className={`task-row ${task.status === "done" ? "is-done" : ""}`}>
-      <button
-        className="task-check"
-        disabled={action.pending}
-        aria-label={
-          task.status === "done"
-            ? `Reabrir: ${task.title}`
-            : `Concluir: ${task.title}`
-        }
-        aria-pressed={task.status === "done"}
-        onClick={() =>
-          void action
-            .run(() =>
-              store.mutate((data) =>
-                changeTask(data, task.id, {
-                  status: task.status === "done" ? "pending" : "done",
-                }),
-              ),
-            )
-            .then((ok) => {
-              if (ok && task.status === "pending") onDone?.(task);
-            })
-        }
-      >
-        {task.status === "done" && <Check size={17} />}
-      </button>
-      <div className="task-body">
-        <strong>{task.title}</strong>
-        <span
-          className={
-            task.scheduled_on &&
-            task.scheduled_on < localDate() &&
-            task.status !== "done"
-              ? "date-past"
-              : ""
-          }
-        >
-          <CalendarDays size={13} />
-          {formatDate(task.scheduled_on)}
-          {task.scheduled_on &&
-          task.scheduled_on < localDate() &&
-          task.status !== "done"
-            ? " · pode replanejar"
-            : ""}
-        </span>
-        {task.outcome && (
-          <p className="small muted">Como foi: {task.outcome}</p>
-        )}
-        <Feedback action={action} />
-      </div>
-      <div className="row-tools">
-        <button
-          className="icon-button"
-          aria-label={`Editar: ${task.title}`}
-          onClick={() => onEdit(task)}
-        >
-          <Pencil size={16} />
-        </button>
-        <button
-          className="icon-button"
-          aria-label={`Excluir: ${task.title}`}
-          disabled={action.pending}
-          onClick={() => void remove()}
-        >
-          <Trash2 size={16} />
-        </button>
-      </div>
-    </div>
-  );
-}
+export { TaskRow } from "./TaskRow";
 export function Plan({
   store,
   newGoalDream,
@@ -529,6 +447,9 @@ export function Plan({
             .map((task) => task.id),
         );
         data.goals = data.goals.filter((row) => !goalIds.has(row.id));
+        for (const item of allDreams(data))
+          if (item.maintenance_goal_id && goalIds.has(item.maintenance_goal_id))
+            item.maintenance_goal_id = null;
         data.tasks = data.tasks.filter((task) => !ids.has(task.id));
         data.events = data.events.filter((event) => !ids.has(event.task_id));
         [data.cards, ...data.pages.map((page) => page.cards)]
@@ -542,243 +463,268 @@ export function Plan({
       }),
     );
   }
-  function renderGoal(goal: Goal) {
-    const children = goals.filter((item) => item.parent_goal_id === goal.id);
-    const tasks = store.data.tasks.filter((task) => task.goal_id === goal.id);
-    const done = tasks.filter((task) => task.status === "done").length;
-    return (
-      <section
-        className="goal-card"
-        id={`plan-goal-${goal.id}`}
-        tabIndex={-1}
-        key={goal.id}
-      >
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">
-              {goal.parent_goal_id ? "Meta pequena" : "Meta maior"} ·{" "}
-              {formatDate(goal.target_date)}
-            </p>
-            <h2>{goal.title}</h2>
-          </div>
-          <div className="row-tools">
-            <button
-              className="icon-button"
-              aria-label={`Editar meta: ${goal.title}`}
-              onClick={() => setGoalEditor(goal)}
-            >
-              <Pencil size={17} />
-            </button>
-            <button
-              className="icon-button"
-              aria-label={`Excluir meta: ${goal.title}`}
-              onClick={() => void removeGoal(goal)}
-            >
-              <Trash2 size={17} />
-            </button>
-          </div>
-        </div>
-        {goal.success_criterion && (
-          <p>
-            <strong>Como vou saber que consegui?</strong>{" "}
-            {goal.success_criterion}
-          </p>
-        )}
-        {goal.parent_goal_id && !shown.archived && (
-          <Routine store={store} goal={goal} />
-        )}
-        {goal.reached_at && <p role="status">Meta alcançada</p>}
-        {tasks.length > 0 && (
-          <p className="small muted">
-            {done} de {tasks.length} passos feitos
-          </p>
-        )}
-        {children.length > 0 && (
-          <p className="small muted">
-            {children.filter((child) => child.reached_at).length} de{" "}
-            {children.length} metas pequenas alcançadas
-          </p>
-        )}
-        {!goal.reached_at && children.length > 0 && (
-          <p className="small muted">
-            {children.every((child) => child.reached_at)
-              ? "Todas as metas pequenas foram alcançadas. Se você conseguiu o resultado maior, confirme abaixo."
-              : "Alcance as metas pequenas para poder confirmar a meta maior."}
-          </p>
-        )}
-        {goal.obstacle && (
-          <p className="obstacle">
-            <strong>O que pode atrapalhar:</strong> {goal.obstacle}
-            <br />
-            <strong>O que posso fazer:</strong>{" "}
-            {goal.alternative || "Ainda não escrevi uma ideia."}
-          </p>
-        )}
-        <div>
-          {tasks.map((task) => (
-            <TaskRow
-              store={store}
-              task={task}
-              key={task.id}
-              onEdit={setTaskEditor}
-              onDone={
-                aiEnabled || !!goal.parent_goal_id ? setCompleted : undefined
-              }
-            />
-          ))}
-        </div>
-        <div className="inline-actions">
-          {!goal.parent_goal_id && (
-            <button
-              className="text-button"
-              disabled={shown.archived || store.data.goals.length >= 100}
-              onClick={() => {
-                setPreviousId(undefined);
-                setParentId(goal.id);
-                setGoalEditor("new");
-              }}
-            >
-              Adicionar meta pequena
-            </button>
-          )}
-          <button
-            className="text-button"
-            disabled={
-              shown.archived ||
-              (!goal.reached_at && children.some((child) => !child.reached_at))
-            }
-            onClick={() =>
-              void action
-                .run(() =>
-                  store.mutate((data) =>
-                    setGoalReached(data, goal.id, !goal.reached_at),
-                  ),
-                )
-                .then((ok) => {
-                  if (ok && !goal.reached_at) setReachedGoal(goal);
-                })
-            }
-          >
-            {goal.reached_at
-              ? "Reabrir meta"
-              : goal.parent_goal_id
-                ? "Alcancei esta meta"
-                : "Alcancei a meta maior"}
-          </button>
-        </div>
-        {children.length > 0 && (
-          <div className="goal-list nested-goals">
-            {children.map(renderGoal)}
-          </div>
-        )}
-        {aiEnabled &&
-          goal.parent_goal_id &&
-          !tasks.length &&
-          !goal.reached_at &&
-          !shown.archived && (
-            <p className="small muted">
-              Em Adicionar passo, você pode pedir uma ideia à IA ou escrever seu
-              primeiro passo.
-            </p>
-          )}
-        <button
-          className="text-button"
-          disabled={shown.archived || store.data.tasks.length >= 2000}
-          onClick={() => {
-            setDefaultGoal(goal.id);
-            setTaskEditor("new");
-          }}
-        >
-          <Plus size={16} /> Adicionar passo
-        </button>
-      </section>
-    );
+  // Cards the person opened or closed. The others follow openByDefault.
+  const [opened, setOpened] = useState<Record<string, boolean>>({});
+  const [celebrating, setCelebrating] = useState(false);
+  const [planKeep, setPlanKeep] = useState(false);
+  const roots = rootGoals(store.data, shown);
+  const activeRoots = roots.filter((goal) => !goal.reached_at);
+  const reachedRoots = roots
+    .filter((goal) => goal.reached_at)
+    .sort((a, b) => (b.reached_at ?? "").localeCompare(a.reached_at ?? ""));
+  const keepGoal = maintenanceGoal(store.data, shown);
+  function openByDefault(goal: Goal) {
+    if (goal.reached_at) return false;
+    const empty =
+      !goals.some((item) => item.parent_goal_id === goal.id) &&
+      !store.data.tasks.some((task) => task.goal_id === goal.id) &&
+      !currentRoutine(goal);
+    // A new goal opens, so the person can add steps right away.
+    if (empty || goal.id === nextGoal?.id) return true;
+    if (goal.parent_goal_id) return false;
+    return activeRoots.length === 1 || goal.id === nextGoal?.parent_goal_id;
   }
+  const isOpen = (goal: Goal) => opened[goal.id] ?? openByDefault(goal);
+  function showGoal(goal: Goal) {
+    setOpened((state) => ({
+      ...state,
+      [goal.id]: true,
+      ...(goal.parent_goal_id ? { [goal.parent_goal_id]: true } : {}),
+    }));
+    window.setTimeout(() => {
+      const target = document.getElementById(`plan-goal-${goal.id}`);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "start" });
+    }, 50);
+  }
+  function toggleReached(goal: Goal) {
+    void action
+      .run(() =>
+        store.mutate((data) => setGoalReached(data, goal.id, !goal.reached_at)),
+      )
+      .then((ok) => {
+        if (ok && !goal.reached_at) setReachedGoal(goal);
+      });
+  }
+  function newGoal(parent?: Goal, previous?: Goal) {
+    setPreviousId(previous?.id);
+    setParentId(parent?.id);
+    setGoalEditor("new");
+  }
+  function achieveDream() {
+    void action
+      .run(() => store.mutate((data) => setDreamAchieved(data, shown.id, true)))
+      .then((ok) => {
+        if (ok) setCelebrating(true);
+      });
+  }
+  function startKeeping() {
+    void action
+      .run(() => store.mutate((data) => void keepDreamGoing(data, shown.id)))
+      .then((ok) => {
+        if (ok) {
+          setPlanKeep(true);
+          setCelebrating(false);
+        }
+      });
+  }
+  const cardProps: GoalCardProps = {
+    store,
+    goals,
+    archived: shown.archived,
+    isOpen,
+    toggle: (goal) =>
+      setOpened((state) => ({ ...state, [goal.id]: !isOpen(goal) })),
+    onEdit: setGoalEditor,
+    onRemove: (goal) => void removeGoal(goal),
+    onReached: toggleReached,
+    onAddSmallGoal: (goal) => newGoal(goal),
+    onAddStep: (goal) => {
+      setDefaultGoal(goal.id);
+      setTaskEditor("new");
+    },
+    onEditTask: setTaskEditor,
+    onTaskDone: (task, goal) => {
+      if (aiEnabled || goal.parent_goal_id) setCompleted(task);
+    },
+    hint: (goal) =>
+      aiEnabled &&
+      goal.parent_goal_id &&
+      !goal.reached_at &&
+      !store.data.tasks.some((task) => task.goal_id === goal.id)
+        ? "Em Adicionar passo, você pode pedir uma ideia à IA ou escrever seu primeiro passo."
+        : null,
+  };
+  const status = shown.archived
+    ? "Pausado"
+    : shown.achieved_at
+      ? keepGoal
+        ? "Realizado · mantendo"
+        : "Realizado"
+      : "Em andamento";
+  const dreamLabel = (item: (typeof dreams)[number]) =>
+    `${item.description || "Meu primeiro sonho"}${item.archived ? " · Pausado" : item.achieved_at ? " · Realizado" : ""}`;
   return (
     <>
       <PageTitle eyebrow="MEU PLANO" title="Metas e passos">
-        O sonho é o que você quer. As metas são as etapas até ele. Os passos são
-        o que você faz em um dia.
+        Sonho → metas maiores → metas pequenas → passos. Toque numa meta para
+        ver os detalhes.
       </PageTitle>
-      {!starting && (
-        <nav
-          className="inline-actions plan-sections"
-          aria-label="Seções de Metas e sonhos"
-        >
-          {[
-            "Meu próximo passo",
-            "Meus sonhos",
-            "Minhas metas",
-            "Meu progresso",
-          ].map((section, i) => (
-            <button
-              className="secondary"
-              key={section}
-              onClick={() => {
-                const target = document.getElementById(`plan-section-${i}`);
-                target?.focus({ preventScroll: true });
-                target?.scrollIntoView({ block: "start" });
-              }}
-            >
-              {section}
-            </button>
-          ))}
-          <button className="text-button" onClick={() => setShowTour(true)}>
-            Ver tutorial
-          </button>
-        </nav>
-      )}
-      {!starting && (
-        <section
-          className="surface plan-section"
-          id="plan-section-0"
-          tabIndex={-1}
-        >
-          <h2>Meu próximo passo</h2>
-          {nextStep ? (
-            <p>{nextStep.title}</p>
-          ) : (
-            !sessionGoal && (
-              <p>
-                {shown.archived
-                  ? "Este sonho está pausado."
-                  : "Escolha uma meta e adicione um passo ou planeje sessões."}
-              </p>
-            )
-          )}
-          {sessionGoal && (
-            <Routine
-              key={sessionGoal.id}
-              store={store}
-              goal={sessionGoal}
-              compact
-            />
-          )}
-          {nextGoal && !shown.archived && (
-            <button
-              className="secondary"
-              onClick={() => {
-                const goal = document.getElementById(
-                  `plan-goal-${nextGoal.id}`,
-                );
-                goal?.focus({ preventScroll: true });
-                goal?.scrollIntoView({ block: "start" });
-              }}
-            >
-              Abrir meta
-            </button>
-          )}
-        </section>
-      )}
       <section
         className="dream-banner plan-section"
         id="plan-section-1"
         tabIndex={-1}
-        aria-label="Meus sonhos"
+        aria-label="Meu sonho"
       >
-        <span className="eyebrow">
-          {starting ? "PRIMEIRO, O SONHO" : "MEUS SONHOS"}
-        </span>
+        <div className="dream-banner-top">
+          <span className="eyebrow">
+            {starting ? "PRIMEIRO, O SONHO" : "MEU SONHO"}
+          </span>
+          {!starting && (
+            <span
+              className={`dream-status ${shown.archived ? "is-paused" : shown.achieved_at ? "is-achieved" : ""}`}
+            >
+              {status}
+            </span>
+          )}
+          {!starting && (
+            <Menu label="Opções do sonho">
+              {(close) => (
+                <>
+                  {(shown.description || shown.archived) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        close();
+                        setDream(shown.description);
+                        setEditingDream("edit");
+                      }}
+                    >
+                      Editar meu sonho
+                    </button>
+                  )}
+                  {shown.description && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        close();
+                        setDream("");
+                        setEditingDream("new");
+                      }}
+                    >
+                      Novo sonho
+                    </button>
+                  )}
+                  {aiEnabled ? (
+                    <a
+                      href={
+                        shown.description && !shown.archived
+                          ? `#/novo-sonho/${shown.id}`
+                          : "#/novo-sonho"
+                      }
+                      onClick={close}
+                    >
+                      Me ajude a montar meu plano
+                    </a>
+                  ) : (
+                    <a href="#/jornada" onClick={close}>
+                      Ver perguntas sobre meu sonho
+                    </a>
+                  )}
+                  {!shown.archived && shown.id !== focused.id && (
+                    <button
+                      type="button"
+                      disabled={action.pending}
+                      onClick={() => {
+                        close();
+                        void action.run(() =>
+                          store.mutate((data) => {
+                            data.focus_dream_id = shown.id;
+                          }),
+                        );
+                      }}
+                    >
+                      Focar em Hoje
+                    </button>
+                  )}
+                  {shown.description && !shown.archived && (
+                    <button
+                      type="button"
+                      disabled={action.pending}
+                      onClick={() => {
+                        close();
+                        if (shown.achieved_at)
+                          void action.run(() =>
+                            store.mutate((data) =>
+                              setDreamAchieved(data, shown.id, false),
+                            ),
+                          );
+                        else achieveDream();
+                      }}
+                    >
+                      {shown.achieved_at
+                        ? "Reabrir sonho"
+                        : "Realizei este sonho"}
+                    </button>
+                  )}
+                  {(shown.description || shown.archived) && (
+                    <button
+                      type="button"
+                      disabled={action.pending}
+                      onClick={() => {
+                        close();
+                        void action.run(() =>
+                          store.mutate((data) => {
+                            const target = allDreams(data).find(
+                              (item) => item.id === shown.id,
+                            );
+                            if (target) target.archived = !target.archived;
+                            if (
+                              target?.archived &&
+                              data.focus_dream_id === shown.id
+                            )
+                              data.focus_dream_id = null;
+                          }),
+                        );
+                      }}
+                    >
+                      {shown.archived ? "Retomar sonho" : "Pausar sonho"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      setShowTour(true);
+                    }}
+                  >
+                    Ver tutorial
+                  </button>
+                  {shown.description && (
+                    <button
+                      type="button"
+                      className="danger"
+                      disabled={action.pending}
+                      onClick={() => {
+                        close();
+                        if (
+                          confirm(
+                            "Apagar este sonho, suas metas e seus passos? As fotos do mural ficam guardadas.",
+                          )
+                        )
+                          void action.run(() =>
+                            store.mutate((data) => removeDream(data, shown.id)),
+                          );
+                      }}
+                    >
+                      Excluir sonho
+                    </button>
+                  )}
+                </>
+              )}
+            </Menu>
+          )}
+        </div>
         <h2>{shown.description || "Qual é o seu sonho?"}</h2>
         {!shown.description && (
           <p>
@@ -795,25 +741,14 @@ export function Plan({
             >
               {dreams.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.description || "Meu primeiro sonho"}
-                  {item.archived ? " · Pausado" : ""}
+                  {dreamLabel(item)}
                 </option>
               ))}
             </select>
           </label>
         )}
-        <div className="inline-actions">
-          {shown.description || shown.archived ? (
-            <button
-              className="text-button"
-              onClick={() => {
-                setDream(shown.description);
-                setEditingDream("edit");
-              }}
-            >
-              <Pencil size={15} /> Editar meu sonho
-            </button>
-          ) : (
+        {!shown.description && !shown.archived && (
+          <div className="inline-actions">
             <button
               onClick={() => {
                 setDream("");
@@ -822,85 +757,8 @@ export function Plan({
             >
               <Pencil size={17} /> Escrever meu sonho
             </button>
-          )}
-          {shown.description && (
-            <button
-              className="secondary"
-              onClick={() => {
-                setDream("");
-                setEditingDream("new");
-              }}
-            >
-              Novo sonho
-            </button>
-          )}
-          {aiEnabled ? (
-            <a
-              href={
-                shown.description && !shown.archived
-                  ? `#/novo-sonho/${shown.id}`
-                  : "#/novo-sonho"
-              }
-            >
-              Me ajude a montar meu plano →
-            </a>
-          ) : (
-            <a href="#/jornada">Ver perguntas sobre meu sonho →</a>
-          )}
-          {!shown.archived && shown.id !== focused.id && (
-            <button
-              className="text-button"
-              disabled={action.pending}
-              onClick={() =>
-                void action.run(() =>
-                  store.mutate((data) => {
-                    data.focus_dream_id = shown.id;
-                  }),
-                )
-              }
-            >
-              Focar em Hoje
-            </button>
-          )}
-          {(shown.description || shown.archived) && (
-            <button
-              className="text-button"
-              disabled={action.pending}
-              onClick={() =>
-                void action.run(() =>
-                  store.mutate((data) => {
-                    const target = allDreams(data).find(
-                      (item) => item.id === shown.id,
-                    );
-                    if (target) target.archived = !target.archived;
-                    if (target?.archived && data.focus_dream_id === shown.id)
-                      data.focus_dream_id = null;
-                  }),
-                )
-              }
-            >
-              {shown.archived ? "Retomar sonho" : "Pausar sonho"}
-            </button>
-          )}
-          {shown.description && (
-            <button
-              className="text-button"
-              disabled={action.pending}
-              onClick={() => {
-                if (
-                  confirm(
-                    "Apagar este sonho, suas metas e seus passos? As fotos do mural ficam guardadas.",
-                  )
-                )
-                  void action.run(() =>
-                    store.mutate((data) => removeDream(data, shown.id)),
-                  );
-              }}
-            >
-              Excluir sonho
-            </button>
-          )}
-        </div>
+          </div>
+        )}
       </section>
       {starting && (
         <div className="plan-starting-note">
@@ -915,19 +773,126 @@ export function Plan({
       )}
       {!starting && (
         <>
+          {dreamLooksAchieved(store.data, shown) && (
+            <section className="surface dream-outcome">
+              <h2>Você realizou este sonho?</h2>
+              <p>Todas as metas maiores deste sonho foram alcançadas.</p>
+              <div className="inline-actions">
+                <button disabled={action.pending} onClick={achieveDream}>
+                  Sim, realizei!
+                </button>
+                <button
+                  className="secondary"
+                  onClick={() => newGoal(undefined, reachedRoots[0])}
+                >
+                  Ainda não, falta algo
+                </button>
+              </div>
+            </section>
+          )}
+          {shown.achieved_at && (
+            <section className="surface dream-outcome is-achieved">
+              <p className="eyebrow">SONHO REALIZADO</p>
+              <h2>
+                Você realizou este sonho em{" "}
+                {formatDate(localDate(new Date(shown.achieved_at)))}
+              </h2>
+              {keepGoal ? (
+                <>
+                  <p>
+                    Para manter o sonho vivo, siga a rotina. As sessões também
+                    aparecem em Hoje.
+                  </p>
+                  <Routine
+                    key={keepGoal.id}
+                    store={store}
+                    goal={keepGoal}
+                    startPlanning={planKeep}
+                  />
+                  <button
+                    className="text-button"
+                    disabled={action.pending}
+                    onClick={() => {
+                      if (
+                        confirm(
+                          "Parar a rotina deste sonho? As sessões feitas ficam no histórico.",
+                        )
+                      )
+                        void action.run(() =>
+                          store.mutate((data) =>
+                            stopKeepingDream(data, shown.id),
+                          ),
+                        );
+                    }}
+                  >
+                    Parar a rotina
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p>
+                    Se este sonho precisa continuar acontecendo, crie uma rotina
+                    com os dias e o tempo de cada sessão. Se foi uma conquista
+                    única, ele fica guardado assim.
+                  </p>
+                  {!shown.archived && (
+                    <button
+                      className="secondary"
+                      disabled={action.pending}
+                      onClick={startKeeping}
+                    >
+                      Criar rotina para manter
+                    </button>
+                  )}
+                </>
+              )}
+            </section>
+          )}
+          <section
+            className="surface plan-section next-step-card"
+            id="plan-section-0"
+            tabIndex={-1}
+          >
+            <h2>Meu próximo passo</h2>
+            {nextStep ? (
+              <p className="next-step-title">{nextStep.title}</p>
+            ) : (
+              !sessionGoal && (
+                <p>
+                  {shown.archived
+                    ? "Este sonho está pausado."
+                    : shown.achieved_at
+                      ? "Nenhum passo agora. Quando quiser, comece um novo sonho."
+                      : "Abra uma meta e adicione um passo ou planeje sessões."}
+                </p>
+              )
+            )}
+            {sessionGoal && sessionGoal.id !== keepGoal?.id && (
+              <Routine
+                key={sessionGoal.id}
+                store={store}
+                goal={sessionGoal}
+                compact
+              />
+            )}
+            {sessionGoal && sessionGoal.id === keepGoal?.id && !nextStep && (
+              <p>Sua próxima sessão está na rotina do sonho, acima.</p>
+            )}
+            {nextGoal && nextGoal.id !== keepGoal?.id && !shown.archived && (
+              <button className="secondary" onClick={() => showGoal(nextGoal)}>
+                Abrir meta
+              </button>
+            )}
+          </section>
           <div
             className="section-heading plan-section"
             id="plan-section-2"
             tabIndex={-1}
           >
             <h2>Minhas metas</h2>
-            {goals.length > 0 && (
+            {roots.length > 0 && (
               <button
-                onClick={() => {
-                  setPreviousId(undefined);
-                  setParentId(undefined);
-                  setGoalEditor("new");
-                }}
+                onClick={() => newGoal()}
                 disabled={shown.archived || store.data.goals.length >= 100}
               >
                 <Plus size={17} /> Nova meta maior
@@ -935,26 +900,32 @@ export function Plan({
             )}
           </div>
           <Feedback action={action} />
-          {!goals.length && !shown.archived && (
+          {!roots.length && !shown.archived && (
             <Empty title="Crie sua primeira meta maior">
               <p>
                 Exemplo: se seu sonho é tocar violão, uma meta pode ser aprender
                 uma música.
               </p>
-              <button
-                onClick={() => {
-                  setPreviousId(undefined);
-                  setParentId(undefined);
-                  setGoalEditor("new");
-                }}
-              >
-                Criar primeira meta
-              </button>
+              <button onClick={() => newGoal()}>Criar primeira meta</button>
             </Empty>
           )}
           <div className="goal-list">
-            {goals.filter((goal) => !goal.parent_goal_id).map(renderGoal)}
+            {activeRoots.map((goal) => (
+              <GoalCard {...cardProps} goal={goal} key={goal.id} />
+            ))}
           </div>
+          {reachedRoots.length > 0 && (
+            <details className="reached-goals">
+              <summary>
+                Metas maiores alcançadas ({reachedRoots.length})
+              </summary>
+              <div className="goal-list">
+                {reachedRoots.map((goal) => (
+                  <GoalCard {...cardProps} goal={goal} key={goal.id} />
+                ))}
+              </div>
+            </details>
+          )}
           <section
             className="surface plan-section"
             id="plan-section-3"
@@ -962,27 +933,55 @@ export function Plan({
           >
             <h2>Meu progresso</h2>
             {week.entries.length ? (
-              <ul>
-                {week.entries.map((entry, index) => (
+              <ul className="progress-list">
+                {week.entries.slice(0, 3).map((entry, index) => (
                   <li key={index}>
-                    {formatDate(entry.day)} · {entry.text}
+                    <span className="small muted">{formatDate(entry.day)}</span>{" "}
+                    {entry.text.split(" · Como foi:")[0]}
                   </li>
                 ))}
               </ul>
             ) : (
               <p>
-                Os passos feitos, as sessões e as metas alcançadas aparecem
-                aqui.
+                Os passos feitos, as sessões e as metas alcançadas desta semana
+                aparecem aqui.
               </p>
             )}
-            {shown.id === focused.id && (
-              <div className="inline-actions">
-                <a href="#/hoje">Relatório do dia</a>
-                <a href="#/revisao">Relatório da semana</a>
-              </div>
-            )}
+            <div className="inline-actions">
+              <a href="#/historico">Ver tudo o que já fiz</a>
+              {shown.id === focused.id && (
+                <>
+                  <a href="#/hoje">Relatório do dia</a>
+                  <a href="#/revisao">Relatório da semana</a>
+                </>
+              )}
+            </div>
           </section>
         </>
+      )}
+      {celebrating && (
+        <Modal title="Sonho realizado!" onClose={() => setCelebrating(false)}>
+          <p className="celebrate-mark" aria-hidden="true">
+            ✦
+          </p>
+          <p>
+            Parabéns! Você realizou “{shown.description}”. Cada passo contou.
+          </p>
+          <p>
+            <strong>Esse sonho precisa continuar acontecendo?</strong> Por
+            exemplo: dormir cedo todo dia, praticar um instrumento ou se
+            exercitar.
+          </p>
+          <div className="inline-actions">
+            <button disabled={action.pending} onClick={startKeeping}>
+              Sim, quero manter com uma rotina
+            </button>
+            <button className="secondary" onClick={() => setCelebrating(false)}>
+              Não, foi uma conquista
+            </button>
+          </div>
+          <Feedback action={action} />
+        </Modal>
       )}
       {showTour && (
         <PlanTour

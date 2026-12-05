@@ -29,6 +29,8 @@ export function addDream(data: Workspace, description: string) {
     description,
     archived: false,
     available_time: "",
+    achieved_at: null,
+    maintenance_goal_id: null,
   };
   data.other_dreams.push(dream);
   return dream;
@@ -111,6 +113,8 @@ export function removeDream(data: Workspace, id: string) {
     data.dream.description = "";
     data.dream.archived = false;
     data.dream.available_time = "";
+    data.dream.achieved_at = null;
+    data.dream.maintenance_goal_id = null;
     for (const key of Object.keys(
       data.dream.answers,
     ) as (keyof typeof data.dream.answers)[])
@@ -140,4 +144,88 @@ export function setGoalReached(data: Workspace, id: string, reached: boolean) {
       parent.updated_at = stamp;
     }
   }
+}
+
+type Dream = ReturnType<typeof allDreams>[number];
+
+function findDream(data: Workspace, id: string) {
+  const dream = allDreams(data).find((item) => item.id === id);
+  if (!dream) throw new Error("Sonho indisponível.");
+  return dream;
+}
+
+/** The goal that keeps an achieved dream going, if it still exists. */
+export function maintenanceGoal(data: Workspace, dream: Dream) {
+  return dream.maintenance_goal_id
+    ? data.goals.find((goal) => goal.id === dream.maintenance_goal_id)
+    : undefined;
+}
+
+/** Bigger goals of a dream, without the goal that keeps it going. */
+export function rootGoals(data: Workspace, dream: Dream) {
+  return data.goals.filter(
+    (goal) =>
+      goal.dream_id === dream.id &&
+      !goal.parent_goal_id &&
+      goal.id !== dream.maintenance_goal_id,
+  );
+}
+
+/** All bigger goals reached: time to ask if the dream came true. */
+export function dreamLooksAchieved(data: Workspace, dream: Dream) {
+  const goals = rootGoals(data, dream);
+  return (
+    !dream.achieved_at &&
+    !dream.archived &&
+    goals.length > 0 &&
+    goals.every((goal) => goal.reached_at)
+  );
+}
+
+export function setDreamAchieved(
+  data: Workspace,
+  id: string,
+  achieved: boolean,
+) {
+  const dream = findDream(data, id);
+  dream.achieved_at = achieved ? now() : null;
+  dream.updated_at = now();
+}
+
+/**
+ * Creates the goal that keeps an achieved dream happening, with recurring
+ * sessions planned on it. Returns the existing one when there is one.
+ */
+export function keepDreamGoing(data: Workspace, id: string) {
+  const dream = findDream(data, id);
+  const existing = maintenanceGoal(data, dream);
+  if (existing) return existing;
+  const goal = {
+    ...rowBase(),
+    dream_id: dream.id,
+    title: `Manter: ${dream.description}`.slice(0, 500),
+    success_criterion: "",
+    target_date: null,
+    obstacle: "",
+    alternative: "",
+  };
+  data.goals.push(goal);
+  dream.maintenance_goal_id = goal.id;
+  dream.updated_at = now();
+  return goal;
+}
+
+/**
+ * Stops the maintenance routine. The goal is marked as reached, so its
+ * sessions stay in the history with the other reached goals.
+ */
+export function stopKeepingDream(data: Workspace, id: string) {
+  const dream = findDream(data, id);
+  const goal = maintenanceGoal(data, dream);
+  if (goal && !goal.reached_at) {
+    goal.reached_at = now();
+    goal.updated_at = now();
+  }
+  dream.maintenance_goal_id = null;
+  dream.updated_at = now();
 }

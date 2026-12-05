@@ -1630,32 +1630,6 @@ footer a {
   font-size: 0.9rem;
 }
 
-.plan-sections {
-  margin-block: 1rem;
-}
-
-.plan-sections button {
-  white-space: normal;
-}
-
-@media (max-width: 700px) {
-  /* Section shortcuts become one scrollable row instead of a stack. */
-  .plan-sections {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: 2px;
-    margin-inline: -4px;
-    padding-inline: 4px;
-  }
-  .plan-sections button {
-    flex: 0 0 auto;
-    white-space: nowrap;
-    padding: 8px 14px;
-    border-radius: 999px;
-  }
-}
-
 .plan-starting-note {
   margin-top: 0;
 }
@@ -1774,4 +1748,228 @@ footer a {
 }
 .ai-verdict p {
   margin: 0;
+}
+
+/* Plan screen: dream header, outcome card and goals that open and close. */
+.dream-banner {
+  padding: 20px 22px;
+  margin: 18px 0;
+}
+.dream-banner h2 {
+  margin: 6px 0 4px;
+}
+.dream-banner-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dream-banner-top .menu {
+  margin-left: auto;
+}
+.dream-status {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fffdfa;
+  color: #5b4a6b;
+  border: 1px solid #ddd0e6;
+}
+.dream-status.is-achieved {
+  background: #e6eddf;
+  color: #3d5a37;
+  border-color: #cddcc4;
+}
+.dream-status.is-paused {
+  background: #f2ece6;
+  color: #6a5a4c;
+  border-color: #e3d8cc;
+}
+
+.menu {
+  position: relative;
+  flex: none;
+}
+.menu-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  display: grid;
+  min-width: 220px;
+  padding: 6px;
+  background: #fffdfa;
+  border: 1px solid #ddd0e6;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px #3a2a4a26;
+}
+.menu-list > button,
+.menu-list > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #3f3348;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  justify-content: flex-start;
+}
+.menu-list > button:hover:not(:disabled),
+.menu-list > a:hover {
+  background: #f1eaf5;
+}
+.menu-list > .danger {
+  color: #8a3a32;
+}
+
+.dream-outcome {
+  border-color: #ddd0e6;
+  background: #f8f3fa;
+}
+.dream-outcome.is-achieved {
+  background: #f1f6ec;
+  border-color: #d6e3cc;
+}
+.dream-outcome h2 {
+  margin-top: 0;
+}
+.celebrate-mark {
+  font-size: 40px;
+  line-height: 1;
+  color: #897299;
+  text-align: center;
+  margin: 0;
+}
+
+.next-step-card .next-step-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.goal-card {
+  padding: 16px 18px;
+}
+.goal-card.goal-small {
+  padding: 12px 14px;
+  background: #fffaf6;
+  border-radius: 12px;
+}
+.goal-card.is-reached {
+  background: #faf8f6;
+}
+.goal-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.goal-summary-main {
+  flex: 1;
+  min-width: 0;
+}
+.goal-summary .eyebrow {
+  margin: 0;
+}
+.goal-title {
+  margin: 2px 0 6px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+.goal-small .goal-title {
+  font-size: 16px;
+}
+.goal-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0;
+  border: 0;
+  background: none !important;
+  color: inherit !important;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.goal-toggle span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.goal-toggle svg {
+  flex: none;
+  margin-top: 3px;
+}
+.goal-chevron {
+  transition: transform 0.15s;
+  color: #7a6a88;
+}
+.goal-toggle[aria-expanded="true"] .goal-chevron {
+  transform: rotate(180deg);
+}
+.goal-done-icon {
+  color: #4f7a46;
+}
+.goal-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+  color: #675a69;
+}
+.goal-progress {
+  display: inline-block;
+  flex: none;
+  width: 64px;
+  height: 6px;
+  border-radius: 999px;
+  background: #e9e0ec;
+  overflow: hidden;
+}
+.goal-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #897299;
+}
+.goal-next {
+  margin: 6px 0 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.goal-details {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #ece5e9;
+}
+.goal-details > p:first-child {
+  margin-top: 0;
+}
+.done-tasks,
+.reached-goals {
+  margin-block: 10px;
+}
+.done-tasks > summary,
+.reached-goals > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #5b4a6b;
+}
+.reached-goals > .goal-list {
+  margin-top: 8px;
+}
+.progress-list {
+  padding-inline-start: 18px;
+}
+.progress-list li + li {
+  margin-top: 6px;
 }
