@@ -36,7 +36,7 @@ const steps: Step[] = [
     title: "Minhas metas",
     what: "São as etapas que levam ao seu sonho.",
     why: "Dividir o sonho em partes pequenas, que cabem na sua semana.",
-    how: "Toque em Nova meta. Dentro de uma meta, toque em Adicionar meta pequena. Uma meta maior só pode ser alcançada depois que as metas pequenas dentro dela forem alcançadas.",
+    how: "Toque em Nova meta maior para criar uma etapa grande do sonho. Dentro dela, toque em Adicionar meta pequena para criar um resultado menor, que dá para conferir. Uma meta maior só pode ser alcançada depois que as metas pequenas dentro dela forem alcançadas.",
   },
   {
     section: 2,

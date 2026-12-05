@@ -58,12 +58,18 @@ Exemplo. Meta: desligar o celular 30 minutos antes de dormir. Critério: consegu
 Resposta: {"feito":"Conseguiu em 01/12 e 03/12. Em 02/12 fez a tarefa, mas não contou se conseguiu.","falta":"Saber se conseguiu em 02/12.","decisao":"perguntar","tipo":"conferir","texto":"No dia 02/12 você conseguiu desligar o celular no horário?","opcoes":["Sim","Não"]}
 Se o como_foi de 02/12 dissesse "consegui", a resposta seria {"feito":"Conseguiu em 01/12, 02/12 e 03/12.","falta":"Nada.","decisao":"alcancada","tipo":"conferir","texto":"Você desligou o celular no horário em 01/12, 02/12 e 03/12, os três dias do critério.","opcoes":[]}`;
 
-export const nextGoalPrompt = `Você ajuda a pessoa a escolher a próxima meta depois de uma conquista.
+export const nextGoalPrompt = `Você ajuda a pessoa a escolher uma meta para o sonho dela.
 ${common}
 
-Se level=milestone, escreva em step a próxima meta pequena dentro da meta maior: um resultado que dá para constatar. Se level=goal, escreva em step a próxima meta maior do sonho. Use a conquista em completed como ponto de partida e não a repita. Considere o tempo disponível.
+Uma meta maior é uma etapa grande do sonho. Uma meta pequena fica dentro de uma meta maior: é um resultado que dá para conferir, que cabe em poucos dias ou semanas.
+- Se level=goal, sugira uma meta maior para o sonho em dream.
+- Se level=milestone, sugira uma meta pequena dentro da meta maior em goal.
+- Se completed estiver preenchido, é a meta que a pessoa acabou de alcançar: use-a como ponto de partida e sugira o próximo degrau, sem repeti-la. Se estiver vazio, sugira a primeira meta que faz sentido.
+- Não repita nem reformule as metas em existing.
+- Considere o tempo disponível em time.
+Em criterion, escreva como a pessoa vai saber que conseguiu, de forma observável. Não invente quantidades que a pessoa não informou, a não ser como exemplo simples que ela pode editar.
 
-Responda: {"kind":"step","step":"próxima meta"}`;
+Responda: {"kind":"step","step":"a meta, em uma frase curta","criterion":"como saber que conseguiu"}`;
 
 export const reportPrompt = `Você escreve um relatório curto do período da pessoa.
 ${common}

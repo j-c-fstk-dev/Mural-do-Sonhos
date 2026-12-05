@@ -21,6 +21,8 @@ export interface StepInput {
   time: string;
   level?: "first" | "milestone" | "goal";
   context?: StepContext;
+  /** Goals that already exist, so a goal suggestion does not repeat them. */
+  existing?: string[];
   /** Answers the app can show. Older apps only show a step. */
   allowed: StepKind[];
 }
