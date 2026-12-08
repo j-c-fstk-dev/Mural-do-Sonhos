@@ -7,7 +7,9 @@ import {
 } from "./model";
 import { allDreams } from "./dreams";
 
-export type RoutinePlan = Pick<RoutineCycle, "title" | "minutes" | "days">;
+export type RoutinePlan = Pick<RoutineCycle, "title" | "minutes" | "days"> & {
+  time?: string | null;
+};
 export type RoutineRecord = RoutineCycle["records"][number];
 export type RoutineReview = NonNullable<RoutineCycle["review"]>;
 
@@ -58,6 +60,7 @@ export function scheduleRoutine(
   }
   (goal.routine_cycles ??= []).push({
     ...plan,
+    time: plan.time ?? null,
     id: makeId(),
     records: [],
     review: null,
@@ -150,4 +153,22 @@ export function routineRequest(data: Workspace, goal: Goal) {
     done,
     keep: !!dream && dream.maintenance_goal_id === goal.id,
   };
+}
+
+/** Start times of the sessions still to do, for the reminder before each. */
+export function upcomingSessions(data: Workspace, now = new Date()) {
+  const starts: string[] = [];
+  const reached = new Set(
+    data.goals.filter((goal) => goal.reached_at).map((goal) => goal.id),
+  );
+  for (const goal of data.goals) {
+    const cycle = goal.routine_cycles?.at(-1);
+    if (!cycle?.time || reached.has(goal.id)) continue;
+    for (const day of cycle.days) {
+      if (cycle.records.some((record) => record.day === day)) continue;
+      const start = new Date(`${day}T${cycle.time}:00`);
+      if (start > now) starts.push(start.toISOString());
+    }
+  }
+  return starts.sort().slice(0, 100);
 }

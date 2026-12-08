@@ -1,0 +1,181 @@
+import { accessClient } from "./access";
+import { localDate, type Workspace } from "./model";
+import { upcomingSessions } from "./routines";
+
+// Reminders by Web Push. The server gets this browser's subscription, the
+// chosen times, the time zone, when the app was opened and when sessions
+// start. Never titles or notes.
+
+const publicKey = (
+  import.meta.env.VITE_MURAL_PUSH_PUBLIC_KEY as string | undefined
+)?.trim();
+/** Reminders need the account service and the server's public key. */
+export const pushConfigured = !!accessClient && !!publicKey;
+
+export type PushSettings = {
+  enabled: boolean;
+  /** Up to two daily times, "HH:MM". */
+  times: string[];
+  sessions: boolean;
+};
+const settingsKey = "mural:push:v1";
+const seenKey = "mural:push:seen";
+const sessionsKey = "mural:push:sessions";
+export const defaultPushSettings: PushSettings = {
+  enabled: false,
+  times: ["19:00"],
+  sessions: true,
+};
+
+export function readPushSettings(): PushSettings {
+  try {
+    const value = JSON.parse(localStorage.getItem(settingsKey) ?? "null");
+    if (
+      value &&
+      typeof value.enabled === "boolean" &&
+      Array.isArray(value.times) &&
+      typeof value.sessions === "boolean"
+    )
+      return value as PushSettings;
+  } catch {
+    // Settings stay at their defaults.
+  }
+  return defaultPushSettings;
+}
+
+function writePushSettings(settings: PushSettings) {
+  try {
+    localStorage.setItem(settingsKey, JSON.stringify(settings));
+    localStorage.removeItem(sessionsKey);
+  } catch {
+    // The server keeps the settings that matter.
+  }
+}
+
+function isIos() {
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
+/** "ios-install": iPhone and iPad only notify from the Home Screen app. */
+export function pushSupport(): "ok" | "ios-install" | "unsupported" {
+  const ready =
+    "serviceWorker" in navigator &&
+    "PushManager" in window &&
+    "Notification" in window;
+  if (ready) return "ok";
+  return isIos() ? "ios-install" : "unsupported";
+}
+
+function minutesOf(time: string) {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+function keyBytes(value: string) {
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+  return Uint8Array.from(atob(padded), (char) => char.charCodeAt(0));
+}
+
+async function registration() {
+  const timeout = new Promise<never>((_, reject) =>
+    setTimeout(
+      () => reject(new Error("Recarregue a página e tente de novo.")),
+      10_000,
+    ),
+  );
+  return Promise.race([navigator.serviceWorker.ready, timeout]);
+}
+
+async function subscription() {
+  if (pushSupport() !== "ok") return null;
+  return (await registration()).pushManager.getSubscription();
+}
+
+/** Asks for permission if needed, subscribes and saves the settings. */
+export async function savePush(settings: Omit<PushSettings, "enabled">) {
+  if (!accessClient || !publicKey) throw new Error("Lembretes indisponíveis.");
+  if (pushSupport() !== "ok")
+    throw new Error("Este navegador não recebe notificações.");
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted")
+    throw new Error(
+      "As notificações não foram permitidas. Libere nas configurações do navegador para este site.",
+    );
+  const worker = await registration();
+  const current =
+    (await worker.pushManager.getSubscription()) ??
+    (await worker.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: keyBytes(publicKey),
+    }));
+  const { endpoint, keys } = current.toJSON();
+  if (!endpoint || !keys?.p256dh || !keys.auth)
+    throw new Error("O navegador não criou a inscrição. Tente de novo.");
+  const times = [...new Set(settings.times)].slice(0, 2);
+  const { error } = await accessClient.rpc("mural_push_save", {
+    p_endpoint: endpoint,
+    p_p256dh: keys.p256dh,
+    p_auth: keys.auth,
+    p_time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    p_daily_minutes: times.map(minutesOf),
+    p_session_alerts: settings.sessions,
+  });
+  if (error)
+    throw new Error(
+      error.code === "42501"
+        ? "Seu acesso precisa estar ativo para receber lembretes."
+        : "Não foi possível salvar os lembretes. Tente de novo.",
+    );
+  writePushSettings({ enabled: true, times, sessions: settings.sessions });
+}
+
+/** Stops reminders on this browser. Best effort on the server. */
+export async function stopPush() {
+  const current = await subscription().catch(() => null);
+  if (current && accessClient)
+    await accessClient.rpc("mural_push_remove", {
+      p_endpoint: current.endpoint,
+    });
+  await current?.unsubscribe().catch(() => false);
+  writePushSettings({ ...readPushSettings(), enabled: false });
+}
+
+export async function sendTestPush() {
+  const current = await subscription();
+  if (!current || !accessClient)
+    throw new Error("Ative os lembretes antes de testar.");
+  const { error } = await accessClient.functions.invoke("mural-push", {
+    body: { endpoint: current.endpoint },
+  });
+  if (error)
+    throw new Error(
+      error.context?.status === 429
+        ? "Aguarde meio minuto antes de testar de novo."
+        : "O teste não foi enviado. Confira a configuração dos lembretes.",
+    );
+}
+
+/** Tells the server the app was opened today, once a day. */
+export async function markPushSeen(today = localDate()) {
+  if (!accessClient || !readPushSettings().enabled) return;
+  if (localStorage.getItem(seenKey) === today) return;
+  const { error } = await accessClient.rpc("mural_push_seen");
+  if (!error) localStorage.setItem(seenKey, today);
+}
+
+/** Sends the session times when they changed since the last time. */
+export async function syncPushSessions(data: Workspace) {
+  const settings = readPushSettings();
+  if (!accessClient || !settings.enabled) return;
+  const starts = settings.sessions ? upcomingSessions(data) : [];
+  const key = JSON.stringify(starts);
+  if (localStorage.getItem(sessionsKey) === key) return;
+  const { error } = await accessClient.rpc("mural_push_sessions", {
+    p_starts: starts,
+  });
+  if (!error) localStorage.setItem(sessionsKey, key);
+}

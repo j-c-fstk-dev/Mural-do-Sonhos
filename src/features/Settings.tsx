@@ -28,6 +28,8 @@ import type { useAppInstall } from "../pwa";
 import { InstallApp } from "./InstallApp";
 import type { ThemeChoice, useTheme } from "../data/theme";
 import type { Account } from "./AccountGate";
+import { Reminders } from "./Reminders";
+import { pushConfigured } from "../data/push";
 
 const themeOptions: { value: ThemeChoice; label: string; hint: string }[] = [
   { value: "auto", label: "Automático", hint: "Segue o tema do aparelho." },
@@ -67,6 +69,7 @@ export function Settings({
       </PageTitle>
       <div className="settings-grid">
         {account && <AccountCard account={account} />}
+        {account && pushConfigured && <Reminders />}
         <section className="surface">
           <HardDrive size={25} />
           <h2>Guardar uma cópia</h2>

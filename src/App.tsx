@@ -25,6 +25,7 @@ import { useRegisterSW } from "virtual:pwa-register/react";
 import { useWorkspace } from "./data/useWorkspace";
 import { backupIsDue, useBackupInfo } from "./data/backupInfo";
 import { useTheme } from "./data/theme";
+import { markPushSeen, syncPushSessions } from "./data/push";
 import { Feedback } from "./components/ui";
 import { Book } from "./features/Book";
 import { Tour } from "./features/Tour";
@@ -102,6 +103,25 @@ function App({ account }: { account?: Account }) {
       window.removeEventListener("offline", online);
     };
   }, [compact]);
+  // Reminders: the app was opened today, and the session times are current.
+  useEffect(() => {
+    if (!account) return;
+    const seen = () => {
+      if (!document.hidden) void markPushSeen().catch(() => {});
+    };
+    seen();
+    document.addEventListener("visibilitychange", seen);
+    return () => document.removeEventListener("visibilitychange", seen);
+  }, [account]);
+  const workspace = store.data;
+  useEffect(() => {
+    if (!account || !workspace) return;
+    const timer = setTimeout(
+      () => void syncPushSessions(workspace).catch(() => {}),
+      2000,
+    );
+    return () => clearTimeout(timer);
+  }, [account, workspace]);
   useEffect(() => {
     document.title = `${routes.find((item) => item.path === route)?.name || "Seu espaço"} · Mural dos Sonhos`;
     const timer = setTimeout(
