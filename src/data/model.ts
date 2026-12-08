@@ -18,6 +18,12 @@ const routineCycle = z
     title: z.string().trim().min(1).max(160),
     minutes: z.number().int().min(1).max(1440),
     days: z.array(date).min(1).max(31),
+    /** Optional start time ("19:30"), for the reminder before a session. */
+    time: z
+      .string()
+      .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+      .nullable()
+      .default(null),
     records: z
       .array(
         z.object({

@@ -57,3 +57,7 @@ returning user_id, valid_until;
 Com uma validação online recente, a edição pode continuar offline por até 24 horas, limitada à data liberada. A autorização local é uma conveniência do PWA e pode ser contornada por quem controla o navegador. Ao perder acesso, a tela permite visualizar cada página e baixar o PNG de cada página e o backup completo. Sair da conta encerra a edição e preserva os arquivos locais.
 
 O acesso fica desligado por padrão em builds sem essas variáveis. Use a configuração de teste em uma prévia antes de habilitar a exigência de login no endereço público. A integração com os eventos da Hotmart fica para uma etapa posterior.
+
+## Lembretes
+
+Para enviar lembretes por notificação, siga [LEMBRETES.md](LEMBRETES.md).

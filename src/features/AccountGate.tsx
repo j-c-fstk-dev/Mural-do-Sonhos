@@ -10,6 +10,7 @@ import {
 import { renderFreeMural } from "../data/freeBoard";
 import { download, exportBackup, renderMural } from "../data/media";
 import { localRepository } from "../data/repository";
+import { readPushSettings, stopPush } from "../data/push";
 import "./AccountGate.css";
 
 /** The signed-in account, for the app's menu and settings. */
@@ -161,6 +162,8 @@ export function AccountGate({
   }
 
   async function signOut() {
+    // Reminders belong to this account: stop them on this browser first.
+    if (readPushSettings().enabled) await stopPush().catch(() => {});
     const { error: failure } = await client.auth.signOut({ scope: "local" });
     if (failure) throw failure;
     setAccount(false);

@@ -1,0 +1,121 @@
+# Lembretes por notificação
+
+O app manda dois tipos de lembrete pelo navegador (Web Push):
+
+- **Lembrete diário** no horário que a pessoa escolhe, com um segundo horário opcional. Ele só chega nos dias em que a pessoa ainda não abriu o app. A frequência diminui com o tempo sem abrir:
+  - na primeira semana, todo dia;
+  - até 30 dias, a cada 3 dias;
+  - no dia 30, uma mensagem de despedida;
+  - depois disso, nada.
+
+  As frases mudam conforme o tempo longe do app e se revezam, então a mesma frase não se repete em dias seguidos (`supabase/functions/_shared/reminders.ts`).
+
+- **Aviso de sessão** 15 minutos antes de cada sessão da rotina que tem horário. Em dias com sessão, ele substitui o lembrete diário.
+
+O servidor guarda só o necessário para lembrar:
+
+- a inscrição de cada navegador;
+- o fuso horário;
+- os horários escolhidos;
+- o dia em que a pessoa abriu o app;
+- o horário de início das sessões.
+
+Títulos, passos e anotações continuam só no aparelho. Os lembretes exigem conta, então só funcionam com `VITE_MURAL_ACCESS=on`.
+
+**Onde funciona:**
+
+- **Android e computador:** no navegador, sem instalar o app.
+- **iPhone e iPad (iOS 16.4 ou mais novo):** só com o app adicionado à Tela de Início.
+
+## Configurar
+
+### 1. Gerar as chaves VAPID
+
+No computador, rode:
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+O comando mostra uma **Public Key** e uma **Private Key**. A pública vai no app. A privada fica só nos Secrets do Supabase.
+
+### 2. Criar as tabelas
+
+No Supabase, abra **SQL Editor → New query**. Cole e execute todo o arquivo [202612080001_mural_push.sql](../supabase/migrations/202612080001_mural_push.sql).
+
+### 3. Criar a função `mural-push`
+
+1. Em **Edge Functions → Deploy a new function → Via Editor**, crie a função com o nome `mural-push`.
+2. Cole o conteúdo de [mural-push.ts](supabase-dashboard/mural-push.ts) e publique.
+3. Nos detalhes da função, **desligue "Verify JWT" (Enforce JWT verification)**. Quem chama a função é o agendador, que se identifica com um segredo próprio. O botão de teste do app manda a sessão da pessoa, e a própria função confere essa sessão.
+
+O arquivo `mural-push.ts` é gerado por `npm run build:dashboard` a partir de `supabase/functions`. Não edite à mão.
+
+### 4. Cadastrar os Secrets
+
+Em **Edge Functions → Secrets**, cadastre:
+
+| Nome                           | Valor                                                                               |
+| ------------------------------ | ----------------------------------------------------------------------------------- |
+| `MURAL_PUSH_VAPID_PUBLIC_KEY`  | a Public Key do passo 1                                                             |
+| `MURAL_PUSH_VAPID_PRIVATE_KEY` | a Private Key do passo 1                                                            |
+| `MURAL_PUSH_SUBJECT`           | a URL do app, por exemplo `https://seu-app.netlify.app`, ou um `mailto:` de contato |
+| `MURAL_PUSH_CRON_SECRET`       | um texto longo e aleatório, por exemplo a saída de `openssl rand -hex 32`           |
+
+### 5. Agendar o envio a cada 5 minutos
+
+1. Em **Database → Extensions**, ative `pg_cron` e `pg_net`.
+2. No **SQL Editor**, guarde a URL do projeto e o mesmo segredo do passo 4 no Vault. Troque os valores:
+
+   ```sql
+   select vault.create_secret('https://SEU-PROJECT-REF.supabase.co', 'mural_project_url');
+   select vault.create_secret('O-MESMO-MURAL_PUSH_CRON_SECRET', 'mural_push_cron_secret');
+   ```
+
+3. Crie o agendamento:
+
+   ```sql
+   select cron.schedule(
+     'mural-push',
+     '*/5 * * * *',
+     $$
+     select net.http_post(
+       url := (select decrypted_secret from vault.decrypted_secrets
+               where name = 'mural_project_url') || '/functions/v1/mural-push',
+       headers := jsonb_build_object(
+         'Content-Type', 'application/json',
+         'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets
+                           where name = 'mural_push_cron_secret')
+       ),
+       body := '{}'::jsonb,
+       timeout_milliseconds := 30000
+     );
+     $$
+   );
+   ```
+
+Para parar o agendamento: `select cron.unschedule('mural-push');`.
+
+### 6. Ligar no app
+
+Na hospedagem (Netlify), acrescente a variável abaixo e publique de novo:
+
+```dotenv
+VITE_MURAL_PUSH_PUBLIC_KEY=a Public Key do passo 1
+```
+
+A chave pública pode ficar no frontend.
+
+### 7. Testar
+
+1. Entre no app e abra **Cópias e ajustes → Lembretes → Ativar lembretes**. Permita as notificações.
+2. Toque em **Enviar um teste**. A notificação deve chegar em alguns segundos.
+3. Para testar o lembrete diário, escolha um horário alguns minutos à frente e não abra o app nesse dia. O lembrete chega na primeira execução do agendador depois do horário.
+4. Para ver o que foi enviado, abra os logs da função em **Edge Functions → mural-push → Logs**. Procure a linha `mural-push sent`, que mostra quantos foram enviados, quantos falharam e quantos navegadores saíram.
+
+## Como funciona
+
+- O app manda a inscrição com `mural_push_save` e avisa que foi aberto com `mural_push_seen`, uma vez por dia. Quando os horários das sessões mudam, ele os envia com `mural_push_sessions`.
+- A cada 5 minutos, a função chama `mural_push_due`. Essa RPC só pode ser chamada pela função e devolve o que está pendente, já marcando como enviado para não repetir. Depois a função envia as mensagens criptografadas.
+- Quando o serviço de push responde que o navegador saiu (404 ou 410), a inscrição é apagada.
+- Ao sair da conta ou tocar em **Desativar**, o app apaga a inscrição deste navegador.

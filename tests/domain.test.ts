@@ -731,13 +731,77 @@ test("a resposta à pergunta da IA entra em Como foi", async () => {
   assert.ok(withAnswer("a".repeat(400), "Pergunta?", "Sim").length <= 400);
 });
 
-test("a cópia da função para o painel do Supabase está atualizada", async () => {
-  const { buildDashboardFunction } =
+test("lembretes: mensagens por tempo longe e horários das sessões", async () => {
+  const { dailyReminder, sessionReminder } =
+    await import("../supabase/functions/_shared/reminders");
+  const { upcomingSessions, scheduleRoutine, recordRoutine } =
+    await import("../src/data/routines");
+  const day = new Date("2026-12-08T12:00:00Z");
+  const next = new Date("2026-12-09T12:00:00Z");
+  // The text changes from one day to the next, and with the time away.
+  assert.notEqual(dailyReminder(1, day).body, dailyReminder(1, next).body);
+  assert.notEqual(dailyReminder(1, day).body, dailyReminder(5, day).body);
+  assert.match(dailyReminder(30, day).body, /guardad/);
+  assert.match(dailyReminder(31, day).body, /dar um tempo/);
+  assert.equal(dailyReminder(2, day).url, "/#/hoje");
+  assert.doesNotMatch(sessionReminder().body, /undefined/);
+
+  const data = freshWorkspace();
+  data.goals.push({
+    ...rowBase(),
+    dream_id: data.dream.id,
+    title: "Ler antes de dormir",
+    target_date: null,
+    obstacle: "",
+    alternative: "",
+  });
+  const [goal] = data.goals;
+  scheduleRoutine(
+    goal,
+    {
+      title: "Ler",
+      minutes: 20,
+      days: ["2026-12-07", "2026-12-08", "2026-12-10"],
+      time: "21:30",
+    },
+    undefined,
+    undefined,
+    "2026-12-07",
+  );
+  assert.equal(workspaceSchema.safeParse(data).success, true);
+  const now = new Date(2026, 11, 7, 22, 0);
+  // Past sessions and recorded ones are left out; times are local.
+  recordRoutine(
+    goal,
+    goal.routine_cycles![0].id,
+    { day: "2026-12-07", status: "done", minutes: 20, note: "" },
+    "2026-12-07",
+  );
+  assert.deepEqual(upcomingSessions(data, now), [
+    new Date(2026, 11, 8, 21, 30).toISOString(),
+    new Date(2026, 11, 10, 21, 30).toISOString(),
+  ]);
+  goal.routine_cycles![0].time = null;
+  assert.deepEqual(upcomingSessions(data, now), []);
+  goal.routine_cycles![0].time = "25:00";
+  assert.equal(workspaceSchema.safeParse(data).success, false);
+  // Older routines, without a time, still load.
+  delete (goal.routine_cycles![0] as { time?: string | null }).time;
+  assert.equal(
+    workspaceSchema.parse(data).goals[0].routine_cycles![0].time,
+    null,
+  );
+});
+
+test("as cópias das funções para o painel do Supabase estão atualizadas", async () => {
+  const { buildDashboardFunction, dashboardFunctions } =
     // @ts-expect-error The build script is plain JavaScript.
     await import("../scripts/build-dashboard-function.mjs");
   const { readFileSync } = await import("node:fs");
-  assert.equal(
-    readFileSync("docs/supabase-dashboard/index.ts", "utf8"),
-    await buildDashboardFunction(),
-  );
+  for (const output of Object.keys(dashboardFunctions))
+    assert.equal(
+      readFileSync(output, "utf8"),
+      await buildDashboardFunction(output),
+      output,
+    );
 });

@@ -60,6 +60,7 @@ export function Routine({
           <strong>{active.title}</strong>
           <p className="small muted">
             {goal.title} · {active.minutes} min por sessão
+            {active.time ? ` · às ${active.time}` : ""}
           </p>
           <p role="status">
             {progress.done} de {progress.total} sessões feitas
@@ -185,6 +186,7 @@ function RoutinePlanner({
 }) {
   const [title, setTitle] = useState(cycle?.title ?? "");
   const [minutes, setMinutes] = useState(String(cycle?.minutes ?? 30));
+  const [time, setTime] = useState(cycle?.time ?? "");
   const [days, setDays] = useState(() =>
     cycle && review ? nextRoutineDates(cycle, today) : (cycle?.days ?? [today]),
   );
@@ -263,6 +265,7 @@ function RoutinePlanner({
                   {
                     title: title.trim(),
                     minutes: Number(minutes),
+                    time: time || null,
                     days: [...days].sort(),
                   },
                   cycle?.id,
@@ -295,6 +298,17 @@ function RoutinePlanner({
             value={minutes}
             onChange={(event) => setMinutes(event.target.value)}
           />
+        </label>
+        <label>
+          Horário (opcional)
+          <input
+            type="time"
+            value={time}
+            onChange={(event) => setTime(event.target.value)}
+          />
+          <span className="small muted">
+            Com horário, os lembretes avisam 15 minutos antes de cada sessão.
+          </span>
         </label>
         <fieldset>
           <legend>Dias escolhidos</legend>

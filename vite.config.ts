@@ -57,6 +57,8 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,png,svg,webp,woff2}"],
         navigateFallback: "/index.html",
         cleanupOutdatedCaches: true,
+        // Reminders: shows push messages and opens the app on a tap.
+        importScripts: ["push-sw.js"],
       },
     }),
   ],
