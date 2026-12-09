@@ -80,6 +80,15 @@ function keyBytes(value: string) {
   return Uint8Array.from(atob(padded), (char) => char.charCodeAt(0));
 }
 
+function sameKey(key: ArrayBuffer | null, expected: Uint8Array) {
+  if (!key) return false;
+  const bytes = new Uint8Array(key);
+  return (
+    bytes.length === expected.length &&
+    bytes.every((byte, index) => byte === expected[index])
+  );
+}
+
 async function registration() {
   const timeout = new Promise<never>((_, reject) =>
     setTimeout(
@@ -106,12 +115,26 @@ export async function savePush(settings: Omit<PushSettings, "enabled">) {
       "As notificações não foram permitidas. Libere nas configurações do navegador para este site.",
     );
   const worker = await registration();
+  const serverKey = keyBytes(publicKey);
+  const existing = await worker.pushManager.getSubscription();
+  // A subscription made with another key is refused by the push service:
+  // replace it.
+  if (existing && !sameKey(existing.options.applicationServerKey, serverKey)) {
+    await accessClient.rpc("mural_push_remove", {
+      p_endpoint: existing.endpoint,
+    });
+    await existing.unsubscribe().catch(() => false);
+  }
+  const reusable =
+    existing && sameKey(existing.options.applicationServerKey, serverKey)
+      ? existing
+      : null;
   const current =
-    (await worker.pushManager.getSubscription()) ??
+    reusable ??
     (await worker.pushManager
       .subscribe({
         userVisibleOnly: true,
-        applicationServerKey: keyBytes(publicKey),
+        applicationServerKey: serverKey,
       })
       .catch((cause: unknown) => {
         // Brave turns off the push service unless the person allows it.
@@ -161,7 +184,25 @@ export async function sendTestPush() {
     body: { endpoint: current.endpoint },
   });
   if (error) {
-    const status: number | undefined = error.context?.status;
+    const response = error.context as Response | undefined;
+    const status = response?.status;
+    if (status === 502) {
+      const reason = (await response!.json().catch(() => null)) as {
+        status?: number;
+        detail?: string;
+      } | null;
+      throw new Error(
+        `O serviço de notificações recusou o envio${
+          reason?.status ? ` (${reason.status})` : ""
+        }${reason?.detail ? `: ${reason.detail}` : ""}. ${
+          reason?.status === 403 || reason?.status === 401
+            ? "As chaves não combinam: confira se as duas chaves dos Secrets e a da Netlify são do mesmo par, depois toque em Desativar e em Ativar lembretes."
+            : !reason?.status
+              ? "Confira as chaves VAPID nos Secrets da função mural-push."
+              : "Veja os logs da função mural-push."
+        }`,
+      );
+    }
     throw new Error(
       status === 429
         ? "Aguarde meio minuto antes de testar de novo."
@@ -171,11 +212,9 @@ export async function sendTestPush() {
             ? "A função mural-push não foi encontrada no Supabase."
             : status === 401
               ? "Sua sessão venceu. Saia e entre de novo para testar."
-              : status === 502
-                ? "O serviço de notificações recusou o envio. Confira se a chave pública do app é a mesma dos Secrets e ative os lembretes de novo."
-                : status
-                  ? `O teste não foi enviado (erro ${status}). Veja os logs da função mural-push.`
-                  : "Não foi possível falar com a função mural-push. Confira se ela foi publicada.",
+              : status
+                ? `O teste não foi enviado (erro ${status}). Veja os logs da função mural-push.`
+                : "Não foi possível falar com a função mural-push. Confira se ela foi publicada.",
     );
   }
 }

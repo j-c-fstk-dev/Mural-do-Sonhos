@@ -157,7 +157,13 @@ export async function vapidHeader(
   return `vapid t=${unsigned}.${toBase64Url(signature)}, k=${vapid.publicKey}`;
 }
 
-export type PushResult = "sent" | "gone" | "failed";
+export type PushResult = {
+  result: "sent" | "gone" | "failed";
+  /** The push service's HTTP status; 0 when the request was not sent. */
+  status: number;
+  /** Why the push service refused, as it said it, for the logs. */
+  detail: string;
+};
 
 /** Sends one message. "gone" means the browser unsubscribed: forget it. */
 export async function sendPush(
@@ -182,9 +188,17 @@ export async function sendPush(
     body,
     signal: AbortSignal.timeout(10_000),
   });
-  await response.body?.cancel();
-  if (response.status === 404 || response.status === 410) return "gone";
-  return response.ok ? "sent" : "failed";
+  const status = response.status;
+  if (response.ok) {
+    await response.body?.cancel();
+    return { result: "sent", status, detail: "" };
+  }
+  const detail = (await response.text().catch(() => "")).slice(0, 300);
+  return {
+    result: status === 404 || status === 410 ? "gone" : "failed",
+    status,
+    detail,
+  };
 }
 
 // Reminder texts. They never mention the person's plan: the server only knows
@@ -348,17 +362,32 @@ Deno.serve(async (req) => {
         batch.map((target) => sendPush(target, message(target), vapid)),
       );
       for (const item of settled)
-        results.push(item.status === "fulfilled" ? item.value : "failed");
+        results.push(
+          item.status === "fulfilled"
+            ? item.value
+            : {
+                result: "failed",
+                status: 0,
+                detail:
+                  item.reason instanceof Error
+                    ? `${item.reason.name}: ${item.reason.message}`
+                    : "error",
+              },
+        );
     }
+    const failures = results.filter((item) => item.result === "failed");
+    for (const failure of failures)
+      console.warn("mural-push rejected", failure.status, failure.detail);
     const gone = targets
-      .filter((_, index) => results[index] === "gone")
+      .filter((_, index) => results[index].result === "gone")
       .map((target) => target.endpoint);
     if (gone.length)
       await admin.rpc("mural_push_forget", { p_endpoints: gone });
     return {
-      sent: results.filter((result) => result === "sent").length,
+      sent: results.filter((item) => item.result === "sent").length,
       gone: gone.length,
-      failed: results.filter((result) => result === "failed").length,
+      failed: failures.length,
+      problem: failures[0] ?? results.find((item) => item.result === "gone"),
     };
   }
 
@@ -405,8 +434,12 @@ Deno.serve(async (req) => {
   const targets = (data ?? []) as PushTarget[];
   if (!targets.length)
     return reply(429, { error: "Aguarde um pouco antes de testar de novo." });
-  const summary = await deliver(targets, testReminder);
+  const { problem, ...summary } = await deliver(targets, testReminder);
   return summary.sent
     ? reply(200, summary)
-    : reply(502, { error: "O serviço de notificações não aceitou o envio." });
+    : reply(502, {
+        error: "O serviço de notificações não aceitou o envio.",
+        status: problem?.status ?? 0,
+        detail: problem?.detail ?? "",
+      });
 });
