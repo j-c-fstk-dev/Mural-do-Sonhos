@@ -62,14 +62,19 @@ O acesso fica desligado por padrão em builds sem essas variáveis. Use a config
 
 Para enviar lembretes por notificação, siga [LEMBRETES.md](LEMBRETES.md).
 
-## Cópia do plano na nuvem
+## Cópia na nuvem
 
-Para que a pessoa recupere o plano em outro aparelho, execute no **SQL Editor** o arquivo [202612090001_mural_cloud.sql](../supabase/migrations/202612090001_mural_cloud.sql). Não há função nova para publicar.
+Para que a pessoa recupere o plano em outro aparelho, execute no **SQL Editor** o arquivo [202612090001_mural_cloud.sql](../supabase/migrations/202612090001_mural_cloud.sql). Para permitir também o mural e as fotos, execute depois [202612100001_mural_photos.sql](../supabase/migrations/202612100001_mural_photos.sql). Ele cria o bucket privado `mural-photos` e as regras de acesso. Não há função nova para publicar, e os dois arquivos podem ser executados de novo sem problema.
 
-Em **Configurações**, quem tem conta vê **Cópia do plano na nuvem**. Ao ativar, o app guarda o sonho, as metas, os passos, as sessões, as revisões e o caminho da jornada, alguns segundos depois de cada mudança. O mural, as páginas e as fotos continuam só no aparelho: para eles, use o backup completo.
+O app continua guardando tudo no aparelho. A nuvem é uma cópia, que a pessoa liga em **Cópias e ajustes → Cópia na nuvem**:
 
-- Cada conta tem uma cópia, de até 2 MB. Um plano comum ocupa poucos KB.
-- Em outro aparelho, a tela oferece **Restaurar neste aparelho**. Os cartões do mural desse aparelho passam a apontar para o sonho restaurado.
-- Se o plano mudou em dois aparelhos, o app pergunta qual versão manter, em vez de sobrescrever.
-- **Apagar da nuvem** remove a cópia; os outros aparelhos param de guardar ao perceber. Sair da conta só desliga a cópia neste aparelho.
-- Só quem tem acesso ativo consegue guardar. Ler e apagar continuam liberados para a própria conta.
+- **Plano**: sonho, metas, passos, sessões, revisões e o caminho da jornada, guardados alguns segundos depois de cada mudança. Cada conta tem uma cópia, de até 5 MB. Um plano comum ocupa poucos KB.
+- **Mural e fotos** (opcional, desligado por padrão): em **Guardar também o mural e as fotos**, as páginas, os recortes, as figurinhas e os textos vão junto com o plano. Cada foto da galeria e cada estampa importada vira um arquivo em `mural-photos/<id da conta>/<id da foto>`. Só sobem as fotos que ainda não estão lá, e as que saíram do mural são apagadas da nuvem. As fotos já são comprimidas pelo app (até 1600 px, cerca de 300 KB cada).
+- **Tirar as fotos da nuvem** apaga o mural e as fotos da nuvem e mantém tudo no aparelho.
+- Em outro aparelho, **Restaurar neste aparelho** baixa as fotos que faltam antes de mudar qualquer coisa. Se a cópia tem o mural e o aparelho tem um mural próprio que não está na nuvem, o app pergunta antes de trocar.
+- Se o plano ou o mural mudou em dois aparelhos, o app pergunta qual versão manter, em vez de sobrescrever.
+- **Apagar da nuvem** remove a cópia e as fotos; os outros aparelhos param de guardar ao perceber. Sair da conta só desliga a cópia neste aparelho.
+- Só quem tem acesso ativo consegue guardar e enviar fotos. Ler, restaurar e apagar continuam liberados para a própria conta.
+- Cada pessoa só alcança a própria pasta do bucket. Se você apagar uma conta em **Authentication**, apague também a pasta dela em **Storage → mural-photos**.
+
+Espaço: o plano grátis do Supabase tem 1 GB de arquivos e 5 GB de tráfego por mês, o que cobre umas 40 a 60 pessoas com mural completo. O Pro inclui 100 GB de arquivos e 250 GB de tráfego.

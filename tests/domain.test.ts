@@ -7,6 +7,7 @@ import {
   localDate,
   migrateLegacy,
   monday,
+  now,
   rowBase,
   workspaceSchema,
 } from "../src/data/model";
@@ -962,6 +963,93 @@ test("a cópia na nuvem leva só o plano e mantém o mural do aparelho", async (
   assert.throws(() => applyPlan(laptop, { version: 2 }));
   assert.throws(() => applyPlan(laptop, null));
   assert.equal(JSON.stringify(laptop), before);
+});
+
+test("a cópia com fotos leva o mural junto, só quando a pessoa escolhe", async () => {
+  const { applyPlan, muralIsEmpty, muralPhotoIds, planOf } =
+    await import("../src/data/cloudPlan");
+  const phone = freshWorkspace();
+  phone.dream.description = "Viajar pelo Brasil";
+  const photo = { id: crypto.randomUUID(), label: "Praia", created_at: now() };
+  const pattern = { id: crypto.randomUUID(), label: "Flores" };
+  phone.gallery.push(photo);
+  phone.patterns.push(pattern);
+  phone.paper.patternId = pattern.id;
+  phone.cards.push({
+    ...rowBase(),
+    dream_id: phone.dream.id,
+    goal_id: null,
+    kind: "image",
+    asset_id: photo.id,
+    body: "Praia",
+    caption: "",
+    color: "sage",
+    position: 0,
+  });
+  const second = crypto.randomUUID();
+  phone.pages.push({
+    id: second,
+    template: "free",
+    cards: [],
+    free_items: [],
+    paper: structuredClone(phone.paper),
+  });
+  phone.profile.template = "polaroid";
+
+  // Without photos the copy has no mural, as before.
+  const plain = JSON.parse(JSON.stringify(planOf(phone)));
+  assert.equal(plain.version, 1);
+  assert.equal("mural" in plain, false);
+  const full = JSON.parse(JSON.stringify(planOf(phone, true)));
+  assert.equal(full.version, 2);
+  assert.deepEqual(
+    muralPhotoIds(full.mural).sort(),
+    [photo.id, pattern.id].sort(),
+  );
+  // A copy says if it has the mural; a mismatch is refused.
+  assert.throws(() => applyPlan(freshWorkspace(), { ...full, version: 1 }));
+  assert.throws(() => applyPlan(freshWorkspace(), { ...plain, version: 2 }));
+
+  // Restoring with the mural replaces the mural of the other device.
+  const laptop = freshWorkspace();
+  assert.equal(muralIsEmpty(laptop), true);
+  laptop.profile.active_page = null;
+  laptop.cards.push({
+    ...rowBase(),
+    dream_id: laptop.dream.id,
+    goal_id: null,
+    kind: "quote",
+    asset_id: null,
+    body: "Só aqui",
+    caption: "",
+    color: "sage",
+    position: 0,
+  });
+  assert.equal(muralIsEmpty(laptop), false);
+  applyPlan(laptop, full);
+  assert.equal(laptop.profile.template, "polaroid");
+  assert.deepEqual(
+    laptop.cards.map((card) => [card.body, card.dream_id]),
+    [["Praia", phone.dream.id]],
+  );
+  assert.equal(laptop.pages[0].id, second);
+  assert.equal(laptop.paper.patternId, pattern.id);
+  assert.equal(workspaceSchema.safeParse(laptop).success, true);
+
+  // Restoring without the mural keeps the device's own mural.
+  const tablet = freshWorkspace();
+  tablet.cards.push({
+    ...laptop.cards[0],
+    body: "Do tablet",
+    asset_id: null,
+    kind: "quote",
+    dream_id: tablet.dream.id,
+  });
+  applyPlan(tablet, plain);
+  assert.deepEqual(
+    tablet.cards.map((card) => card.body),
+    ["Do tablet"],
+  );
 });
 
 test("as cópias das funções para o painel do Supabase estão atualizadas", async () => {

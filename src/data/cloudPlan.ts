@@ -1,10 +1,17 @@
 import { workspaceSchema, type Workspace } from "./model";
 
 // The plan is everything about dreams and the way to them. The mural (pages,
-// cards, stickers, photos) stays out: it lives on the device and in the
-// backup file.
+// cards, stickers, photo list) goes along only when the person chooses to
+// keep the photos in the cloud too; the photo files go separately.
+export type CloudMural = Pick<
+  Workspace,
+  "cards" | "free_items" | "paper" | "pages" | "gallery" | "patterns"
+> &
+  Pick<Workspace["profile"], "template" | "layout_chosen">;
 export type CloudPlan = {
-  version: 1;
+  /** 2 when the mural is included, so older versions of the app refuse it. */
+  version: 1 | 2;
+  mural?: CloudMural;
   profile: Pick<
     Workspace["profile"],
     "journey_step" | "journey_completed" | "intention"
@@ -21,9 +28,40 @@ export type CloudPlan = {
   | "reviews"
 >;
 
-export function planOf(data: Workspace): CloudPlan {
+export function muralOf(data: Workspace): CloudMural {
   return {
-    version: 1,
+    template: data.profile.template,
+    layout_chosen: data.profile.layout_chosen,
+    cards: data.cards,
+    free_items: data.free_items,
+    paper: data.paper,
+    pages: data.pages,
+    gallery: data.gallery,
+    patterns: data.patterns,
+  };
+}
+
+/** The photo files a mural needs: the gallery and the imported patterns. */
+export function muralPhotoIds(mural: CloudMural) {
+  return [...mural.gallery, ...mural.patterns].map((photo) => photo.id);
+}
+
+/** Whether the mural has nothing the person made. */
+export function muralIsEmpty(data: Workspace) {
+  return (
+    !data.gallery.length &&
+    !data.patterns.length &&
+    [data, ...data.pages].every(
+      (board) => !board.cards.length && !board.free_items.length,
+    )
+  );
+}
+
+/** What goes to the cloud: the plan, and the mural when photos go too. */
+export function planOf(data: Workspace, withMural = false): CloudPlan {
+  return {
+    version: withMural ? 2 : 1,
+    ...(withMural ? { mural: muralOf(data) } : {}),
     profile: {
       journey_step: data.profile.journey_step,
       journey_completed: data.profile.journey_completed,
@@ -41,15 +79,18 @@ export function planOf(data: Workspace): CloudPlan {
 }
 
 /**
- * Puts a plan from the cloud into this device's workspace. The mural stays,
- * its cards now belong to the plan's dream and lose links to goals that no
- * longer exist. Throws when the plan is not valid.
+ * Puts a plan from the cloud into this device's workspace. A copy with the
+ * mural replaces the mural too (its photo files must already be on the
+ * device). Otherwise the mural stays, its cards now belong to the plan's
+ * dreams and lose links to goals that no longer exist. Throws when the plan
+ * is not valid.
  */
 export function applyPlan(data: Workspace, value: unknown) {
   if (
     !value ||
     typeof value !== "object" ||
-    (value as { version?: unknown }).version !== 1
+    ![1, 2].includes((value as { version?: unknown }).version as number) ||
+    ((value as CloudPlan).version === 2) !== !!(value as CloudPlan).mural
   )
     throw new Error("A cópia da nuvem não é válida.");
   const plan = value as CloudPlan;
@@ -69,6 +110,13 @@ export function applyPlan(data: Workspace, value: unknown) {
     events: plan.events,
     reviews: plan.reviews,
   });
+  if (plan.mural) {
+    const { template, layout_chosen, ...boards } = plan.mural;
+    Object.assign(next.profile, { template, layout_chosen });
+    Object.assign(next, boards);
+    if (!next.pages?.some((page) => page.id === next.profile.active_page))
+      next.profile.active_page = null;
+  }
   // The mural stays. Pages keep their dream when the plan has it, and lose
   // it otherwise; cards keep only goals of their page's dream.
   const dreams = new Set(
