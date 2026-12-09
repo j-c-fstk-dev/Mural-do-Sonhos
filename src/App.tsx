@@ -49,7 +49,7 @@ import "./App.css";
 const routes = [
   { path: "/", name: "Meu mural", icon: Images },
   { path: "/hoje", name: "Hoje", icon: CalendarCheck },
-  { path: "/plano", name: "Metas e passos", icon: Compass },
+  { path: "/plano", name: "Meus sonhos", icon: Compass },
   { path: "/revisao", name: "Minha semana", icon: Sparkles },
   { path: "/ajustes", name: "Cópias e ajustes", icon: SettingsIcon },
   { path: "/jornada", name: "Montar meu plano", icon: BookOpen },

@@ -24,12 +24,13 @@ import {
   Images,
   PanelRight,
   Plus,
+  Undo2,
 } from "lucide-react";
 import { Feedback, Modal, type ScreenProps } from "../components/ui";
 import { useAssetImage } from "../data/useAssetImage";
 import { compressImage } from "../data/media";
 import { AutoMural } from "./AutoMural";
-import { pageStore } from "../data/book";
+import { useMuralHistory } from "../data/book";
 import {
   allDreams,
   boardDream,
@@ -90,7 +91,8 @@ export function Book({
   const action = useAction();
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const pageId = store.data.profile.active_page;
-  const scoped = pageStore(store, pageId);
+  const history = useMuralHistory(store, pageId);
+  const scoped = history.store;
   const pages = [null, ...store.data.pages.map((page) => page.id)];
   const index = pages.indexOf(pageId);
   const paper = scoped.data.paper;
@@ -192,6 +194,37 @@ export function Book({
       stageElement.removeEventListener("animationend", measure);
     };
   }, [pageId, template]);
+
+  const undoRef = useRef(undo);
+  useEffect(() => {
+    undoRef.current = undo;
+  });
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (
+        !(event.ctrlKey || event.metaKey) ||
+        event.shiftKey ||
+        event.altKey ||
+        event.key.toLowerCase() !== "z"
+      )
+        return;
+      const target = event.target as HTMLElement | null;
+      // Inside a text field, Ctrl+Z undoes the typing, as usual.
+      if (target?.closest("input, textarea, select, [contenteditable='true']"))
+        return;
+      if (document.querySelector("[role='dialog']")) return;
+      event.preventDefault();
+      undoRef.current();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  function undo() {
+    if (!history.canUndo || action.pending) return;
+    setAssembled("");
+    void action.run(() => history.undo(), "Desfeito.");
+  }
 
   function finishGuide() {
     if (compact) {
@@ -774,8 +807,17 @@ export function Book({
           >
             <ChevronLeft size={21} />
           </button>
-          <span role="status">
-            Página {index + 1} de {pages.length}
+          <span role="status" className="book-page-status" title={title}>
+            {title === `Página ${index + 1}` ? (
+              `Página ${index + 1} de ${pages.length}`
+            ) : (
+              <>
+                <span className="book-page-name">{title}</span>{" "}
+                <span className="book-page-count">
+                  {index + 1} de {pages.length}
+                </span>
+              </>
+            )}
           </span>
           <button
             className="icon-button"
@@ -793,6 +835,18 @@ export function Book({
             <Plus size={17} /> Nova página
           </button>
         </div>
+        <button
+          type="button"
+          className="text-button book-undo"
+          aria-label="Desfazer"
+          aria-keyshortcuts="Control+Z"
+          title="Desfazer a última mudança nesta página (Ctrl+Z)"
+          disabled={!history.canUndo || action.pending}
+          onClick={undo}
+        >
+          <Undo2 size={17} aria-hidden="true" />
+          {!compact && " Desfazer"}
+        </button>
         <button
           type="button"
           className="text-button"
@@ -915,7 +969,7 @@ export function Book({
                   } as CSSProperties)
                 : undefined
             }
-            aria-label={`Página ${index + 1}`}
+            aria-label={title}
           >
             {namedDream ? (
               <a

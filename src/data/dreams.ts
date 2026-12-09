@@ -42,6 +42,11 @@ export function dreamPages(data: Workspace, dreamId: string) {
   ].filter(({ paper }) => boardDreamId(data, paper) === dreamId);
 }
 
+/** The page's name: its title, or "Página N" when it has none. */
+export function pageName(paper: { title: string }, number: number) {
+  return paper.title.trim() || `Página ${number}`;
+}
+
 /** Cards on the page linked to goals of another dream. */
 export function goalsOutsideDream(
   data: Workspace,

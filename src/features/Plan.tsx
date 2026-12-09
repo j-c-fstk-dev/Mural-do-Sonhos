@@ -13,6 +13,7 @@ import {
   focusDream,
   keepDreamGoing,
   maintenanceGoal,
+  pageName,
   removeDream,
   rootGoals,
   setDreamAchieved,
@@ -572,7 +573,7 @@ export function Plan({
     `${item.description || "Meu primeiro sonho"}${item.archived ? " · Pausado" : item.achieved_at ? " · Realizado" : ""}`;
   return (
     <>
-      <PageTitle eyebrow="MEU PLANO" title="Metas e passos">
+      <PageTitle eyebrow="MEU PLANO" title="Meus sonhos">
         Sonho → metas maiores → metas pequenas → passos. Toque numa meta para
         ver os detalhes.
       </PageTitle>
@@ -1191,7 +1192,7 @@ function DreamMural({
                 disabled={action.pending}
                 onClick={() => open(page.id)}
               >
-                página {page.number}
+                {pageName(page.paper, page.number)}
               </button>
             </span>
           ))}

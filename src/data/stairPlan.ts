@@ -4,7 +4,7 @@ import { localDate, now, rowBase, type Goal, type Workspace } from "./model";
 // The guide that builds a plan step by step, without AI, as a staircase:
 // the dream is the top, bigger goals and small goals are the landings, and
 // steps are the stairs. Everything it writes is the regular plan, so the
-// person can change it later in Metas e passos.
+// person can change it later in Meus sonhos.
 
 export type Dream = ReturnType<typeof allDreams>[number];
 
@@ -180,7 +180,7 @@ export function canRemoveGoal(data: Workspace, goalId: string) {
 
 export function removeStairGoal(data: Workspace, goalId: string) {
   if (!canRemoveGoal(data, goalId))
-    throw new Error("Esta meta já tem coisas dentro. Mude em Metas e passos.");
+    throw new Error("Esta meta já tem coisas dentro. Mude em Meus sonhos.");
   data.goals = data.goals.filter((goal) => goal.id !== goalId);
   for (const board of [data, ...data.pages])
     for (const card of board.cards)

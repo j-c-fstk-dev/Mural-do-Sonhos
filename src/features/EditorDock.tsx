@@ -8,6 +8,7 @@ const labels = {
   title: "Título",
   shapes: "Formas",
   layers: "Ordem na folha",
+  cut: "Recortar",
   frame: "Moldura",
   dimensions: "Tamanho e giro",
   body: "Editar texto",
@@ -21,7 +22,7 @@ const labels = {
 export type EditTool = keyof typeof labels;
 const options: Record<EditContext, EditTool[]> = {
   paper: ["paper", "title", "shapes", "layers"],
-  photo: ["frame", "layers", "remove", "dimensions"],
+  photo: ["cut", "frame", "dimensions", "layers", "remove"],
   text: [
     "body",
     "font",
@@ -34,7 +35,7 @@ const options: Record<EditContext, EditTool[]> = {
   ],
   sticker: ["layers", "remove", "dimensions"],
   shape: ["color", "layers", "remove", "dimensions"],
-  "card-photo": ["frame", "card", "layers", "remove"],
+  "card-photo": ["cut", "frame", "card", "layers", "remove"],
   "card-text": ["card", "layers", "remove"],
 };
 

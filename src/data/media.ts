@@ -5,6 +5,7 @@ export { download } from "./download";
 import { BOARD_WIDTH, drawBoardItems } from "./freeBoard";
 import { photoFrameColor } from "./photoFrames";
 import { drawPageBackground, fonts } from "./paper";
+import { isCut, photoSource } from "./crop";
 import {
   makeId,
   now,
@@ -432,8 +433,11 @@ export async function renderMural(data: Workspace, repository: Repository) {
     if (card.asset_id) {
       const asset = await repository.asset(card.asset_id);
       if (!asset) throw new Error("Imagem não encontrada. Revise o mural.");
-      const image = await createImageBitmap(asset.blob);
-      const scale = Math.max(
+      const cut = isCut(card.crop, card.shape);
+      const source = await photoSource(asset, card.crop, card.shape);
+      const image = source;
+      // A cut photo shows whole, centered in its place; others fill it.
+      const scale = (cut ? Math.min : Math.max)(
         (w - 28) / image.width,
         imageHeight / image.height,
       );
@@ -442,14 +446,14 @@ export async function renderMural(data: Workspace, repository: Repository) {
       ctx.rect(x + 14, y + inset, w - 28, imageHeight);
       ctx.clip();
       ctx.drawImage(
-        image,
+        source.image,
         x + w / 2 - (image.width * scale) / 2,
         y + inset + imageHeight / 2 - (image.height * scale) / 2,
         image.width * scale,
         image.height * scale,
       );
       ctx.restore();
-      image.close();
+      source.close();
     } else {
       ctx.fillStyle = "#463c53";
       const fontSize = Math.min(

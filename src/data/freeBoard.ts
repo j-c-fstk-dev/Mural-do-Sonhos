@@ -7,6 +7,7 @@ import {
 export { BOARD_WIDTH, BOARD_HEIGHT } from "./muralFormat";
 import { download } from "./download";
 import { photoFrameColor } from "./photoFrames";
+import { photoSource } from "./crop";
 import type { FreeItem, Workspace } from "./model";
 import { drawPageBackground, fonts, shapes } from "./paper";
 import type { Repository } from "./repository";
@@ -72,7 +73,15 @@ function textLayout(item: TextItem) {
       lines.length * lineHeight + padding * 2 + Math.abs(item.curve) * 2,
     ),
   );
-  return { font, lineHeight, lines, markerWidth, height, padding };
+  return {
+    font,
+    lineHeight,
+    lines,
+    markerWidth,
+    height,
+    padding,
+    available,
+  };
 }
 
 export function itemHeight(item: FreeItem) {
@@ -132,8 +141,9 @@ export function initialPlacement(
 }
 
 export function drawText(ctx: CanvasRenderingContext2D, item: TextItem) {
-  const { font, lines, lineHeight, markerWidth, padding, height } =
+  const { font, lines, lineHeight, markerWidth, padding, height, available } =
     textLayout(item);
+  const shift = { left: 0, center: 0.5, right: 1 }[item.align];
   if (item.backgroundMode === "filled") {
     ctx.fillStyle = item.backgroundColor;
     ctx.fillRect(0, 0, item.width, height);
@@ -143,11 +153,13 @@ export function drawText(ctx: CanvasRenderingContext2D, item: TextItem) {
   ctx.strokeStyle = item.color;
   ctx.lineWidth = Math.max(1, item.fontSize / 15);
   ctx.textBaseline = "alphabetic";
-  const start = padding + markerWidth;
   lines.forEach(({ text, marker }, index) => {
     const y =
       padding + item.fontSize + index * lineHeight + Math.abs(item.curve);
-    if (marker) ctx.fillText(marker, padding, y);
+    // Each line moves by its free space: none (left), half or all of it.
+    const free = text ? available - ctx.measureText(text).width : 0;
+    const start = padding + markerWidth + Math.max(0, free) * shift;
+    if (marker) ctx.fillText(marker, start - markerWidth, y);
     if (!text) return;
     if (!item.curve) {
       ctx.fillText(text, start, y);
@@ -259,9 +271,14 @@ export async function drawBoardItems(
     if (item.kind === "photo") {
       const asset = await repository.asset(item.asset_id);
       if (!asset) throw new Error("Imagem não encontrada. Revise o mural.");
-      const image = await createImageBitmap(asset.blob);
+      const round = !!item.shape && item.shape !== "rect";
+      const source = await photoSource(asset, item.crop, item.shape);
+      const image = source.image as CanvasImageSource & {
+        width: number;
+        height: number;
+      };
       try {
-        const frameColor = photoFrameColor(item.frame);
+        const frameColor = round ? undefined : photoFrameColor(item.frame);
         if (frameColor) {
           ctx.fillStyle = frameColor;
           ctx.fillRect(0, 0, item.width, height);
@@ -280,7 +297,8 @@ export async function drawBoardItems(
             image.width * scale,
             image.height * scale,
           );
-        } else if (item.height) ctx.drawImage(image, 0, 0, item.width, height);
+        } else if (item.height || round)
+          ctx.drawImage(image, 0, 0, item.width, height);
         else {
           const scale = Math.min(
             item.width / image.width,
@@ -293,7 +311,7 @@ export async function drawBoardItems(
           ctx.drawImage(image, (item.width - w) / 2, (height - h) / 2, w, h);
         }
       } finally {
-        image.close();
+        source.close();
       }
     }
     ctx.restore();

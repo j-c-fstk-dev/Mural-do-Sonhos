@@ -137,9 +137,25 @@
   gap: 4px;
   font-size: 13px;
 }
-.book-pagination span {
+.book-page-status {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
   min-width: 84px;
+  max-width: min(46vw, 340px);
   text-align: center;
+}
+.book-page-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.book-page-count {
+  flex: none;
+  color: #6c5d70;
+  font-size: 12px;
 }
 .book-toolbar button {
   min-height: 38px;
@@ -885,6 +901,12 @@
     [data-dock-group="card"],
     [data-dock-field="frame"]
   ),
+.book-mobile-dock[data-active-tool="cut"]
+  :is(
+    [data-dock-group="selection"],
+    [data-dock-group="card"],
+    [data-dock-field="cut"]
+  ),
 .book-mobile-dock[data-active-tool="card"]
   :is([data-dock-group="card"], [data-dock-field="card"]),
 .book-mobile-dock:is(
@@ -1048,6 +1070,9 @@
   .book-pagination {
     flex-basis: 100%;
   }
+  .book-page-status {
+    max-width: 52vw;
+  }
 }
 
 @media (max-width: 360px) {
@@ -1072,4 +1097,18 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.book-text-align {
+  gap: 4px;
+}
+.book-text-align button {
+  min-width: 44px;
+  justify-content: center;
+  border: 1px solid #ddcfe1;
+  border-radius: 8px;
+}
+.book-text-align button[aria-pressed="true"] {
+  border-color: #7d5f93;
+  background: #efe6f3;
 }

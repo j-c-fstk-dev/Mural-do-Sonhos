@@ -85,6 +85,20 @@ const font = z.enum(Object.keys(fonts) as (keyof typeof fonts)[]);
 const color = z.string().regex(/^#[0-9a-f]{6}$/i);
 const photoFrame = z.enum(["plain", "polaroid", "album", "kraft", "film"]);
 export type PhotoFrame = z.infer<typeof photoFrame>;
+const fraction = z.number().min(0).max(1);
+/** The part of the photo that shows; the file itself is never cut. */
+const photoCut = {
+  crop: z
+    .object({
+      x: fraction,
+      y: fraction,
+      w: z.number().min(0.01).max(1),
+      h: z.number().min(0.01).max(1),
+    })
+    .refine(({ x, y, w, h }) => x + w <= 1.001 && y + h <= 1.001)
+    .optional(),
+  shape: z.enum(["rect", "circle", "ellipse", "heart", "star"]).optional(),
+};
 const freeGeometry = {
   id,
   x: z.number().min(0).max(1000),
@@ -99,6 +113,9 @@ const freeItemSchema = z.discriminatedUnion("kind", [
     kind: z.literal("photo"),
     asset_id: id,
     frame: photoFrame.optional(),
+    ...photoCut,
+    /** Stretching allowed. Off: resizing keeps the photo's proportion. */
+    freeAspect: z.boolean().optional(),
   }),
   z.object({
     ...freeGeometry,
@@ -112,6 +129,7 @@ const freeItemSchema = z.discriminatedUnion("kind", [
     bold: z.boolean().default(false),
     underline: z.boolean().default(false),
     list: z.enum(["none", "bullet", "numbered"]).default("none"),
+    align: z.enum(["left", "center", "right"]).default("left"),
     curve: z.number().min(-100).max(100).default(0),
   }),
   z.object({
@@ -170,6 +188,7 @@ const cards = z
       color: z.enum(["lavender", "peach", "sage", "butter"]),
       position: z.number().int().min(0).max(39),
       frame: photoFrame.optional(),
+      ...photoCut,
     }),
   )
   .max(40);

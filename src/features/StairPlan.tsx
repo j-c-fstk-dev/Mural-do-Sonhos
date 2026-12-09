@@ -269,7 +269,7 @@ export function StairPlan({
           />
           <AddItem
             label="Uma meta maior"
-            limitText="Já são 3 metas maiores. Para colocar mais, use Metas e passos."
+            limitText="Já são 3 metas maiores. Para colocar mais, use Meus sonhos."
             full={bigGoals(data, dream).length >= STAIR_LIMIT}
             check="Dá para saber quando ficou pronta?"
             hint="Coloque um número ou algo que dá para ver. Em vez de “desenhar melhor”, escreva “terminar 10 desenhos”."
@@ -485,7 +485,7 @@ export function StairPlan({
             )}
           </div>
           <p className="small muted">
-            Você pode mudar tudo depois em Metas e passos.
+            Você pode mudar tudo depois em Meus sonhos.
           </p>
         </>
       )}
