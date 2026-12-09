@@ -2,7 +2,7 @@ import { AiJourney } from "./features/AiJourney";
 import { aiEnabled } from "./data/dreamAi";
 import { useCompactEditor } from "./features/useCompactEditor";
 import { useAction } from "./data/useAction";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CalendarCheck,
   ChevronRight,
@@ -26,6 +26,7 @@ import { useWorkspace } from "./data/useWorkspace";
 import { backupIsDue, useBackupInfo } from "./data/backupInfo";
 import { useTheme } from "./data/theme";
 import { markPushSeen, syncPushSessions } from "./data/push";
+import { checkCloudCopy, cloudTick } from "./data/cloud";
 import { Feedback } from "./components/ui";
 import { Book } from "./features/Book";
 import { Tour } from "./features/Tour";
@@ -122,6 +123,29 @@ function App({ account }: { account?: Account }) {
     );
     return () => clearTimeout(timer);
   }, [account, workspace]);
+  // Cloud copy: checks the cloud first, then saves a few seconds after each
+  // change, and checks again when the app comes back to the screen.
+  const storeRef = useRef(store);
+  useEffect(() => {
+    storeRef.current = store;
+  });
+  useEffect(() => {
+    if (!account || !workspace) return;
+    const timer = setTimeout(
+      () => void cloudTick(storeRef.current).catch(() => {}),
+      4000,
+    );
+    return () => clearTimeout(timer);
+  }, [account, workspace]);
+  useEffect(() => {
+    if (!account) return;
+    const back = () => {
+      if (!document.hidden)
+        void checkCloudCopy(storeRef.current).catch(() => {});
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [account]);
   useEffect(() => {
     document.title = `${routes.find((item) => item.path === route)?.name || "Seu espaço"} · Mural dos Sonhos`;
     const timer = setTimeout(

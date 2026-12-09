@@ -29,6 +29,8 @@ import { InstallApp } from "./InstallApp";
 import type { ThemeChoice, useTheme } from "../data/theme";
 import type { Account } from "./AccountGate";
 import { Reminders } from "./Reminders";
+import { CloudCopy } from "./CloudCopy";
+import { cloudAvailable } from "../data/cloud";
 import { pushConfigured } from "../data/push";
 
 const themeOptions: { value: ThemeChoice; label: string; hint: string }[] = [
@@ -69,6 +71,7 @@ export function Settings({
       </PageTitle>
       <div className="settings-grid">
         {account && <AccountCard account={account} />}
+        {account && cloudAvailable && <CloudCopy store={store} />}
         {account && pushConfigured && <Reminders />}
         <section className="surface">
           <HardDrive size={25} />

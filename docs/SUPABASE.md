@@ -61,3 +61,15 @@ O acesso fica desligado por padrão em builds sem essas variáveis. Use a config
 ## Lembretes
 
 Para enviar lembretes por notificação, siga [LEMBRETES.md](LEMBRETES.md).
+
+## Cópia do plano na nuvem
+
+Para que a pessoa recupere o plano em outro aparelho, execute no **SQL Editor** o arquivo [202612090001_mural_cloud.sql](../supabase/migrations/202612090001_mural_cloud.sql). Não há função nova para publicar.
+
+Em **Configurações**, quem tem conta vê **Cópia do plano na nuvem**. Ao ativar, o app guarda o sonho, as metas, os passos, as sessões, as revisões e o caminho da jornada, alguns segundos depois de cada mudança. O mural, as páginas e as fotos continuam só no aparelho: para eles, use o backup completo.
+
+- Cada conta tem uma cópia, de até 2 MB. Um plano comum ocupa poucos KB.
+- Em outro aparelho, a tela oferece **Restaurar neste aparelho**. Os cartões do mural desse aparelho passam a apontar para o sonho restaurado.
+- Se o plano mudou em dois aparelhos, o app pergunta qual versão manter, em vez de sobrescrever.
+- **Apagar da nuvem** remove a cópia; os outros aparelhos param de guardar ao perceber. Sair da conta só desliga a cópia neste aparelho.
+- Só quem tem acesso ativo consegue guardar. Ler e apagar continuam liberados para a própria conta.
