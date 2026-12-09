@@ -137,6 +137,11 @@ const paper = z
     titleColor: color.default("#493741"),
     background: color.default("#fcf8ee"),
     patternId: id.nullable().default(null),
+    /**
+     * How the imported image fills the page: covering it (edges may be
+     * cropped), whole with the paper color around it, or tiled.
+     */
+    patternFit: z.enum(["cover", "contain", "repeat"]).default("cover"),
     brandPaper: z
       .enum(brandPapers.map(({ id }) => id) as BrandPaper[])
       .nullable()

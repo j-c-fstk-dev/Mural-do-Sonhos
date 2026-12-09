@@ -281,7 +281,7 @@ export function Book({
         (data) => {
           if (data.patterns.length >= 40)
             throw new Error(
-              "Você já guardou 40 estampas. Apague uma para colocar outra.",
+              "Você já guardou 40 imagens de fundo. Apague uma para colocar outra.",
             );
           const active = pageId
             ? data.pages.find((page) => page.id === pageId)
@@ -290,21 +290,21 @@ export function Book({
           data.patterns.push({
             id: asset.id,
             label:
-              file.name.replace(/\.[^.]+$/, "").slice(0, 500) ||
-              "Minha estampa",
+              file.name.replace(/\.[^.]+$/, "").slice(0, 500) || "Minha imagem",
           });
           active.paper.patternId = asset.id;
+          active.paper.patternFit = "cover";
           active.paper.brandPaper = null;
         },
         { assets: [asset] },
       );
-    }, "Estampa aplicada à folha.");
+    }, "Imagem colocada no fundo da folha.");
   }
 
   function deletePattern(id: string) {
     if (
       !confirm(
-        "Apagar esta estampa? As folhas que usam o desenho voltam ao papel anterior.",
+        "Apagar esta imagem? As folhas que usam ela voltam ao papel anterior.",
       )
     )
       return;
@@ -320,7 +320,7 @@ export function Book({
           },
           { removeAssets: [id] },
         ),
-      "Estampa apagada.",
+      "Imagem apagada.",
     );
   }
 
@@ -577,14 +577,14 @@ export function Book({
               disabled={action.pending || store.data.patterns.length >= 40}
               onClick={() => patternInput.current?.click()}
             >
-              <ImagePlus size={17} /> Colocar uma estampa
+              <ImagePlus size={17} /> Colocar uma imagem de fundo
             </button>
             <input
               ref={patternInput}
               className="sr-only"
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              aria-label="Colocar uma estampa"
+              aria-label="Colocar uma imagem de fundo"
               disabled={action.pending || store.data.patterns.length >= 40}
               onChange={(event) => {
                 const file = event.currentTarget.files?.[0];
@@ -595,7 +595,7 @@ export function Book({
             {store.data.patterns.length > 0 && (
               <>
                 <label>
-                  Estampas guardadas
+                  Imagens de fundo guardadas
                   <select
                     value={paper.patternId ?? ""}
                     disabled={action.pending}
@@ -606,7 +606,7 @@ export function Book({
                       })
                     }
                   >
-                    <option value="">Sem estampa</option>
+                    <option value="">Sem imagem</option>
                     {store.data.patterns.map((pattern) => (
                       <option key={pattern.id} value={pattern.id}>
                         {pattern.label}
@@ -615,13 +615,38 @@ export function Book({
                   </select>
                 </label>
                 {paper.patternId && (
+                  <fieldset className="pattern-fit">
+                    <legend>Como mostrar a imagem</legend>
+                    <div className="pattern-fit-options">
+                      {(
+                        [
+                          ["cover", "Cobrir a folha"],
+                          ["contain", "Sem cortar"],
+                          ["repeat", "Repetir, como estampa"],
+                        ] as const
+                      ).map(([fit, label]) => (
+                        <button
+                          key={fit}
+                          className="chip"
+                          type="button"
+                          aria-pressed={paper.patternFit === fit}
+                          disabled={action.pending}
+                          onClick={() => updatePaper({ patternFit: fit })}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
+                {paper.patternId && (
                   <button
                     className="text-button"
                     type="button"
                     disabled={action.pending}
                     onClick={() => deletePattern(paper.patternId!)}
                   >
-                    Apagar esta estampa
+                    Apagar esta imagem
                   </button>
                 )}
               </>
@@ -881,6 +906,7 @@ export function Book({
             key={pageId ?? "first"}
             className={`book-leaf book-leaf-${direction}`}
             data-pattern={!!patternUrl}
+            data-pattern-fit={importedPatternUrl ? paper.patternFit : undefined}
             data-brand-paper={!!brandUrl}
             style={
               patternUrl

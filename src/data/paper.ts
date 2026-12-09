@@ -76,13 +76,7 @@ export async function drawPageBackground(
     await image.decode().catch(() => {
       throw new Error("Não foi possível abrir o papel da coleção.");
     });
-    const scale = Math.max(
-      width / image.naturalWidth,
-      height / image.naturalHeight,
-    );
-    const w = image.naturalWidth * scale;
-    const h = image.naturalHeight * scale;
-    ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
+    drawFit(ctx, image, image.naturalWidth, image.naturalHeight, width, height);
     return;
   }
   if (!paper.patternId) {
@@ -90,18 +84,56 @@ export async function drawPageBackground(
     return;
   }
   const asset = await repository.asset(paper.patternId);
-  if (!asset) throw new Error("Não foi possível abrir a estampa da folha.");
+  if (!asset) throw new Error("Não foi possível abrir a imagem de fundo.");
   const image = await createImageBitmap(asset.blob);
   try {
-    const pattern = ctx.createPattern(image, "repeat");
-    if (!pattern) throw new Error("Não foi possível preparar a estampa.");
-    const scale = (width * 0.3) / image.width;
-    pattern.setTransform(new DOMMatrix().scale(scale));
-    ctx.fillStyle = pattern;
-    ctx.fillRect(0, 0, width, height);
+    if (paper.patternFit === "repeat") {
+      const pattern = ctx.createPattern(image, "repeat");
+      if (!pattern) throw new Error("Não foi possível preparar a estampa.");
+      const scale = (width * 0.3) / image.width;
+      pattern.setTransform(new DOMMatrix().scale(scale));
+      ctx.fillStyle = pattern;
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      if (paper.patternFit === "contain") {
+        ctx.fillStyle = paper.background;
+        ctx.fillRect(0, 0, width, height);
+      }
+      drawFit(
+        ctx,
+        image,
+        image.width,
+        image.height,
+        width,
+        height,
+        paper.patternFit === "contain",
+      );
+    }
   } finally {
     image.close();
   }
+}
+
+/**
+ * Draws the image centered, like CSS cover (fills the page, edges cropped)
+ * or contain (whole image, nothing cropped).
+ */
+function drawFit(
+  ctx: CanvasRenderingContext2D,
+  image: CanvasImageSource,
+  imageWidth: number,
+  imageHeight: number,
+  width: number,
+  height: number,
+  contain = false,
+) {
+  const scale = (contain ? Math.min : Math.max)(
+    width / imageWidth,
+    height / imageHeight,
+  );
+  const w = imageWidth * scale;
+  const h = imageHeight * scale;
+  ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
 }
 
 function drawPaper(
