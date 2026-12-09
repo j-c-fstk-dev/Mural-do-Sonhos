@@ -108,10 +108,19 @@ export async function savePush(settings: Omit<PushSettings, "enabled">) {
   const worker = await registration();
   const current =
     (await worker.pushManager.getSubscription()) ??
-    (await worker.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: keyBytes(publicKey),
-    }));
+    (await worker.pushManager
+      .subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: keyBytes(publicKey),
+      })
+      .catch((cause: unknown) => {
+        // Brave turns off the push service unless the person allows it.
+        throw new Error(
+          cause instanceof DOMException && cause.name === "AbortError"
+            ? 'Seu navegador bloqueou o serviço de notificações. No Brave, ative "Usar os serviços do Google para mensagens push" em brave://settings/privacy e reinicie o navegador.'
+            : "O navegador não conseguiu ativar as notificações. Tente de novo.",
+        );
+      }));
   const { endpoint, keys } = current.toJSON();
   if (!endpoint || !keys?.p256dh || !keys.auth)
     throw new Error("O navegador não criou a inscrição. Tente de novo.");
@@ -151,12 +160,24 @@ export async function sendTestPush() {
   const { error } = await accessClient.functions.invoke("mural-push", {
     body: { endpoint: current.endpoint },
   });
-  if (error)
+  if (error) {
+    const status: number | undefined = error.context?.status;
     throw new Error(
-      error.context?.status === 429
+      status === 429
         ? "Aguarde meio minuto antes de testar de novo."
-        : "O teste não foi enviado. Confira a configuração dos lembretes.",
+        : status === 503
+          ? "O servidor ainda não tem a configuração dos lembretes. Confira os Secrets da função mural-push."
+          : status === 404
+            ? "A função mural-push não foi encontrada no Supabase."
+            : status === 401
+              ? "Sua sessão venceu. Saia e entre de novo para testar."
+              : status === 502
+                ? "O serviço de notificações recusou o envio. Confira se a chave pública do app é a mesma dos Secrets e ative os lembretes de novo."
+                : status
+                  ? `O teste não foi enviado (erro ${status}). Veja os logs da função mural-push.`
+                  : "Não foi possível falar com a função mural-push. Confira se ela foi publicada.",
     );
+  }
 }
 
 /** Tells the server the app was opened today, once a day. */
