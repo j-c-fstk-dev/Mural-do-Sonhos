@@ -610,6 +610,16 @@
 .book-leaf[data-pattern="true"] .free-paper,
 .book-leaf[data-pattern="true"] .template-paper {
   background-image: var(--page-pattern);
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.book-leaf[data-pattern-fit="contain"] .free-paper,
+.book-leaf[data-pattern-fit="contain"] .template-paper {
+  background-size: contain;
+}
+.book-leaf[data-pattern-fit="repeat"] .free-paper,
+.book-leaf[data-pattern-fit="repeat"] .template-paper {
   background-size: 30% auto;
   background-repeat: repeat;
   background-position: top left;
@@ -1045,4 +1055,21 @@
     padding-inline: 4px;
     gap: 4px;
   }
+}
+
+.pattern-fit {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.pattern-fit legend {
+  font-size: 14px;
+  margin-bottom: 6px;
+  padding: 0;
+}
+.pattern-fit-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }

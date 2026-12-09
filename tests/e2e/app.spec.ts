@@ -899,11 +899,26 @@ test("auto assembly uses the layout, keeps its cards and exports a custom paper"
   if (await tools.isVisible()) await tools.click();
   if (await compactMural(page)) await tapPaper(page);
   await dockTool(page, "Fundo");
-  await page.getByLabel("Colocar uma estampa").setInputFiles(pattern);
+  await page.getByLabel("Colocar uma imagem de fundo").setInputFiles(pattern);
   await expect(page.locator(".book-leaf")).toHaveAttribute(
     "data-pattern",
     "true",
   );
+  const paper = page.locator(
+    ".book-leaf .free-paper, .book-leaf .template-paper",
+  );
+  await expect(paper.first()).toHaveCSS("background-repeat", "no-repeat");
+  await expect(paper.first()).toHaveCSS("background-size", "cover");
+  await page.getByRole("button", { name: "Repetir, como estampa" }).click();
+  await expect(page.locator(".book-leaf")).toHaveAttribute(
+    "data-pattern-fit",
+    "repeat",
+  );
+  await expect(paper.first()).toHaveCSS("background-repeat", "repeat");
+  await page.getByRole("button", { name: "Sem cortar" }).click();
+  await expect(paper.first()).toHaveCSS("background-size", "contain");
+  await page.getByRole("button", { name: "Cobrir a folha" }).click();
+  await expect(paper.first()).toHaveCSS("background-size", "cover");
   await dockTool(page, "Título");
   await page
     .getByRole("combobox", { name: "Fonte do título" })
