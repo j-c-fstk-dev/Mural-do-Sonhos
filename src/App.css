@@ -623,6 +623,36 @@ main {
 .dream-banner a {
   font-size: 12px;
 }
+.dream-mural {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 10px;
+  color: #625075;
+  font-size: 14px;
+}
+.dream-mural p {
+  margin: 0;
+}
+.dream-mural .notice {
+  flex-basis: 100%;
+}
+.link-button {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  color: #4f3d61;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link-button:hover:not(:disabled) {
+  background: transparent;
+  color: #43314f;
+}
 .goal-list {
   display: grid;
   gap: 22px;

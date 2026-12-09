@@ -793,6 +793,104 @@ test("lembretes: mensagens por tempo longe e horários das sessões", async () =
   );
 });
 
+test("cada página do mural pode ser de um sonho", async () => {
+  const { addDream, boardDreamId, dreamPages, removeDream, setBoardDream } =
+    await import("../src/data/dreams");
+  const { applyPlan, planOf } = await import("../src/data/cloudPlan");
+  const second = crypto.randomUUID();
+  const data = freshWorkspace();
+  data.dream.description = "Viajar pelo Brasil";
+  const house = addDream(data, "Ter minha casa");
+  const goalOf = (dreamId: string, title: string) => {
+    const goal = {
+      ...rowBase(),
+      dream_id: dreamId,
+      title,
+      target_date: null,
+      obstacle: "",
+      alternative: "",
+    };
+    data.goals.push(goal);
+    return goal;
+  };
+  const trip = goalOf(data.dream.id, "Juntar dinheiro");
+  const deposit = goalOf(house.id, "Dar a entrada");
+  const card = (goal_id: string | null, position: number) => ({
+    ...rowBase(),
+    dream_id: data.dream.id,
+    goal_id,
+    kind: "quote" as const,
+    asset_id: null,
+    body: "Um passo",
+    caption: "",
+    color: "sage" as const,
+    position,
+  });
+  data.pages.push({
+    id: second,
+    template: "free",
+    cards: [card(trip.id, 0), card(null, 1)],
+    free_items: [],
+    paper: structuredClone(data.paper),
+  });
+  // Pages made before this change belong to the first dream.
+  assert.equal(boardDreamId(data, data.pages[0].paper), data.dream.id);
+  assert.deepEqual(
+    dreamPages(data, data.dream.id).map((page) => page.number),
+    [1, 2],
+  );
+
+  // Moving the page to another dream drops the goal of the first dream.
+  setBoardDream(data, second, house.id);
+  assert.equal(data.pages[0].paper.dreamId, house.id);
+  assert.deepEqual(
+    data.pages[0].cards.map((item) => [item.dream_id, item.goal_id]),
+    [
+      [house.id, null],
+      [house.id, null],
+    ],
+  );
+  data.pages[0].cards[0].goal_id = deposit.id;
+  assert.equal(workspaceSchema.safeParse(data).success, true);
+  assert.deepEqual(
+    dreamPages(data, house.id).map((page) => page.id),
+    [second],
+  );
+  assert.throws(() => setBoardDream(data, second, "missing"));
+  const broken = structuredClone(data);
+  broken.pages[0].paper.dreamId = "missing";
+  assert.equal(workspaceSchema.safeParse(broken).success, false);
+
+  // Restoring the plan elsewhere keeps the link when the dream is there.
+  const other = freshWorkspace();
+  other.pages.push(structuredClone(data.pages[0]));
+  other.pages.push({
+    ...structuredClone(data.pages[0]),
+    id: crypto.randomUUID(),
+    paper: { ...data.pages[0].paper, dreamId: crypto.randomUUID() },
+  });
+  other.pages[1].cards = [];
+  applyPlan(other, JSON.parse(JSON.stringify(planOf(data))));
+  assert.equal(other.pages[0].paper.dreamId, house.id);
+  assert.equal(other.pages[0].cards[0].goal_id, deposit.id);
+  assert.equal(other.pages[1].paper.dreamId, null);
+  assert.equal(other.paper.dreamId, undefined);
+
+  // Deleting a dream keeps its pages, without a dream.
+  removeDream(data, house.id);
+  assert.equal(data.pages[0].paper.dreamId, null);
+  assert.deepEqual(
+    data.pages[0].cards.map((item) => [item.dream_id, item.goal_id]),
+    [
+      [data.dream.id, null],
+      [data.dream.id, null],
+    ],
+  );
+  assert.equal(workspaceSchema.safeParse(data).success, true);
+  setBoardDream(data, null, null);
+  assert.deepEqual(dreamPages(data, data.dream.id), []);
+});
+
 test("a cópia na nuvem leva só o plano e mantém o mural do aparelho", async () => {
   const { planOf, applyPlan, planIsEmpty } =
     await import("../src/data/cloudPlan");

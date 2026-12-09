@@ -150,6 +150,39 @@
 .book-toolbar .text-button {
   padding: 6px 8px;
 }
+.book-dream,
+.book-dream-choose {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 6px;
+}
+.book-dream {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: min(420px, 100%);
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #eee6f1;
+  color: #4f3d61;
+  font-size: 13px;
+  text-decoration: none;
+}
+.book-dream:hover {
+  background: #e5d9eb;
+}
+.book-dream-label {
+  flex: none;
+  color: #6d5d79;
+}
+.book-dream-name {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .book-editor {
   display: flex;
   align-items: start;

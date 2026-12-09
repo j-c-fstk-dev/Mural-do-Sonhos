@@ -144,6 +144,11 @@ const paper = z
     texture: z
       .enum(Object.keys(textures) as (keyof typeof textures)[])
       .default("dots"),
+    /**
+     * The dream this page belongs to. Missing on pages made before pages
+     * had a dream: they belong to the first dream. null: no dream.
+     */
+    dreamId: id.nullable().optional(),
   })
   .prefault({});
 export type Paper = z.infer<typeof paper>;
@@ -360,7 +365,10 @@ export const workspaceSchema = z
     if (
       (data.focus_dream_id !== null && !dreamIds.has(data.focus_dream_id)) ||
       data.goals.some((goal) => !dreamIds.has(goal.dream_id)) ||
-      allCards.some((card) => card.dream_id !== data.dream.id) ||
+      allCards.some((card) => !dreamIds.has(card.dream_id)) ||
+      boards.some(
+        ({ paper }) => !!paper.dreamId && !dreamIds.has(paper.dreamId),
+      ) ||
       data.reviews.some((review) => !dreamIds.has(review.dream_id))
     )
       ctx.addIssue({

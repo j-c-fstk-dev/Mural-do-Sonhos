@@ -1,3 +1,4 @@
+import { cardDreamId } from "./dreams";
 import { boardHeight } from "./muralFormat";
 import { BOARD_WIDTH, itemHeight, MIN_ITEM_WIDTH } from "./freeBoard";
 import {
@@ -28,7 +29,7 @@ export function photoCard(
 ): Card {
   return {
     ...rowBase(),
-    dream_id: data.dream.id,
+    dream_id: cardDreamId(data),
     goal_id: null,
     kind: "image",
     asset_id: photo.id,
