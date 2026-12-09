@@ -72,7 +72,15 @@ function textLayout(item: TextItem) {
       lines.length * lineHeight + padding * 2 + Math.abs(item.curve) * 2,
     ),
   );
-  return { font, lineHeight, lines, markerWidth, height, padding };
+  return {
+    font,
+    lineHeight,
+    lines,
+    markerWidth,
+    height,
+    padding,
+    available,
+  };
 }
 
 export function itemHeight(item: FreeItem) {
@@ -132,8 +140,9 @@ export function initialPlacement(
 }
 
 export function drawText(ctx: CanvasRenderingContext2D, item: TextItem) {
-  const { font, lines, lineHeight, markerWidth, padding, height } =
+  const { font, lines, lineHeight, markerWidth, padding, height, available } =
     textLayout(item);
+  const shift = { left: 0, center: 0.5, right: 1 }[item.align];
   if (item.backgroundMode === "filled") {
     ctx.fillStyle = item.backgroundColor;
     ctx.fillRect(0, 0, item.width, height);
@@ -143,11 +152,13 @@ export function drawText(ctx: CanvasRenderingContext2D, item: TextItem) {
   ctx.strokeStyle = item.color;
   ctx.lineWidth = Math.max(1, item.fontSize / 15);
   ctx.textBaseline = "alphabetic";
-  const start = padding + markerWidth;
   lines.forEach(({ text, marker }, index) => {
     const y =
       padding + item.fontSize + index * lineHeight + Math.abs(item.curve);
-    if (marker) ctx.fillText(marker, padding, y);
+    // Each line moves by its free space: none (left), half or all of it.
+    const free = text ? available - ctx.measureText(text).width : 0;
+    const start = padding + markerWidth + Math.max(0, free) * shift;
+    if (marker) ctx.fillText(marker, start - markerWidth, y);
     if (!text) return;
     if (!item.curve) {
       ctx.fillText(text, start, y);

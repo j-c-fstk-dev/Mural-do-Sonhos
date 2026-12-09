@@ -9,6 +9,9 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
   ArrowDown,
   ArrowUp,
   Download,
@@ -69,6 +72,7 @@ type Content =
       | "bold"
       | "underline"
       | "list"
+      | "align"
       | "curve"
       | "backgroundMode"
       | "backgroundColor"
@@ -374,6 +378,32 @@ function TextEditor({
           <u>Sublinhado</u>
         </button>
       </div>
+      <div
+        className="book-compact-buttons book-text-align"
+        role="group"
+        aria-label="Alinhamento do texto"
+        data-dock-field="style"
+      >
+        {(
+          [
+            ["left", "À esquerda", AlignLeft],
+            ["center", "No centro", AlignCenter],
+            ["right", "À direita", AlignRight],
+          ] as const
+        ).map(([align, name, Icon]) => (
+          <button
+            key={align}
+            className="text-button"
+            type="button"
+            aria-label={`Alinhar ${name.toLowerCase()}`}
+            title={`Alinhar ${name.toLowerCase()}`}
+            aria-pressed={item.align === align}
+            onClick={() => update({ align })}
+          >
+            <Icon size={19} aria-hidden="true" />
+          </button>
+        ))}
+      </div>
       <label data-dock-field="style">
         Lista
         <select
@@ -583,6 +613,7 @@ export function FreeMural({
       bold: kind === "title",
       underline: false,
       list: kind === "list" ? "bullet" : "none",
+      align: "left",
       curve: 0,
     });
   }

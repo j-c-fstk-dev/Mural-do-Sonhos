@@ -637,6 +637,18 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
   await dockTool(page, "Estilo");
   await page.getByRole("button", { name: "Negrito", exact: true }).click();
   await page.getByRole("button", { name: "Sublinhado", exact: true }).click();
+  const alignRight = page.getByRole("button", { name: "Alinhar à direita" });
+  const alignLeft = page.getByRole("button", { name: "Alinhar à esquerda" });
+  await expect(alignLeft).toHaveAttribute("aria-pressed", "true");
+  await alignRight.click();
+  await expect(alignRight).toHaveAttribute("aria-pressed", "true");
+  // Undo brings back only the last change: the alignment, not the bold.
+  await page.getByRole("button", { name: "Desfazer", exact: true }).click();
+  await expect(alignLeft).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", { name: "Negrito", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Alinhar no centro" }).click();
   await page
     .getByRole("combobox", { name: "Lista", exact: true })
     .selectOption("numbered");
@@ -708,7 +720,9 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
   await page
     .getByRole("button", { name: "Página anterior", exact: true })
     .click();
-  await expect(page.getByText("Página 1 de 2", { exact: true })).toBeVisible();
+  await expect(page.locator(".book-page-status")).toHaveText(
+    "Minha primeira folha 1 de 2",
+  );
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "Minha primeira folha" }),
@@ -1329,7 +1343,7 @@ test("each page of the mural shows and changes its dream", async ({ page }) => {
     .getByLabel("O que você quer fazer um dia?")
     .fill("Viajar pelo Brasil");
   await page.getByRole("button", { name: "Salvar sonho" }).click();
-  await expect(page.locator(".dream-mural")).toHaveText("No mural: página 1");
+  await expect(page.locator(".dream-mural")).toHaveText("No mural: Página 1");
   await page.getByRole("button", { name: "Opções do sonho" }).click();
   await page.getByRole("button", { name: "Novo sonho" }).click();
   await page.getByLabel("O que você quer fazer um dia?").fill("Ter minha casa");
@@ -1353,9 +1367,28 @@ test("each page of the mural shows and changes its dream", async ({ page }) => {
   await page.locator(".book-dream").click();
   await expect(page.locator(".dream-banner h2")).toHaveText("Ter minha casa");
   await expect(page.locator(".dream-mural")).toHaveText(
-    "No mural: página 1, página 2",
+    "No mural: Página 1, Página 2",
   );
   await page.reload();
-  await page.getByRole("button", { name: "página 2" }).click();
+  await page.getByRole("button", { name: "Página 2", exact: true }).click();
   await expect(page.getByText("Página 2 de 2")).toBeVisible();
+
+  // A page with a title shows it instead of its number.
+  if (await compactMural(page)) {
+    await page
+      .locator(".mural-grid, .free-paper")
+      .first()
+      .dispatchEvent("click");
+    await dockTool(page, "Título");
+  } else if (await page.locator("#page-dream").isHidden())
+    await page.getByRole("button", { name: "Abrir ferramentas" }).click();
+  await page.getByLabel("Título da página").fill("Minha casinha");
+  await page.getByLabel("Título da página").blur();
+  await expect(page.locator(".book-page-status")).toHaveText(
+    "Minha casinha 2 de 2",
+  );
+  await page.locator(".book-dream").click();
+  await expect(page.locator(".dream-mural")).toHaveText(
+    "No mural: Página 1, Minha casinha",
+  );
 });

@@ -112,6 +112,7 @@ const freeItemSchema = z.discriminatedUnion("kind", [
     bold: z.boolean().default(false),
     underline: z.boolean().default(false),
     list: z.enum(["none", "bullet", "numbered"]).default("none"),
+    align: z.enum(["left", "center", "right"]).default("left"),
     curve: z.number().min(-100).max(100).default(0),
   }),
   z.object({

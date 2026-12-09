@@ -23,7 +23,7 @@ const steps = [
   {
     icon: Compass,
     title: "Escolha algo para fazer",
-    body: "Abra Metas e passos. Se seu sonho é aprender violão, uma meta pode ser tocar uma música. O primeiro passo pode ser aprender um acorde.",
+    body: "Abra Meus sonhos. Se seu sonho é aprender violão, uma meta pode ser tocar uma música. O primeiro passo pode ser aprender um acorde.",
   },
   {
     icon: CalendarCheck,

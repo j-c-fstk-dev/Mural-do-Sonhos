@@ -141,7 +141,7 @@ function DreamReview({ store, dreamId }: ScreenProps & { dreamId: string }) {
                 />
               </label>
               <p className="small muted">
-                Se quiser mudar um passo, abra Metas e passos.
+                Se quiser mudar um passo, abra Meus sonhos.
               </p>
               <Feedback action={action} />
               <div className="inline-actions">
