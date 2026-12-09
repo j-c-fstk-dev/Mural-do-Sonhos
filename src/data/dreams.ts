@@ -1,4 +1,4 @@
-import { now, rowBase, type Workspace } from "./model";
+import { now, rowBase, type Paper, type Workspace } from "./model";
 import type { PlanDraft } from "../../supabase/functions/_shared/plan";
 
 export function allDreams(data: Workspace) {
@@ -13,6 +13,73 @@ export function focusDream(data: Workspace) {
     allDreams(data).find((dream) => !dream.archived) ??
     data.dream
   );
+}
+
+/** The dream a page of the mural belongs to, or null. */
+export function boardDreamId(data: Workspace, paper: Paper) {
+  return paper.dreamId === undefined ? data.dream.id : paper.dreamId;
+}
+
+/** The dream new cards on this page belong to. */
+export function cardDreamId(data: Workspace) {
+  return boardDreamId(data, data.paper) ?? data.dream.id;
+}
+
+export function boardDream(data: Workspace, paper: Paper) {
+  const id = boardDreamId(data, paper);
+  return allDreams(data).find((dream) => dream.id === id) ?? null;
+}
+
+/** The pages of the mural that belong to a dream: null is the first page. */
+export function dreamPages(data: Workspace, dreamId: string) {
+  return [
+    { id: null, number: 1, paper: data.paper },
+    ...data.pages.map((page, index) => ({
+      id: page.id as string | null,
+      number: index + 2,
+      paper: page.paper,
+    })),
+  ].filter(({ paper }) => boardDreamId(data, paper) === dreamId);
+}
+
+/** Cards on the page linked to goals of another dream. */
+export function goalsOutsideDream(
+  data: Workspace,
+  pageId: string | null,
+  dreamId: string | null,
+) {
+  const board = pageId ? data.pages.find((page) => page.id === pageId) : data;
+  if (!board) return [];
+  return board.cards.filter((card) => {
+    const goal = data.goals.find((item) => item.id === card.goal_id);
+    return goal && goal.dream_id !== dreamId;
+  });
+}
+
+/**
+ * Links a page of the mural to a dream, or to none. Cards linked to goals
+ * of another dream lose that link.
+ */
+export function setBoardDream(
+  data: Workspace,
+  pageId: string | null,
+  dreamId: string | null,
+) {
+  const board = pageId ? data.pages.find((page) => page.id === pageId) : data;
+  if (!board) throw new Error("Página indisponível.");
+  if (dreamId && !allDreams(data).some((dream) => dream.id === dreamId))
+    throw new Error("Sonho indisponível.");
+  const outside = new Set(
+    goalsOutsideDream(data, pageId, dreamId).map((card) => card.id),
+  );
+  board.paper.dreamId = dreamId;
+  for (const card of board.cards) {
+    card.dream_id = dreamId ?? data.dream.id;
+    if (outside.has(card.id)) {
+      card.goal_id = null;
+      card.updated_at = now();
+    }
+  }
 }
 
 export function addDream(data: Workspace, description: string) {
@@ -105,9 +172,14 @@ export function removeDream(data: Workspace, id: string) {
   data.tasks = data.tasks.filter((task) => !tasks.has(task.id));
   data.events = data.events.filter((event) => !tasks.has(event.task_id));
   data.reviews = data.reviews.filter((review) => review.dream_id !== id);
-  for (const { cards } of [data, ...data.pages])
-    for (const card of cards)
+  for (const board of [data, ...data.pages]) {
+    // The pages stay, without a dream.
+    if (boardDreamId(data, board.paper) === id) board.paper.dreamId = null;
+    for (const card of board.cards) {
       if (card.goal_id && goals.has(card.goal_id)) card.goal_id = null;
+      if (card.dream_id === id) card.dream_id = data.dream.id;
+    }
+  }
   delete data.ai_journeys[id];
   if (data.dream.id === id) {
     data.dream.description = "";

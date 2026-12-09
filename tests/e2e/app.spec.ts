@@ -1146,13 +1146,12 @@ test("page formats are saved and export wallpaper-sized PNGs", async ({
   let paper = page.locator(".template-paper");
   async function setFormat(orientation: string) {
     if (await compactMural(page)) {
-      await paper.click({ position: { x: 3, y: 3 } });
+      await paper.dispatchEvent("click");
       await dockTool(page, "Fundo");
     }
     await page.getByLabel("Formato da página").selectOption(orientation);
     await expect(paper).toHaveAttribute("data-orientation", orientation);
-    if (await compactMural(page))
-      await paper.click({ position: { x: 3, y: 3 } });
+    if (await compactMural(page)) await paper.dispatchEvent("click");
   }
   async function checkPng(width: number, height: number) {
     const pending = page.waitForEvent("download");
@@ -1175,6 +1174,8 @@ test("page formats are saved and export wallpaper-sized PNGs", async ({
   await checkPng(2000, 1500);
 
   await page.getByRole("button", { name: "Nova página", exact: true }).click();
+  // Wait for the new page before changing its format.
+  await expect(page.getByText("Página 2 de 2")).toBeVisible();
   const freePaper = page.locator(".free-paper");
   await expect(freePaper).toBeVisible();
   paper = page.locator(".book-paper-fit");
@@ -1269,4 +1270,46 @@ test("first visit can assemble photos immediately", async ({ page }) => {
   await expect(
     page.getByRole("region", { name: "Ajuda do mural" }),
   ).toHaveCount(0);
+});
+
+test("each page of the mural shows and changes its dream", async ({ page }) => {
+  page.on("dialog", (dialog) => void dialog.accept());
+  await openApp(page);
+  // Before the dream is written there is nothing to link.
+  await expect(page.locator(".book-dream")).toHaveCount(0);
+  await navigate(page, "/plano");
+  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
+  await page
+    .getByLabel("O que você quer fazer um dia?")
+    .fill("Viajar pelo Brasil");
+  await page.getByRole("button", { name: "Salvar sonho" }).click();
+  await expect(page.locator(".dream-mural")).toHaveText("No mural: página 1");
+  await page.getByRole("button", { name: "Opções do sonho" }).click();
+  await page.getByRole("button", { name: "Novo sonho" }).click();
+  await page.getByLabel("O que você quer fazer um dia?").fill("Ter minha casa");
+  await page.getByRole("button", { name: "Salvar sonho" }).click();
+  await page.getByRole("button", { name: "Criar uma página para ele" }).click();
+  await expect(page.locator(".book-dream")).toContainText("Ter minha casa");
+  await expect(page.getByText("Página 2 de 2")).toBeVisible();
+
+  await page.getByRole("button", { name: "Página anterior" }).click();
+  await expect(page.locator(".book-dream")).toContainText("Viajar pelo Brasil");
+  if (await compactMural(page)) {
+    await page.locator(".mural-grid").dispatchEvent("click");
+    await dockTool(page, "Título");
+  } else if (await page.locator("#page-dream").isHidden())
+    await page.getByRole("button", { name: "Abrir ferramentas" }).click();
+  await page.locator("#page-dream").selectOption({ label: "Nenhum sonho" });
+  await expect(
+    page.getByRole("button", { name: "Ligar a um sonho" }),
+  ).toBeVisible();
+  await page.locator("#page-dream").selectOption({ label: "Ter minha casa" });
+  await page.locator(".book-dream").click();
+  await expect(page.locator(".dream-banner h2")).toHaveText("Ter minha casa");
+  await expect(page.locator(".dream-mural")).toHaveText(
+    "No mural: página 1, página 2",
+  );
+  await page.reload();
+  await page.getByRole("button", { name: "página 2" }).click();
+  await expect(page.getByText("Página 2 de 2")).toBeVisible();
 });

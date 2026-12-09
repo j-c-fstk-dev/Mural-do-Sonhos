@@ -23,6 +23,7 @@ import {
 } from "../data/media";
 import { now, rowBase, type Card, type PhotoFrame } from "../data/model";
 import { photoCard } from "../data/autoMural";
+import { boardDreamId, cardDreamId } from "../data/dreams";
 import { PhotoFrameField } from "../components/PhotoFrameField";
 import { LocalImage } from "../components/LocalImage";
 import { FreeMural } from "./FreeMural";
@@ -39,6 +40,12 @@ function CardEditor({
   const [frame, setFrame] = useState(card?.frame);
   const [goalId, setGoalId] = useState(card?.goal_id || "");
   const action = useAction();
+  // Only the goals of this page's dream, and the one already linked.
+  const pageDream = boardDreamId(store.data, store.data.paper);
+  const goalChoices = store.data.goals.filter(
+    (goal) =>
+      (pageDream && goal.dream_id === pageDream) || goal.id === card?.goal_id,
+  );
   return (
     <Modal
       title={card ? "Editar cartão" : "Uma frase para o mural"}
@@ -76,7 +83,7 @@ function CardEditor({
                   )!;
                   data.cards.push({
                     ...rowBase(),
-                    dream_id: data.dream.id,
+                    dream_id: cardDreamId(data),
                     kind: "quote",
                     asset_id: null,
                     body: body.trim(),
@@ -127,7 +134,7 @@ function CardEditor({
             <option value="butter">Amarelo suave</option>
           </select>
         </label>
-        {store.data.goals.length > 0 && (
+        {goalChoices.length > 0 && (
           <label>
             Ligar a uma meta
             <select
@@ -135,7 +142,7 @@ function CardEditor({
               onChange={(event) => setGoalId(event.target.value)}
             >
               <option value="">Nenhuma meta</option>
-              {store.data.goals.map((goal) => (
+              {goalChoices.map((goal) => (
                 <option key={goal.id} value={goal.id}>
                   {goal.title}
                 </option>

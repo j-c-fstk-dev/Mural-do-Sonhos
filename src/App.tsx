@@ -364,11 +364,22 @@ function App({ account }: { account?: Account }) {
             />
           ) : route === "/hoje" ? (
             <Today store={loaded} />
-          ) : route === "/plano" || route.startsWith("/plano/nova-meta/") ? (
+          ) : route === "/plano" ||
+            route.startsWith("/plano/nova-meta/") ||
+            route.startsWith("/plano/sonho/") ? (
             <Plan
               key={route}
               store={loaded}
-              newGoalDream={route.split("/")[3]}
+              viewDream={
+                route.startsWith("/plano/sonho/")
+                  ? route.split("/")[3]
+                  : undefined
+              }
+              newGoalDream={
+                route.startsWith("/plano/nova-meta/")
+                  ? route.split("/")[3]
+                  : undefined
+              }
               newGoalParent={route.split("/")[4] || undefined}
               previousGoalId={route.split("/")[5]}
             />

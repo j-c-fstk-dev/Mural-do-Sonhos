@@ -69,12 +69,25 @@ export function applyPlan(data: Workspace, value: unknown) {
     events: plan.events,
     reviews: plan.reviews,
   });
-  const goals = new Set((plan.goals ?? []).map((goal) => goal.id));
-  for (const board of [next, ...next.pages])
+  // The mural stays. Pages keep their dream when the plan has it, and lose
+  // it otherwise; cards keep only goals of their page's dream.
+  const dreams = new Set(
+    [plan.dream, ...(plan.other_dreams ?? [])].map((dream) => dream?.id),
+  );
+  const goalDreams = new Map(
+    (plan.goals ?? []).map((goal) => [goal.id, goal.dream_id]),
+  );
+  for (const board of [next, ...next.pages]) {
+    if (board.paper.dreamId && !dreams.has(board.paper.dreamId))
+      board.paper.dreamId = null;
+    const dreamId =
+      board.paper.dreamId === undefined ? plan.dream?.id : board.paper.dreamId;
     for (const card of board.cards) {
-      card.dream_id = plan.dream?.id;
-      if (card.goal_id && !goals.has(card.goal_id)) card.goal_id = null;
+      card.dream_id = dreamId ?? plan.dream?.id;
+      if (card.goal_id && goalDreams.get(card.goal_id) !== dreamId)
+        card.goal_id = null;
     }
+  }
   const parsed = workspaceSchema.safeParse(next);
   if (!parsed.success) throw new Error("A cópia da nuvem não é válida.");
   Object.assign(data, parsed.data);

@@ -17,6 +17,7 @@ import { createPortal } from "react-dom";
 import {
   Check,
   ChevronLeft,
+  Compass,
   ImagePlus,
   ChevronRight,
   LayoutTemplate,
@@ -29,6 +30,13 @@ import { useAssetImage } from "../data/useAssetImage";
 import { compressImage } from "../data/media";
 import { AutoMural } from "./AutoMural";
 import { pageStore } from "../data/book";
+import {
+  allDreams,
+  boardDream,
+  boardDreamId,
+  goalsOutsideDream,
+  setBoardDream,
+} from "../data/dreams";
 import { makeId, type Paper, type Workspace } from "../data/model";
 import { fonts, paperPresets, textures } from "../data/paper";
 import { useAction } from "../data/useAction";
@@ -86,6 +94,12 @@ export function Book({
   const pages = [null, ...store.data.pages.map((page) => page.id)];
   const index = pages.indexOf(pageId);
   const paper = scoped.data.paper;
+  const pageDream = boardDream(store.data, paper);
+  const namedDream = pageDream?.description ? pageDream : null;
+  const dreamChoices = allDreams(store.data).filter(
+    (dream) =>
+      dream.description && (!dream.archived || dream.id === namedDream?.id),
+  );
   const { url: importedPatternUrl } = useAssetImage(
     paper.patternId,
     store.repository,
@@ -95,7 +109,7 @@ export function Book({
   const patternUrl = importedPatternUrl || brandUrl;
   const title =
     paper.title ||
-    (!pageId ? store.data.dream.description : "") ||
+    (!pageId ? (namedDream?.description ?? "") : "") ||
     `Página ${index + 1}`;
   const firstChoice =
     !store.data.profile.layout_chosen &&
@@ -217,7 +231,12 @@ export function Book({
             template: "free",
             cards: [],
             free_items: [],
-            paper: { ...paper, title: "" },
+            // A new page belongs to the same dream as the page before it.
+            paper: {
+              ...paper,
+              title: "",
+              dreamId: boardDreamId(store.data, paper),
+            },
           });
           data.profile.active_page = id;
           if (completeGuide) data.profile.editor_guide_seen = true;
@@ -305,6 +324,29 @@ export function Book({
     );
   }
 
+  function changeDream(dreamId: string | null) {
+    const lost = goalsOutsideDream(store.data, pageId, dreamId).length;
+    if (
+      lost &&
+      !confirm(
+        lost === 1
+          ? "Um recorte desta página está ligado a uma meta de outro sonho e vai perder essa ligação. Continuar?"
+          : `${lost} recortes desta página estão ligados a metas de outro sonho e vão perder essa ligação. Continuar?`,
+      )
+    )
+      return;
+    void action.run(
+      () => store.mutate((data) => setBoardDream(data, pageId, dreamId)),
+      dreamId ? "Página ligada ao sonho." : "Página sem sonho.",
+    );
+  }
+
+  function chooseDream() {
+    if (compact) setDock({ page: dockPage, context: "paper", tool: "title" });
+    else openTools();
+    window.setTimeout(() => document.getElementById("page-dream")?.focus(), 80);
+  }
+
   function updatePaper(patch: Partial<Paper>) {
     void action
       .run(() => scoped.mutate((data) => Object.assign(data.paper, patch)))
@@ -355,10 +397,10 @@ export function Book({
           <label>
             Título da página
             <input
-              key={pageId ?? "first"}
+              key={`${pageId ?? "first"}:${namedDream?.id ?? ""}`}
               ref={titleInput}
               defaultValue={
-                paper.title || (!pageId ? store.data.dream.description : "")
+                paper.title || (!pageId ? (namedDream?.description ?? "") : "")
               }
               maxLength={4000}
               onBlur={(event) => {
@@ -383,6 +425,23 @@ export function Book({
               Salvar título
             </button>
           )}
+          <label>
+            Sonho desta página
+            <select
+              id="page-dream"
+              value={namedDream?.id ?? ""}
+              disabled={action.pending}
+              onChange={(event) => changeDream(event.target.value || null)}
+            >
+              {dreamChoices.map((dream) => (
+                <option key={dream.id} value={dream.id}>
+                  {dream.description}
+                  {dream.archived ? " · Pausado" : ""}
+                </option>
+              ))}
+              <option value="">Nenhum sonho</option>
+            </select>
+          </label>
           <label>
             Fonte do título
             <select
@@ -832,6 +891,28 @@ export function Book({
             }
             aria-label={`Página ${index + 1}`}
           >
+            {namedDream ? (
+              <a
+                className="book-dream"
+                href={`#/plano/sonho/${namedDream.id}`}
+                title="Ver as metas deste sonho"
+              >
+                <Compass size={16} aria-hidden="true" />
+                <span className="book-dream-label">Sonho:</span>
+                <span className="book-dream-name">
+                  {namedDream.description}
+                </span>
+              </a>
+            ) : dreamChoices.length ? (
+              <button
+                type="button"
+                className="text-button book-dream-choose"
+                disabled={firstGuide}
+                onClick={chooseDream}
+              >
+                <Compass size={17} /> Ligar a um sonho
+              </button>
+            ) : null}
             <h1
               className="book-page-title"
               tabIndex={-1}

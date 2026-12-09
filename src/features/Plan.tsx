@@ -9,6 +9,7 @@ import {
   addDream,
   allDreams,
   dreamLooksAchieved,
+  dreamPages,
   focusDream,
   keepDreamGoing,
   maintenanceGoal,
@@ -24,10 +25,11 @@ import { NextStep } from "./NextStep";
 import { formatDate } from "../data/dates";
 import { useAction } from "../data/useAction";
 import { useState } from "react";
-import { Plus, Pencil } from "lucide-react";
+import { Images, Plus, Pencil } from "lucide-react";
 import {
   changeTask,
   localDate,
+  makeId,
   monday,
   now,
   rowBase,
@@ -365,10 +367,12 @@ function GoalEditor({
 export { TaskRow } from "./TaskRow";
 export function Plan({
   store,
+  viewDream,
   newGoalDream,
   newGoalParent,
   previousGoalId,
 }: ScreenProps & {
+  viewDream?: string;
   newGoalDream?: string;
   newGoalParent?: string;
   previousGoalId?: string;
@@ -387,7 +391,9 @@ export function Plan({
   const [reachedGoal, setReachedGoal] = useState<Goal | null>(null);
   const [defaultGoal, setDefaultGoal] = useState("");
   const [editingDream, setEditingDream] = useState<"edit" | "new" | null>(null);
-  const [viewId, setViewId] = useState<string | null>(newGoalDream ?? null);
+  const [viewId, setViewId] = useState<string | null>(
+    newGoalDream ?? viewDream ?? null,
+  );
   const [completed, setCompleted] = useState<Task | null>(null);
   const dreams = allDreams(store.data);
   const focused = focusDream(store.data);
@@ -726,6 +732,7 @@ export function Plan({
           )}
         </div>
         <h2>{shown.description || "Qual é o seu sonho?"}</h2>
+        {shown.description && <DreamMural store={store} dreamId={shown.id} />}
         {!shown.description && (
           <p>
             Escreva com as suas palavras o que você quer para a sua vida.
@@ -1119,5 +1126,83 @@ export function Plan({
         </Modal>
       )}
     </>
+  );
+}
+
+/** The pages of the mural of a dream, or a way to start one. */
+function DreamMural({
+  store,
+  dreamId,
+}: ScreenProps & {
+  dreamId: string;
+}) {
+  const action = useAction();
+  const pages = dreamPages(store.data, dreamId);
+  function open(pageId: string | null) {
+    void action
+      .run(() =>
+        store.mutate((data) => {
+          data.profile.active_page = pageId;
+        }),
+      )
+      .then((ok) => {
+        if (ok) location.hash = "#/";
+      });
+  }
+  function newPage() {
+    void action
+      .run(() =>
+        store.mutate((data) => {
+          const id = makeId();
+          const last = data.pages.at(-1)?.paper ?? data.paper;
+          data.pages.push({
+            id,
+            template: "free",
+            cards: [],
+            free_items: [],
+            paper: { ...last, title: "", dreamId },
+          });
+          data.profile.active_page = id;
+        }),
+      )
+      .then((ok) => {
+        if (ok) location.hash = "#/";
+      });
+  }
+  return (
+    <div className="dream-mural">
+      <Images size={17} aria-hidden="true" />
+      {pages.length ? (
+        <p>
+          No mural:{" "}
+          {pages.map((page, index) => (
+            <span key={page.id ?? "first"}>
+              {index > 0 && ", "}
+              <button
+                type="button"
+                className="link-button"
+                disabled={action.pending}
+                onClick={() => open(page.id)}
+              >
+                página {page.number}
+              </button>
+            </span>
+          ))}
+        </p>
+      ) : (
+        <p>
+          Este sonho ainda não tem página no mural.{" "}
+          <button
+            type="button"
+            className="link-button"
+            disabled={action.pending}
+            onClick={newPage}
+          >
+            Criar uma página para ele
+          </button>
+        </p>
+      )}
+      <Feedback action={action} />
+    </div>
   );
 }
