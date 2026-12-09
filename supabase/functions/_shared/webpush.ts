@@ -151,7 +151,13 @@ export async function vapidHeader(
   return `vapid t=${unsigned}.${toBase64Url(signature)}, k=${vapid.publicKey}`;
 }
 
-export type PushResult = "sent" | "gone" | "failed";
+export type PushResult = {
+  result: "sent" | "gone" | "failed";
+  /** The push service's HTTP status; 0 when the request was not sent. */
+  status: number;
+  /** Why the push service refused, as it said it, for the logs. */
+  detail: string;
+};
 
 /** Sends one message. "gone" means the browser unsubscribed: forget it. */
 export async function sendPush(
@@ -176,7 +182,15 @@ export async function sendPush(
     body,
     signal: AbortSignal.timeout(10_000),
   });
-  await response.body?.cancel();
-  if (response.status === 404 || response.status === 410) return "gone";
-  return response.ok ? "sent" : "failed";
+  const status = response.status;
+  if (response.ok) {
+    await response.body?.cancel();
+    return { result: "sent", status, detail: "" };
+  }
+  const detail = (await response.text().catch(() => "")).slice(0, 300);
+  return {
+    result: status === 404 || status === 410 ? "gone" : "failed",
+    status,
+    detail,
+  };
 }

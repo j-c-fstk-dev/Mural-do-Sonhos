@@ -70,17 +70,32 @@ Deno.serve(async (req) => {
         batch.map((target) => sendPush(target, message(target), vapid)),
       );
       for (const item of settled)
-        results.push(item.status === "fulfilled" ? item.value : "failed");
+        results.push(
+          item.status === "fulfilled"
+            ? item.value
+            : {
+                result: "failed",
+                status: 0,
+                detail:
+                  item.reason instanceof Error
+                    ? `${item.reason.name}: ${item.reason.message}`
+                    : "error",
+              },
+        );
     }
+    const failures = results.filter((item) => item.result === "failed");
+    for (const failure of failures)
+      console.warn("mural-push rejected", failure.status, failure.detail);
     const gone = targets
-      .filter((_, index) => results[index] === "gone")
+      .filter((_, index) => results[index].result === "gone")
       .map((target) => target.endpoint);
     if (gone.length)
       await admin.rpc("mural_push_forget", { p_endpoints: gone });
     return {
-      sent: results.filter((result) => result === "sent").length,
+      sent: results.filter((item) => item.result === "sent").length,
       gone: gone.length,
-      failed: results.filter((result) => result === "failed").length,
+      failed: failures.length,
+      problem: failures[0] ?? results.find((item) => item.result === "gone"),
     };
   }
 
@@ -127,8 +142,12 @@ Deno.serve(async (req) => {
   const targets = (data ?? []) as PushTarget[];
   if (!targets.length)
     return reply(429, { error: "Aguarde um pouco antes de testar de novo." });
-  const summary = await deliver(targets, testReminder);
+  const { problem, ...summary } = await deliver(targets, testReminder);
   return summary.sent
     ? reply(200, summary)
-    : reply(502, { error: "O serviço de notificações não aceitou o envio." });
+    : reply(502, {
+        error: "O serviço de notificações não aceitou o envio.",
+        status: problem?.status ?? 0,
+        detail: problem?.detail ?? "",
+      });
 });
