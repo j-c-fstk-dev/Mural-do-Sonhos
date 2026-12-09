@@ -349,6 +349,12 @@ export function AiJourney({
         Suas respostas são enviadas à IA quando você pede uma sugestão. Fotos e
         páginas do mural ficam neste navegador.
       </p>
+      <p className="small">
+        Prefere fazer sozinho?{" "}
+        <a href={dreamId ? `#/montar-plano/${dreamId}` : "#/montar-plano/novo"}>
+          Montar com a escada, passo a passo
+        </a>
+      </p>
       <p>
         {question
           ? "Uma última pergunta"

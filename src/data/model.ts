@@ -174,6 +174,9 @@ const cards = z
 const dreamOutcome = {
   achieved_at: timestamp.nullable().default(null),
   maintenance_goal_id: id.nullable().default(null),
+  // Why the dream matters, from the guide that builds the plan step by step.
+  feelings: z.array(z.string().max(60)).max(8).default([]),
+  why: z.string().max(800).default(""),
 };
 
 export const workspaceSchema = z

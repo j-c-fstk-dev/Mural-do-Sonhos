@@ -1052,6 +1052,62 @@ test("a cópia com fotos leva o mural junto, só quando a pessoa escolhe", async
   );
 });
 
+test("a escada monta o plano um degrau de cada vez", async () => {
+  const stair = await import("../src/data/stairPlan");
+  assert.equal(
+    stair.cleanSentence("  um dia eu quero   aprender a desenhar... ", [
+      "um dia eu quero",
+    ]),
+    "Aprender a desenhar",
+  );
+  assert.equal(stair.cleanSentence("Quero"), "Quero");
+  const data = freshWorkspace();
+  assert.equal(stair.resumeStage(data, data.dream), 1);
+  // The first dream is the empty one the app starts with.
+  const dreamId = stair.saveDream(data, undefined, "Aprender a desenhar");
+  assert.equal(dreamId, data.dream.id);
+  assert.equal(data.focus_dream_id, dreamId);
+  assert.equal(stair.resumeStage(data, data.dream), 2);
+  stair.saveWhy(data, dreamId, ["Feliz"], "Porque posso inventar coisas");
+  assert.equal(stair.resumeStage(data, data.dream), 3);
+  const big = stair.addStairGoal(data, dreamId, "Terminar 10 desenhos");
+  stair.addStairGoal(data, dreamId, "Fazer uma exposição em casa");
+  assert.equal(stair.resumeStage(data, data.dream), 4);
+  assert.equal(stair.chosenBigGoal(data, data.dream)?.id, big.id);
+  const small = stair.addStairGoal(data, dreamId, "Desenhar 3 árvores", big.id);
+  assert.equal(stair.stepGoal(data, big).id, small.id);
+  assert.equal(stair.resumeStage(data, data.dream), 5);
+  stair.addStairStep(data, small.id, "Separar lápis e papel");
+  assert.equal(stair.resumeStage(data, data.dream), 6);
+  stair.saveObstacle(data, big.id, "Esquecer", "Deixo um bilhete no espelho");
+  assert.equal(stair.resumeStage(data, data.dream), 7);
+  const [step] = stair.pendingSteps(data, small.id);
+  const [today] = stair.startDays(new Date(2026, 11, 9));
+  assert.deepEqual(today, { date: "2026-12-09", label: "Hoje" });
+  assert.equal(stair.startDays(new Date(2026, 11, 9))[2].label, "Sexta-feira");
+  stair.scheduleStep(data, step.id, today.date);
+  assert.equal(stair.resumeStage(data, data.dream), stair.LAST_STAGE);
+  assert.equal(workspaceSchema.safeParse(data).success, true);
+  // The next bigger goal to break down is the one still empty.
+  assert.equal(
+    stair.emptyBigGoal(data, data.dream, big.id)?.title,
+    "Fazer uma exposição em casa",
+  );
+
+  // Removing: a goal with something inside stays; a step can go.
+  assert.equal(stair.canRemoveGoal(data, big.id), false);
+  assert.throws(() => stair.removeStairGoal(data, big.id));
+  stair.removeStairStep(data, step.id);
+  stair.removeStairGoal(data, small.id);
+  assert.equal(stair.smallGoals(data, big.id).length, 0);
+  // A second dream gets its own why.
+  const other = stair.saveDream(data, undefined, "Ter uma bicicleta");
+  assert.notEqual(other, data.dream.id);
+  stair.saveWhy(data, other, ["Livre"], "");
+  assert.deepEqual(data.other_dreams[0].feelings, ["Livre"]);
+  assert.equal(workspaceSchema.safeParse(data).success, true);
+});
+
 test("as cópias das funções para o painel do Supabase estão atualizadas", async () => {
   const { buildDashboardFunction, dashboardFunctions } =
     // @ts-expect-error The build script is plain JavaScript.

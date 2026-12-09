@@ -621,7 +621,7 @@ export function Plan({
                       Novo sonho
                     </button>
                   )}
-                  {aiEnabled ? (
+                  {aiEnabled && (
                     <a
                       href={
                         shown.description && !shown.archived
@@ -632,9 +632,13 @@ export function Plan({
                     >
                       Me ajude a montar meu plano
                     </a>
-                  ) : (
-                    <a href="#/jornada" onClick={close}>
-                      Ver perguntas sobre meu sonho
+                  )}
+                  {!shown.archived && (
+                    <a
+                      href={`#/montar-plano/${shown.description ? shown.id : "novo"}`}
+                      onClick={close}
+                    >
+                      Montar com a escada, passo a passo
                     </a>
                   )}
                   {!shown.archived && shown.id !== focused.id && (
@@ -764,6 +768,9 @@ export function Plan({
             >
               <Pencil size={17} /> Escrever meu sonho
             </button>
+            <a className="button secondary" href="#/montar-plano">
+              Montar passo a passo
+            </a>
           </div>
         )}
       </section>
