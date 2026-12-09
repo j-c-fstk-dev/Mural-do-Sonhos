@@ -901,6 +901,12 @@
     [data-dock-group="card"],
     [data-dock-field="frame"]
   ),
+.book-mobile-dock[data-active-tool="cut"]
+  :is(
+    [data-dock-group="selection"],
+    [data-dock-group="card"],
+    [data-dock-field="cut"]
+  ),
 .book-mobile-dock[data-active-tool="card"]
   :is([data-dock-group="card"], [data-dock-field="card"]),
 .book-mobile-dock:is(

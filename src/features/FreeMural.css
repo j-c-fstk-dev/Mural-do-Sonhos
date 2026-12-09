@@ -444,3 +444,23 @@
 .book-paper-fit[data-orientation="portrait"] .free-paper {
   aspect-ratio: 9 / 16;
 }
+
+.free-item-photo[data-shape],
+.free-item-photo[data-shape]:hover:not(:disabled) {
+  background: transparent;
+}
+.book-cut-field button {
+  width: 100%;
+  justify-content: center;
+}
+.book-cut-note {
+  margin: 4px 0;
+  font-size: 13px;
+  color: #65576b;
+}
+.book-ratio-field {
+  margin: 6px 0;
+}
+.book-ratio-field button[aria-pressed="true"] {
+  font-weight: 700;
+}

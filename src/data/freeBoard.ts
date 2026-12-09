@@ -7,6 +7,7 @@ import {
 export { BOARD_WIDTH, BOARD_HEIGHT } from "./muralFormat";
 import { download } from "./download";
 import { photoFrameColor } from "./photoFrames";
+import { photoSource } from "./crop";
 import type { FreeItem, Workspace } from "./model";
 import { drawPageBackground, fonts, shapes } from "./paper";
 import type { Repository } from "./repository";
@@ -270,9 +271,14 @@ export async function drawBoardItems(
     if (item.kind === "photo") {
       const asset = await repository.asset(item.asset_id);
       if (!asset) throw new Error("Imagem não encontrada. Revise o mural.");
-      const image = await createImageBitmap(asset.blob);
+      const round = !!item.shape && item.shape !== "rect";
+      const source = await photoSource(asset, item.crop, item.shape);
+      const image = source.image as CanvasImageSource & {
+        width: number;
+        height: number;
+      };
       try {
-        const frameColor = photoFrameColor(item.frame);
+        const frameColor = round ? undefined : photoFrameColor(item.frame);
         if (frameColor) {
           ctx.fillStyle = frameColor;
           ctx.fillRect(0, 0, item.width, height);
@@ -291,7 +297,8 @@ export async function drawBoardItems(
             image.width * scale,
             image.height * scale,
           );
-        } else if (item.height) ctx.drawImage(image, 0, 0, item.width, height);
+        } else if (item.height || round)
+          ctx.drawImage(image, 0, 0, item.width, height);
         else {
           const scale = Math.min(
             item.width / image.width,
@@ -304,7 +311,7 @@ export async function drawBoardItems(
           ctx.drawImage(image, (item.width - w) / 2, (height - h) / 2, w, h);
         }
       } finally {
-        image.close();
+        source.close();
       }
     }
     ctx.restore();

@@ -526,16 +526,27 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
   const photoBox = page.locator(".book-element").filter({ has: photoItem });
   await expect(photoItem).toBeVisible();
   const width = await photoBox.evaluate((element) => element.style.width);
+  const ratioOf = () =>
+    photoBox.evaluate((element) => {
+      const { width, height } = element.getBoundingClientRect();
+      return Math.round((width / height) * 100) / 100;
+    });
+  const ratio = await ratioOf();
+  // Photos keep their proportion: only the corners resize them.
+  await expect(
+    page.getByRole("button", { name: "Redimensionar e", exact: true }),
+  ).toHaveCount(0);
   await drag(
     page,
-    page.getByRole("button", { name: "Redimensionar e", exact: true }),
+    page.getByRole("button", { name: "Redimensionar se", exact: true }),
     28,
-    0,
+    10,
     info.project.name === "mobile",
   );
   await expect
     .poll(() => photoBox.evaluate((element) => element.style.width))
     .not.toBe(width);
+  expect(Math.abs((await ratioOf()) - ratio)).toBeLessThan(0.03);
   await drag(
     page,
     page.getByRole("button", { name: "Arraste para girar" }),
@@ -1391,4 +1402,104 @@ test("each page of the mural shows and changes its dream", async ({ page }) => {
   await expect(page.locator(".dream-mural")).toHaveText(
     "No mural: Página 1, Minha casinha",
   );
+});
+
+test("photos keep their proportion, stretch when freed and can be cut", async ({
+  page,
+}) => {
+  await openApp(page);
+  async function tools() {
+    if (await compactMural(page)) return;
+    const open = page.getByRole("button", {
+      name: "Abrir ferramentas",
+      exact: true,
+    });
+    if (await open.isVisible()) await open.click();
+  }
+  async function cut(format: string) {
+    await page
+      .getByRole("button", { name: /Recortar e enquadrar|Mudar o recorte/ })
+      .click();
+    const dialog = page.getByRole("dialog", { name: "Recortar foto" });
+    await dialog.getByRole("radio", { name: format, exact: true }).click();
+    await expect(
+      dialog.getByRole("radio", { name: format, exact: true }),
+    ).toHaveAttribute("aria-checked", "true");
+    await dialog.getByRole("button", { name: "Aplicar recorte" }).click();
+    await expect(dialog).toHaveCount(0);
+  }
+
+  // A layout: the cut photo stays centered in its place.
+  await uploadPhoto(page);
+  if (await compactMural(page)) {
+    await page.locator('[data-slot="0"] img').click();
+    await dockTool(page, "Recortar");
+  } else {
+    await page.locator('[data-slot="0"] .mural-card').click({
+      position: { x: 30, y: 30 },
+    });
+    await tools();
+  }
+  await cut("Círculo");
+  await expect(page.locator('[data-slot="0"] img.photo-cut')).toBeVisible();
+  const layoutPng = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Baixar esta página em PNG" }).click();
+  await layoutPng;
+
+  // The free mural.
+  await chooseLayout(page, "Livre");
+  await openSidebar(page);
+  await page
+    .getByRole("button", { name: "Adicionar foto: icon-512", exact: true })
+    .click();
+  const photoItem = page.getByRole("button", {
+    name: "Foto: icon-512",
+    exact: true,
+  });
+  const photoBox = page.locator(".book-element").filter({ has: photoItem });
+  const ratioOf = () =>
+    photoBox.evaluate((element) => {
+      const { width, height } = element.getBoundingClientRect();
+      return Math.round((width / height) * 100) / 100;
+    });
+  await expect(photoItem).toBeVisible();
+  await expect.poll(ratioOf).toBeCloseTo(1, 1);
+  await tools();
+  await dockTool(page, "Tamanho e giro");
+  const keep = page.getByRole("button", { name: "Manter proporção" });
+  await expect(keep).toHaveAttribute("aria-pressed", "true");
+  await keep.click();
+  await expect(keep).toHaveAttribute("aria-pressed", "false");
+  if (await compactMural(page))
+    await page.getByRole("button", { name: "Recolher opções" }).click();
+  await drag(
+    page,
+    page.getByRole("button", { name: "Redimensionar e", exact: true }),
+    60,
+    0,
+    (await compactMural(page)) && test.info().project.name === "mobile",
+  );
+  await expect.poll(ratioOf).toBeGreaterThan(1.1);
+  await dockTool(page, "Tamanho e giro");
+  await page
+    .getByRole("button", { name: "Voltar à proporção da foto" })
+    .click();
+  await expect.poll(ratioOf).toBeCloseTo(1, 1);
+
+  await dockTool(page, "Recortar");
+  await cut("Coração");
+  await expect(photoItem).toHaveAttribute("data-shape", "heart");
+  await dockTool(page, "Recortar");
+  await cut("16:9");
+  await expect(photoItem).not.toHaveAttribute("data-shape", /.+/);
+  await expect.poll(ratioOf).toBeCloseTo(1.78, 1);
+  // Undo brings the heart back.
+  await page.getByRole("button", { name: "Desfazer", exact: true }).click();
+  await expect(photoItem).toHaveAttribute("data-shape", "heart");
+  await expect.poll(ratioOf).toBeCloseTo(1, 1);
+  if (await compactMural(page))
+    await page.getByRole("button", { name: "Recolher opções" }).click();
+  const freePng = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Baixar esta página em PNG" }).click();
+  await freePng;
 });

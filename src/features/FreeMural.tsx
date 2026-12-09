@@ -14,10 +14,13 @@ import {
   AlignRight,
   ArrowDown,
   ArrowUp,
+  Crop as CropIcon,
   Download,
   ImagePlus,
   Pencil,
   Layers,
+  Lock,
+  LockOpen,
   RotateCw,
   Shapes,
   Smile,
@@ -32,6 +35,9 @@ import {
 } from "../data/alignment";
 import { freePhotoRatio } from "../data/autoMural";
 import { LocalImage } from "../components/LocalImage";
+import { PhotoImage } from "../components/PhotoImage";
+import { cutRatio, isCut } from "../data/crop";
+import { CropEditor } from "./CropEditor";
 import { Feedback, type ScreenProps } from "../components/ui";
 import {
   BOARD_WIDTH,
@@ -81,6 +87,8 @@ type Geometry = Pick<FreeItem, "x" | "y" | "width" | "height" | "rotation">;
 type Handle =
   "move" | "rotate" | "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
 type Drag = {
+  /** Shift held: the photo's proportion rule is turned around. */
+  invert?: boolean;
   pointer: number;
   item: FreeItem;
   handle: Handle;
@@ -89,6 +97,17 @@ type Drag = {
   moved: boolean;
   targets?: ReturnType<typeof alignmentTargets>;
 };
+const corners = ["ne", "se", "sw", "nw"] as const;
+const roundCut = (item: PhotoItem) => !!item.shape && item.shape !== "rect";
+/** width / height a photo should have: its own, or its cut part's. */
+function photoRatio(item: PhotoItem, size: { width: number; height: number }) {
+  if (item.frame === "polaroid" && !roundCut(item) && !item.crop)
+    return freePhotoRatio({ id: item.asset_id, ...size }, item.frame);
+  return clamp(cutRatio(size, item.crop), 0.18, 5.6);
+}
+/** A photo keeps its proportion unless the person freed it. */
+const keepsRatio = (item: FreeItem) =>
+  item.kind === "photo" && !item.freeAspect;
 const handles: Exclude<Handle, "rotate" | "move">[] = [
   "n",
   "ne",
@@ -141,19 +160,41 @@ function transformItem(
   const localY = -dx * sin + dy * cos;
   const horizontal = handle.includes("e") ? 1 : handle.includes("w") ? -1 : 0;
   const vertical = handle.includes("s") ? 1 : handle.includes("n") ? -1 : 0;
-  const width = clamp(
+  const locked =
+    keepsRatio(item) !== !!drag.invert && horizontal !== 0 && vertical !== 0;
+  let width = clamp(
     item.width + localX * horizontal,
     MIN_ITEM_WIDTH,
     BOARD_WIDTH,
   );
-  const resized =
-    item.kind === "text"
-      ? { ...item, width }
-      : {
-          ...item,
-          width,
-          height: clamp(height + localY * vertical, 16, pageHeight),
-        };
+  let resized: FreeItem;
+  if (locked) {
+    // Grow along the diagonal, so both sides change together.
+    const wanted = item.width + localX * horizontal;
+    const tall = height + localY * vertical;
+    const scale =
+      (wanted * item.width + tall * height) /
+      (item.width * item.width + height * height);
+    const ratio = item.width / height;
+    width = clamp(
+      item.width * scale,
+      Math.max(MIN_ITEM_WIDTH, 16 * ratio),
+      Math.min(BOARD_WIDTH, pageHeight * ratio),
+    );
+    resized = {
+      ...item,
+      width,
+      height: item.height === undefined ? undefined : width / ratio,
+    };
+  } else
+    resized =
+      item.kind === "text"
+        ? { ...item, width }
+        : {
+            ...item,
+            width,
+            height: clamp(height + localY * vertical, 16, pageHeight),
+          };
   const resizedHeight = itemHeight(resized);
   const shiftX = ((width - item.width) * horizontal) / 2;
   const shiftY =
@@ -466,6 +507,7 @@ export function FreeMural({
   const [fontsReady, setFontsReady] = useState(false);
   const [newFrame, setNewFrame] = useState<PhotoFrame>();
   const [inlineId, setInlineId] = useState<string | null>(null);
+  const [cropId, setCropId] = useState<string | null>(null);
   const [draftText, setDraftText] = useState<{
     id: string;
     body: string;
@@ -485,6 +527,94 @@ export function FreeMural({
     : store.data.free_items;
   const selectedIndex = items.findIndex((item) => item.id === selectedId);
   const selected = items[selectedIndex];
+  const selectedPhoto = selected?.kind === "photo" ? selected.asset_id : null;
+  const [photoSize, setPhotoSize] = useState<{
+    id: string;
+    width: number;
+    height: number;
+  } | null>(null);
+  useEffect(() => {
+    if (!selectedPhoto) return;
+    let live = true;
+    void store.repository.asset(selectedPhoto).then((asset) => {
+      if (live && asset)
+        setPhotoSize({
+          id: asset.id,
+          width: asset.width,
+          height: asset.height,
+        });
+    });
+    return () => {
+      live = false;
+    };
+  }, [selectedPhoto, store.repository]);
+  const stretched =
+    selected?.kind === "photo" &&
+    photoSize?.id === selected.asset_id &&
+    Math.abs(
+      selected.width / itemHeight(selected) / photoRatio(selected, photoSize) -
+        1,
+    ) > 0.02;
+  const cropping = items.find(
+    (item): item is PhotoItem => item.id === cropId && item.kind === "photo",
+  );
+
+  /** Gives the photo back the shape of the photo, keeping its width. */
+  function restoreRatio() {
+    if (selected?.kind !== "photo" || photoSize?.id !== selected.asset_id)
+      return;
+    const ratio = photoRatio(selected, photoSize);
+    update(selected, {
+      width: selected.width,
+      height: clamp(selected.width / ratio, 16, pageHeight),
+    });
+  }
+
+  function applyCut(item: PhotoItem, cut: Pick<PhotoItem, "crop" | "shape">) {
+    void action
+      .run(
+        async () => {
+          const asset = await store.repository.asset(item.asset_id);
+          if (!asset) throw new Error("Imagem não encontrada.");
+          const ratio = photoRatio({ ...item, ...cut }, asset);
+          // Keep about the same area on the page, in the new proportion.
+          const area = item.width * itemHeight(item);
+          const width = clamp(
+            Math.sqrt(area * ratio),
+            MIN_ITEM_WIDTH,
+            Math.min(BOARD_WIDTH, pageHeight * ratio),
+          );
+          const height = clamp(width / ratio, 16, pageHeight);
+          const centerX = item.x + item.width / 2;
+          const centerY = item.y + itemHeight(item) / 2;
+          await store.mutate((data) => {
+            const current = data.free_items.find(
+              (entry): entry is PhotoItem =>
+                entry.id === item.id && entry.kind === "photo",
+            );
+            if (!current) return;
+            current.crop = cut.crop;
+            current.shape = cut.shape;
+            if (!cut.crop) delete current.crop;
+            if (!cut.shape) delete current.shape;
+            Object.assign(
+              current,
+              fitItem(
+                { ...current, width, height },
+                centerX - width / 2,
+                centerY - height / 2,
+                width,
+                pageHeight,
+              ),
+            );
+          });
+        },
+        cut.crop || cut.shape ? "Recorte aplicado." : "Recorte retirado.",
+      )
+      .then((ok) => {
+        if (ok) setCropId(null);
+      });
+  }
   const full = store.data.free_items.length >= FREE_ITEM_LIMIT;
 
   useEffect(() => {
@@ -629,6 +759,14 @@ export function FreeMural({
     void action.run(() =>
       store.mutate((data) => {
         const current = data.free_items.find((entry) => entry.id === item.id);
+        if (current && keepsRatio(current) && current.height !== undefined) {
+          // A size typed in keeps the photo's proportion.
+          const ratio = current.width / current.height;
+          if ("width" in patch && !("height" in patch) && patch.width)
+            patch = { ...patch, height: patch.width / ratio };
+          else if ("height" in patch && !("width" in patch) && patch.height)
+            patch = { ...patch, width: patch.height * ratio };
+        }
         if (current)
           Object.assign(
             current,
@@ -741,6 +879,7 @@ export function FreeMural({
     if (!current.moved && current.handle === "move")
       onContext?.(current.item.kind);
     current.moved = true;
+    current.invert = event.shiftKey;
     draggedClick.current = true;
     setPreview(positionPreview(current, next, event.pointerType));
   }
@@ -750,6 +889,7 @@ export function FreeMural({
     if (!current || event.pointerId !== current.pointer) return;
     drag.current = null;
     setPreview(null);
+    current.invert = event.shiftKey;
     if (save && current.moved) {
       const {
         item: { x, y, width, height, rotation },
@@ -1008,7 +1148,14 @@ export function FreeMural({
                   <button
                     className={`free-item free-item-${item.kind}`}
                     data-frame={
-                      shown.kind === "photo" ? shown.frame : undefined
+                      shown.kind === "photo" && !roundCut(shown)
+                        ? shown.frame
+                        : undefined
+                    }
+                    data-shape={
+                      shown.kind === "photo" && roundCut(shown)
+                        ? shown.shape
+                        : undefined
                     }
                     type="button"
                     aria-label={`${{ photo: "Foto", text: "Texto", shape: "Forma", sticker: "Figurinha" }[item.kind]}: ${label(item)}`}
@@ -1021,7 +1168,9 @@ export function FreeMural({
                     onDoubleClick={() =>
                       item.kind === "text"
                         ? setInlineId(item.id)
-                        : showInspector()
+                        : item.kind === "photo"
+                          ? setCropId(item.id)
+                          : showInspector()
                     }
                     onPointerDown={(event) => start(event, item, "move")}
                     onKeyDown={(event) => {
@@ -1037,10 +1186,12 @@ export function FreeMural({
                     {...pointerEvents}
                   >
                     {shown.kind === "photo" && (
-                      <LocalImage
+                      <PhotoImage
                         assetId={shown.asset_id}
                         repository={store.repository}
                         alt=""
+                        crop={shown.crop}
+                        shape={shown.shape}
                         className={shown.height ? "book-photo-resized" : ""}
                       />
                     )}
@@ -1113,7 +1264,9 @@ export function FreeMural({
                   >
                     {(shown.kind === "text"
                       ? (["w", "e"] as const)
-                      : handles
+                      : keepsRatio(shown)
+                        ? corners
+                        : handles
                     ).map((handle) => (
                       <button
                         type="button"
@@ -1208,11 +1361,64 @@ export function FreeMural({
                   />
                 )}
                 {selected.kind === "photo" && (
+                  <div data-dock-field="cut" className="book-cut-field">
+                    <button
+                      type="button"
+                      className="secondary"
+                      disabled={action.pending}
+                      onClick={() => setCropId(selected.id)}
+                    >
+                      <CropIcon size={17} aria-hidden="true" />{" "}
+                      {isCut(selected.crop, selected.shape)
+                        ? "Mudar o recorte"
+                        : "Recortar e enquadrar"}
+                    </button>
+                  </div>
+                )}
+                {selected.kind === "photo" && (
                   <div data-dock-field="frame">
-                    <PhotoFrameField
-                      value={selected.frame}
-                      onChange={(frame) => update(selected, { frame })}
-                    />
+                    {roundCut(selected) ? (
+                      <p className="book-cut-note">
+                        As molduras aparecem só nos recortes retos.
+                      </p>
+                    ) : (
+                      <PhotoFrameField
+                        value={selected.frame}
+                        onChange={(frame) => update(selected, { frame })}
+                      />
+                    )}
+                  </div>
+                )}
+                {selected.kind === "photo" && (
+                  <div
+                    className="book-compact-buttons book-ratio-field"
+                    data-dock-field="dimensions"
+                  >
+                    <button
+                      type="button"
+                      className="text-button"
+                      aria-pressed={!selected.freeAspect}
+                      title="Segure Shift ao puxar um canto para trocar por um momento."
+                      onClick={() =>
+                        update(selected, { freeAspect: !selected.freeAspect })
+                      }
+                    >
+                      {selected.freeAspect ? (
+                        <LockOpen size={17} aria-hidden="true" />
+                      ) : (
+                        <Lock size={17} aria-hidden="true" />
+                      )}{" "}
+                      Manter proporção
+                    </button>
+                    {stretched && (
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={restoreRatio}
+                      >
+                        Voltar à proporção da foto
+                      </button>
+                    )}
                   </div>
                 )}
                 {selected.kind === "shape" && (
@@ -1408,6 +1614,17 @@ export function FreeMural({
           </>,
           inspector,
         )}
+      {cropping && (
+        <CropEditor
+          assetId={cropping.asset_id}
+          repository={store.repository}
+          crop={cropping.crop}
+          shape={cropping.shape}
+          pending={action.pending}
+          onClose={() => setCropId(null)}
+          onApply={(cut) => applyCut(cropping, cut)}
+        />
+      )}
     </section>
   );
 }

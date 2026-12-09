@@ -2269,3 +2269,115 @@ footer a {
     font-size: 10px;
   }
 }
+
+/* Cutting a photo */
+dialog:has(.crop-editor) {
+  width: min(720px, calc(100vw - 20px));
+  padding: 18px;
+}
+.crop-editor {
+  display: grid;
+  gap: 12px;
+}
+.crop-formats {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+.crop-formats .chip {
+  flex: none;
+  min-height: 36px;
+  padding: 5px 12px;
+}
+.crop-formats .chip[aria-checked="true"] {
+  border-color: #6b4c82;
+  background: #6b4c82;
+  color: #fff;
+}
+.crop-stage {
+  position: relative;
+  height: clamp(220px, calc(100dvh - 400px), 460px);
+  overflow: hidden;
+  border-radius: 12px;
+  background: #2b2431;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.crop-stage:active {
+  cursor: grabbing;
+}
+.crop-stage:focus-visible {
+  outline: 3px solid #7d5f93;
+  outline-offset: 2px;
+}
+.crop-stage > img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+.crop-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.crop-shade {
+  fill: #1d1723b8;
+}
+.crop-outline > * {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.crop-resize {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  margin: -13px 0 0 -13px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #7d5f93;
+  touch-action: none;
+  cursor: nwse-resize;
+}
+.crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.crop-zoom label {
+  flex: 1;
+}
+.crop-zoom input {
+  width: 100%;
+}
+.crop-help {
+  margin: 0;
+  font-size: 13px;
+  color: #65576b;
+}
+.crop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.crop-loading {
+  min-height: 240px;
+  display: grid;
+  place-content: center;
+}
+
+/* A cut photo in a layout's card: whole and centered in its place. */
+.mural-card img.photo-cut,
+.mosaic .mural-card img.photo-cut,
+.clean .mural-card img.photo-cut,
+.editorial .mural-card img.photo-cut {
+  object-fit: contain;
+  object-position: center;
+}

@@ -26,6 +26,9 @@ import { photoCard } from "../data/autoMural";
 import { boardDreamId, cardDreamId } from "../data/dreams";
 import { PhotoFrameField } from "../components/PhotoFrameField";
 import { LocalImage } from "../components/LocalImage";
+import { PhotoImage } from "../components/PhotoImage";
+import { isCut, type Crop, type CropShape } from "../data/crop";
+import { CropEditor } from "./CropEditor";
 import { FreeMural } from "./FreeMural";
 import { Feedback, Modal, Submit, type ScreenProps } from "../components/ui";
 type Placement = { kind: "photo" | "card"; id: string };
@@ -186,6 +189,27 @@ export function Mural({
   const action = useAction();
   const cards = sortedCards(store.data.cards);
   const activeCard = cards.find((card) => card.id === activeCardId);
+  const [cropId, setCropId] = useState<string | null>(null);
+  const cropping = cards.find((card) => card.id === cropId && card.asset_id);
+  function applyCut(card: Card, cut: { crop?: Crop; shape?: CropShape }) {
+    void action
+      .run(
+        () =>
+          store.mutate((data) => {
+            const row = data.cards.find((entry) => entry.id === card.id);
+            if (!row) return;
+            row.crop = cut.crop;
+            row.shape = cut.shape;
+            if (!cut.crop) delete row.crop;
+            if (!cut.shape) delete row.shape;
+            row.updated_at = now();
+          }),
+        cut.crop || cut.shape ? "Recorte aplicado." : "Recorte retirado.",
+      )
+      .then((ok) => {
+        if (ok) setCropId(null);
+      });
+  }
   function activateCard(card: Card) {
     setActiveCard(card.id);
     setDeselection((value) => value + 1);
@@ -348,6 +372,20 @@ export function Mural({
         activeCard &&
         createPortal(
           <div className="book-tool" data-dock-group="card">
+            {activeCard.kind === "image" && activeCard.asset_id && (
+              <div data-dock-field="cut" className="book-cut-field">
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={action.pending}
+                  onClick={() => setCropId(activeCard.id)}
+                >
+                  {isCut(activeCard.crop, activeCard.shape)
+                    ? "Mudar o recorte"
+                    : "Recortar e enquadrar"}
+                </button>
+              </div>
+            )}
             {activeCard.kind === "image" && (
               <div data-dock-field="frame">
                 <PhotoFrameField
@@ -677,10 +715,15 @@ export function Mural({
                   >
                     <span className="tape" aria-hidden="true" />
                     {card.asset_id ? (
-                      <LocalImage
+                      <PhotoImage
                         assetId={card.asset_id}
                         repository={store.repository}
                         alt={card.body}
+                        crop={card.crop}
+                        shape={card.shape}
+                        className={
+                          isCut(card.crop, card.shape) ? "photo-cut" : ""
+                        }
                       />
                     ) : (
                       <blockquote>{card.body}</blockquote>
@@ -840,6 +883,18 @@ export function Mural({
           store={store}
           card={editor === "quote" ? null : editor}
           onClose={() => setEditor(null)}
+        />
+      )}
+      {cropping?.asset_id && (
+        <CropEditor
+          assetId={cropping.asset_id}
+          repository={store.repository}
+          crop={cropping.crop}
+          shape={cropping.shape}
+          pending={action.pending}
+          note="Na folha, a foto recortada fica centralizada no espaço do cartão."
+          onClose={() => setCropId(null)}
+          onApply={(cut) => applyCut(cropping, cut)}
         />
       )}
     </div>
