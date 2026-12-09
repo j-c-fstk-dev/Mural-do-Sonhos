@@ -262,21 +262,14 @@ export function Today({ store }: ScreenProps) {
         <div className="welcome-note">
           <Sparkles size={23} />
           <div>
-            <strong>
-              {store.data.profile.journey_step
-                ? "Quer continuar as perguntas?"
-                : "Não sabe por onde começar?"}
-            </strong>
+            <strong>Não sabe por onde começar?</strong>
             <p>
-              Responda a algumas perguntas para pensar em um sonho e no que
-              fazer primeiro.
+              Monte seu sonho, suas metas e seus passos, uma pergunta de cada
+              vez.
             </p>
           </div>
           <a href="#/jornada" className="button">
-            {store.data.profile.journey_step
-              ? "Continuar perguntas"
-              : "Responder perguntas"}{" "}
-            <ArrowRight size={17} />
+            Montar meu plano <ArrowRight size={17} />
           </a>
         </div>
       )}

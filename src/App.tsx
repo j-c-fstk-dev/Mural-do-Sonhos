@@ -7,6 +7,8 @@ import {
   CalendarCheck,
   ChevronRight,
   ArrowLeft,
+  Cloud,
+  CloudAlert,
   CloudOff,
   Compass,
   Images,
@@ -26,12 +28,17 @@ import { useWorkspace } from "./data/useWorkspace";
 import { backupIsDue, useBackupInfo } from "./data/backupInfo";
 import { useTheme } from "./data/theme";
 import { markPushSeen, syncPushSessions } from "./data/push";
-import { checkCloudCopy, cloudTick } from "./data/cloud";
+import {
+  checkCloudCopy,
+  cloudPhotosOn,
+  cloudTick,
+  useCloudStatus,
+} from "./data/cloud";
 import { Feedback } from "./components/ui";
 import { Book } from "./features/Book";
 import { Tour } from "./features/Tour";
 import "./Book.css";
-import { Journey } from "./features/Journey";
+import { StairPlan } from "./features/StairPlan";
 import { Plan } from "./features/Plan";
 import { History, Today } from "./features/Today";
 import { Review } from "./features/Review";
@@ -45,7 +52,7 @@ const routes = [
   { path: "/plano", name: "Metas e passos", icon: Compass },
   { path: "/revisao", name: "Minha semana", icon: Sparkles },
   { path: "/ajustes", name: "Cópias e ajustes", icon: SettingsIcon },
-  { path: "/jornada", name: "Perguntas sobre meu sonho", icon: BookOpen },
+  { path: "/jornada", name: "Montar meu plano", icon: BookOpen },
   { path: "/historico", name: "O que já fiz", icon: HistoryIcon },
   { path: "/prompts", name: "Criar imagens com IA", icon: Lightbulb },
 ];
@@ -56,6 +63,7 @@ function currentRoute() {
 }
 function App({ account }: { account?: Account }) {
   const store = useWorkspace();
+  const cloud = useCloudStatus();
   const [route, setRoute] = useState(currentRoute);
   const compact = useCompactEditor();
   const compactMural = compact && route === "/";
@@ -177,6 +185,56 @@ function App({ account }: { account?: Account }) {
   const backupDue =
     backupIsDue(backup) &&
     (store.data.gallery.length > 0 || store.data.goals.length > 0);
+  // The corner badge says where the work is kept: only here, or also in the
+  // cloud copy (the plan, or the plan with the mural and photos).
+  const photosInCloud = cloudPhotosOn();
+  const badge =
+    cloud.kind === "off"
+      ? {
+          icon: <CloudOff size={15} />,
+          text: offline ? "Sem conexão" : "Salvo só neste aparelho",
+          title:
+            "Seus dados ficam só neste aparelho. Toque para guardar uma cópia.",
+          label: `${
+            offline
+              ? "Sem conexão. Seus dados ficam só neste aparelho."
+              : "Salvo só neste aparelho."
+          } ${backupDue ? "Está na hora de guardar uma cópia" : "Guardar uma cópia"}`,
+          dot: backupDue,
+        }
+      : cloud.kind === "conflict" || cloud.kind === "error"
+        ? {
+            icon: <CloudAlert size={15} />,
+            text: "Conferir a nuvem",
+            title:
+              cloud.kind === "error"
+                ? cloud.message
+                : "Escolha qual versão manter.",
+            label:
+              "A cópia na nuvem precisa de atenção. Abrir Cópias e ajustes.",
+            dot: true,
+          }
+        : {
+            icon: <Cloud size={15} />,
+            text: offline
+              ? "Sem conexão"
+              : cloud.kind === "saving"
+                ? "Guardando na nuvem…"
+                : photosInCloud
+                  ? "Salvo aqui e na nuvem"
+                  : "Plano na nuvem",
+            title: photosInCloud
+              ? "Plano, mural e fotos estão neste aparelho e na nuvem."
+              : "O plano tem cópia na nuvem. O mural e as fotos ficam só neste aparelho.",
+            label: `${
+              offline
+                ? "Sem conexão. A cópia na nuvem continua quando voltar."
+                : photosInCloud
+                  ? "Salvo neste aparelho e na nuvem."
+                  : "Plano salvo na nuvem. Mural e fotos só neste aparelho."
+            } Abrir Cópias e ajustes.`,
+            dot: !photosInCloud && backupDue,
+          };
   if (!store.data.profile.age_confirmed)
     return (
       <main className="age-screen">
@@ -268,16 +326,12 @@ function App({ account }: { account?: Account }) {
         <a
           href="#/ajustes"
           className="book-local"
-          title="Seus dados ficam só neste aparelho. Toque para guardar uma cópia."
-          aria-label={`${
-            offline
-              ? "Sem conexão. Seus dados ficam só neste aparelho."
-              : "Salvo só neste aparelho."
-          } ${backupDue ? "Está na hora de guardar uma cópia" : "Guardar uma cópia"}`}
+          data-cloud={cloud.kind}
+          title={badge.title}
+          aria-label={badge.label}
         >
-          {backupDue && <span className="backup-dot" aria-hidden="true" />}
-          <CloudOff size={15} />{" "}
-          {offline ? "Sem conexão" : "Salvo só neste aparelho"}
+          {badge.dot && <span className="backup-dot" aria-hidden="true" />}
+          {badge.icon} {badge.text}
         </a>
       </header>
       <div
@@ -387,8 +441,15 @@ function App({ account }: { account?: Account }) {
             aiEnabled ? (
               <AiJourney store={loaded} />
             ) : (
-              <Journey store={loaded} />
+              <StairPlan store={loaded} />
             )
+          ) : route === "/montar-plano" ||
+            route.startsWith("/montar-plano/") ? (
+            <StairPlan
+              key={route}
+              store={loaded}
+              dreamId={route.split("/")[2] || undefined}
+            />
           ) : route === "/novo-sonho" || route.startsWith("/novo-sonho/") ? (
             <AiJourney
               key={route}

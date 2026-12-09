@@ -2041,3 +2041,231 @@ footer a {
 .cloud-photos p {
   margin: 0 0 8px;
 }
+
+/* Guide that builds the plan as a staircase. */
+.stair-plan .stair-exit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+.stair {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: end;
+  gap: 4px;
+  margin: 22px 0 6px;
+}
+.stair-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 6px 8px;
+  border-radius: 8px 8px 3px 3px;
+  background: #ddd0e6;
+  color: #5b4a68;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.stair-step small {
+  font-weight: 600;
+  font-size: 11px;
+}
+.stair-step[data-here="true"],
+.stair-step[data-done="true"] {
+  background: #7d5f93;
+  color: #fff;
+}
+.stair-step[data-here="true"] {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5px #7d5f93;
+}
+.stair-star {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+}
+.stair-intro {
+  padding-left: 20px;
+  line-height: 1.6;
+}
+.stair-examples {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: 11px;
+  background: #fff9;
+  color: #6d5d77;
+  font-size: 13px;
+}
+.stair-examples span {
+  font-weight: 700;
+}
+.stair-examples ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.stair-sentence {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+.stair-sentence span {
+  font-weight: 700;
+  color: #4f3d61;
+}
+.stair-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 0;
+  border: 0;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  margin: 0;
+  padding: 7px 14px;
+  border: 2px solid #d6cddd;
+  border-radius: 999px;
+  background: #fffaf5;
+  color: #4f3d61;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chip:hover:not(:disabled) {
+  background: #fff;
+  color: #43314f;
+}
+.chip[aria-pressed="true"],
+.chip.is-on {
+  border-color: #7d5f93;
+  background: #fff;
+}
+.chip[aria-pressed="true"]::before,
+.chip.is-on::before {
+  content: "✓ ";
+  white-space: pre;
+}
+.stair-days input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.stair-days .chip:focus-within {
+  outline: 2px solid #7d5f93;
+  outline-offset: 2px;
+}
+.stair-check {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #fff;
+  border: 1px solid #e5d9eb;
+}
+.stair-check p {
+  margin: 0 0 8px;
+}
+.stair-check-buttons {
+  display: flex;
+  gap: 8px;
+}
+.stair-check-buttons button[aria-pressed="true"].secondary {
+  border-color: #7d5f93;
+}
+.stair-tip {
+  margin-top: 10px !important;
+  color: #5b4a68;
+}
+.stair-items {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.stair-items li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 10px;
+  background: #fff;
+}
+.stair-items li span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.stair-items li > svg {
+  color: #7d5f93;
+  flex: none;
+}
+.stair-add form {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.stair-add label {
+  width: 100%;
+}
+.stair-for {
+  margin: 8px 0;
+}
+.stair-choose {
+  margin: 12px 0;
+}
+.stair-choose legend {
+  margin-bottom: 8px;
+  font-weight: 700;
+  color: #4f3d61;
+}
+.stair-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.stair-summary {
+  margin: 16px 0;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #fff;
+}
+.stair-summary-dream {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #4f3d61;
+}
+.stair-summary ul {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+.stair-summary-steps {
+  color: #6d5d77;
+  font-size: 14px;
+  list-style: "→ ";
+}
+.stair-done {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .stair-step {
+    padding: 5px;
+    font-size: 11px;
+  }
+  .stair-step small {
+    font-size: 10px;
+  }
+}

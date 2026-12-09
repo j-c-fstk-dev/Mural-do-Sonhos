@@ -281,60 +281,91 @@ test("PWA serves interface and local photos after going offline", async ({
   await expect(page.getByText("Sem conexão", { exact: true })).toBeVisible();
 });
 
-test("optional journey resumes and revising it never duplicates the plan", async ({
+test("the staircase guide builds the plan one stage at a time", async ({
   page,
 }) => {
   await openApp(page);
   await navigate(page, "/jornada");
-  await page.getByRole("radio", { name: "Tenho muitas ideias" }).check();
+  await expect(
+    page.getByRole("img", { name: /passos embaixo, metas no meio/ }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Começar" }).click();
+  await expect(page.getByText("Etapa 1 de 8 · Meu sonho")).toBeVisible();
+  await page
+    .getByLabel("Um dia eu quero…")
+    .fill("um dia eu quero aprender a desenhar");
+  await page.getByRole("button", { name: "Sim", exact: true }).click();
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+
+  await page.getByRole("button", { name: "Feliz" }).click();
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+
+  // A goal that fails the test gets a tip and can be rewritten.
+  await expect(page.getByRole("img", { name: /Metas maiores/ })).toBeVisible();
+  await page.getByLabel("Uma meta maior").fill("desenhar melhor");
+  await page.getByRole("button", { name: "Adicionar" }).click();
+  await page.getByRole("button", { name: "Ainda não" }).click();
+  await expect(page.getByText(/terminar 10 desenhos/)).toBeVisible();
+  await page.getByRole("button", { name: "Mudar o texto" }).click();
+  await page.getByLabel("Uma meta maior").fill("terminar 10 desenhos");
+  await page.getByRole("button", { name: "Adicionar" }).click();
+  await page.getByRole("button", { name: "Sim", exact: true }).click();
+  await expect(page.locator(".stair-items li")).toHaveText([
+    "Terminar 10 desenhos",
+  ]);
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+
+  await page.getByLabel(/Uma meta pequena/).fill("Desenhar 3 árvores");
+  await page.getByRole("button", { name: "Adicionar" }).click();
+  await page.getByRole("button", { name: "Sim", exact: true }).click();
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+
+  await expect(page.getByText("Para: Desenhar 3 árvores")).toBeVisible();
+  await page.getByRole("button", { name: "Separar…" }).click();
+  await expect(page.getByLabel("Um passo")).toHaveValue("Separar ");
+  await page.getByLabel("Um passo").fill("Separar lápis e papel");
+  await page.getByRole("button", { name: "Adicionar" }).click();
+  await page.getByRole("button", { name: "Sim", exact: true }).click();
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+
+  await page.getByRole("button", { name: "Esquecer" }).click();
+  await page
+    .getByLabel("Se isso acontecer, então eu…")
+    .fill("deixo um bilhete no espelho");
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+
+  await expect(
+    page.getByText("Primeiro passo: Separar lápis e papel"),
+  ).toBeVisible();
+  await page.locator(".stair-days label", { hasText: "Hoje" }).click();
+  await expect(page.getByRole("radio", { name: "Hoje" })).toBeChecked();
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
   await expect(
-    page.getByLabel("Qual ideia você quer tentar primeiro?"),
+    page.getByRole("heading", { name: "Sua escada está pronta! ✦" }),
   ).toBeVisible();
-  await page.getByRole("textbox").fill("Trabalhar com criação");
-  await page.getByRole("button", { name: "Salvar e sair" }).click();
-  await expect(page.locator(".book-page-title")).toBeVisible();
+  await expect(page.locator(".stair-summary")).toContainText(
+    "Aprender a desenhar",
+  );
+  await expect(page.locator(".stair-summary")).toContainText(
+    "Separar lápis e papel",
+  );
+
+  await navigate(page, "/hoje");
+  await expect(page.getByText("Separar lápis e papel").first()).toBeVisible();
+  await expect(page.getByText("Não sabe por onde começar?")).toHaveCount(0);
+  await navigate(page, "/plano");
+  // The bigger goal and its small goal.
+  await expect(page.locator(".goal-card")).toHaveCount(2);
+
+  // Coming back continues from the plan, without repeating anything.
   await navigate(page, "/jornada");
-  await expect(page.getByRole("textbox")).toHaveValue("Trabalhar com criação");
-  for (let step = 1; step <= 11; step++) {
-    await expect(
-      page.getByText(`Passo ${step + 1} de 12`, { exact: true }),
-    ).toBeVisible();
-    await page
-      .getByRole("textbox")
-      .fill(
-        step === 8
-          ? "Meu portfólio publicado"
-          : step === 9
-            ? "Separar referências"
-            : step === 11
-              ? "Viver da minha criatividade"
-              : "Minha resposta possível",
-      );
-    await page
-      .getByRole("button", {
-        name: step === 11 ? "Ver metas e passos" : "Continuar",
-        exact: true,
-      })
-      .click();
-  }
+  await page.getByRole("button", { name: "Continuar de onde parei" }).click();
   await expect(
-    page.getByRole("heading", { name: "Seu sonho está salvo" }),
+    page.getByRole("heading", { name: "Sua escada está pronta! ✦" }),
   ).toBeVisible();
   await navigate(page, "/plano");
-  await expect(page.locator(".goal-card")).toHaveCount(1);
-  await navigate(page, "/jornada");
-  await page.getByRole("textbox").fill("Uma vida com criatividade e liberdade");
-  await page
-    .getByRole("button", { name: "Ver metas e passos", exact: true })
-    .click();
-  await navigate(page, "/plano");
-  await expect(page.locator(".goal-card")).toHaveCount(1);
-  await expect(
-    page.getByRole("heading", {
-      name: "Uma vida com criatividade e liberdade",
-    }),
-  ).toBeVisible();
+  // The bigger goal and its small goal.
+  await expect(page.locator(".goal-card")).toHaveCount(2);
 });
 
 test("invalid image preserves gallery; removing a card preserves its original photo", async ({

@@ -98,6 +98,8 @@ export function addDream(data: Workspace, description: string) {
     available_time: "",
     achieved_at: null,
     maintenance_goal_id: null,
+    feelings: [],
+    why: "",
   };
   data.other_dreams.push(dream);
   return dream;
@@ -187,6 +189,8 @@ export function removeDream(data: Workspace, id: string) {
     data.dream.available_time = "";
     data.dream.achieved_at = null;
     data.dream.maintenance_goal_id = null;
+    data.dream.feelings = [];
+    data.dream.why = "";
     for (const key of Object.keys(
       data.dream.answers,
     ) as (keyof typeof data.dream.answers)[])
