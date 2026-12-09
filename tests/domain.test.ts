@@ -793,6 +793,79 @@ test("lembretes: mensagens por tempo longe e horários das sessões", async () =
   );
 });
 
+test("a cópia na nuvem leva só o plano e mantém o mural do aparelho", async () => {
+  const { planOf, applyPlan, planIsEmpty } =
+    await import("../src/data/cloudPlan");
+  // Device A: a dream with a goal and a step.
+  const phone = freshWorkspace();
+  phone.dream.description = "Viajar pelo Brasil";
+  phone.goals.push({
+    ...rowBase(),
+    dream_id: phone.dream.id,
+    title: "Juntar dinheiro",
+    target_date: null,
+    obstacle: "",
+    alternative: "",
+  });
+  phone.tasks.push({
+    ...rowBase(),
+    goal_id: phone.goals[0].id,
+    title: "Abrir uma poupança",
+    scheduled_on: null,
+    status: "pending",
+    completed_at: null,
+  });
+  phone.profile.journey_completed = true;
+  const plan = JSON.parse(JSON.stringify(planOf(phone)));
+  assert.equal("cards" in plan || "gallery" in plan || "pages" in plan, false);
+  assert.equal(plan.version, 1);
+
+  // Device B: its own mural, with a card tied to a goal that is not in
+  // the plan.
+  const laptop = freshWorkspace();
+  assert.equal(planIsEmpty(laptop), true);
+  laptop.goals.push({
+    ...rowBase(),
+    dream_id: laptop.dream.id,
+    title: "Meta antiga",
+    target_date: null,
+    obstacle: "",
+    alternative: "",
+  });
+  laptop.cards.push({
+    ...rowBase(),
+    dream_id: laptop.dream.id,
+    goal_id: laptop.goals[0].id,
+    kind: "quote",
+    asset_id: null,
+    body: "Um passo",
+    caption: "",
+    color: "sage",
+    position: 0,
+  });
+  applyPlan(laptop, plan);
+  assert.equal(laptop.dream.description, "Viajar pelo Brasil");
+  assert.deepEqual(
+    laptop.goals.map((goal) => goal.title),
+    ["Juntar dinheiro"],
+  );
+  assert.equal(laptop.tasks[0].title, "Abrir uma poupança");
+  assert.equal(laptop.profile.journey_completed, true);
+  // The mural stays, now pointing at the plan's dream.
+  assert.equal(laptop.cards.length, 1);
+  assert.equal(laptop.cards[0].dream_id, phone.dream.id);
+  assert.equal(laptop.cards[0].goal_id, null);
+  assert.equal(workspaceSchema.safeParse(laptop).success, true);
+  assert.equal(planIsEmpty(laptop), false);
+
+  // A broken copy changes nothing.
+  const before = JSON.stringify(laptop);
+  assert.throws(() => applyPlan(laptop, { ...plan, tasks: [{}] }));
+  assert.throws(() => applyPlan(laptop, { version: 2 }));
+  assert.throws(() => applyPlan(laptop, null));
+  assert.equal(JSON.stringify(laptop), before);
+});
+
 test("as cópias das funções para o painel do Supabase estão atualizadas", async () => {
   const { buildDashboardFunction, dashboardFunctions } =
     // @ts-expect-error The build script is plain JavaScript.
