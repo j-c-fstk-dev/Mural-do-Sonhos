@@ -404,10 +404,47 @@ const bedX = 146 - 39 * BED;
 const bedY = 174 - 200 * BED;
 const bedSpots = [424, 824, 1224, 1624].map((px) => bedX + px * BED);
 
+// In a pot, the scene comes closer while the plant is small, so the first
+// days don't look empty, and moves back as it grows. The pot's bottom stays
+// in place.
+const potZoom = [2.2, 2.2, 2.0, 1.7, 1.45, 1.3];
+
 const butterflies = [
   { x: 215, y: 70, name: "lilas" },
   { x: 250, y: 104, name: "laranja" },
 ];
+
+/**
+ * A butterfly beating its wings: a strip of 6 frames (wings open, rising,
+ * almost closed, and back), shown one at a time. Without the strip, the
+ * single picture is squeezed instead.
+ */
+function Butterfly({ name }: { name: string }) {
+  const [strip, setStrip] = useState(true);
+  if (!strip)
+    return (
+      <g className="butterfly-wings">
+        <image
+          href={art(`extras/borboleta-${name}`)}
+          x="-16"
+          y="-16"
+          width="32"
+          height="32"
+        />
+      </g>
+    );
+  return (
+    <svg x="-16" y="-16" width="32" height="32" viewBox="0 0 128 128">
+      <image
+        className="butterfly-frames"
+        href={art(`extras/borboleta-${name}-asas`)}
+        width="768"
+        height="128"
+        onError={() => setStrip(false)}
+      />
+    </svg>
+  );
+}
 
 /** The whole garden: a pot, a bed or a garden, as conquests come. */
 export function GardenScene({
@@ -488,7 +525,12 @@ export function GardenScene({
         )}
         <g className="garden-plants">
           {level === "vaso" ? (
-            <g transform="translate(160 218) scale(1.3) translate(-160 -218)">
+            <g
+              className="garden-zoom"
+              style={{
+                transform: `translate(160px, 205px) scale(${potZoom[Math.max(0, Math.min(stage, 5))]}) translate(-160px, -200px)`,
+              }}
+            >
               <Pot pot={pot} x={160} y={160} />
               <Plant plant={plant} stage={stage} x={160} y={160} />
             </g>
@@ -519,13 +561,7 @@ export function GardenScene({
                 className="butterfly"
                 transform={`translate(${item.x} ${item.y})`}
               >
-                <image
-                  href={art(`extras/borboleta-${item.name}`)}
-                  x="-11"
-                  y="-11"
-                  width="22"
-                  height="22"
-                />
+                <Butterfly name={item.name} />
               </g>
             ))}
           </g>
