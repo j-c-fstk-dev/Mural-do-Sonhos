@@ -404,6 +404,11 @@ const bedX = 146 - 39 * BED;
 const bedY = 174 - 200 * BED;
 const bedSpots = [424, 824, 1224, 1624].map((px) => bedX + px * BED);
 
+// In a pot, the scene comes closer while the plant is small, so the first
+// days don't look empty, and moves back as it grows. The pot's bottom stays
+// in place.
+const potZoom = [2.2, 2.2, 2.0, 1.7, 1.45, 1.3];
+
 const butterflies = [
   { x: 215, y: 70, name: "lilas" },
   { x: 250, y: 104, name: "laranja" },
@@ -488,7 +493,12 @@ export function GardenScene({
         )}
         <g className="garden-plants">
           {level === "vaso" ? (
-            <g transform="translate(160 218) scale(1.3) translate(-160 -218)">
+            <g
+              className="garden-zoom"
+              style={{
+                transform: `translate(160px, 205px) scale(${potZoom[Math.max(0, Math.min(stage, 5))]}) translate(-160px, -200px)`,
+              }}
+            >
               <Pot pot={pot} x={160} y={160} />
               <Plant plant={plant} stage={stage} x={160} y={160} />
             </g>
@@ -519,13 +529,15 @@ export function GardenScene({
                 className="butterfly"
                 transform={`translate(${item.x} ${item.y})`}
               >
-                <image
-                  href={art(`extras/borboleta-${item.name}`)}
-                  x="-11"
-                  y="-11"
-                  width="22"
-                  height="22"
-                />
+                <g className="butterfly-wings">
+                  <image
+                    href={art(`extras/borboleta-${item.name}`)}
+                    x="-16"
+                    y="-16"
+                    width="32"
+                    height="32"
+                  />
+                </g>
               </g>
             ))}
           </g>

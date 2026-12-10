@@ -31,7 +31,7 @@
   transform: rotate(-12deg) scaleY(0.82);
 }
 .garden-butterflies .butterfly {
-  animation: garden-flutter 3.4s ease-in-out infinite;
+  animation: garden-flutter 7s ease-in-out infinite;
 }
 .garden-butterflies .butterfly:nth-child(2) {
   animation-delay: -1.7s;
@@ -45,16 +45,41 @@
     transform: rotate(0.6deg);
   }
 }
+/* The butterflies wander around, and beat their wings fast. */
 @keyframes garden-flutter {
   0%,
   100% {
     translate: 0 0;
-    scale: 1 1;
+  }
+  25% {
+    translate: -16px -12px;
   }
   50% {
-    translate: -14px -10px;
-    scale: 0.6 1;
+    translate: -6px -22px;
   }
+  75% {
+    translate: 10px -8px;
+  }
+}
+.garden-butterflies .butterfly-wings {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: garden-wings 0.32s ease-in-out infinite alternate;
+}
+.garden-butterflies .butterfly:nth-child(2) .butterfly-wings {
+  animation-delay: -0.16s;
+}
+@keyframes garden-wings {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.3);
+  }
+}
+/* The scene moves back slowly as the plant grows. */
+.garden-scene .garden-zoom {
+  transition: transform 1.2s ease;
 }
 
 /* The card on Início and the page. */
@@ -445,8 +470,12 @@ dialog.garden-party::backdrop {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .garden-scene .garden-zoom {
+    transition: none;
+  }
   .garden-scene .garden-plants,
   .garden-butterflies .butterfly,
+  .garden-butterflies .butterfly-wings,
   .garden-confetti i,
   .garden-party-card,
   .home-reveal-plant .reveal-grow {
