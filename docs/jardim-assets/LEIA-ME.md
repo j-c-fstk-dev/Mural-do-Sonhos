@@ -218,3 +218,11 @@ faltarem. Por isso dá para entregar aos poucos.
       por cima, com transparência.
 - [ ] A câmera, a luz e a escala são as mesmas das outras imagens.
 - [ ] O nome do arquivo é igual ao da lista.
+
+## No app
+
+As imagens entregues estão em `public/jardim/`, convertidas para WebP
+(plantas e vasos em 640 × 800, canteiro em 1024 × 384, fundos em 1280 × 920).
+Para trocar uma imagem, gere o PNG no mesmo molde e converta com o mesmo
+tamanho e o mesmo nome. Se uma imagem não carregar, o app volta ao desenho
+antigo daquela peça.

@@ -1,4 +1,89 @@
+import { useId, useState } from "react";
 import type { GardenPlant, GardenPot, Health } from "../data/garden";
+
+/**
+ * The garden's pictures were made in Blender. Plants and pots share one
+ * camera: a 1024 × 1280 picture whose soil point is (512, 920). One pixel of
+ * those pictures is PX units of the drawings here.
+ */
+const PX = 0.12;
+const art = (path: string) => `${import.meta.env.BASE_URL}jardim/${path}.webp`;
+
+/** A garden picture placed so its soil point lands on (x, y). */
+function SoilImage({
+  href,
+  x,
+  y,
+  scale = 1,
+  onError,
+}: {
+  href: string;
+  x: number;
+  y: number;
+  scale?: number;
+  onError: () => void;
+}) {
+  const k = PX * scale;
+  return (
+    <image
+      href={href}
+      x={x - 512 * k}
+      y={y - 920 * k}
+      width={1024 * k}
+      height={1280 * k}
+      onError={onError}
+    />
+  );
+}
+
+/** One plant, growing from its base at (x, y). Stage 0 is the seed. */
+export function Plant(props: {
+  plant: GardenPlant;
+  stage: number;
+  x?: number;
+  y?: number;
+  scale?: number;
+}) {
+  const [failed, setFailed] = useState(false);
+  const { plant, stage, x = 100, y = 150, scale = 1 } = props;
+  if (failed) return <DrawnPlant {...props} />;
+  return (
+    <g className={stage <= 0 ? "plant-seed" : "plant-body"}>
+      <SoilImage
+        href={art(`plantas/${plant}-${Math.max(0, Math.min(stage, 5))}`)}
+        x={x}
+        y={y}
+        scale={scale}
+        onError={() => setFailed(true)}
+      />
+    </g>
+  );
+}
+
+/** A pot whose soil is at (x, y). */
+export function Pot(props: { pot: GardenPot; x?: number; y?: number }) {
+  const [failed, setFailed] = useState(false);
+  const { pot, x = 100, y = 150 } = props;
+  if (failed) return <DrawnPot {...props} />;
+  return (
+    <g className="garden-pot">
+      <ellipse
+        cx={x}
+        cy={y + 326 * PX}
+        rx={250 * PX}
+        ry={14 * PX}
+        fill="#3b2f2a"
+        opacity={0.16}
+      />
+      <SoilImage
+        href={art(`vasos/${pot}`)}
+        x={x}
+        y={y}
+        onError={() => setFailed(true)}
+      />
+    </g>
+  );
+}
 
 const potColors: Record<GardenPot, { body: string; rim: string }> = {
   terracota: { body: "#c9744f", rim: "#b0603d" },
@@ -126,8 +211,8 @@ function Flower({
   );
 }
 
-/** One plant, growing from its base at (x, y). Stage 0 is the seed. */
-export function Plant({
+/** The drawing used when the plant's picture can't load. */
+function DrawnPlant({
   plant,
   stage,
   x = 100,
@@ -264,7 +349,7 @@ export function Plant({
   );
 }
 
-export function Pot({
+function DrawnPot({
   pot,
   x = 100,
   y = 150,
@@ -312,6 +397,18 @@ export function Pot({
   );
 }
 
+// The bed picture (2048 × 768) is BED units per pixel here, with the soil
+// line at y = 200 and four places to plant along it.
+const BED = 0.0853;
+const bedX = 146 - 39 * BED;
+const bedY = 174 - 200 * BED;
+const bedSpots = [424, 824, 1224, 1624].map((px) => bedX + px * BED);
+
+const butterflies = [
+  { x: 215, y: 70, name: "lilas" },
+  { x: 250, y: 104, name: "laranja" },
+];
+
 /** The whole garden: a pot, a bed or a garden, as conquests come. */
 export function GardenScene({
   plant,
@@ -320,7 +417,7 @@ export function GardenScene({
   beds,
   level,
   health,
-  butterflies = false,
+  butterflies: withButterflies = false,
   label,
 }: {
   plant: GardenPlant;
@@ -332,6 +429,7 @@ export function GardenScene({
   butterflies?: boolean;
   label: string;
 }) {
+  const clip = `garden-clip-${useId().replace(/:/g, "")}`;
   const other = Math.max(1, stage - 1);
   return (
     <svg
@@ -343,93 +441,96 @@ export function GardenScene({
       data-level={level}
     >
       <defs>
-        <linearGradient id="garden-sky" x1="0" x2="0" y1="0" y2="1">
-          <stop
-            offset="0"
-            stopColor={level === "jardim" ? "#dfeefa" : "#f6eefa"}
-          />
-          <stop offset="1" stopColor="#fdf9f2" />
-        </linearGradient>
+        <clipPath id={clip}>
+          <rect width="320" height="230" rx="18" />
+        </clipPath>
       </defs>
-      <rect width="320" height="230" rx="18" fill="url(#garden-sky)" />
-      <circle
-        className="garden-sun"
-        cx="272"
-        cy="42"
-        r="18"
-        fill="#f8d66d"
-        opacity={health === "seca" ? 0.35 : 0.9}
-      />
-      {level === "jardim" && (
-        <>
-          <path d="M0 175 Q80 150 160 168 T320 160 V230 H0Z" fill="#a9cf8c" />
-          {Array.from({ length: 9 }, (_, i) => (
-            <g key={i}>
-              <rect
-                x={10 + i * 36}
-                y={150}
-                width={6}
-                height={36}
-                rx={2}
-                fill="#e9dcc6"
-              />
+      <g clipPath={`url(#${clip})`}>
+        <rect
+          width="320"
+          height="230"
+          fill={level === "jardim" ? "#b9cfdc" : "#d9d0dc"}
+        />
+        <image
+          href={art(`cenario/fundo-${level}`)}
+          width="320"
+          height="230"
+          preserveAspectRatio="xMidYMid slice"
+        />
+        <image
+          className="garden-sun"
+          href={art("extras/sol")}
+          x="250"
+          y="18"
+          width="46"
+          height="46"
+          opacity={health === "seca" ? 0.35 : 1}
+        />
+        {level !== "vaso" && (
+          <ellipse
+            cx={bedX + 1024 * BED}
+            cy={bedY + 714 * BED}
+            rx={1000 * BED}
+            ry={4}
+            fill="#3b2f2a"
+            opacity={0.16}
+          />
+        )}
+        {level !== "vaso" && (
+          <image
+            className="garden-bed"
+            href={art("cenario/canteiro")}
+            x={bedX}
+            y={bedY}
+            width={2048 * BED}
+            height={768 * BED}
+          />
+        )}
+        <g className="garden-plants">
+          {level === "vaso" ? (
+            <g transform="translate(160 218) scale(1.3) translate(-160 -218)">
+              <Pot pot={pot} x={160} y={160} />
+              <Plant plant={plant} stage={stage} x={160} y={160} />
             </g>
-          ))}
-          <rect x="0" y="160" width="320" height="4" fill="#e9dcc6" />
-          <rect x="0" y="174" width="320" height="4" fill="#e9dcc6" />
-          <path d="M0 230 Q160 190 320 230Z" fill="#94c27a" />
-        </>
-      )}
-      {level !== "vaso" && (
-        <g className="garden-bed">
-          <rect x="150" y="176" width="160" height="34" rx="6" fill="#b98a5e" />
-          <rect x="146" y="170" width="168" height="10" rx="4" fill="#9f7149" />
-          <ellipse cx="230" cy="174" rx="78" ry="4" fill="#6b4a35" />
+          ) : (
+            <>
+              <g>
+                <Pot pot={pot} x={80} y={150} />
+                <Plant plant={plant} stage={stage} x={80} y={150} />
+              </g>
+              {beds.slice(0, 4).map((bed, i) => (
+                <Plant
+                  key={i}
+                  plant={bed.plant}
+                  stage={other}
+                  x={bedSpots[i]}
+                  y={174}
+                  scale={0.62}
+                />
+              ))}
+            </>
+          )}
         </g>
-      )}
-      <g className="garden-plants">
-        {level === "vaso" ? (
-          <g transform="translate(160 218) scale(1.3) translate(-160 -218)">
-            <Plant plant={plant} stage={stage} x={160} y={160} />
-            <Pot pot={pot} x={160} y={160} />
-          </g>
-        ) : (
-          <>
-            <g>
-              <Plant plant={plant} stage={stage} x={80} y={150} scale={0.9} />
-              <Pot pot={pot} x={80} y={150} />
-            </g>
-            {beds.slice(0, 4).map((bed, i) => (
-              <Plant
-                key={i}
-                plant={bed.plant}
-                stage={other}
-                x={190 + i * 38}
-                y={172}
-                scale={0.62}
-              />
+        {withButterflies && health !== "seca" && (
+          <g className="garden-butterflies" aria-hidden="true">
+            {butterflies.map((item) => (
+              <g
+                key={item.name}
+                className="butterfly"
+                transform={`translate(${item.x} ${item.y})`}
+              >
+                <image
+                  href={art(`extras/borboleta-${item.name}`)}
+                  x="-11"
+                  y="-11"
+                  width="22"
+                  height="22"
+                />
+              </g>
             ))}
-          </>
+          </g>
         )}
       </g>
-      {butterflies && health !== "seca" && (
-        <g className="garden-butterflies" aria-hidden="true">
-          {[
-            [215, 70, "#c48ad8"],
-            [250, 104, "#f2a65a"],
-          ].map(([bx, by, color]) => (
-            <g
-              key={String(color)}
-              className="butterfly"
-              transform={`translate(${bx} ${by})`}
-            >
-              <ellipse cx={-5} cy={0} rx={6} ry={4.5} fill={String(color)} />
-              <ellipse cx={5} cy={0} rx={6} ry={4.5} fill={String(color)} />
-              <rect x={-1} y={-4} width={2} height={8} rx={1} fill="#4a3a4e" />
-            </g>
-          ))}
-        </g>
-      )}
     </svg>
   );
 }
