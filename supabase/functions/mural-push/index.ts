@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   dailyReminder,
+  gardenReminder,
   type Reminder,
   sessionReminder,
   testReminder,
@@ -112,7 +113,9 @@ Deno.serve(async (req) => {
       const item = byEndpoint.get(target.endpoint) as Due;
       return item.kind === "session"
         ? sessionReminder()
-        : dailyReminder(item.days_away, now);
+        : item.kind === "garden"
+          ? gardenReminder(item.days_away)
+          : dailyReminder(item.days_away, now);
     });
     console.log("mural-push sent", JSON.stringify(summary));
     return reply(200, summary);

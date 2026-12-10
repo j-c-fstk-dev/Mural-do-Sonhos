@@ -211,6 +211,14 @@ const cards = z
           y: z.number().min(0).max(100),
         })
         .optional(),
+      /** How a phrase looks. Unset: the look of the layout. */
+      font: font.optional(),
+      /** Text size, in percent of the layout's size. */
+      textScale: z.number().min(50).max(250).optional(),
+      textColor: color.optional(),
+      align: z.enum(["left", "center", "right"]).optional(),
+      bold: z.boolean().optional(),
+      italic: z.boolean().optional(),
     }),
   )
   .max(40);

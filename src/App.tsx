@@ -29,7 +29,7 @@ import { useRegisterSW } from "virtual:pwa-register/react";
 import { useWorkspace } from "./data/useWorkspace";
 import { backupIsDue, useBackupInfo } from "./data/backupInfo";
 import { useTheme } from "./data/theme";
-import { markPushSeen, syncPushSessions } from "./data/push";
+import { markPushSeen, syncPushGarden, syncPushSessions } from "./data/push";
 import {
   checkCloudCopy,
   cloudPhotosOn,
@@ -135,10 +135,10 @@ function App({ account }: { account?: Account }) {
   const workspace = store.data;
   useEffect(() => {
     if (!account || !workspace) return;
-    const timer = setTimeout(
-      () => void syncPushSessions(workspace).catch(() => {}),
-      2000,
-    );
+    const timer = setTimeout(() => {
+      void syncPushSessions(workspace).catch(() => {});
+      void syncPushGarden(workspace).catch(() => {});
+    }, 2000);
     return () => clearTimeout(timer);
   }, [account, workspace]);
   // Cloud copy: checks the cloud first, then saves a few seconds after each

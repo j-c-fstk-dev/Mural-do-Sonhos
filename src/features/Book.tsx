@@ -2,6 +2,8 @@ import { boardHeight, type MuralOrientation } from "../data/muralFormat";
 import { fitItem, itemHeight } from "../data/freeBoard";
 import { EditorDock, type EditContext, type EditTool } from "./EditorDock";
 import type { LibraryKind } from "./ItemToolbar";
+
+type EditorTab = "page" | "photos" | "text";
 import {
   brandPapers,
   brandPaperUrl,
@@ -27,6 +29,7 @@ import {
   FilePlus2,
   ListChecks,
   Smile,
+  Palette,
   Type,
   Undo2,
 } from "lucide-react";
@@ -138,16 +141,22 @@ export function Book({
     );
   }
 
-  const [libraryRequest, setLibraryRequest] = useState<{
-    kind: LibraryKind;
-    count: number;
-  }>();
+  // The editor panel on the left: the page, the photos, the texts.
+  const [tab, setTab] = useState<EditorTab>("photos");
+  const [photoSlot, setPhotoSlot] = useState<HTMLDivElement | null>(null);
+  const [textSlot, setTextSlot] = useState<HTMLDivElement | null>(null);
+  const library = { photos: photoSlot, text: textSlot };
+  const tabOf = (target?: string): EditorTab | null =>
+    target === "photos"
+      ? "photos"
+      : target === "text" || target === "stickers"
+        ? "text"
+        : target === "layout"
+          ? "page"
+          : null;
   /** "Adicionar foto/texto/figurinha": the library, open at that part. */
   function showLibrary(kind: LibraryKind) {
-    setLibraryRequest((request) => ({
-      kind,
-      count: (request?.count ?? 0) + 1,
-    }));
+    setTab(tabOf(kind)!);
     openMenu();
     window.setTimeout(() => {
       const part = document.querySelector<HTMLElement>(
@@ -194,8 +203,10 @@ export function Book({
   const onGuideTarget = useCallback(
     (target: FirstMuralTarget) => {
       const library = target === "text" || target === "stickers";
-      if (library) openMenu();
-      else if (compact) closeMobileSidebar();
+      if (library) {
+        setTab("text");
+        openMenu();
+      } else if (compact) closeMobileSidebar();
       if (
         target === "first-title" ||
         target === "first-paper" ||
@@ -737,14 +748,104 @@ export function Book({
     <>
       {sidebar &&
         createPortal(
-          <button
-            type="button"
-            className="book-layout-button text-button"
-            data-guide="layout"
-            onClick={() => setChooseLayout(true)}
+          <section
+            className="editor-panel"
+            aria-labelledby="editor-panel-title"
           >
-            <LayoutTemplate size={17} /> Modelo da página
-          </button>,
+            <h2 id="editor-panel-title" className="editor-panel-title">
+              <Palette size={16} aria-hidden="true" /> Editar o mural
+            </h2>
+            <div
+              className="editor-tabs"
+              role="tablist"
+              aria-label="Partes do editor"
+            >
+              {(
+                [
+                  ["page", "Página", LayoutTemplate],
+                  ["photos", "Fotos", Images],
+                  ["text", "Texto", Type],
+                ] as const
+              ).map(([id, label, Icon]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  id={`editor-tab-${id}`}
+                  aria-controls={`editor-part-${id}`}
+                  aria-selected={tab === id}
+                  data-guide={id === "page" ? "layout" : undefined}
+                  onClick={() => setTab(id)}
+                >
+                  <Icon size={17} aria-hidden="true" /> {label}
+                </button>
+              ))}
+            </div>
+            <div
+              role="tabpanel"
+              id="editor-part-page"
+              aria-labelledby="editor-tab-page"
+              className="editor-part"
+              hidden={tab !== "page"}
+            >
+              <p className="small muted">
+                Modelo desta página:{" "}
+                <strong>
+                  {template === "free"
+                    ? "Livre"
+                    : (layouts.find((layout) => layout.id === template)?.name ??
+                      "Recortes")}
+                </strong>
+              </p>
+              <button
+                type="button"
+                className="secondary editor-part-button"
+                onClick={() => setChooseLayout(true)}
+              >
+                <LayoutTemplate size={17} aria-hidden="true" /> Trocar o modelo
+                da página
+              </button>
+              <button
+                type="button"
+                className="secondary editor-part-button"
+                onClick={() => openTool("paper", "title")}
+              >
+                <Type size={17} aria-hidden="true" /> Título da página
+              </button>
+              <button
+                type="button"
+                className="secondary editor-part-button"
+                onClick={() => openTool("paper", "paper")}
+              >
+                <Palette size={17} aria-hidden="true" /> Fundo e papel
+              </button>
+              <button
+                type="button"
+                className="secondary editor-part-button"
+                disabled={action.pending}
+                onClick={() => addPage()}
+              >
+                <FilePlus2 size={17} aria-hidden="true" /> Nova página
+              </button>
+            </div>
+            <div
+              role="tabpanel"
+              id="editor-part-photos"
+              aria-labelledby="editor-tab-photos"
+              className="editor-part"
+              data-library="photos"
+              hidden={tab !== "photos"}
+              ref={setPhotoSlot}
+            />
+            <div
+              role="tabpanel"
+              id="editor-part-text"
+              aria-labelledby="editor-tab-text"
+              className="editor-part"
+              hidden={tab !== "text"}
+              ref={setTextSlot}
+            />
+          </section>,
           sidebar,
         )}
       {editorVisible && firstChoice && !chooseLayout && (
@@ -1072,13 +1173,12 @@ export function Book({
             <Mural
               key={scoped.data.profile.template}
               store={scoped}
-              sidebar={sidebar}
+              library={library}
               inspector={inspector}
               closeMobileSidebar={closeMobileSidebar}
               showInspector={openTools}
               onContext={compact ? setContext : undefined}
               openTool={openTool}
-              libraryRequest={libraryRequest}
             />
           </section>
         </div>
@@ -1109,7 +1209,11 @@ export function Book({
         <EditorGuide
           free={template === "free"}
           onFinish={finishGuide}
-          openMenu={openMenu}
+          openMenu={(target) => {
+            const part = tabOf(target);
+            if (part) setTab(part);
+            openMenu();
+          }}
           openTools={guideTools}
           compact={compact}
           closeMenu={closeMobileSidebar}

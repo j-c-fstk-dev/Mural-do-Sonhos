@@ -5,12 +5,29 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Frame } from "lucide-react";
-import type { PhotoFrame } from "../data/model";
+import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  Bold,
+  Frame,
+  Italic,
+  Minus,
+  Plus,
+  Type,
+} from "lucide-react";
+import type { Card, PhotoFrame } from "../data/model";
+import type { CardTextStyle } from "../data/cardText";
+import { fonts } from "../data/paper";
 import { photoFrameLabels } from "../data/photoFrames";
 
 /** The parts of the library the "Adicionar" buttons open. */
 export type LibraryKind = "photos" | "text" | "stickers";
+/** The parts of the editor panel where the library shows. */
+export type LibrarySlots = {
+  photos: HTMLElement | null;
+  text: HTMLElement | null;
+};
 
 /**
  * The options of the selected item, right next to it on the sheet, like in
@@ -137,6 +154,195 @@ export function FrameMenu({
               {label}
             </button>
           ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const textColors = [
+  "#463c53",
+  "#ffffff",
+  "#8750b3",
+  "#c0496b",
+  "#d9773f",
+  "#3f7a55",
+  "#3b6aa8",
+];
+
+/** "Texto": font, size, color and alignment of a phrase card. */
+export function TextStyleMenu({
+  value,
+  disabled = false,
+  onChange,
+}: {
+  value: CardTextStyle;
+  disabled?: boolean;
+  onChange: (patch: CardTextStyle) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function close(event: PointerEvent) {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    }
+    window.addEventListener("pointerdown", close);
+    return () => window.removeEventListener("pointerdown", close);
+  }, [open]);
+  const scale = value.textScale ?? 100;
+  return (
+    <div
+      className="frame-menu"
+      ref={ref}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          event.stopPropagation();
+          setOpen(false);
+        }
+      }}
+    >
+      <button
+        type="button"
+        className="item-toolbar-button"
+        aria-expanded={open}
+        aria-haspopup="true"
+        disabled={disabled}
+        onClick={() => setOpen(!open)}
+      >
+        <Type size={16} aria-hidden="true" /> Letra e cor
+      </button>
+      {open && (
+        <div
+          className="frame-menu-list text-style-menu"
+          role="group"
+          aria-label="Letra e cor do texto"
+        >
+          <label>
+            Letra
+            <select
+              value={value.font ?? ""}
+              onChange={(event) =>
+                onChange({
+                  font: (event.target.value || undefined) as Card["font"],
+                })
+              }
+            >
+              <option value="">Do modelo</option>
+              {Object.entries(fonts).map(([key, font]) => (
+                <option key={key} value={key}>
+                  {font.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="text-style-row" role="group" aria-label="Tamanho">
+            <button
+              type="button"
+              aria-label="Diminuir o texto"
+              disabled={scale <= 50}
+              onClick={() => onChange({ textScale: Math.max(50, scale - 10) })}
+            >
+              <Minus size={15} aria-hidden="true" />
+            </button>
+            <span className="text-style-size" aria-live="polite">
+              {scale}%
+            </span>
+            <button
+              type="button"
+              aria-label="Aumentar o texto"
+              disabled={scale >= 250}
+              onClick={() => onChange({ textScale: Math.min(250, scale + 10) })}
+            >
+              <Plus size={15} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="text-style-row" role="group" aria-label="Estilo">
+            {(
+              [
+                ["left", AlignLeft, "Alinhar à esquerda"],
+                ["center", AlignCenter, "Centralizar"],
+                ["right", AlignRight, "Alinhar à direita"],
+              ] as const
+            ).map(([align, Icon, label]) => (
+              <button
+                type="button"
+                key={align}
+                aria-label={label}
+                aria-pressed={(value.align ?? "center") === align}
+                onClick={() => onChange({ align })}
+              >
+                <Icon size={15} aria-hidden="true" />
+              </button>
+            ))}
+            <button
+              type="button"
+              aria-label="Negrito"
+              aria-pressed={!!value.bold}
+              onClick={() => onChange({ bold: value.bold ? undefined : true })}
+            >
+              <Bold size={15} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Itálico"
+              aria-pressed={!!value.italic}
+              onClick={() =>
+                onChange({ italic: value.italic ? undefined : true })
+              }
+            >
+              <Italic size={15} aria-hidden="true" />
+            </button>
+          </div>
+          <div
+            className="text-style-row text-style-colors"
+            role="group"
+            aria-label="Cor do texto"
+          >
+            {textColors.map((color) => (
+              <button
+                type="button"
+                key={color}
+                aria-label={`Cor ${color}`}
+                aria-pressed={(value.textColor ?? "#463c53") === color}
+                style={{ background: color }}
+                onClick={() =>
+                  onChange({
+                    textColor: color === "#463c53" ? undefined : color,
+                  })
+                }
+              />
+            ))}
+            <input
+              type="color"
+              aria-label="Outra cor do texto"
+              value={value.textColor ?? "#463c53"}
+              onChange={(event) => onChange({ textColor: event.target.value })}
+            />
+          </div>
+          {(value.font ||
+            value.textScale ||
+            value.textColor ||
+            value.align ||
+            value.bold ||
+            value.italic) && (
+            <button
+              type="button"
+              className="text-style-reset"
+              onClick={() =>
+                onChange({
+                  font: undefined,
+                  textScale: undefined,
+                  textColor: undefined,
+                  align: undefined,
+                  bold: undefined,
+                  italic: undefined,
+                })
+              }
+            >
+              Voltar ao estilo do modelo
+            </button>
+          )}
         </div>
       )}
     </div>

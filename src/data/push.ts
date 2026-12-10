@@ -1,6 +1,7 @@
 import { accessClient } from "./access";
 import { localDate, type Workspace } from "./model";
 import { upcomingSessions } from "./routines";
+import { careDays } from "./garden";
 
 // Reminders by Web Push. The server gets this browser's subscription, the
 // chosen times, the time zone, when the app was opened and when sessions
@@ -17,14 +18,18 @@ export type PushSettings = {
   /** Up to two daily times, "HH:MM". */
   times: string[];
   sessions: boolean;
+  /** Tell when the plant is thirsty. Older settings have no value: on. */
+  garden?: boolean;
 };
 const settingsKey = "mural:push:v1";
 const seenKey = "mural:push:seen";
 const sessionsKey = "mural:push:sessions";
+const gardenKey = "mural:push:garden";
 export const defaultPushSettings: PushSettings = {
   enabled: false,
   times: ["19:00"],
   sessions: true,
+  garden: true,
 };
 
 export function readPushSettings(): PushSettings {
@@ -47,6 +52,7 @@ function writePushSettings(settings: PushSettings) {
   try {
     localStorage.setItem(settingsKey, JSON.stringify(settings));
     localStorage.removeItem(sessionsKey);
+    localStorage.removeItem(gardenKey);
   } catch {
     // The server keeps the settings that matter.
   }
@@ -162,7 +168,12 @@ export async function savePush(settings: Omit<PushSettings, "enabled">) {
         ? "Seu acesso precisa estar ativo para receber lembretes."
         : "Não foi possível salvar os lembretes. Tente de novo.",
     );
-  writePushSettings({ enabled: true, times, sessions: settings.sessions });
+  writePushSettings({
+    enabled: true,
+    times,
+    sessions: settings.sessions,
+    garden: settings.garden !== false,
+  });
 }
 
 /** Stops reminders on this browser. Best effort on the server. */
@@ -238,4 +249,27 @@ export async function syncPushSessions(data: Workspace) {
     p_starts: starts,
   });
   if (!error) localStorage.setItem(sessionsKey, key);
+}
+
+/**
+ * Tells the server whether there is a plant to remind about and the last day
+ * it was cared for. Only that day: never what was done.
+ */
+export async function syncPushGarden(data: Workspace, today = localDate()) {
+  const settings = readPushSettings();
+  if (!accessClient || !settings.enabled) return;
+  const planted = settings.garden !== false && !!data.garden.plant;
+  const lastCare = planted
+    ? ([...careDays(data)]
+        .filter((day) => day <= today)
+        .sort()
+        .at(-1) ?? data.garden.planted_on)
+    : null;
+  const key = JSON.stringify([planted, lastCare]);
+  if (localStorage.getItem(gardenKey) === key) return;
+  const { error } = await accessClient.rpc("mural_push_garden", {
+    p_planted: planted,
+    p_last_care: lastCare,
+  });
+  if (!error) localStorage.setItem(gardenKey, key);
 }

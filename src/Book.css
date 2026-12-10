@@ -1196,14 +1196,14 @@
   min-height: 0;
   max-height: none;
   padding: 8px 4px 6px;
-  font-size: 19px;
+  font-size: calc(19px * var(--text-scale, 1));
 }
 .template-workspace .mural-card[data-length="short"] blockquote {
-  font-size: 24px;
+  font-size: calc(24px * var(--text-scale, 1));
   padding-block: 14px 10px;
 }
 .template-workspace .mural-card[data-length="long"] blockquote {
-  font-size: 16px;
+  font-size: calc(16px * var(--text-scale, 1));
 }
 
 /* Pages with a fixed shape: everything fits in its space. */
@@ -1502,4 +1502,277 @@
 /* Above an item, leave room for the turning handle. */
 .free-toolbar-anchor .item-toolbar[data-below="false"] {
   bottom: calc(100% + 40px);
+}
+
+/* The editor panel: its own box under the app's menu, one part at a time. */
+.book-library:not(:empty) {
+  margin-top: 16px;
+  padding-top: 0;
+  border-top: 0;
+}
+.editor-panel {
+  display: grid;
+  gap: 10px;
+  padding: 12px 10px 14px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e3d6e8;
+  box-shadow: 0 2px 10px #4a3a4e12;
+}
+.editor-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 2px;
+  color: #6b4a80;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.editor-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
+  background: #f3ecf6;
+}
+.editor-tabs button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 5px 2px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #5d4d66;
+  font-size: 12px;
+  font-weight: 600;
+}
+.editor-tabs button:hover {
+  background: #ebe1f0;
+  color: #472c57;
+}
+.editor-tabs button[aria-selected="true"] {
+  background: #fff;
+  color: #472c57;
+  box-shadow: 0 1px 4px #4a3a4e26;
+}
+.editor-part {
+  display: grid;
+  gap: 9px;
+  align-content: start;
+}
+.editor-part[hidden] {
+  display: none;
+}
+.editor-part > p {
+  margin: 0;
+}
+.editor-part-button {
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  font-size: 13px;
+}
+.editor-part .book-assets,
+.editor-part .book-gallery {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.editor-part .book-gallery h2 {
+  display: none;
+}
+.editor-part section.editor-part {
+  padding-top: 4px;
+}
+.editor-part section.editor-part + section.editor-part {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid #efe6f1;
+}
+.editor-part h3 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #472c57;
+}
+.editor-part .gallery-grid,
+.editor-part .free-photo-picker {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* An empty space asks: a photo or a phrase? */
+.empty-slot-wrap {
+  position: relative;
+}
+.slot-choice {
+  position: absolute;
+  inset: auto 10px 12px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #fffdf9;
+  border: 1px solid #ddcfe1;
+  box-shadow: 0 10px 26px #3c2a4638;
+  animation: item-toolbar-in 0.16s ease-out;
+}
+.slot-choice button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-height: 52px;
+  padding: 6px;
+  border: 0;
+  border-radius: 9px;
+  background: #f3ecf6;
+  color: #472c57;
+  font-size: 13px;
+  font-weight: 700;
+}
+.slot-choice button:hover {
+  background: #e7dcee;
+  color: #472c57;
+}
+
+/* The selected card in the panel on the right: small, separate buttons. */
+.card-panel {
+  display: grid;
+  gap: 8px;
+}
+.card-panel-title {
+  margin: 0;
+  color: #472c57;
+  font-size: 13px;
+  font-weight: 700;
+}
+.card-panel-label {
+  margin: 4px 0 -2px;
+  color: #74657b;
+  font-size: 12px;
+}
+.card-panel-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.card-panel .card-panel-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid #ddcfe1;
+  background: #fffdf9;
+  color: #472c57;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.card-panel .card-panel-button:hover:not(:disabled) {
+  background: #f3ecf6;
+  color: #472c57;
+}
+.card-panel .card-panel-button:disabled {
+  opacity: 0.45;
+}
+.card-panel .card-panel-remove {
+  margin-top: 4px;
+  color: #a33b4f;
+  border-color: #efcfd6;
+}
+.card-panel .card-panel-remove:hover:not(:disabled) {
+  background: #fbeef1;
+  color: #8c2f42;
+}
+
+/* "Letra e cor" of a phrase card. */
+.text-style-menu {
+  gap: 9px;
+  min-width: 230px;
+  padding: 10px;
+}
+.text-style-menu label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5d4d66;
+}
+.text-style-menu select {
+  min-height: 34px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+.text-style-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.frame-menu-list .text-style-row button {
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #e3d6e8;
+}
+.text-style-size {
+  min-width: 48px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+.frame-menu-list .text-style-colors button {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid #0002;
+}
+.frame-menu-list .text-style-colors button[aria-pressed="true"] {
+  outline: 2px solid #8750b3;
+  outline-offset: 2px;
+}
+.text-style-colors input[type="color"] {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.frame-menu-list .text-style-reset {
+  justify-content: center;
+  font-size: 12px;
+  color: #6b4a80;
+}
+.editor-part .editor-part-button {
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+}
+.text-style-menu label {
+  margin-bottom: 2px;
+}
+/* The text options take the width of the toolbar, so they stay on screen. */
+.item-toolbar .frame-menu:has(.text-style-menu) {
+  position: static;
+}
+.item-toolbar .frame-menu-list.text-style-menu {
+  left: 0;
+  right: 0;
+  transform: none;
+  min-width: 0;
+  max-width: none;
 }
