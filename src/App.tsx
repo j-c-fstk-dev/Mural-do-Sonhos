@@ -36,7 +36,7 @@ import {
 } from "./data/cloud";
 import { Feedback } from "./components/ui";
 import { Book } from "./features/Book";
-import { Tour } from "./features/Tour";
+import { IntroModal, IntroScreen } from "./features/Intro";
 import "./Book.css";
 import { StairPlan } from "./features/StairPlan";
 import { Plan } from "./features/Plan";
@@ -47,8 +47,8 @@ import { Settings } from "./features/Settings";
 import { useAppInstall } from "./pwa";
 import "./App.css";
 const routes = [
-  { path: "/", name: "Meu mural", icon: Images },
-  { path: "/hoje", name: "Hoje", icon: CalendarCheck },
+  { path: "/", name: "Início", icon: CalendarCheck },
+  { path: "/mural", name: "Meu mural", icon: Images },
   { path: "/plano", name: "Meus sonhos", icon: Compass },
   { path: "/revisao", name: "Minha semana", icon: Sparkles },
   { path: "/ajustes", name: "Cópias e ajustes", icon: SettingsIcon },
@@ -59,14 +59,17 @@ const routes = [
 // The first entries stay visible; the rest go under "Mais opções".
 const mainRoutes = 5;
 function currentRoute() {
-  return location.hash.slice(1) || "/";
+  const route = location.hash.slice(1) || "/";
+  // "Hoje" became the home of the app.
+  return route === "/hoje" ? "/" : route;
 }
 function App({ account }: { account?: Account }) {
   const store = useWorkspace();
   const cloud = useCloudStatus();
   const [route, setRoute] = useState(currentRoute);
   const compact = useCompactEditor();
-  const compactMural = compact && route === "/";
+  const isMural = route === "/mural";
+  const compactMural = compact && isMural;
   const [menuLevel, setMenuLevel] = useState<"navigation" | "library">(
     "navigation",
   );
@@ -235,22 +238,33 @@ function App({ account }: { account?: Account }) {
             } Abrir Cópias e ajustes.`,
             dot: !photosInCloud && backupDue,
           };
+  if (!store.data.profile.age_confirmed && !store.data.profile.intro_seen)
+    return (
+      <IntroScreen
+        onFinish={() =>
+          void store.mutate((data) => {
+            data.profile.intro_seen = true;
+          })
+        }
+      />
+    );
   if (!store.data.profile.age_confirmed)
     return (
       <main className="age-screen">
         <div className="age-art" aria-hidden="true">
           <span>✳︎</span>
           <div>
-            Um lugar para
-            <br />
-            os seus <em>sonhos.</em>
+            Um lugar para os seus <em>sonhos</em> saírem do papel.
           </div>
           <small>recorte, imagine, construa ♡</small>
         </div>
         <section>
           <span className="eyebrow">MURAL DOS SONHOS</span>
-          <h1 tabIndex={-1}>Monte um mural dos seus sonhos</h1>
-          <p>Junte fotos, frases e figurinhas em um caderno feito por você.</p>
+          <h1 tabIndex={-1}>Seus sonhos, um passo por dia</h1>
+          <p>
+            Escreva seus sonhos, monte um mural que te inspira e dê um passo
+            pequeno todos os dias.
+          </p>
           <p className="small muted">
             Suas fotos e seus textos ficam só neste aparelho. Para não perder
             nada, guarde uma cópia em Cópias e ajustes.
@@ -258,11 +272,16 @@ function App({ account }: { account?: Account }) {
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              void action.run(() =>
-                store.mutate((data) => {
-                  data.profile.age_confirmed = true;
-                }),
-              );
+              void action
+                .run(() =>
+                  store.mutate((data) => {
+                    data.profile.age_confirmed = true;
+                    data.profile.intro_seen = true;
+                  }),
+                )
+                .then((ok) => {
+                  if (ok) location.hash = "/";
+                });
             }}
           >
             <label className="check-label">
@@ -275,7 +294,7 @@ function App({ account }: { account?: Account }) {
               Tenho 16 anos ou mais.
             </label>
             <button disabled={!age || action.pending}>
-              Montar meu mural <ChevronRight size={18} />
+              Começar <ChevronRight size={18} />
             </button>
             <Feedback action={action} />
           </form>
@@ -337,11 +356,11 @@ function App({ account }: { account?: Account }) {
       <div
         className="book-shell"
         data-menu={menu}
-        data-mural={route === "/"}
+        data-mural={isMural}
         data-compact-mural={compactMural}
         data-menu-level={menuLevel}
       >
-        {menu && (route !== "/" || compactMural) && (
+        {menu && (!isMural || compactMural) && (
           <button
             className="book-backdrop"
             aria-label="Fechar barra lateral"
@@ -363,7 +382,7 @@ function App({ account }: { account?: Account }) {
           </button>
           <details
             className="book-nav-group"
-            open={compactMural || window.innerWidth > 900 || route !== "/"}
+            open={compactMural || window.innerWidth > 900 || !isMural}
           >
             <summary>Ir para outra parte do app</summary>
             <nav aria-label="Navegação principal">
@@ -383,7 +402,7 @@ function App({ account }: { account?: Account }) {
             className="text-button book-tour-link"
             onClick={() => setReplayTour(true)}
           >
-            <Sparkles size={16} /> Conhecer o app
+            <Sparkles size={16} /> Como funciona o Mural dos Sonhos
           </button>
           {account && (
             <button
@@ -397,7 +416,7 @@ function App({ account }: { account?: Account }) {
           <div ref={setSidebar} className="book-library" />
         </aside>
         <main
-          className={route === "/" ? "book-main book-main-editor" : "book-main"}
+          className={isMural ? "book-main book-main-editor" : "book-main"}
           id="main"
           tabIndex={-1}
         >
@@ -406,7 +425,7 @@ function App({ account }: { account?: Account }) {
               {store.error}
             </p>
           )}
-          {route === "/" ? (
+          {isMural ? (
             <Book
               store={loaded}
               compact={compactMural}
@@ -416,8 +435,8 @@ function App({ account }: { account?: Account }) {
               rememberMenu={() => setMenu(menu)}
               editorVisible={!replayTour}
             />
-          ) : route === "/hoje" ? (
-            <Today store={loaded} />
+          ) : route === "/" ? (
+            <Today store={loaded} showIntro={() => setReplayTour(true)} />
           ) : route === "/plano" ||
             route.startsWith("/plano/nova-meta/") ||
             route.startsWith("/plano/sonho/") ? (
@@ -472,21 +491,12 @@ function App({ account }: { account?: Account }) {
           ) : (
             <section className="empty-state">
               <h1 tabIndex={-1}>Esta página não existe.</h1>
-              <a href="#/">Voltar ao mural</a>
+              <a href="#/">Voltar ao início</a>
             </section>
           )}
         </main>
       </div>
-      {replayTour && (
-        <Tour
-          onFinish={async () => {
-            await store.mutate((data) => {
-              data.profile.tour_seen = true;
-            });
-            setReplayTour(false);
-          }}
-        />
-      )}
+      {replayTour && <IntroModal onClose={() => setReplayTour(false)} />}
       {needRefresh && (
         <aside className="pwa-toast" role="status">
           <p>

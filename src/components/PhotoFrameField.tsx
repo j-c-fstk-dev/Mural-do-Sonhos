@@ -1,4 +1,5 @@
 import type { PhotoFrame } from "../data/model";
+import { photoFrameLabels } from "../data/photoFrames";
 
 export function PhotoFrameField({
   value,
@@ -18,12 +19,12 @@ export function PhotoFrameField({
           onChange((event.target.value || undefined) as PhotoFrame | undefined)
         }
       >
-        {fromLayout && <option value="">Padrão</option>}
-        <option value="plain">Sem moldura</option>
-        <option value="polaroid">Polaroide</option>
-        <option value="album">Borda branca</option>
-        <option value="kraft">Papel kraft</option>
-        <option value="film">Filme preto</option>
+        {fromLayout && <option value="">Cartão do modelo</option>}
+        {Object.entries(photoFrameLabels).map(([key, label]) => (
+          <option key={key} value={key}>
+            {label}
+          </option>
+        ))}
       </select>
     </label>
   );

@@ -1,17 +1,20 @@
-import type { EditContext } from "./EditorDock";
+import type { EditContext, EditTool } from "./EditorDock";
 import { createPortal } from "react-dom";
 import { useAction } from "../data/useAction";
 import { useRef, useState, type PointerEvent } from "react";
 import {
-  ArrowDown,
-  ArrowUp,
+  ArrowLeft,
+  ArrowRight,
+  Crop as CropIcon,
   Download,
+  Expand,
   Grip,
   ImagePlus,
   Images,
   Pencil,
   Plus,
   Quote,
+  Shrink,
   Trash2,
   X,
 } from "lucide-react";
@@ -27,11 +30,16 @@ import { boardDreamId, cardDreamId } from "../data/dreams";
 import { PhotoFrameField } from "../components/PhotoFrameField";
 import { LocalImage } from "../components/LocalImage";
 import { PhotoImage } from "../components/PhotoImage";
-import { isCut, type Crop, type CropShape } from "../data/crop";
+import { FILL_FOCUS_Y, isCut, type Crop, type CropShape } from "../data/crop";
 import { CropEditor } from "./CropEditor";
+import { FrameMenu, ItemToolbar, type LibraryKind } from "./ItemToolbar";
 import { FreeMural } from "./FreeMural";
 import { Feedback, Modal, Submit, type ScreenProps } from "../components/ui";
 type Placement = { kind: "photo" | "card"; id: string };
+/** Cards in the first row get their options below, inside the sheet. */
+function columnsOf(template: string) {
+  return template === "mosaic" ? 4 : 3;
+}
 function CardEditor({
   store,
   card,
@@ -166,7 +174,11 @@ export function Mural({
   closeMobileSidebar,
   showInspector,
   onContext,
+  openTool,
+  libraryRequest,
 }: ScreenProps & {
+  openTool?: (context: EditContext, tool: EditTool) => void;
+  libraryRequest?: { kind: LibraryKind; count: number };
   sidebar: HTMLElement | null;
   inspector: HTMLElement | null;
   closeMobileSidebar: () => void;
@@ -210,10 +222,80 @@ export function Mural({
         if (ok) setCropId(null);
       });
   }
+  function updateCard(card: Card, patch: Partial<Card>, done?: string) {
+    return action.run(
+      () =>
+        store.mutate((data) => {
+          const row = data.cards.find((entry) => entry.id === card.id);
+          if (!row) return;
+          Object.assign(row, patch, { updated_at: now() });
+          for (const key of Object.keys(patch) as (keyof Card)[])
+            if (patch[key] === undefined) delete row[key];
+        }),
+      done,
+    );
+  }
+  /** Dragging a photo that fills its space picks the part that shows. */
+  function startReframe(event: PointerEvent<HTMLImageElement>, card: Card) {
+    if (!card.fill || activeCardId !== card.id || event.button !== 0) return;
+    const image = event.currentTarget;
+    const rect = image.getBoundingClientRect();
+    if (!image.naturalWidth || !rect.width) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const scale = Math.max(
+      rect.width / image.naturalWidth,
+      rect.height / image.naturalHeight,
+    );
+    const overflowX = image.naturalWidth * scale - rect.width;
+    const overflowY = image.naturalHeight * scale - rect.height;
+    const start = {
+      x: event.clientX,
+      y: event.clientY,
+      focusX: card.focus?.x ?? 50,
+      focusY: card.focus?.y ?? FILL_FOCUS_Y,
+    };
+    let focus = { x: start.focusX, y: start.focusY };
+    const clamp = (value: number) =>
+      Math.round(Math.min(100, Math.max(0, value)) * 10) / 10;
+    function move(moveEvent: globalThis.PointerEvent) {
+      focus = {
+        x:
+          overflowX > 1
+            ? clamp(
+                start.focusX -
+                  ((moveEvent.clientX - start.x) / overflowX) * 100,
+              )
+            : start.focusX,
+        y:
+          overflowY > 1
+            ? clamp(
+                start.focusY -
+                  ((moveEvent.clientY - start.y) / overflowY) * 100,
+              )
+            : start.focusY,
+      };
+      image.style.objectPosition = `${focus.x}% ${focus.y}%`;
+    }
+    function end() {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      if (focus.x !== start.focusX || focus.y !== start.focusY)
+        void updateCard(card, { focus });
+    }
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+  }
+  function deactivate() {
+    setActiveCard(null);
+    setDeselection((value) => value + 1);
+    onContext?.("paper");
+  }
   function activateCard(card: Card) {
     setActiveCard(card.id);
     setDeselection((value) => value + 1);
-    if (!onContext) showInspector();
     onContext?.(card.kind === "image" ? "card-photo" : "card-text");
   }
   function removeCard(card: Card) {
@@ -363,6 +445,8 @@ export function Mural({
         closeMobileSidebar={closeMobileSidebar}
         showInspector={showInspector}
         onContext={onContext}
+        openTool={openTool}
+        libraryRequest={libraryRequest}
       />
     );
 
@@ -486,7 +570,11 @@ export function Mural({
       )}
       {sidebar &&
         createPortal(
-          <div className="book-gallery" data-guide="photos">
+          <div
+            className="book-gallery"
+            data-guide="photos"
+            data-library="photos"
+          >
             <h2>
               <Images size={20} /> Suas fotos
             </h2>
@@ -496,6 +584,7 @@ export function Mural({
             </p>
             <button
               className="upload-button"
+              data-library-focus
               onClick={() => {
                 uploadSlot.current = null;
                 fileInput.current?.click();
@@ -596,20 +685,18 @@ export function Mural({
                 <p>Exemplo: uma foto do lugar que você quer visitar.</p>
               </div>
             )}
-            <div>
-              <button
-                className="text-button"
-                onClick={() => setEditor("quote")}
-                disabled={cards.length >= 40}
-              >
-                <Quote size={17} /> Adicionar frase
-              </button>
-            </div>
-            <div>
-              <a className="small" href="#/prompts">
-                Quer criar uma imagem? →
-              </a>
-            </div>
+            <button
+              type="button"
+              className="secondary book-quote-button"
+              onClick={() => setEditor("quote")}
+              disabled={cards.length >= 40}
+            >
+              <Quote size={18} /> Adicionar frase
+            </button>
+            <p className="small muted book-prompts-hint">
+              Não tem a foto que imagina?{" "}
+              <a href="#/prompts">Crie uma imagem com IA</a>
+            </p>
           </div>,
           sidebar,
         )}
@@ -634,11 +721,7 @@ export function Mural({
         <div
           data-guide="sheet"
           onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              setActiveCard(null);
-              setDeselection((value) => value + 1);
-              onContext?.("paper");
-            }
+            if (event.target === event.currentTarget) deactivate();
           }}
           className={`mural-grid template-paper ${store.data.profile.template} ${selection ? "placing" : ""}`}
           data-texture={store.data.paper.texture}
@@ -681,15 +764,28 @@ export function Mural({
                 {card ? (
                   <article
                     className={`mural-card ${card.color}`}
+                    data-kind={card.kind}
                     data-frame={
                       card.kind === "image"
                         ? (card.frame ??
                           (store.data.profile.template === "polaroid"
                             ? "polaroid"
-                            : "plain"))
+                            : "model"))
                         : undefined
                     }
-                    data-active-card={!!onContext && activeCardId === card.id}
+                    data-fill={
+                      (card.kind === "image" && card.fill) || undefined
+                    }
+                    data-length={
+                      card.kind === "quote"
+                        ? card.body.length <= 40
+                          ? "short"
+                          : card.body.length <= 120
+                            ? "medium"
+                            : "long"
+                        : undefined
+                    }
+                    data-active-card={activeCardId === card.id}
                     tabIndex={0}
                     onKeyDown={(event) => {
                       if (
@@ -699,12 +795,20 @@ export function Mural({
                         event.preventDefault();
                         activateCard(card);
                       }
+                      if (event.key === "Escape" && activeCardId === card.id) {
+                        event.stopPropagation();
+                        deactivate();
+                      }
                     }}
                     onClick={(event) => {
-                      if (!(event.target as HTMLElement).closest("button, a"))
+                      if (
+                        !(event.target as HTMLElement).closest(
+                          "button, a, .item-toolbar",
+                        )
+                      )
                         activateCard(card);
                     }}
-                    draggable
+                    draggable={!(card.fill && activeCardId === card.id)}
                     onDragStart={(event) => {
                       event.dataTransfer.setData(
                         "application/x-mural",
@@ -715,16 +819,26 @@ export function Mural({
                   >
                     <span className="tape" aria-hidden="true" />
                     {card.asset_id ? (
-                      <PhotoImage
-                        assetId={card.asset_id}
-                        repository={store.repository}
-                        alt={card.body}
-                        crop={card.crop}
-                        shape={card.shape}
-                        className={
-                          isCut(card.crop, card.shape) ? "photo-cut" : ""
-                        }
-                      />
+                      <div className="card-photo">
+                        <PhotoImage
+                          assetId={card.asset_id}
+                          repository={store.repository}
+                          alt={card.body}
+                          crop={card.crop}
+                          shape={card.shape}
+                          className={
+                            isCut(card.crop, card.shape) ? "photo-cut" : ""
+                          }
+                          style={
+                            card.fill
+                              ? {
+                                  objectPosition: `${card.focus?.x ?? 50}% ${card.focus?.y ?? FILL_FOCUS_Y}%`,
+                                }
+                              : undefined
+                          }
+                          onPointerDown={(event) => startReframe(event, card)}
+                        />
+                      </div>
                     ) : (
                       <blockquote>{card.body}</blockquote>
                     )}
@@ -740,60 +854,142 @@ export function Mural({
                         }
                       </a>
                     )}
-                    <div className="card-tools">
-                      <button
-                        className="drag-handle icon-button"
-                        aria-label={`Arrastar recorte ${position + 1}`}
-                        onPointerDown={(event) =>
-                          pointerDown(event, { kind: "card", id: card.id })
+                    {activeCardId === card.id && (
+                      <ItemToolbar
+                        label={
+                          card.kind === "image"
+                            ? "Opções da foto"
+                            : "Opções do texto"
                         }
-                        onPointerMove={pointerMove}
-                        onPointerUp={pointerUp}
-                        onPointerCancel={() => {
-                          dragged.current = null;
-                          setPointerDrag(false);
-                          setHover(null);
-                        }}
-                      >
-                        <Grip size={17} />
-                      </button>
-                      <button
-                        className="icon-button"
-                        aria-label={`Mover recorte ${position + 1} para trás`}
-                        disabled={position === 0 || action.pending}
-                        onClick={() =>
-                          place({ kind: "card", id: card.id }, position - 1)
+                        below={
+                          position < columnsOf(store.data.profile.template)
+                        }
+                        hint={
+                          card.fill
+                            ? "Arraste a foto para escolher a parte que aparece."
+                            : undefined
                         }
                       >
-                        <ArrowUp size={16} />
-                      </button>
-                      <button
-                        className="icon-button"
-                        aria-label={`Mover recorte ${position + 1} para frente`}
-                        disabled={position >= 39 || action.pending}
-                        onClick={() =>
-                          place({ kind: "card", id: card.id }, position + 1)
-                        }
-                      >
-                        <ArrowDown size={16} />
-                      </button>
-                      <button
-                        className="icon-button"
-                        aria-label={`Editar cartão ${position + 1}`}
-                        onClick={() => setEditor(card)}
-                      >
-                        <Pencil size={16} />
-                      </button>
-                      <button
-                        className="icon-button"
-                        aria-label={`Retirar recorte ${position + 1} do mural`}
-                        onClick={() => {
-                          removeCard(card);
-                        }}
-                      >
-                        <X size={16} />
-                      </button>
-                    </div>
+                        {card.kind === "image" && card.asset_id && (
+                          <>
+                            <button
+                              type="button"
+                              className="item-toolbar-button"
+                              disabled={action.pending}
+                              onClick={() => setCropId(card.id)}
+                            >
+                              <CropIcon size={16} aria-hidden="true" /> Recortar
+                            </button>
+                            <FrameMenu
+                              fromLayout
+                              value={card.frame}
+                              disabled={action.pending}
+                              onChange={(frame) =>
+                                void updateCard(
+                                  card,
+                                  { frame },
+                                  "Moldura trocada.",
+                                )
+                              }
+                            />
+                            <button
+                              type="button"
+                              className="item-toolbar-button"
+                              aria-pressed={!!card.fill}
+                              disabled={action.pending}
+                              title={
+                                card.fill
+                                  ? "Mostrar a foto inteira, sem cortar"
+                                  : "Ocupar todo o espaço do cartão"
+                              }
+                              onClick={() =>
+                                void updateCard(
+                                  card,
+                                  card.fill
+                                    ? { fill: undefined, focus: undefined }
+                                    : { fill: true },
+                                  card.fill
+                                    ? "A foto aparece inteira."
+                                    : "Arraste a foto para escolher a parte que aparece.",
+                                )
+                              }
+                            >
+                              {card.fill ? (
+                                <>
+                                  <Shrink size={16} aria-hidden="true" /> Foto
+                                  inteira
+                                </>
+                              ) : (
+                                <>
+                                  <Expand size={16} aria-hidden="true" />{" "}
+                                  Preencher
+                                </>
+                              )}
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          className="item-toolbar-button"
+                          aria-label={`Editar cartão ${position + 1}`}
+                          onClick={() => setEditor(card)}
+                        >
+                          <Pencil size={16} aria-hidden="true" />{" "}
+                          {card.kind === "image" ? "Legenda" : "Editar texto"}
+                        </button>
+                        <button
+                          className="item-toolbar-button drag-handle"
+                          type="button"
+                          aria-label={`Arrastar recorte ${position + 1}`}
+                          title="Arraste até outro espaço"
+                          onPointerDown={(event) =>
+                            pointerDown(event, { kind: "card", id: card.id })
+                          }
+                          onPointerMove={pointerMove}
+                          onPointerUp={pointerUp}
+                          onPointerCancel={() => {
+                            dragged.current = null;
+                            setPointerDrag(false);
+                            setHover(null);
+                          }}
+                        >
+                          <Grip size={16} aria-hidden="true" />
+                        </button>
+                        <button
+                          className="item-toolbar-button"
+                          type="button"
+                          aria-label={`Mover recorte ${position + 1} para trás`}
+                          title="Mover para o espaço anterior"
+                          disabled={position === 0 || action.pending}
+                          onClick={() =>
+                            place({ kind: "card", id: card.id }, position - 1)
+                          }
+                        >
+                          <ArrowLeft size={16} aria-hidden="true" />
+                        </button>
+                        <button
+                          className="item-toolbar-button"
+                          type="button"
+                          aria-label={`Mover recorte ${position + 1} para frente`}
+                          title="Mover para o próximo espaço"
+                          disabled={position >= 39 || action.pending}
+                          onClick={() =>
+                            place({ kind: "card", id: card.id }, position + 1)
+                          }
+                        >
+                          <ArrowRight size={16} aria-hidden="true" />
+                        </button>
+                        <button
+                          className="item-toolbar-button"
+                          type="button"
+                          aria-label={`Retirar recorte ${position + 1} do mural`}
+                          title="Tirar da folha"
+                          onClick={() => removeCard(card)}
+                        >
+                          <Trash2 size={16} aria-hidden="true" />
+                        </button>
+                      </ItemToolbar>
+                    )}
                   </article>
                 ) : (
                   <button
@@ -836,6 +1032,8 @@ export function Mural({
           inspector={inspector}
           closeMobileSidebar={closeMobileSidebar}
           showInspector={showInspector}
+          openTool={openTool}
+          libraryRequest={libraryRequest}
           onContext={(context) => {
             setActiveCard(null);
             onContext?.(context);

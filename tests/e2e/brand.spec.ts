@@ -4,8 +4,15 @@ test("brand paper and transparent stickers ship with the app", async ({
   page,
 }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Pular apresentação" }).click();
   await page.getByLabel("Tenho 16 anos ou mais.").check();
-  await page.getByRole("button", { name: "Montar meu mural" }).click();
+  await page.getByRole("button", { name: "Começar", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Vamos começar?" }),
+  ).toBeVisible();
+  await page.evaluate(() => {
+    location.hash = "/mural";
+  });
   await page.getByRole("button", { name: "Escolher um modelo" }).click();
   await page.getByRole("button", { name: "Livre", exact: true }).click();
   const sheet = page.locator(".free-paper");
@@ -25,7 +32,9 @@ test("brand paper and transparent stickers ship with the app", async ({
   await expect(sheet).toHaveCSS("background-image", /poa-lilas\.webp/);
 
   if (compact) {
-    await page.getByRole("button", { name: "Adicionar", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Adicionar foto", exact: true })
+      .click();
   }
   await page.getByRole("button", { name: "Figurinhas", exact: true }).click();
   await page

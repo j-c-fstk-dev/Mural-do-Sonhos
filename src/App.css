@@ -430,19 +430,6 @@ main {
   font-size: 10px;
   margin: 8px 3px;
 }
-.card-tools {
-  display: flex;
-  justify-content: center;
-  gap: 0;
-  padding: 6px 0 4px;
-  border-top: 1px solid #443b4e09;
-  margin-top: 8px;
-}
-.card-tools .icon-button {
-  padding: 6px;
-  min-width: 29px;
-  min-height: 32px;
-}
 .lavender {
   background: #e9dff1;
 }
@@ -520,9 +507,6 @@ main {
 }
 .mosaic .mural-card {
   padding: 7px 7px 0;
-}
-.mosaic .card-tools {
-  flex-wrap: wrap;
 }
 .mosaic .mural-card img {
   height: 145px;
@@ -1276,9 +1260,6 @@ footer a {
   .mural-card img {
     height: 135px;
   }
-  .card-tools {
-    flex-wrap: wrap;
-  }
   .empty-slot {
     height: 205px;
   }
@@ -1477,14 +1458,6 @@ footer a {
     font-size: 21px;
     min-height: 145px;
     padding: 18px 5px;
-  }
-  .card-tools {
-    flex-wrap: wrap;
-  }
-  .card-tools .icon-button {
-    min-height: 35px;
-    min-width: 26px;
-    padding: 5px;
   }
   .empty-slot {
     height: 210px;
@@ -2373,11 +2346,291 @@ dialog:has(.crop-editor) {
   place-content: center;
 }
 
-/* A cut photo in a layout's card: whole and centered in its place. */
-.mural-card img.photo-cut,
-.mosaic .mural-card img.photo-cut,
-.clean .mural-card img.photo-cut,
-.editorial .mural-card img.photo-cut {
+/* What the app is: the first screens, and again from the menu */
+.intro-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 30px 22px;
+  background:
+    radial-gradient(circle at 20% 10%, #efe3f1 0, transparent 45%),
+    radial-gradient(circle at 85% 90%, #f6e9d9 0, transparent 40%), #fffaf6;
+}
+.intro {
+  width: min(460px, 100%);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+}
+.intro-art {
+  width: 120px;
+  height: 120px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ecdfed;
+  color: #6d567c;
+  box-shadow: 8px 8px 0 #f0e4d5;
+  margin-bottom: 10px;
+  animation: intro-pop 0.45s ease-out;
+}
+@keyframes intro-pop {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+.intro-count {
+  margin: 0;
+  font-size: 13px;
+  color: #7a6a80;
+}
+.intro-title {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.15;
+}
+.intro-body {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.55;
+  color: #5d4d66;
+  min-height: 5.5em;
+}
+.intro-dots {
+  display: flex;
+  gap: 7px;
+  margin: 8px 0;
+}
+.intro-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #dccfe2;
+  transition: width 0.2s;
+}
+.intro-dots span[data-on="true"] {
+  width: 26px;
+  border-radius: 9px;
+  background: #7d5f93;
+}
+.intro-actions {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-art {
+    animation: none;
+  }
+}
+
+/* Home: the two ways to start, for someone who just arrived */
+.start-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  align-items: start;
+  padding: 24px;
+  margin: 0 0 18px;
+  border-radius: 20px;
+  border: 1px solid #e5dce9;
+  background: #fffaf6;
+}
+.start-card > svg {
+  color: #7d5f93;
+  margin-top: 4px;
+}
+.start-card h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+}
+.start-card p {
+  margin: 0;
+  color: #5d4d66;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.start-card .home-mural,
+.start-card .start-button {
+  grid-column: 1 / -1;
+}
+.start-button {
+  justify-self: start;
+  margin-top: 10px;
+  min-height: 50px;
+  padding-inline: 22px;
+  font-size: 17px;
+}
+.start-plan {
+  background: linear-gradient(135deg, #f3e8f5, #fbf1e6);
+  border: 2px solid #cdb7da;
+  box-shadow: 0 12px 34px #6d567c1f;
+}
+.start-plan h2 {
+  font-size: 28px;
+}
+.home-how {
+  margin: 4px auto 20px;
+  display: flex;
+}
+
+/* Home: the mural on top, to wake up to */
+.home-mural {
+  display: block;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 14px 40px #49355629;
+  background: #f4ece4;
+}
+.home-mural img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 62dvh;
   object-fit: contain;
-  object-position: center;
+}
+.home-mural-card {
+  margin: 0 0 22px;
+}
+.home-mural-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 16px;
+  padding: 10px 4px 0;
+}
+.home-mural-caption p {
+  margin: 0;
+  font-size: 16px;
+}
+.home-redo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: baseline;
+  margin: 28px 0 10px;
+  padding-top: 16px;
+  border-top: 1px solid #eadfe6;
+  font-size: 14px;
+  color: #6f5d78;
+}
+.home-redo p {
+  margin: 0;
+  width: 100%;
+}
+
+/* Home: the plan is ready, a seed sprouts */
+.home-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 30px;
+  background: #fffaf6f2;
+  animation: reveal-out 0.6s ease-in 2.6s forwards;
+}
+.home-reveal h2 {
+  margin: 0;
+  font-size: 32px;
+  animation: reveal-in 0.6s ease-out 0.9s both;
+}
+.home-reveal p,
+.home-reveal button {
+  animation: reveal-in 0.6s ease-out 1.2s both;
+}
+.home-reveal-seed {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+.home-reveal-seed::before {
+  content: "";
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  bottom: 0;
+  height: 26px;
+  border-radius: 0 0 30px 30px;
+  background: #c79a73;
+}
+.home-reveal-seed span {
+  position: absolute;
+  left: 58px;
+  bottom: 24px;
+  width: 5px;
+  height: 0;
+  background: #6f9a5b;
+  border-radius: 3px;
+  animation: sprout 0.9s ease-out 0.2s forwards;
+}
+.home-reveal-seed span::before,
+.home-reveal-seed span::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 26px;
+  height: 15px;
+  background: #86b26f;
+  border-radius: 15px 0;
+  transform: scale(0);
+  animation: leaf 0.5s ease-out 0.9s forwards;
+}
+.home-reveal-seed span::before {
+  right: 3px;
+  transform-origin: right bottom;
+}
+.home-reveal-seed span::after {
+  left: 3px;
+  border-radius: 0 15px;
+  transform-origin: left bottom;
+}
+@keyframes sprout {
+  to {
+    height: 62px;
+  }
+}
+@keyframes leaf {
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes reveal-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-reveal,
+  .home-reveal *,
+  .home-reveal *::before,
+  .home-reveal *::after {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+  }
+}
+@media (max-width: 560px) {
+  .start-card {
+    padding: 18px;
+  }
+  .start-button {
+    width: 100%;
+    justify-content: center;
+  }
 }

@@ -201,3 +201,9 @@ export function usePhotoUrl(
   }, [key, repository]);
   return state?.key === key ? state : { url: "", missing: false };
 }
+
+/**
+ * Where a photo that fills its card is held at first, in percent from the
+ * top: a little above the middle, where faces usually are.
+ */
+export const FILL_FOCUS_Y = 30;

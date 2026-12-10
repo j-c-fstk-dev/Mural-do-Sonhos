@@ -1154,7 +1154,7 @@ function DreamMural({
         }),
       )
       .then((ok) => {
-        if (ok) location.hash = "#/";
+        if (ok) location.hash = "#/mural";
       });
   }
   function newPage() {
@@ -1174,7 +1174,7 @@ function DreamMural({
         }),
       )
       .then((ok) => {
-        if (ok) location.hash = "#/";
+        if (ok) location.hash = "#/mural";
       });
   }
   return (

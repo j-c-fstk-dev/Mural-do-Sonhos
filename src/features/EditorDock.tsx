@@ -20,23 +20,16 @@ const labels = {
   card: "Editar cartão",
 };
 export type EditTool = keyof typeof labels;
+// What the bar next to the item already offers (cut, frame, remove) is not
+// repeated here: the dock keeps the longer panels.
 const options: Record<EditContext, EditTool[]> = {
   paper: ["paper", "title", "shapes", "layers"],
-  photo: ["cut", "frame", "dimensions", "layers", "remove"],
-  text: [
-    "body",
-    "font",
-    "size",
-    "color",
-    "style",
-    "layers",
-    "remove",
-    "dimensions",
-  ],
-  sticker: ["layers", "remove", "dimensions"],
-  shape: ["color", "layers", "remove", "dimensions"],
-  "card-photo": ["cut", "frame", "card", "layers", "remove"],
-  "card-text": ["card", "layers", "remove"],
+  photo: ["dimensions", "layers"],
+  text: ["body", "font", "size", "color", "style", "dimensions", "layers"],
+  sticker: ["dimensions", "layers"],
+  shape: ["color", "dimensions", "layers"],
+  "card-photo": [],
+  "card-text": [],
 };
 
 export function EditorDock({

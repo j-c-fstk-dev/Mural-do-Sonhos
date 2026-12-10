@@ -279,14 +279,17 @@ export function GuideFocus({
       <div className="guide-spotlight" aria-hidden="true" ref={spotlight} />
       <section
         className="editor-guide"
-        aria-label="Ajuda do mural"
+        aria-label="Passo a passo do mural"
         tabIndex={-1}
         ref={panel}
       >
+        <p className="guide-eyebrow">
+          Siga o passo a passo para montar seu mural
+        </p>
         <button
           type="button"
           className="icon-button guide-close"
-          aria-label="Fechar tutorial"
+          aria-label="Fechar passo a passo"
           onClick={onClose}
         >
           <X size={18} />

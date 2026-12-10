@@ -6,7 +6,11 @@ import {
 } from "./muralFormat";
 export { BOARD_WIDTH, BOARD_HEIGHT } from "./muralFormat";
 import { download } from "./download";
-import { photoFrameColor } from "./photoFrames";
+import {
+  photoFrameColor,
+  photoFrameInsets,
+  drawFilmHoles,
+} from "./photoFrames";
 import { photoSource } from "./crop";
 import type { FreeItem, Workspace } from "./model";
 import { drawPageBackground, fonts, shapes } from "./paper";
@@ -282,10 +286,13 @@ export async function drawBoardItems(
         if (frameColor) {
           ctx.fillStyle = frameColor;
           ctx.fillRect(0, 0, item.width, height);
-          const x = item.width * 0.065;
-          const y = height * 0.06;
-          const w = item.width * 0.87;
-          const h = height * (item.frame === "polaroid" ? 0.755 : 0.88);
+          const inset = photoFrameInsets(item.frame);
+          const x = item.width * inset.side;
+          const y = height * inset.top;
+          const w = item.width * (1 - inset.side * 2);
+          const h = height * (1 - inset.top - inset.bottom);
+          if (item.frame === "film")
+            drawFilmHoles(ctx, 0, 0, item.width, height, y);
           const scale = Math.max(w / image.width, h / image.height);
           ctx.beginPath();
           ctx.rect(x, y, w, h);

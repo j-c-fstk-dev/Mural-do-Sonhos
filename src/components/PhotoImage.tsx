@@ -1,3 +1,4 @@
+import type { CSSProperties, PointerEventHandler } from "react";
 import { usePhotoUrl, type Crop, type CropShape } from "../data/crop";
 import type { Repository } from "../data/repository";
 
@@ -9,7 +10,11 @@ export function PhotoImage({
   className = "",
   crop,
   shape,
+  style,
+  onPointerDown,
 }: {
+  style?: CSSProperties;
+  onPointerDown?: PointerEventHandler<HTMLImageElement>;
   assetId: string;
   repository: Repository;
   alt: string;
@@ -19,7 +24,14 @@ export function PhotoImage({
 }) {
   const { url, missing } = usePhotoUrl(assetId, repository, crop, shape);
   return url ? (
-    <img src={url} alt={alt} className={className} draggable={false} />
+    <img
+      src={url}
+      alt={alt}
+      className={className}
+      style={style}
+      draggable={false}
+      onPointerDown={onPointerDown}
+    />
   ) : (
     <div
       className="image-placeholder"

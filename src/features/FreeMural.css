@@ -422,11 +422,26 @@
   )
   img {
   position: absolute;
-  left: 6.5%;
-  top: 6%;
-  width: 87%;
-  height: 88%;
+  left: var(--frame-side);
+  top: var(--frame-top);
+  width: calc(100% - 2 * var(--frame-side));
+  height: calc(100% - var(--frame-top) - var(--frame-bottom));
   object-fit: cover;
+}
+.free-item-photo[data-frame="album"] {
+  --frame-side: 3%;
+  --frame-top: 3%;
+  --frame-bottom: 3%;
+}
+.free-item-photo[data-frame="kraft"] {
+  --frame-side: 6.5%;
+  --frame-top: 6%;
+  --frame-bottom: 6%;
+}
+.free-item-photo[data-frame="film"] {
+  --frame-side: 4%;
+  --frame-top: 12%;
+  --frame-bottom: 12%;
 }
 [data-frame="album"] {
   --photo-frame-color: #fff;

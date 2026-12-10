@@ -62,8 +62,15 @@ test("free-board guides snap photos to each other, then to the page center and e
   page,
 }, info) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Pular apresentação" }).click();
   await page.getByLabel("Tenho 16 anos ou mais.").check();
-  await page.getByRole("button", { name: "Montar meu mural" }).click();
+  await page.getByRole("button", { name: "Começar", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Vamos começar?" }),
+  ).toBeVisible();
+  await page.evaluate(() => {
+    location.hash = "/mural";
+  });
   await page.getByRole("button", { name: "Escolher um modelo" }).click();
   await page.getByRole("button", { name: "Livre", exact: true }).click();
 

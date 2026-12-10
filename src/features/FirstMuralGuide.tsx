@@ -88,7 +88,7 @@ export function FirstMuralGuide({
       </div>
       <div className="editor-guide-actions">
         <button type="button" className="text-button" onClick={onSkip}>
-          Pular ajuda
+          Pular passo a passo
         </button>
         {(step.target !== "assemble" || completed[index]) && (
           <button

@@ -7,12 +7,24 @@ import { NextStep } from "./NextStep";
 import { formatDate } from "../data/dates";
 import { useAction } from "../data/useAction";
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, Plus, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Compass,
+  Images,
+  Plus,
+  Sparkles,
+} from "lucide-react";
+import { dailyQuestion } from "../data/dailyQuestion";
+import { REVEAL_KEY, useMuralPreview } from "../data/muralPreview";
 import { changeTask, localDate, monday, type Task } from "../data/model";
 import { Feedback, PageTitle, type ScreenProps } from "../components/ui";
 import { TaskEditor, TaskRow } from "./Plan";
-import { LocalImage } from "../components/LocalImage";
-export function Today({ store }: ScreenProps) {
+
+export function Today({
+  store,
+  showIntro,
+}: ScreenProps & { showIntro?: () => void }) {
   const [date, setDate] = useState(localDate);
   const [edit, setEdit] = useState<Task | "new" | null>(null);
   const action = useAction();
@@ -43,7 +55,16 @@ export function Today({ store }: ScreenProps) {
   const unscheduled = pending.filter((task) => !task.scheduled_on);
   const next = due[0];
   const nextGoal = store.data.goals.find((goal) => goal.id === next?.goal_id);
-  const image = store.data.cards.find((card) => card.kind === "image");
+  const mural = useMuralPreview(store.data, store.repository, dream.id);
+  const [reveal, setReveal] = useState(
+    () => sessionStorage.getItem(REVEAL_KEY) === "1",
+  );
+  useEffect(() => {
+    if (!reveal) return;
+    sessionStorage.removeItem(REVEAL_KEY);
+    const timer = setTimeout(() => setReveal(false), 3200);
+    return () => clearTimeout(timer);
+  }, [reveal]);
   const doneToday = store.data.tasks.filter(
     (task) =>
       task.status === "done" &&
@@ -85,18 +106,124 @@ export function Today({ store }: ScreenProps) {
   const review = store.data.reviews.some(
     (row) => row.dream_id === dream.id && row.week_of === monday(),
   );
+  const weekday = new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  const muralPicture = mural.url ? (
+    <a href="#/mural" className="home-mural" aria-label="Abrir meu mural">
+      <img src={mural.url} alt="Meu mural dos sonhos" />
+    </a>
+  ) : null;
+
+  // Someone who just arrived: only the two ways to start.
+  if (!store.data.goals.length)
+    return (
+      <>
+        <PageTitle eyebrow={weekday} title="Vamos começar?">
+          Escreva sobre os seus sonhos, crie suas metas e os passos para chegar
+          lá. A gente te ajuda, uma pergunta de cada vez.
+        </PageTitle>
+        <section className="start-card start-plan">
+          <Compass size={30} aria-hidden="true" />
+          <div>
+            <h2>
+              {dream.description ? "Continue o seu plano" : "Monte o seu plano"}
+            </h2>
+            <p>
+              {dream.description
+                ? `Seu sonho: “${dream.description}”. Agora vamos dividir em metas e passos pequenos.`
+                : "Conte qual é o seu sonho. Depois, a gente divide em metas e em passos pequenos para você fazer no dia a dia."}
+            </p>
+          </div>
+          <a href="#/jornada" className="button start-button">
+            {dream.description ? "Continuar meu plano" : "Montar meus sonhos"}{" "}
+            <ArrowRight size={19} />
+          </a>
+        </section>
+        <section className="start-card start-mural">
+          <Images size={28} aria-hidden="true" />
+          <div>
+            <h2>
+              {mural.hasMural
+                ? "Seu mural dos sonhos"
+                : "Monte o seu mural dos sonhos"}
+            </h2>
+            <p>
+              {mural.hasMural
+                ? "Continue montando quando quiser. Ele vai aparecer aqui todo dia para te inspirar."
+                : "Escolha fotos que lembram o que você quer viver. O app monta o mural para você, ou você monta do seu jeito."}
+            </p>
+          </div>
+          {muralPicture}
+          <a href="#/mural" className="button secondary start-button">
+            {mural.hasMural ? "Continuar meu mural" : "Montar meu mural"}{" "}
+            <ArrowRight size={19} />
+          </a>
+        </section>
+        {showIntro && (
+          <button
+            type="button"
+            className="text-button home-how"
+            onClick={showIntro}
+          >
+            <Sparkles size={16} /> Como funciona o Mural dos Sonhos?
+          </button>
+        )}
+      </>
+    );
+
   return (
     <>
-      <PageTitle
-        eyebrow={new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR", {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-        })}
-        title="O que vou fazer hoje?"
-      >
+      {reveal && (
+        <div
+          className="home-reveal"
+          role="status"
+          onClick={() => setReveal(false)}
+        >
+          <div className="home-reveal-seed" aria-hidden="true">
+            <span />
+          </div>
+          <h2>Seu plano está pronto!</h2>
+          <p>Agora é um passo pequeno por dia.</p>
+          <button type="button" onClick={() => setReveal(false)}>
+            Ver meu dia
+          </button>
+        </div>
+      )}
+      <PageTitle eyebrow={weekday} title={dailyQuestion(date)}>
         Escolha um passo pequeno para chegar mais perto do seu sonho.
       </PageTitle>
+      {muralPicture ? (
+        <section className="home-mural-card">
+          {muralPicture}
+          <div className="home-mural-caption">
+            {dream.description && (
+              <p>
+                <span className="eyebrow">MEU SONHO</span> {dream.description}
+              </p>
+            )}
+            <a href="#/mural">Abrir meu mural →</a>
+          </div>
+        </section>
+      ) : (
+        !mural.hasMural && (
+          <section className="start-card start-mural">
+            <Images size={28} aria-hidden="true" />
+            <div>
+              <h2>Monte o seu mural dos sonhos</h2>
+              <p>
+                Escolha fotos que lembram o seu sonho. Ele vai aparecer aqui
+                todo dia para te inspirar.
+              </p>
+            </div>
+            <a href="#/mural" className="button secondary start-button">
+              Montar meu mural <ArrowRight size={19} />
+            </a>
+          </section>
+        )
+      )}
       {store.data.goals
         .filter((goal) => focusGoals.has(goal.id) && currentRoutine(goal))
         .map((goal) => (
@@ -207,26 +334,10 @@ export function Today({ store }: ScreenProps) {
           <Feedback action={action} />
         </section>
         <aside className="vision-peek">
-          {image?.asset_id ? (
-            <LocalImage
-              assetId={image.asset_id}
-              repository={store.repository}
-              alt={image.body}
-            />
-          ) : (
-            <span className="vision-star" aria-hidden="true">
-              ✳
-            </span>
-          )}
-          <p>
-            {dream.description ||
-              "Coloque na folha algo que você quer fazer um dia."}
-          </p>
-          {store.data.other_dreams.length > 0 && (
-            <a href="#/plano">Ver meus sonhos →</a>
-          )}
-          <a href="#/" className="button secondary">
-            Visitar meu mural →
+          <span className="eyebrow">MEU SONHO</span>
+          <p>{dream.description || "Escreva o seu sonho em Meus sonhos."}</p>
+          <a href="#/plano" className="button secondary">
+            Ver minhas metas →
           </a>
         </aside>
       </div>
@@ -257,21 +368,6 @@ export function Today({ store }: ScreenProps) {
           <h2>Passos sem data</h2>
           {stepChoices}
         </section>
-      )}
-      {!store.data.profile.journey_completed && (
-        <div className="welcome-note">
-          <Sparkles size={23} />
-          <div>
-            <strong>Não sabe por onde começar?</strong>
-            <p>
-              Monte seu sonho, suas metas e seus passos, uma pergunta de cada
-              vez.
-            </p>
-          </div>
-          <a href="#/jornada" className="button">
-            Montar meu plano <ArrowRight size={17} />
-          </a>
-        </div>
       )}
       <ProgressReport
         key={dream.id + date}
@@ -311,6 +407,17 @@ export function Today({ store }: ScreenProps) {
         </article>
       </section>
       <p className="footer-note">{store.data.profile.intention}</p>
+      <nav className="home-redo" aria-label="Mudar o plano">
+        <p>Quer mudar alguma coisa no seu plano?</p>
+        <a href="#/plano">Mudar meu sonho ou minhas metas</a>
+        <a href="#/montar-plano/novo">Criar outro sonho</a>
+        <a href="#/montar-plano">Refazer com o passo a passo</a>
+        {showIntro && (
+          <button type="button" className="link-button" onClick={showIntro}>
+            Como funciona o Mural dos Sonhos?
+          </button>
+        )}
+      </nav>
       {completed && (
         <NextStep
           store={store}

@@ -189,6 +189,15 @@ const cards = z
       position: z.number().int().min(0).max(39),
       frame: photoFrame.optional(),
       ...photoCut,
+      /** Fill the card's space, cutting what overflows. Off: the whole photo. */
+      fill: z.boolean().optional(),
+      /** Which part stays in view when filling, in percent of each axis. */
+      focus: z
+        .object({
+          x: z.number().min(0).max(100),
+          y: z.number().min(0).max(100),
+        })
+        .optional(),
     }),
   )
   .max(40);
@@ -213,6 +222,8 @@ export const workspaceSchema = z
       journey_completed: z.boolean(),
       template,
       tour_seen: z.boolean().default(false),
+      /** The presentation of the app, shown before anything else. */
+      intro_seen: z.boolean().default(false),
       editor_guide_seen: z.boolean().default(false),
       layout_chosen: z.boolean().default(false),
       active_page: id.nullable().default(null),

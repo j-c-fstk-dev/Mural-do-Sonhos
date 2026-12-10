@@ -3,9 +3,13 @@ import { download } from "./download";
 import { backupFileName, saveBackupInfo } from "./backupInfo";
 export { download } from "./download";
 import { BOARD_WIDTH, drawBoardItems } from "./freeBoard";
-import { photoFrameColor } from "./photoFrames";
+import {
+  drawFilmHoles,
+  photoFrameColor,
+  photoFrameInsets,
+} from "./photoFrames";
 import { drawPageBackground, fonts } from "./paper";
-import { isCut, photoSource } from "./crop";
+import { FILL_FOCUS_Y, photoSource } from "./crop";
 import {
   makeId,
   now,
@@ -421,36 +425,98 @@ export async function renderMural(data: Workspace, repository: Repository) {
       ? (card.frame ?? (template === "polaroid" ? "polaroid" : undefined))
       : undefined;
     const frameColor = photoFrameColor(frame);
-    ctx.fillStyle =
-      frameColor ??
-      ((template === "polaroid" && card.kind !== "image") ||
-      template === "clean"
-        ? "#fffdf9"
-        : palette[card.color]);
-    ctx.fillRect(x, y, w, h);
+    // A frame of its own replaces the layout's card around the photo.
+    const ownFrame = !!card.asset_id && !!frame;
+    if (!ownFrame) {
+      ctx.fillStyle =
+        (template === "polaroid" && card.kind !== "image") ||
+        template === "clean"
+          ? "#fffdf9"
+          : palette[card.color];
+      ctx.fillRect(x, y, w, h);
+    }
     const inset = orientation ? Math.min(14, h * 0.07) : 14;
     const imageHeight = orientation ? h * (card.caption ? 0.72 : 0.88) : h - 95;
     if (card.asset_id) {
       const asset = await repository.asset(card.asset_id);
       if (!asset) throw new Error("Imagem não encontrada. Revise o mural.");
-      const cut = isCut(card.crop, card.shape);
       const source = await photoSource(asset, card.crop, card.shape);
       const image = source;
-      // A cut photo shows whole, centered in its place; others fill it.
-      const scale = (cut ? Math.min : Math.max)(
-        (w - 28) / image.width,
-        imageHeight / image.height,
-      );
+      const room = {
+        x: x + (ownFrame ? 0 : 14),
+        y: y + (ownFrame ? 0 : inset),
+        w: w - (ownFrame ? 0 : 28),
+        h: ownFrame ? imageHeight + inset : imageHeight,
+      };
+      const border = photoFrameInsets(frame);
+      // The frame grows around the photo: its share of the photo's size.
+      const grow = {
+        w: 1 / (1 - border.side * 2),
+        h: 1 / (1 - border.top - border.bottom),
+      };
+      let photo: { x: number; y: number; w: number; h: number };
+      if (card.fill) {
+        const outerW = room.w;
+        const outerH = room.h;
+        photo = {
+          x: room.x + outerW * border.side,
+          y: room.y + outerH * border.top,
+          w: outerW / grow.w,
+          h: outerH / grow.h,
+        };
+      } else {
+        const scale = Math.min(
+          room.w / (image.width * grow.w),
+          room.h / (image.height * grow.h),
+        );
+        const outerW = image.width * scale * grow.w;
+        const outerH = image.height * scale * grow.h;
+        const left = room.x + (room.w - outerW) / 2;
+        const top = room.y + (ownFrame ? 0 : (room.h - outerH) / 2);
+        photo = {
+          x: left + outerW * border.side,
+          y: top + outerH * border.top,
+          w: image.width * scale,
+          h: image.height * scale,
+        };
+      }
+      if (frameColor) {
+        const outer = {
+          x: photo.x - photo.w * grow.w * border.side,
+          y: photo.y - photo.h * grow.h * border.top,
+          w: photo.w * grow.w,
+          h: photo.h * grow.h,
+        };
+        ctx.save();
+        ctx.shadowColor = "#4a3a4e33";
+        ctx.shadowBlur = 9;
+        ctx.shadowOffsetY = 3;
+        ctx.fillStyle = frameColor;
+        ctx.fillRect(outer.x, outer.y, outer.w, outer.h);
+        ctx.restore();
+        if (frame === "film")
+          drawFilmHoles(
+            ctx,
+            outer.x,
+            outer.y,
+            outer.w,
+            outer.h,
+            photo.y - outer.y,
+          );
+      }
+      const cover = Math.max(photo.w / image.width, photo.h / image.height);
+      const focusX = (card.fill ? (card.focus?.x ?? 50) : 50) / 100;
+      const focusY = (card.fill ? (card.focus?.y ?? FILL_FOCUS_Y) : 50) / 100;
       ctx.save();
       ctx.beginPath();
-      ctx.rect(x + 14, y + inset, w - 28, imageHeight);
+      ctx.rect(photo.x, photo.y, photo.w, photo.h);
       ctx.clip();
       ctx.drawImage(
         source.image,
-        x + w / 2 - (image.width * scale) / 2,
-        y + inset + imageHeight / 2 - (image.height * scale) / 2,
-        image.width * scale,
-        image.height * scale,
+        photo.x + (photo.w - image.width * cover) * focusX,
+        photo.y + (photo.h - image.height * cover) * focusY,
+        image.width * cover,
+        image.height * cover,
       );
       ctx.restore();
       source.close();
@@ -486,7 +552,7 @@ export async function renderMural(data: Workspace, repository: Repository) {
       25,
       orientation ? 1 : 2,
     );
-    if (template === "scrapbook" && !frameColor) {
+    if (template === "scrapbook" && frame !== "plain") {
       ctx.fillStyle = "#dfcda9b0";
       ctx.translate(x + w / 2, y);
       ctx.rotate(-0.1);
