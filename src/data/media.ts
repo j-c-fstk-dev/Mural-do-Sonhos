@@ -523,17 +523,23 @@ export async function renderMural(data: Workspace, repository: Repository) {
       ctx.restore();
       source.close();
     } else {
-      ctx.fillStyle = "#463c53";
-      const fontSize = Math.min(
-        w > 500 ? 32 : 25,
-        orientation ? h * 0.3 : Infinity,
-      );
-      const lineHeight = orientation ? fontSize * 1.4 : 35;
-      ctx.font = `${fontSize}px Georgia`;
+      ctx.fillStyle = card.textColor ?? "#463c53";
+      const scale = (card.textScale ?? 100) / 100;
+      const fontSize =
+        Math.min(w > 500 ? 32 : 25, orientation ? h * 0.3 : Infinity) * scale;
+      const lineHeight = orientation ? fontSize * 1.4 : 35 * scale;
+      ctx.font = `${card.italic ? "italic " : ""}${card.bold ? "bold " : ""}${fontSize}px ${card.font ? fonts[card.font].family : "Georgia"}`;
+      await document.fonts.load(ctx.font).catch(() => []);
+      const align = card.align ?? "left";
+      ctx.textAlign = align;
       wrap(
         ctx,
         card.body,
-        x + 22,
+        align === "center"
+          ? x + w / 2
+          : align === "right"
+            ? x + w - 22
+            : x + 22,
         y + (orientation ? lineHeight : 50),
         w - 44,
         lineHeight,
@@ -543,6 +549,7 @@ export async function renderMural(data: Workspace, repository: Repository) {
         ),
       );
     }
+    ctx.textAlign = "left";
     ctx.fillStyle = "#463c53";
     ctx.font = `${orientation ? Math.min(19, h * 0.14) : 19}px sans-serif`;
     wrap(

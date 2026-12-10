@@ -5,22 +5,22 @@ const steps = [
   {
     target: "layout",
     title: "Escolha o jeito da folha",
-    body: "Use Modelo da página para trocar. No modelo Livre, você pode mover tudo na folha.",
+    body: "No painel Editar o mural, à esquerda, abra Página e toque em Trocar o modelo da página. No modelo Livre, você pode mover tudo na folha.",
   },
   {
     target: "photos",
     title: "Coloque uma foto",
-    body: "No topo, em Adicionar, toque em Foto. Escolha uma do aparelho e toque nela para pôr na folha. Para colocar várias fotos de uma vez, toque em Montar com fotos.",
+    body: "Em Fotos, escolha fotos do aparelho e toque em uma para pôr na folha, ou arraste. Também dá para tocar em Adicionar num espaço vazio e escolher Foto ou Frase. Para várias fotos de uma vez, use Montar com fotos.",
   },
   {
     target: "text",
     title: "Escreva uma ideia",
-    body: "Em Adicionar, toque em Texto e escolha um exemplo. Depois toque no texto na folha e use Editar texto, na barra que aparece ao lado dele.",
+    body: "Em Texto, escolha um exemplo. Depois toque no texto na folha e use Editar texto, na barra que aparece ao lado dele.",
   },
   {
     target: "stickers",
     title: "Enfeite com figurinhas",
-    body: "Em Adicionar, toque em Figurinha e escolha uma para pôr na folha. Experimente uma estrela ao lado de um sonho.",
+    body: "Em Texto, mais abaixo, ficam as figurinhas. Escolha uma para pôr na folha. Experimente uma estrela ao lado de um sonho.",
   },
   {
     target: "sheet",
@@ -70,7 +70,7 @@ export function EditorGuide({
 }: {
   free: boolean;
   onFinish: () => void;
-  openMenu: () => void;
+  openMenu: (target?: string) => void;
   openTools: (target?: string) => void;
   compact: boolean;
   closeMenu: () => void;
@@ -85,7 +85,7 @@ export function EditorGuide({
   const last = position === available.length - 1;
   useEffect(() => {
     if (["layout", "photos", "text", "stickers"].includes(step.target))
-      openMenu();
+      openMenu(step.target);
     else if (compact) closeMenu();
     if (
       ["shapes", "layers", "paper", "format", "first-format"].includes(
@@ -97,11 +97,6 @@ export function EditorGuide({
   let targets = `[data-guide="${step.target}"]`;
   if (step.target === "format")
     targets = '[data-guide="format"], [data-guide="sheet"]';
-  if (step.target === "text" || step.target === "stickers") {
-    const picker =
-      step.target === "text" ? ".book-text-insert" : ".book-sticker-options";
-    targets = `${picker}, ${targets}[aria-expanded="false"]`;
-  }
 
   return (
     <GuideFocus targets={targets} hidden={hidden} onClose={onFinish}>

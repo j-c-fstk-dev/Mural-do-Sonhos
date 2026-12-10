@@ -16,7 +16,6 @@ import {
   ArrowUp,
   Crop as CropIcon,
   Download,
-  ImagePlus,
   Palette,
   Pencil,
   Layers,
@@ -24,7 +23,6 @@ import {
   LockOpen,
   RotateCw,
   Shapes,
-  Smile,
   Trash2,
   Type,
 } from "lucide-react";
@@ -39,7 +37,7 @@ import { LocalImage } from "../components/LocalImage";
 import { PhotoImage } from "../components/PhotoImage";
 import { cutRatio, isCut } from "../data/crop";
 import { CropEditor } from "./CropEditor";
-import { FrameMenu, ItemToolbar, type LibraryKind } from "./ItemToolbar";
+import { FrameMenu, ItemToolbar, type LibrarySlots } from "./ItemToolbar";
 import type { EditTool } from "./EditorDock";
 import { Feedback, type ScreenProps } from "../components/ui";
 import {
@@ -479,7 +477,7 @@ function TextEditor({
 
 export function FreeMural({
   store,
-  sidebar,
+  library,
   inspector,
   closeMobileSidebar,
   showInspector,
@@ -487,13 +485,12 @@ export function FreeMural({
   overlay,
   deselection = 0,
   openTool,
-  libraryRequest,
 }: ScreenProps & {
   openTool?: (context: EditContext, tool: EditTool) => void;
-  libraryRequest?: { kind: LibraryKind; count: number };
   overlay?: HTMLElement | null;
   deselection?: number;
-  sidebar: HTMLElement | null;
+  /** Where the editor panel shows the photos and the texts. */
+  library: LibrarySlots;
   inspector: HTMLElement | null;
   closeMobileSidebar: () => void;
   showInspector: () => void;
@@ -506,20 +503,6 @@ export function FreeMural({
   const selectedId = selection?.version === deselection ? selection.id : null;
   function select(id: string | null) {
     setSelection({ id, version: deselection });
-  }
-  const isTemplateSheet = overlay !== undefined;
-  const [library, setLibrary] = useState<LibraryKind | null>(
-    isTemplateSheet ? "text" : "photos",
-  );
-  // "Adicionar foto/texto/figurinha" at the top opens that part here.
-  const [seenRequest, setSeenRequest] = useState(libraryRequest);
-  if (libraryRequest !== seenRequest) {
-    setSeenRequest(libraryRequest);
-    if (
-      libraryRequest &&
-      !(isTemplateSheet && libraryRequest.kind === "photos")
-    )
-      setLibrary(libraryRequest.kind);
   }
   const [category, setCategory] = useState(0);
   const [fontsReady, setFontsReady] = useState(false);
@@ -679,7 +662,7 @@ export function FreeMural({
     }
   }
 
-  function add(content: Content) {
+  function add(content: Content, at?: { x: number; y: number }) {
     const id = makeId();
     void action
       .run(async () => {
@@ -724,13 +707,24 @@ export function FreeMural({
           if (data.free_items.length >= FREE_ITEM_LIMIT)
             throw new Error("O limite desta página foi atingido.");
           data.free_items.push(
-            initialPlacement(
-              item,
-              data.free_items.filter(
-                (entry) => !isTemplate || entry.kind !== "photo",
-              ),
-              pageHeight,
-            ),
+            at
+              ? {
+                  ...item,
+                  // Centered where the photo was dropped, inside the page.
+                  x: clamp(at.x - item.width / 2, 0, BOARD_WIDTH - item.width),
+                  y: clamp(
+                    at.y - (item.height ?? item.width) / 2,
+                    0,
+                    Math.max(0, pageHeight - (item.height ?? item.width)),
+                  ),
+                }
+              : initialPlacement(
+                  item,
+                  data.free_items.filter(
+                    (entry) => !isTemplate || entry.kind !== "photo",
+                  ),
+                  pageHeight,
+                ),
           );
         });
       })
@@ -951,120 +945,105 @@ export function FreeMural({
       className="free-mural"
       aria-label={isTemplate ? "Textos e enfeites" : "Editor livre"}
     >
-      {sidebar &&
+      {!isTemplate &&
+        library.photos &&
         createPortal(
-          <div
-            className={
-              isTemplate ? "book-assets template-insert" : "book-assets"
-            }
-            data-library={library ?? undefined}
-          >
-            <div className="book-insert" aria-label="Adicionar ao mural">
-              {!isTemplate && (
-                <button
-                  type="button"
-                  className="text-button"
-                  data-guide="photos"
-                  aria-expanded={library === "photos"}
-                  onClick={() => setLibrary("photos")}
-                >
-                  <ImagePlus size={17} /> Fotos
-                </button>
+          <div className="book-assets" data-guide="photos">
+            <>
+              <label className="book-upload">
+                Escolher fotos do aparelho
+                <input
+                  data-library-focus
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                  disabled={action.pending || store.data.gallery.length >= 40}
+                  onChange={(event) => {
+                    const files = Array.from(event.currentTarget.files ?? []);
+                    event.currentTarget.value = "";
+                    if (files.length)
+                      void action.run(() =>
+                        importGalleryPhotos(files, store.mutate),
+                      );
+                  }}
+                />
+              </label>
+              {!store.data.gallery.length && (
+                <p className="small muted">Escolha uma foto do seu aparelho.</p>
               )}
-              <button
-                type="button"
-                className="text-button"
-                data-guide="text"
-                aria-expanded={library === "text"}
-                onClick={() => setLibrary("text")}
-              >
-                <Type size={17} /> Texto
-              </button>
-              <button
-                type="button"
-                className="text-button"
-                data-guide="stickers"
-                aria-expanded={library === "stickers"}
-                onClick={() => setLibrary("stickers")}
-              >
-                <Smile size={17} /> Figurinhas
-              </button>
-            </div>
-            {library === "photos" && (
-              <>
-                <label className="book-upload">
-                  Escolher fotos do aparelho
-                  <input
-                    data-library-focus
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    multiple
-                    disabled={action.pending || store.data.gallery.length >= 40}
-                    onChange={(event) => {
-                      const files = Array.from(event.currentTarget.files ?? []);
-                      event.currentTarget.value = "";
-                      if (files.length)
-                        void action.run(() =>
-                          importGalleryPhotos(files, store.mutate),
+              {!!store.data.gallery.length && (
+                <PhotoFrameField value={newFrame} onChange={setNewFrame} />
+              )}
+              <div className="free-photo-picker">
+                {store.data.gallery.map((photo) => (
+                  <div key={photo.id} className="book-photo">
+                    <button
+                      className="free-photo-choice"
+                      draggable={!full && !action.pending}
+                      title="Toque para pôr na folha ou arraste até o lugar"
+                      onDragStart={(event) => {
+                        event.dataTransfer.setData(
+                          "application/x-mural-free",
+                          JSON.stringify({ asset_id: photo.id }),
                         );
-                    }}
-                  />
-                </label>
-                {!store.data.gallery.length && (
-                  <p className="small muted">
-                    Escolha uma foto do seu aparelho.
-                  </p>
-                )}
-                {!!store.data.gallery.length && (
-                  <PhotoFrameField value={newFrame} onChange={setNewFrame} />
-                )}
-                <div className="free-photo-picker">
-                  {store.data.gallery.map((photo) => (
-                    <div key={photo.id} className="book-photo">
-                      <button
-                        className="free-photo-choice"
-                        type="button"
-                        aria-label={`Adicionar foto: ${photo.label}`}
-                        disabled={full || action.pending}
-                        onClick={() =>
-                          add({
-                            kind: "photo",
-                            asset_id: photo.id,
-                            frame: newFrame,
-                          })
-                        }
-                      >
-                        <LocalImage
-                          assetId={photo.id}
-                          repository={store.repository}
-                          alt=""
-                        />
-                        <span>{photo.label}</span>
-                      </button>
-                      <button
-                        className="icon-button"
-                        type="button"
-                        aria-label={`Excluir foto da galeria: ${photo.label}`}
-                        disabled={action.pending}
-                        onClick={() => {
-                          if (
-                            confirm(
-                              "Excluir esta foto da galeria e de todas as páginas?",
-                            )
+                        event.dataTransfer.effectAllowed = "copy";
+                      }}
+                      type="button"
+                      aria-label={`Adicionar foto: ${photo.label}`}
+                      disabled={full || action.pending}
+                      onClick={() =>
+                        add({
+                          kind: "photo",
+                          asset_id: photo.id,
+                          frame: newFrame,
+                        })
+                      }
+                    >
+                      <LocalImage
+                        assetId={photo.id}
+                        repository={store.repository}
+                        alt=""
+                      />
+                      <span>{photo.label}</span>
+                    </button>
+                    <button
+                      className="icon-button"
+                      type="button"
+                      aria-label={`Excluir foto da galeria: ${photo.label}`}
+                      disabled={action.pending}
+                      onClick={() => {
+                        if (
+                          confirm(
+                            "Excluir esta foto da galeria e de todas as páginas?",
                           )
-                            void action.run(() =>
-                              removeGalleryPhoto(photo.id, store.mutate),
-                            );
-                        }}
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-            {library === "text" && (
+                        )
+                          void action.run(() =>
+                            removeGalleryPhoto(photo.id, store.mutate),
+                          );
+                      }}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </>
+          </div>,
+          library.photos,
+        )}
+      {library.text &&
+        createPortal(
+          <div className="book-assets">
+            <section
+              className="editor-part"
+              data-library="text"
+              data-guide="text"
+            >
+              <h3>Textos</h3>
+              <p className="small muted">
+                Toque para colocar na folha. Depois, toque no texto para
+                escrever.
+              </p>
               <div className="book-text-insert">
                 <button
                   type="button"
@@ -1092,8 +1071,13 @@ export function FreeMural({
                   <span>• Escolher uma praia</span>
                 </button>
               </div>
-            )}
-            {library === "stickers" && (
+            </section>
+            <section
+              className="editor-part"
+              data-library="stickers"
+              data-guide="stickers"
+            >
+              <h3>Figurinhas</h3>
               <div className="book-sticker-options">
                 <label>
                   Categoria
@@ -1127,9 +1111,9 @@ export function FreeMural({
                   ))}
                 </div>
               </div>
-            )}
+            </section>
           </div>,
-          sidebar,
+          library.text,
         )}
       {renderSheet(
         <div
@@ -1144,6 +1128,31 @@ export function FreeMural({
               isTemplate ? "Textos e enfeites da folha" : "Área do mural livre"
             }
             data-texture={isTemplate ? undefined : store.data.paper.texture}
+            onDragOver={(event) => {
+              if (
+                !isTemplate &&
+                event.dataTransfer.types.includes("application/x-mural-free")
+              ) {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "copy";
+              }
+            }}
+            onDrop={(event) => {
+              const raw = event.dataTransfer.getData(
+                "application/x-mural-free",
+              );
+              if (isTemplate || !raw) return;
+              event.preventDefault();
+              const { asset_id } = JSON.parse(raw) as { asset_id: string };
+              const rect = event.currentTarget.getBoundingClientRect();
+              add(
+                { kind: "photo", asset_id, frame: newFrame },
+                {
+                  x: ((event.clientX - rect.left) * BOARD_WIDTH) / rect.width,
+                  y: ((event.clientY - rect.top) * pageHeight) / rect.height,
+                },
+              );
+            }}
             style={
               isTemplate
                 ? undefined

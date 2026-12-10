@@ -1,5 +1,6 @@
 // Reminder texts. They never mention the person's plan: the server only knows
-// when the app was last opened and when a session starts.
+// when the app was last opened, when a session starts and the last day the
+// plant was cared for.
 
 export type Reminder = {
   title: string;
@@ -80,6 +81,17 @@ export function dailyReminder(daysAway: number, now = new Date()): Reminder {
     ? tier.messages[dayNumber(now) % tier.messages.length]
     : farewell;
   return { title, body, url: "/#/hoje", tag: "mural-daily" };
+}
+
+/** The plant went without care: 2 days thirsty, 3 wilting, 5 dry. */
+export function gardenReminder(careAway: number): Reminder {
+  const body =
+    careAway <= 2
+      ? "Sua planta está com sede. 💧 Um passo, uma linha no diário ou um toque em Regar já resolvem."
+      : careAway <= 4
+        ? "Sua planta está murchando. Que tal cuidar dela hoje? Bastam 2 minutinhos."
+        : "Sua planta secou, mas ainda dá tempo: volte a cuidar e ela se recupera. 🌱";
+  return { title, body, url: "/#/jardim", tag: "mural-garden" };
 }
 
 export function sessionReminder(): Reminder {

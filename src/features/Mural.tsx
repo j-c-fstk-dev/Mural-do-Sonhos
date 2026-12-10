@@ -32,7 +32,13 @@ import { LocalImage } from "../components/LocalImage";
 import { PhotoImage } from "../components/PhotoImage";
 import { FILL_FOCUS_Y, isCut, type Crop, type CropShape } from "../data/crop";
 import { CropEditor } from "./CropEditor";
-import { FrameMenu, ItemToolbar, type LibraryKind } from "./ItemToolbar";
+import {
+  FrameMenu,
+  ItemToolbar,
+  TextStyleMenu,
+  type LibrarySlots,
+} from "./ItemToolbar";
+import { cardTextStyle } from "../data/cardText";
 import { FreeMural } from "./FreeMural";
 import { Feedback, Modal, Submit, type ScreenProps } from "../components/ui";
 type Placement = { kind: "photo" | "card"; id: string };
@@ -43,8 +49,14 @@ function columnsOf(template: string) {
 function CardEditor({
   store,
   card,
+  position: wanted,
   onClose,
-}: ScreenProps & { card: Card | null; onClose: () => void }) {
+}: ScreenProps & {
+  card: Card | null;
+  /** The space a new phrase goes to; the first free one when not given. */
+  position?: number;
+  onClose: () => void;
+}) {
   const [body, setBody] = useState(card?.body || "");
   const [caption, setCaption] = useState(card?.caption || "");
   const [color, setColor] = useState<Card["color"]>(card?.color || "lavender");
@@ -85,13 +97,14 @@ function CardEditor({
                     throw new Error(
                       "Esta folha já tem 40 cartões. Abra outra ou tire um cartão.",
                     );
-                  const position = Array.from(
-                    { length: 40 },
-                    (_, index) => index,
-                  ).find(
-                    (index) =>
-                      !data.cards.some((row) => row.position === index),
-                  )!;
+                  const free = (index: number) =>
+                    !data.cards.some((row) => row.position === index);
+                  const position =
+                    wanted !== undefined && free(wanted)
+                      ? wanted
+                      : Array.from({ length: 40 }, (_, index) => index).find(
+                          free,
+                        )!;
                   data.cards.push({
                     ...rowBase(),
                     dream_id: cardDreamId(data),
@@ -169,17 +182,15 @@ function CardEditor({
 }
 export function Mural({
   store,
-  sidebar,
+  library,
   inspector,
   closeMobileSidebar,
   showInspector,
   onContext,
   openTool,
-  libraryRequest,
 }: ScreenProps & {
   openTool?: (context: EditContext, tool: EditTool) => void;
-  libraryRequest?: { kind: LibraryKind; count: number };
-  sidebar: HTMLElement | null;
+  library: LibrarySlots;
   inspector: HTMLElement | null;
   closeMobileSidebar: () => void;
   showInspector: () => void;
@@ -189,6 +200,9 @@ export function Mural({
   const [deselection, setDeselection] = useState(0);
   const [activeCardId, setActiveCard] = useState<string | null>(null);
   const [editor, setEditor] = useState<Card | "quote" | null>(null);
+  const [quoteSlot, setQuoteSlot] = useState<number>();
+  /** An empty space asks what goes in it: a photo or a phrase. */
+  const [choiceSlot, setChoiceSlot] = useState<number | null>(null);
   const [newFrame, setNewFrame] = useState<PhotoFrame>();
   const [selection, setSelection] = useState<Placement | null>(null);
   const [hover, setHover] = useState<number | null>(null);
@@ -440,13 +454,12 @@ export function Mural({
     return (
       <FreeMural
         store={store}
-        sidebar={sidebar}
+        library={library}
         inspector={inspector}
         closeMobileSidebar={closeMobileSidebar}
         showInspector={showInspector}
         onContext={onContext}
         openTool={openTool}
-        libraryRequest={libraryRequest}
       />
     );
 
@@ -455,7 +468,12 @@ export function Mural({
       {inspector &&
         activeCard &&
         createPortal(
-          <div className="book-tool" data-dock-group="card">
+          <div className="book-tool card-panel" data-dock-group="card">
+            <p className="card-panel-title">
+              {activeCard.kind === "image"
+                ? `Foto do espaço ${activeCard.position + 1}`
+                : `Frase do espaço ${activeCard.position + 1}`}
+            </p>
             {activeCard.kind === "image" && activeCard.asset_id && (
               <div data-dock-field="cut" className="book-cut-field">
                 <button
@@ -491,14 +509,20 @@ export function Mural({
             )}
             <button
               type="button"
+              className="card-panel-button"
               data-dock-field="card"
               onClick={() => setEditor(activeCard)}
             >
-              Abrir editor do cartão
+              <Pencil size={16} aria-hidden="true" />
+              {activeCard.kind === "image"
+                ? "Editar a legenda"
+                : "Editar o texto da frase"}
             </button>
-            <div data-dock-field="layers" className="book-compact-buttons">
+            <p className="card-panel-label">Posição na folha</p>
+            <div data-dock-field="layers" className="card-panel-row">
               <button
                 type="button"
+                className="card-panel-button"
                 disabled={activeCard.position === 0 || action.pending}
                 onClick={() =>
                   place(
@@ -507,10 +531,11 @@ export function Mural({
                   )
                 }
               >
-                Mover para trás
+                <ArrowLeft size={16} aria-hidden="true" /> Espaço anterior
               </button>
               <button
                 type="button"
+                className="card-panel-button"
                 disabled={activeCard.position >= 39 || action.pending}
                 onClick={() =>
                   place(
@@ -519,15 +544,16 @@ export function Mural({
                   )
                 }
               >
-                Mover para frente
+                Próximo espaço <ArrowRight size={16} aria-hidden="true" />
               </button>
             </div>
             <button
               type="button"
+              className="card-panel-button card-panel-remove"
               data-dock-field="remove"
               onClick={() => removeCard(activeCard)}
             >
-              Tirar cartão da folha
+              <Trash2 size={16} aria-hidden="true" /> Tirar da folha
             </button>
           </div>,
           inspector,
@@ -568,7 +594,7 @@ export function Mural({
           <Feedback action={action} />
         </Modal>
       )}
-      {sidebar &&
+      {library.photos &&
         createPortal(
           <div
             className="book-gallery"
@@ -685,20 +711,12 @@ export function Mural({
                 <p>Exemplo: uma foto do lugar que você quer visitar.</p>
               </div>
             )}
-            <button
-              type="button"
-              className="secondary book-quote-button"
-              onClick={() => setEditor("quote")}
-              disabled={cards.length >= 40}
-            >
-              <Quote size={18} /> Adicionar frase
-            </button>
             <p className="small muted book-prompts-hint">
               Não tem a foto que imagina?{" "}
               <a href="#/prompts">Crie uma imagem com IA</a>
             </p>
           </div>,
-          sidebar,
+          library.photos,
         )}
       <section className="board-area">
         {selection && (
@@ -840,7 +858,9 @@ export function Mural({
                         />
                       </div>
                     ) : (
-                      <blockquote>{card.body}</blockquote>
+                      <blockquote style={cardTextStyle(card)}>
+                        {card.body}
+                      </blockquote>
                     )}
                     {card.caption && (
                       <p className="card-caption">{card.caption}</p>
@@ -928,6 +948,15 @@ export function Mural({
                             </button>
                           </>
                         )}
+                        {card.kind === "quote" && (
+                          <TextStyleMenu
+                            value={card}
+                            disabled={action.pending}
+                            onChange={(patch) =>
+                              void updateCard(card, patch, "Texto atualizado.")
+                            }
+                          />
+                        )}
                         <button
                           type="button"
                           className="item-toolbar-button"
@@ -992,23 +1021,63 @@ export function Mural({
                     )}
                   </article>
                 ) : (
-                  <button
-                    className="empty-slot"
-                    aria-label={`Adicionar foto ao espaço ${position + 1}`}
-                    onClick={() => {
-                      if (selection) place(selection, position);
-                      else if (store.data.gallery.length) setPickSlot(position);
-                      else {
-                        uploadSlot.current = position;
-                        fileInput.current?.click();
+                  <div className="empty-slot-wrap">
+                    <button
+                      className="empty-slot"
+                      aria-label={
+                        selection
+                          ? `Colocar no espaço ${position + 1}`
+                          : `Adicionar ao espaço ${position + 1}`
                       }
-                    }}
-                  >
-                    <span className="slot-label">
-                      <Plus size={18} />
-                      {selection ? "Colocar aqui" : "Adicionar foto"}
-                    </span>
-                  </button>
+                      aria-expanded={
+                        selection ? undefined : choiceSlot === position
+                      }
+                      onClick={() => {
+                        if (selection) place(selection, position);
+                        else
+                          setChoiceSlot(
+                            choiceSlot === position ? null : position,
+                          );
+                      }}
+                    >
+                      <span className="slot-label">
+                        <Plus size={18} />
+                        {selection ? "Colocar aqui" : "Adicionar"}
+                      </span>
+                    </button>
+                    {choiceSlot === position && !selection && (
+                      <div
+                        className="slot-choice"
+                        role="group"
+                        aria-label={`O que colocar no espaço ${position + 1}`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setChoiceSlot(null);
+                            if (store.data.gallery.length)
+                              setPickSlot(position);
+                            else {
+                              uploadSlot.current = position;
+                              fileInput.current?.click();
+                            }
+                          }}
+                        >
+                          <ImagePlus size={17} aria-hidden="true" /> Foto
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setChoiceSlot(null);
+                            setQuoteSlot(position);
+                            setEditor("quote");
+                          }}
+                        >
+                          <Quote size={17} aria-hidden="true" /> Frase
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 )}
                 {selection && card && (
                   <button
@@ -1028,12 +1097,11 @@ export function Mural({
           store={store}
           overlay={overlay}
           deselection={deselection}
-          sidebar={sidebar}
+          library={library}
           inspector={inspector}
           closeMobileSidebar={closeMobileSidebar}
           showInspector={showInspector}
           openTool={openTool}
-          libraryRequest={libraryRequest}
           onContext={(context) => {
             setActiveCard(null);
             onContext?.(context);
@@ -1080,7 +1148,11 @@ export function Mural({
         <CardEditor
           store={store}
           card={editor === "quote" ? null : editor}
-          onClose={() => setEditor(null)}
+          position={editor === "quote" ? quoteSlot : undefined}
+          onClose={() => {
+            setEditor(null);
+            setQuoteSlot(undefined);
+          }}
         />
       )}
       {cropping?.asset_id && (

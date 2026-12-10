@@ -16,6 +16,7 @@ export function Reminders() {
   const [first, setFirst] = useState(settings.times[0] ?? "19:00");
   const [second, setSecond] = useState(settings.times[1] ?? "");
   const [sessions, setSessions] = useState(settings.sessions);
+  const [garden, setGarden] = useState(settings.garden !== false);
   const action = useAction();
   const support = pushSupport();
   const blocked =
@@ -52,7 +53,7 @@ export function Reminders() {
             event.preventDefault();
             void action.run(
               async () => {
-                await savePush({ times, sessions });
+                await savePush({ times, sessions, garden });
                 setSettings(readPushSettings());
               },
               settings.enabled ? "Lembretes salvos." : "Lembretes ativados. ✦",
@@ -84,9 +85,18 @@ export function Reminders() {
             />{" "}
             Avisar 15 minutos antes das sessões que têm horário
           </label>
+          <label className="check-label">
+            <input
+              type="checkbox"
+              checked={garden}
+              onChange={(event) => setGarden(event.target.checked)}
+            />{" "}
+            Avisar quando minha planta estiver com sede
+          </label>
           <p className="small muted">
-            O servidor guarda só os horários e o dia em que você abriu o app.
-            Seus passos e anotações continuam só neste aparelho.
+            O servidor guarda só os horários, o dia em que você abriu o app e o
+            último dia em que cuidou da planta. Seus passos e anotações
+            continuam só neste aparelho.
           </p>
           <Feedback action={action} />
           <div className="inline-actions">

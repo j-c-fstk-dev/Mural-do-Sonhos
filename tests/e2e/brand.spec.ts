@@ -36,7 +36,7 @@ test("brand paper and transparent stickers ship with the app", async ({
       .getByRole("button", { name: "Adicionar foto", exact: true })
       .click();
   }
-  await page.getByRole("button", { name: "Figurinhas", exact: true }).click();
+  await page.getByRole("tab", { name: "Texto", exact: true }).click();
   await page
     .getByRole("combobox", { name: "Categoria" })
     .selectOption({ label: "Coleção da marca" });

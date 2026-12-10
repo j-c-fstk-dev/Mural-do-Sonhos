@@ -10,6 +10,8 @@ O app manda dois tipos de lembrete pelo navegador (Web Push):
 
   As frases mudam conforme o tempo longe do app e se revezam, então a mesma frase não se repete em dias seguidos (`supabase/functions/_shared/reminders.ts`).
 
+- **Planta com sede** no primeiro horário escolhido, quando a planta do jardim fica sem cuidado: com 2 dias (sede), 3 dias (murchando) e 5 dias (seca). Nesses dias, ele substitui o lembrete diário. Cuidar é regar, fazer um passo ou escrever no diário. A pessoa pode desligar esse aviso em **Lembretes**.
+
 - **Aviso de sessão** 15 minutos antes de cada sessão da rotina que tem horário. Em dias com sessão, ele substitui o lembrete diário.
 
 O servidor guarda só o necessário para lembrar:
@@ -18,6 +20,7 @@ O servidor guarda só o necessário para lembrar:
 - o fuso horário;
 - os horários escolhidos;
 - o dia em que a pessoa abriu o app;
+- se existe uma planta no jardim e o último dia em que ela foi cuidada (nunca o que foi feito);
 - o horário de início das sessões.
 
 Títulos, passos e anotações continuam só no aparelho. Os lembretes exigem conta, então só funcionam com `VITE_MURAL_ACCESS=on`.
@@ -42,6 +45,8 @@ O comando mostra uma **Public Key** e uma **Private Key**. A pública vai no app
 ### 2. Criar as tabelas
 
 No Supabase, abra **SQL Editor → New query**. Cole e execute todo o arquivo [202612080001_mural_push.sql](../supabase/migrations/202612080001_mural_push.sql).
+
+Depois, para o aviso da planta com sede, execute também [202612110001_mural_push_garden.sql](../supabase/migrations/202612110001_mural_push_garden.sql). Quem já tinha os lembretes funcionando só precisa executar este segundo arquivo e publicar de novo a função `mural-push` (passo 3) com o novo [mural-push.ts](supabase-dashboard/mural-push.ts).
 
 ### 3. Criar a função `mural-push`
 
@@ -115,7 +120,7 @@ A chave pública pode ficar no frontend.
 
 ## Como funciona
 
-- O app manda a inscrição com `mural_push_save` e avisa que foi aberto com `mural_push_seen`, uma vez por dia. Quando os horários das sessões mudam, ele os envia com `mural_push_sessions`.
+- O app manda a inscrição com `mural_push_save` e avisa que foi aberto com `mural_push_seen`, uma vez por dia. Quando os horários das sessões mudam, ele os envia com `mural_push_sessions`. Quando o último dia de cuidado da planta muda, ele o envia com `mural_push_garden`.
 - A cada 5 minutos, a função chama `mural_push_due`. Essa RPC só pode ser chamada pela função e devolve o que está pendente, já marcando como enviado para não repetir. Depois a função envia as mensagens criptografadas.
 - Quando o serviço de push responde que o navegador saiu (404 ou 410), a inscrição é apagada.
 - Ao sair da conta ou tocar em **Desativar**, o app apaga a inscrição deste navegador.
