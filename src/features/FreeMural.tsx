@@ -17,6 +17,7 @@ import {
   Crop as CropIcon,
   Download,
   ImagePlus,
+  Palette,
   Pencil,
   Layers,
   Lock,
@@ -38,6 +39,8 @@ import { LocalImage } from "../components/LocalImage";
 import { PhotoImage } from "../components/PhotoImage";
 import { cutRatio, isCut } from "../data/crop";
 import { CropEditor } from "./CropEditor";
+import { FrameMenu, ItemToolbar, type LibraryKind } from "./ItemToolbar";
+import type { EditTool } from "./EditorDock";
 import { Feedback, type ScreenProps } from "../components/ui";
 import {
   BOARD_WIDTH,
@@ -483,7 +486,11 @@ export function FreeMural({
   onContext,
   overlay,
   deselection = 0,
+  openTool,
+  libraryRequest,
 }: ScreenProps & {
+  openTool?: (context: EditContext, tool: EditTool) => void;
+  libraryRequest?: { kind: LibraryKind; count: number };
   overlay?: HTMLElement | null;
   deselection?: number;
   sidebar: HTMLElement | null;
@@ -500,9 +507,20 @@ export function FreeMural({
   function select(id: string | null) {
     setSelection({ id, version: deselection });
   }
-  const [library, setLibrary] = useState<"photos" | "text" | "stickers" | null>(
-    overlay === undefined ? "photos" : null,
+  const isTemplateSheet = overlay !== undefined;
+  const [library, setLibrary] = useState<LibraryKind | null>(
+    isTemplateSheet ? "text" : "photos",
   );
+  // "Adicionar foto/texto/figurinha" at the top opens that part here.
+  const [seenRequest, setSeenRequest] = useState(libraryRequest);
+  if (libraryRequest !== seenRequest) {
+    setSeenRequest(libraryRequest);
+    if (
+      libraryRequest &&
+      !(isTemplateSheet && libraryRequest.kind === "photos")
+    )
+      setLibrary(libraryRequest.kind);
+  }
   const [category, setCategory] = useState(0);
   const [fontsReady, setFontsReady] = useState(false);
   const [newFrame, setNewFrame] = useState<PhotoFrame>();
@@ -783,6 +801,22 @@ export function FreeMural({
     );
   }
 
+  function removeItem(item: FreeItem) {
+    void action
+      .run(() =>
+        store.mutate((data) => {
+          data.free_items = data.free_items.filter(
+            (entry) => entry.id !== item.id,
+          );
+        }),
+      )
+      .then((ok) => {
+        if (ok) {
+          select(null);
+          onContext?.("paper");
+        }
+      });
+  }
   function reorder(offset: number) {
     if (!selected) return;
     void action.run(() =>
@@ -923,6 +957,7 @@ export function FreeMural({
             className={
               isTemplate ? "book-assets template-insert" : "book-assets"
             }
+            data-library={library ?? undefined}
           >
             <div className="book-insert" aria-label="Adicionar ao mural">
               {!isTemplate && (
@@ -931,9 +966,7 @@ export function FreeMural({
                   className="text-button"
                   data-guide="photos"
                   aria-expanded={library === "photos"}
-                  onClick={() =>
-                    setLibrary(library === "photos" ? null : "photos")
-                  }
+                  onClick={() => setLibrary("photos")}
                 >
                   <ImagePlus size={17} /> Fotos
                 </button>
@@ -943,7 +976,7 @@ export function FreeMural({
                 className="text-button"
                 data-guide="text"
                 aria-expanded={library === "text"}
-                onClick={() => setLibrary(library === "text" ? null : "text")}
+                onClick={() => setLibrary("text")}
               >
                 <Type size={17} /> Texto
               </button>
@@ -952,9 +985,7 @@ export function FreeMural({
                 className="text-button"
                 data-guide="stickers"
                 aria-expanded={library === "stickers"}
-                onClick={() =>
-                  setLibrary(library === "stickers" ? null : "stickers")
-                }
+                onClick={() => setLibrary("stickers")}
               >
                 <Smile size={17} /> Figurinhas
               </button>
@@ -964,6 +995,7 @@ export function FreeMural({
                 <label className="book-upload">
                   Escolher fotos do aparelho
                   <input
+                    data-library-focus
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     multiple
@@ -1036,6 +1068,7 @@ export function FreeMural({
               <div className="book-text-insert">
                 <button
                   type="button"
+                  data-library-focus
                   disabled={full || action.pending}
                   onClick={() => addText("title")}
                 >
@@ -1065,6 +1098,7 @@ export function FreeMural({
                 <label>
                   Categoria
                   <select
+                    data-library-focus
                     value={category}
                     onChange={(event) =>
                       setCategory(Number(event.target.value))
@@ -1293,23 +1327,123 @@ export function FreeMural({
                     >
                       <RotateCw size={14} />
                     </button>
-                    {shown.kind === "text" && (
-                      <button
-                        type="button"
-                        className="book-edit-here"
-                        aria-label="Editar texto na folha"
-                        data-inside={
-                          shown.y + itemHeight(shown) > pageHeight - 60
-                        }
-                        onClick={() => setInlineId(shown.id)}
-                      >
-                        <Pencil size={16} />
-                      </button>
-                    )}
                   </div>
                 );
               })()}
           </div>
+          {selected &&
+            inlineId !== selected.id &&
+            !preview &&
+            (() => {
+              const shown = previewItem(selected);
+              const kind = selected.kind;
+              return (
+                <div
+                  className="free-toolbar-anchor"
+                  style={{
+                    left: `${(shown.x / BOARD_WIDTH) * 100}%`,
+                    top: `${(shown.y / pageHeight) * 100}%`,
+                    width: `${(shown.width / BOARD_WIDTH) * 100}%`,
+                    height: `${(itemHeight(shown) / pageHeight) * 100}%`,
+                  }}
+                >
+                  <ItemToolbar
+                    label={
+                      kind === "photo"
+                        ? "Opções da foto"
+                        : kind === "text"
+                          ? "Opções do texto"
+                          : kind === "sticker"
+                            ? "Opções da figurinha"
+                            : "Opções da forma"
+                    }
+                    // Below the item, away from the turning handle on top; above it
+                    // only near the bottom of the sheet.
+                    below={shown.y + itemHeight(shown) < pageHeight * 0.78}
+                  >
+                    {selected.kind === "photo" && (
+                      <>
+                        <button
+                          type="button"
+                          className="item-toolbar-button"
+                          disabled={action.pending}
+                          onClick={() => setCropId(selected.id)}
+                        >
+                          <CropIcon size={16} aria-hidden="true" /> Recortar
+                        </button>
+                        <FrameMenu
+                          value={selected.frame}
+                          disabled={action.pending || roundCut(selected)}
+                          onChange={(frame) => update(selected, { frame })}
+                        />
+                      </>
+                    )}
+                    {selected.kind === "text" && (
+                      <>
+                        <button
+                          type="button"
+                          className="item-toolbar-button"
+                          aria-label="Editar texto na folha"
+                          onClick={() => setInlineId(selected.id)}
+                        >
+                          <Pencil size={16} aria-hidden="true" /> Editar texto
+                        </button>
+                        {openTool && (
+                          <button
+                            type="button"
+                            className="item-toolbar-button"
+                            onClick={() => openTool("text", "font")}
+                          >
+                            <Type size={16} aria-hidden="true" /> Letra e cor
+                          </button>
+                        )}
+                      </>
+                    )}
+                    {selected.kind === "shape" && openTool && (
+                      <button
+                        type="button"
+                        className="item-toolbar-button"
+                        onClick={() => openTool("shape", "color")}
+                      >
+                        <Palette size={16} aria-hidden="true" /> Cor
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="item-toolbar-button"
+                      title="Trazer para frente"
+                      aria-label="Para frente"
+                      disabled={
+                        action.pending || selectedIndex === items.length - 1
+                      }
+                      onClick={() => reorder(1)}
+                    >
+                      <ArrowUp size={16} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="item-toolbar-button"
+                      title="Enviar para trás"
+                      aria-label="Para trás"
+                      disabled={action.pending || selectedIndex === 0}
+                      onClick={() => reorder(-1)}
+                    >
+                      <ArrowDown size={16} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="item-toolbar-button"
+                      title="Tirar da folha"
+                      aria-label="Tirar da folha"
+                      disabled={action.pending}
+                      onClick={() => removeItem(selected)}
+                    >
+                      <Trash2 size={16} aria-hidden="true" />
+                    </button>
+                  </ItemToolbar>
+                </div>
+              );
+            })()}
         </div>,
       )}
       {!isTemplate && (
@@ -1528,22 +1662,7 @@ export function FreeMural({
                     data-dock-field="remove"
                     aria-label="Remover do mural"
                     disabled={action.pending}
-                    onClick={() =>
-                      void action
-                        .run(() =>
-                          store.mutate((data) => {
-                            data.free_items = data.free_items.filter(
-                              (entry) => entry.id !== selected.id,
-                            );
-                          }),
-                        )
-                        .then((ok) => {
-                          if (ok) {
-                            select(null);
-                            onContext?.("paper");
-                          }
-                        })
-                    }
+                    onClick={() => removeItem(selected)}
                   >
                     <Trash2 size={16} />
                   </button>

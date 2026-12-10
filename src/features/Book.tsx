@@ -1,6 +1,7 @@
 import { boardHeight, type MuralOrientation } from "../data/muralFormat";
 import { fitItem, itemHeight } from "../data/freeBoard";
 import { EditorDock, type EditContext, type EditTool } from "./EditorDock";
+import type { LibraryKind } from "./ItemToolbar";
 import {
   brandPapers,
   brandPaperUrl,
@@ -23,7 +24,10 @@ import {
   LayoutTemplate,
   Images,
   PanelRight,
-  Plus,
+  FilePlus2,
+  ListChecks,
+  Smile,
+  Type,
   Undo2,
 } from "lucide-react";
 import { Feedback, Modal, type ScreenProps } from "../components/ui";
@@ -124,6 +128,9 @@ export function Book({
   const dockPage = `${pageId ?? "first"}:${template}`;
   const activeDock = dock?.page === dockPage ? dock : null;
   function setContext(context: EditContext) {
+    // A layout's card has all its options next to it, on the sheet.
+    if (context === "card-photo" || context === "card-text")
+      return setDock(null);
     setDock(
       context === "paper" && activeDock?.tool
         ? null
@@ -131,6 +138,42 @@ export function Book({
     );
   }
 
+  const [libraryRequest, setLibraryRequest] = useState<{
+    kind: LibraryKind;
+    count: number;
+  }>();
+  /** "Adicionar foto/texto/figurinha": the library, open at that part. */
+  function showLibrary(kind: LibraryKind) {
+    setLibraryRequest((request) => ({
+      kind,
+      count: (request?.count ?? 0) + 1,
+    }));
+    openMenu();
+    window.setTimeout(() => {
+      const part = document.querySelector<HTMLElement>(
+        `#book-sidebar [data-library="${kind}"]`,
+      );
+      part?.scrollIntoView({ block: "start", behavior: "smooth" });
+      (
+        part?.querySelector<HTMLElement>("[data-library-focus]") ??
+        part?.querySelector<HTMLElement>("button:not(:disabled), input")
+      )?.focus({ preventScroll: true });
+    }, 120);
+  }
+  /** A toolbar button that needs the full panel: open it at that field. */
+  function openTool(context: EditContext, tool: EditTool) {
+    if (compact) setDock({ page: dockPage, context, tool });
+    else openTools();
+    window.setTimeout(() => {
+      const field = document.querySelector<HTMLElement>(
+        `#book-inspector [data-dock-field="${tool}"]`,
+      );
+      field?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      field
+        ?.querySelector<HTMLElement>("input, select, textarea, button")
+        ?.focus({ preventScroll: true });
+    }, 80);
+  }
   const guideTools = useCallback(
     (target?: string) => {
       if (!compact) openTools();
@@ -827,13 +870,6 @@ export function Book({
           >
             <ChevronRight size={21} />
           </button>
-          <button
-            className="text-button"
-            disabled={action.pending || firstGuide}
-            onClick={() => addPage()}
-          >
-            <Plus size={17} /> Nova página
-          </button>
         </div>
         <button
           type="button"
@@ -858,20 +894,16 @@ export function Book({
         >
           <Images size={17} /> Montar com fotos
         </button>
-        {compact && (
-          <button type="button" className="text-button" onClick={openMenu}>
-            <Plus size={17} /> Adicionar
-          </button>
-        )}
         <button
           type="button"
           className="text-button book-help-button"
-          aria-label="Ajuda do mural"
+          aria-label="Passo a passo do mural"
           aria-expanded={guiding || firstGuide}
           disabled={firstGuide}
           onClick={() => setReplayGuide(true)}
         >
-          {compact ? "Ajuda" : "Ajuda do mural"}
+          <ListChecks size={17} aria-hidden="true" />{" "}
+          {compact ? "Passo a passo" : "Passo a passo do mural"}
         </button>
         {!compact && (
           <button
@@ -884,6 +916,40 @@ export function Book({
             {showTools ? "Fechar ferramentas" : "Abrir ferramentas"}
           </button>
         )}
+        <div
+          className="book-add-bar"
+          role="group"
+          aria-label="Adicionar ao mural"
+          data-guide="add"
+        >
+          <span className="book-add-label">Adicionar:</span>
+          {(
+            [
+              ["photos", "foto", "Foto", ImagePlus],
+              ["text", "texto", "Texto", Type],
+              ["stickers", "figurinha", "Figurinha", Smile],
+            ] as const
+          ).map(([kind, name, text, Icon]) => (
+            <button
+              key={kind}
+              type="button"
+              className="book-add-button"
+              aria-label={`Adicionar ${name}`}
+              onClick={() => showLibrary(kind)}
+            >
+              <Icon size={17} aria-hidden="true" /> {text}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="book-add-button"
+            aria-label="Adicionar página"
+            disabled={action.pending || firstGuide}
+            onClick={() => addPage()}
+          >
+            <FilePlus2 size={17} aria-hidden="true" /> Página
+          </button>
+        </div>
       </div>
       {firstGuide && (
         <FirstMuralGuide
@@ -1011,6 +1077,8 @@ export function Book({
               closeMobileSidebar={closeMobileSidebar}
               showInspector={openTools}
               onContext={compact ? setContext : undefined}
+              openTool={openTool}
+              libraryRequest={libraryRequest}
             />
           </section>
         </div>

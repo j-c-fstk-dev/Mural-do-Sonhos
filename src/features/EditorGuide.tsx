@@ -10,22 +10,22 @@ const steps = [
   {
     target: "photos",
     title: "Coloque uma foto",
-    body: "Abra Fotos, escolha uma do aparelho e toque nela para pôr na folha. Para colocar várias fotos de uma vez, toque em Montar com fotos.",
+    body: "No topo, em Adicionar, toque em Foto. Escolha uma do aparelho e toque nela para pôr na folha. Para colocar várias fotos de uma vez, toque em Montar com fotos.",
   },
   {
     target: "text",
     title: "Escreva uma ideia",
-    body: "Abra Texto e escolha um exemplo. Toque duas vezes na caixa ou use o lápis para trocar as palavras na própria folha.",
+    body: "Em Adicionar, toque em Texto e escolha um exemplo. Depois toque no texto na folha e use Editar texto, na barra que aparece ao lado dele.",
   },
   {
     target: "stickers",
     title: "Enfeite com figurinhas",
-    body: "Abra Figurinhas e toque em uma para pôr na folha. Experimente uma estrela ao lado de um sonho.",
+    body: "Em Adicionar, toque em Figurinha e escolha uma para pôr na folha. Experimente uma estrela ao lado de um sonho.",
   },
   {
     target: "sheet",
     title: "Mova o que colocou",
-    body: "Arraste para mudar de lugar. As linhas roxas ajudam a alinhar com a folha ou com outra foto. Os quadradinhos mudam o tamanho e a seta redonda gira.",
+    body: "Arraste para mudar de lugar. As linhas roxas ajudam a alinhar com a folha ou com outra foto. Os quadradinhos mudam o tamanho e a seta redonda gira. Ao tocar em uma foto, Recortar e Moldura aparecem logo acima dela.",
   },
   {
     target: "shapes",
@@ -35,12 +35,12 @@ const steps = [
   {
     target: "format",
     title: "Mude a letra ou a cor",
-    body: "Toque em um texto na folha. Em Ferramentas, abra Editar o que você escolheu e mude a letra, a cor ou o fundo do texto.",
+    body: "Toque em um texto na folha e use Letra e cor, na barra que aparece ao lado dele. Ali você muda a letra, a cor ou o fundo do texto.",
   },
   {
     target: "layers",
     title: "Mostre o que ficou escondido",
-    body: "Em Ordem na folha, escolha um item. Use Frente ou Trás se um item estiver cobrindo outro.",
+    body: "Toque no item e use as setas da barra ao lado dele para trazer para frente ou mandar para trás. Em Ordem na folha você vê tudo o que está na página.",
   },
   {
     target: "paper",
@@ -55,7 +55,7 @@ const steps = [
   {
     target: "pages",
     title: "Vire a página",
-    body: "Use Nova página para guardar outra ideia. As setas voltam ou avançam no caderno.",
+    body: "Em Adicionar, toque em Página para guardar outra ideia. As setas voltam ou avançam no caderno.",
   },
 ] as const;
 
@@ -114,7 +114,7 @@ export function EditorGuide({
           {!free && step.target === "sheet"
             ? "Toque em uma foto e depois no lugar onde ela deve ficar."
             : compact && step.target === "format"
-              ? "Toque em um texto. Na barra de baixo, escolha Editar texto, Letra, Tamanho ou Cor."
+              ? "Toque em um texto e use Letra e cor, na barra que aparece ao lado dele. Tamanho e giro ficam na barra de baixo."
               : compact && step.target === "paper"
                 ? "Toque na folha e escolha Fundo ou Título na barra de baixo."
                 : step.body}
@@ -122,7 +122,7 @@ export function EditorGuide({
       </div>
       <div className="editor-guide-actions">
         <button className="text-button" type="button" onClick={onFinish}>
-          {last ? "Fechar ajuda" : "Pular ajuda"}
+          {last ? "Fechar passo a passo" : "Pular passo a passo"}
         </button>
         {position > 0 && (
           <button

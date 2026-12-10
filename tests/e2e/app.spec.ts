@@ -20,7 +20,7 @@ async function openApp(page: Page) {
   await page.getByRole("button", { name: "Recortes", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(
-    page.getByRole("region", { name: "Ajuda do mural" }),
+    page.getByRole("region", { name: "Passo a passo do mural" }),
   ).toHaveCount(0);
 }
 
@@ -49,7 +49,7 @@ async function openSidebar(page: Page) {
         .isVisible())
     )
       await page
-        .getByRole("button", { name: "Adicionar", exact: true })
+        .getByRole("button", { name: "Adicionar foto", exact: true })
         .click();
   } else {
     const menu = page.getByRole("button", { name: "Abrir menu", exact: true });
@@ -96,30 +96,23 @@ test("quick mural: upload, touch placement, five layouts, edit, export and reope
     await chooseLayout(page, name);
     await expect(page.locator(".mural-card img")).toHaveCount(1);
   }
-  if (await compactMural(page)) {
-    await page.locator('[data-slot="0"] img').click();
-    await dockTool(page, "Editar cartão");
-    await page.getByRole("button", { name: "Abrir editor do cartão" }).click();
-  } else
-    await page
-      .getByRole("button", { name: "Editar cartão 1", exact: true })
-      .click();
+  // Touching a card shows its options right next to it.
+  await page.locator('[data-slot="0"] .mural-card').click();
+  await expect(
+    page.getByRole("toolbar", { name: "Opções da foto" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Editar cartão 1", exact: true })
+    .click();
   await page.getByLabel("O que aparece na foto?").fill("Meu estúdio criativo");
   await page.getByLabel("Legenda").fill("Um lugar para criar");
   await page.getByRole("button", { name: "Salvar cartão" }).click();
   await expect(
     page.getByText("Um lugar para criar", { exact: true }),
   ).toBeVisible();
-  if (await compactMural(page)) {
-    await dockTool(page, "Ordem na folha");
-    await page
-      .getByRole("button", { name: "Mover para frente", exact: true })
-      .click();
-    await page.getByRole("button", { name: "Recolher opções" }).click();
-  } else
-    await page
-      .getByRole("button", { name: "Mover recorte 1 para frente" })
-      .click();
+  await page
+    .getByRole("button", { name: "Mover recorte 1 para frente" })
+    .click();
   await expect(page.locator('[data-slot="1"] .mural-card')).toBeVisible();
   const download = page.waitForEvent("download");
   await page
@@ -411,14 +404,10 @@ test("invalid image preserves gallery; removing a card preserves its original ph
     await page
       .getByRole("button", { name: "Fechar menu", exact: true })
       .click();
-  if (await compactMural(page)) {
-    await page.locator('[data-slot="0"] img').click();
-    await dockTool(page, "Remover");
-    await page.getByRole("button", { name: "Tirar cartão da folha" }).click();
-  } else
-    await page
-      .getByRole("button", { name: "Retirar recorte 1 do mural", exact: true })
-      .click();
+  await page.locator('[data-slot="0"] .mural-card').click();
+  await page
+    .getByRole("button", { name: "Retirar recorte 1 do mural", exact: true })
+    .click();
   await expect(page.locator(".mural-card")).toHaveCount(0);
   await openSidebar(page);
   await expect(
@@ -497,7 +486,7 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
     page.getByRole("region", { name: "Editor livre" }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Ajuda do mural", exact: true })
+    .getByRole("button", { name: "Passo a passo do mural", exact: true })
     .click();
   await expect(
     page.getByRole("complementary", { name: "Menu e biblioteca" }),
@@ -506,7 +495,7 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
     await expect(
       page.getByRole("complementary", { name: "Painel de edição" }),
     ).toBeVisible();
-  const guide = page.getByRole("region", { name: "Ajuda do mural" });
+  const guide = page.getByRole("region", { name: "Passo a passo do mural" });
   for (const target of [
     "layout",
     "photos",
@@ -620,19 +609,23 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
   await expect(
     page.getByRole("button", { name: "Texto: Um sonho de praia" }),
   ).toBeVisible();
-  if (await compactMural(page)) {
-    await photoItem.click();
-    await dockTool(page, "Moldura");
-    await expect(
-      page
-        .locator("#book-inspector")
-        .getByRole("combobox", { name: "Moldura da foto" }),
-    ).toBeVisible();
-    await page
-      .getByRole("button", { name: "Texto: Um sonho de praia", exact: true })
-      .click();
+  // A photo's options open right next to it.
+  await photoItem.click();
+  const photoBar = page.getByRole("toolbar", { name: "Opções da foto" });
+  await photoBar.getByRole("button", { name: "Moldura" }).click();
+  await expect(page.getByRole("group", { name: "Molduras" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  // Touching the paper puts the bar away; nothing stays covered by it.
+  await tapPaper(page);
+  await expect(photoBar).toBeHidden();
+  await page
+    .getByRole("button", { name: "Texto: Um sonho de praia", exact: true })
+    .click();
+  await expect(
+    page.getByRole("toolbar", { name: "Opções do texto" }),
+  ).toBeVisible();
+  if (await compactMural(page))
     await expect(page.locator("#book-inspector")).toBeHidden();
-  }
   await dockTool(page, "Editar texto");
   const note = page.getByRole("textbox", {
     name: "O que está escrito",
@@ -739,7 +732,7 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
     await page.getByRole("button", { name: "Recolher opções" }).click();
   else await page.getByRole("button", { name: "Fechar ferramentas" }).click();
 
-  await page.getByRole("button", { name: "Nova página" }).click();
+  await page.getByRole("button", { name: "Adicionar página" }).click();
   await expect(page.getByText("Página 2 de 2", { exact: true })).toBeVisible();
   await expect(photoItem).toHaveCount(0);
   await openSidebar(page);
@@ -934,7 +927,9 @@ test("auto assembly uses the layout, keeps its cards and exports a custom paper"
     "Praia",
   );
 
-  await page.getByRole("button", { name: "Nova página", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Adicionar página", exact: true })
+    .click();
   await expect(
     page.getByRole("region", { name: "Editor livre" }),
   ).toBeVisible();
@@ -1123,7 +1118,7 @@ test("guided first page adds photos, stickers and editable text to a template", 
   await page.goto("/");
   await confirmAge(page);
   await page.getByRole("button", { name: "Seguir guia passo a passo" }).click();
-  const guide = page.getByRole("region", { name: "Ajuda do mural" });
+  const guide = page.getByRole("region", { name: "Passo a passo do mural" });
   const next = guide.getByRole("button", { name: "Continuar", exact: true });
 
   await expect(next).toBeDisabled();
@@ -1265,7 +1260,9 @@ test("page formats are saved and export wallpaper-sized PNGs", async ({
   await setFormat("landscape");
   await checkPng(2000, 1500);
 
-  await page.getByRole("button", { name: "Nova página", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Adicionar página", exact: true })
+    .click();
   // Wait for the new page before changing its format.
   await expect(page.getByText("Página 2 de 2")).toBeVisible();
   const freePaper = page.locator(".free-paper");
@@ -1365,7 +1362,7 @@ test("first visit can assemble photos immediately", async ({ page }) => {
     .click();
   await expect(page.locator(".mural-card img")).toHaveCount(1);
   await expect(
-    page.getByRole("region", { name: "Ajuda do mural" }),
+    page.getByRole("region", { name: "Passo a passo do mural" }),
   ).toHaveCount(0);
 });
 
@@ -1444,7 +1441,8 @@ test("photos keep their proportion, stretch when freed and can be cut", async ({
   }
   async function cut(format: string) {
     await page
-      .getByRole("button", { name: /Recortar e enquadrar|Mudar o recorte/ })
+      .getByRole("toolbar", { name: "Opções da foto" })
+      .getByRole("button", { name: "Recortar" })
       .click();
     const dialog = page.getByRole("dialog", { name: "Recortar foto" });
     await dialog.getByRole("radio", { name: format, exact: true }).click();
@@ -1457,14 +1455,44 @@ test("photos keep their proportion, stretch when freed and can be cut", async ({
 
   // A layout: the cut photo stays centered in its place.
   await uploadPhoto(page);
-  if (await compactMural(page)) {
-    await page.locator('[data-slot="0"] img').click();
-    await dockTool(page, "Recortar");
-  } else {
-    await page.locator('[data-slot="0"] .mural-card').click({
-      position: { x: 30, y: 30 },
-    });
-    await tools();
+  const card = page.locator('[data-slot="0"] .mural-card');
+  await card.click();
+  // The whole photo by default; "Preencher" fills the space instead.
+  await expect(card).not.toHaveAttribute("data-fill", /.*/);
+  const bar = page.getByRole("toolbar", { name: "Opções da foto" });
+  await bar.getByRole("button", { name: "Preencher" }).click();
+  await expect(card).toHaveAttribute("data-fill", "true");
+  await expect(bar).toContainText("Arraste a foto");
+  // Dragging the filling photo picks the part that shows, and it stays.
+  const image = card.locator("img");
+  const position = () =>
+    image.evaluate((element) => element.style.objectPosition);
+  const held = await position();
+  await drag(page, image, 40, 40, test.info().project.name === "mobile");
+  await expect.poll(position).not.toBe(held);
+  await expect(card).toHaveAttribute("data-fill", "true");
+  await bar.getByRole("button", { name: "Foto inteira" }).click();
+  await expect(card).not.toHaveAttribute("data-fill", /.*/);
+  // Frames: "Sem moldura" really has none, each frame is its own look.
+  await expect(card).toHaveAttribute("data-frame", "model");
+  for (const [name, frame] of [
+    ["Sem moldura", "plain"],
+    ["Polaroide", "polaroid"],
+    ["Filme fotográfico", "film"],
+  ]) {
+    await bar.getByRole("button", { name: "Moldura" }).click();
+    await page
+      .getByRole("group", { name: "Molduras" })
+      .getByRole("button", { name, exact: true })
+      .click();
+    await expect(card).toHaveAttribute("data-frame", frame);
+    if (frame === "plain")
+      expect(
+        await card.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return [style.backgroundColor, style.boxShadow, style.paddingTop];
+        }),
+      ).toEqual(["rgba(0, 0, 0, 0)", "none", "0px"]);
   }
   await cut("Círculo");
   await expect(page.locator('[data-slot="0"] img.photo-cut')).toBeVisible();
@@ -1512,10 +1540,8 @@ test("photos keep their proportion, stretch when freed and can be cut", async ({
     .click();
   await expect.poll(ratioOf).toBeCloseTo(1, 1);
 
-  await dockTool(page, "Recortar");
   await cut("Coração");
   await expect(photoItem).toHaveAttribute("data-shape", "heart");
-  await dockTool(page, "Recortar");
   await cut("16:9");
   await expect(photoItem).not.toHaveAttribute("data-shape", /.+/);
   await expect.poll(ratioOf).toBeCloseTo(1.78, 1);
@@ -1565,4 +1591,36 @@ test("the first visit presents the app, then opens the home", async ({
   await expect(
     page.getByRole("heading", { name: "Bem-vindo ao Mural dos Sonhos" }),
   ).toHaveCount(0);
+});
+
+test("the add buttons at the top open each part of the library", async ({
+  page,
+}) => {
+  await openApp(page);
+  const bar = page.getByRole("group", { name: "Adicionar ao mural" });
+  async function closeMenu() {
+    const backdrop = page.getByRole("button", { name: "Fechar barra lateral" });
+    if (await backdrop.isVisible()) await backdrop.click();
+  }
+  await bar.getByRole("button", { name: "Adicionar texto" }).click();
+  await expect(page.getByRole("button", { name: /Frase curta/ })).toBeVisible();
+  await closeMenu();
+  await bar.getByRole("button", { name: "Adicionar figurinha" }).click();
+  await expect(page.getByRole("combobox", { name: "Categoria" })).toBeVisible();
+  await closeMenu();
+  await bar.getByRole("button", { name: "Adicionar foto" }).click();
+  await expect(
+    page.getByRole("button", { name: "Escolher fotos" }),
+  ).toBeVisible();
+  // "Adicionar frase" is a real button, like "Escolher fotos".
+  await expect(
+    page.getByRole("button", { name: "Adicionar frase" }),
+  ).toHaveClass(/secondary/);
+  await closeMenu();
+  await bar.getByRole("button", { name: "Adicionar página" }).click();
+  await expect(page.locator(".book-page-status")).toContainText("2 de 2");
+  // The guide has a clear name.
+  await expect(
+    page.getByRole("button", { name: "Passo a passo do mural" }),
+  ).toBeVisible();
 });

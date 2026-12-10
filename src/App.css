@@ -430,19 +430,6 @@ main {
   font-size: 10px;
   margin: 8px 3px;
 }
-.card-tools {
-  display: flex;
-  justify-content: center;
-  gap: 0;
-  padding: 6px 0 4px;
-  border-top: 1px solid #443b4e09;
-  margin-top: 8px;
-}
-.card-tools .icon-button {
-  padding: 6px;
-  min-width: 29px;
-  min-height: 32px;
-}
 .lavender {
   background: #e9dff1;
 }
@@ -520,9 +507,6 @@ main {
 }
 .mosaic .mural-card {
   padding: 7px 7px 0;
-}
-.mosaic .card-tools {
-  flex-wrap: wrap;
 }
 .mosaic .mural-card img {
   height: 145px;
@@ -1276,9 +1260,6 @@ footer a {
   .mural-card img {
     height: 135px;
   }
-  .card-tools {
-    flex-wrap: wrap;
-  }
   .empty-slot {
     height: 205px;
   }
@@ -1477,14 +1458,6 @@ footer a {
     font-size: 21px;
     min-height: 145px;
     padding: 18px 5px;
-  }
-  .card-tools {
-    flex-wrap: wrap;
-  }
-  .card-tools .icon-button {
-    min-height: 35px;
-    min-width: 26px;
-    padding: 5px;
   }
   .empty-slot {
     height: 210px;
@@ -2371,15 +2344,6 @@ dialog:has(.crop-editor) {
   min-height: 240px;
   display: grid;
   place-content: center;
-}
-
-/* A cut photo in a layout's card: whole and centered in its place. */
-.mural-card img.photo-cut,
-.mosaic .mural-card img.photo-cut,
-.clean .mural-card img.photo-cut,
-.editorial .mural-card img.photo-cut {
-  object-fit: contain;
-  object-position: center;
 }
 
 /* What the app is: the first screens, and again from the menu */

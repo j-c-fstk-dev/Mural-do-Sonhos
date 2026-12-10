@@ -189,6 +189,15 @@ const cards = z
       position: z.number().int().min(0).max(39),
       frame: photoFrame.optional(),
       ...photoCut,
+      /** Fill the card's space, cutting what overflows. Off: the whole photo. */
+      fill: z.boolean().optional(),
+      /** Which part stays in view when filling, in percent of each axis. */
+      focus: z
+        .object({
+          x: z.number().min(0).max(100),
+          y: z.number().min(0).max(100),
+        })
+        .optional(),
     }),
   )
   .max(40);

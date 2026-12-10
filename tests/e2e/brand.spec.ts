@@ -32,7 +32,9 @@ test("brand paper and transparent stickers ship with the app", async ({
   await expect(sheet).toHaveCSS("background-image", /poa-lilas\.webp/);
 
   if (compact) {
-    await page.getByRole("button", { name: "Adicionar", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Adicionar foto", exact: true })
+      .click();
   }
   await page.getByRole("button", { name: "Figurinhas", exact: true }).click();
   await page

@@ -695,22 +695,9 @@
   text-overflow: ellipsis;
   font-size: 11px;
 }
-.template-workspace .mural-card[data-frame="polaroid"] {
-  background: #fffdf8;
-  border-radius: 2px;
-  padding-bottom: 14px;
-}
-.template-workspace .mural-card[data-frame="polaroid"] .tape {
-  display: none;
-}
 .book-gallery > label > select {
   width: 100%;
   padding: 5px;
-}
-.template-workspace .polaroid .mural-card[data-frame="plain"] {
-  padding-bottom: 0;
-  border-radius: 8px;
-  background: #fff;
 }
 
 .book-leaf[data-brand-paper="true"] .free-paper,
@@ -933,15 +920,6 @@
 .book-shell:has(.book-inline-text) .book-mobile-dock {
   visibility: hidden;
 }
-.book-shell[data-compact-mural="true"] .mural-card[data-active-card="true"] {
-  outline: 2px solid #8750b3;
-}
-.book-shell[data-compact-mural="true"]
-  .mural-card
-  .card-tools
-  button:not(.drag-handle) {
-  display: none;
-}
 .template-paper {
   position: relative;
   isolation: isolate;
@@ -971,31 +949,6 @@
 }
 .template-workspace .board-area:has(.placing) .template-overlay .free-item {
   pointer-events: none;
-}
-
-.template-workspace
-  .mural-card:is(
-    [data-frame="album"],
-    [data-frame="kraft"],
-    [data-frame="film"]
-  ) {
-  background: var(--photo-frame-color);
-  border-radius: 2px;
-  padding-bottom: 10px;
-}
-.template-workspace
-  .mural-card:is(
-    [data-frame="album"],
-    [data-frame="kraft"],
-    [data-frame="film"]
-  )
-  .tape {
-  display: none;
-}
-.template-workspace
-  .mural-card[data-frame="film"]
-  :is(.card-caption, .card-tools button) {
-  color: #fff;
 }
 
 .book-library:has(.template-insert) {
@@ -1111,4 +1064,442 @@
 .book-text-align button[aria-pressed="true"] {
   border-color: #7d5f93;
   background: #efe6f3;
+}
+
+/* Cards of a layout. A photo shows whole by default, never cut, with the
+   frame chosen; "Preencher" fills the space and the person drags the part
+   that stays in view. Text cards take the size of their text. */
+.template-workspace .board-slot.filled {
+  min-height: 0;
+}
+.template-workspace .mural-card {
+  min-height: 0;
+  padding: 12px 12px 10px;
+  --photo-max: 300px;
+}
+.template-workspace .mural-card[data-active-card="true"] {
+  outline: 2px solid #8750b3;
+  outline-offset: 3px;
+  z-index: 6;
+}
+.template-workspace .card-photo {
+  line-height: 0;
+  text-align: center;
+}
+.template-workspace .mural-card:not([data-fill]) .card-photo img {
+  display: inline-block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: var(--photo-max);
+  object-fit: contain;
+}
+.template-workspace .mural-card[data-fill] .card-photo img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.template-workspace .mural-card[data-fill][data-active-card="true"] img {
+  cursor: grab;
+  touch-action: none;
+}
+.template-workspace .mosaic .board-slot:nth-child(6n + 1) .mural-card,
+.template-workspace .editorial .board-slot:first-child .mural-card {
+  --photo-max: 440px;
+}
+
+/* A frame of its own: the card steps back and the frame hugs the photo. */
+.template-workspace .mural-card[data-frame]:not([data-frame="model"]) {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  text-align: center;
+}
+.template-workspace
+  .mural-card[data-frame]:not([data-frame="model"])
+  .card-photo {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  background: var(--photo-frame-color, transparent);
+  box-shadow: 2px 4px 9px #4a3a4e2a;
+}
+.template-workspace
+  .mural-card[data-fill]:not([data-frame="model"])
+  .card-photo {
+  display: block;
+}
+.template-workspace .mural-card[data-frame="plain"] .card-photo {
+  box-shadow: none;
+}
+.template-workspace .mural-card[data-frame="plain"] .tape {
+  display: none;
+}
+.template-workspace .mural-card[data-frame="polaroid"] .card-photo {
+  --photo-frame-color: #fffdf8;
+  padding: 7% 7% 22%;
+}
+.template-workspace .mural-card[data-frame="album"] .card-photo {
+  padding: 4px;
+}
+.template-workspace .mural-card[data-frame="kraft"] .card-photo {
+  padding: 7%;
+  box-shadow:
+    inset 0 0 0 1px #a88559,
+    2px 4px 9px #4a3a4e2a;
+}
+.template-workspace .mural-card[data-frame="film"] .card-photo,
+.free-item-photo[data-frame="film"],
+.free-item-photo[data-frame="film"]:hover:not(:disabled) {
+  --photo-frame-color: #302c32;
+  background-color: #302c32;
+  background-image:
+    linear-gradient(90deg, #f3efe8 0 45%, transparent 45%),
+    linear-gradient(90deg, #f3efe8 0 45%, transparent 45%);
+  background-size: 11px 5px;
+  background-repeat: repeat-x;
+  background-position:
+    3px 5%,
+    3px 95%;
+}
+.template-workspace .mural-card[data-frame="film"] .card-photo {
+  padding: 16px 5px;
+}
+.template-workspace
+  .mural-card[data-frame]:not([data-frame="model"])
+  .card-caption {
+  display: inline-block;
+  margin: 8px auto 0;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #fffdf8d9;
+  color: #463c53;
+}
+.template-workspace
+  .mural-card[data-frame]:not([data-frame="model"])
+  .goal-link {
+  margin-inline: auto;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #fffdf8d9;
+}
+.template-workspace
+  .scrapbook
+  .mural-card[data-frame]:not([data-frame="model"]):not([data-frame="plain"])
+  .tape {
+  display: block;
+}
+
+/* Texts: the card is as big as the text. */
+.template-workspace .mural-card[data-kind="quote"] blockquote {
+  min-height: 0;
+  max-height: none;
+  padding: 8px 4px 6px;
+  font-size: 19px;
+}
+.template-workspace .mural-card[data-length="short"] blockquote {
+  font-size: 24px;
+  padding-block: 14px 10px;
+}
+.template-workspace .mural-card[data-length="long"] blockquote {
+  font-size: 16px;
+}
+
+/* Pages with a fixed shape: everything fits in its space. */
+.template-workspace .template-paper[data-orientation] .board-slot .mural-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: visible;
+}
+.template-workspace .template-paper[data-orientation] .board-slot .card-photo {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+}
+.template-workspace
+  .template-paper[data-orientation]
+  .board-slot
+  .mural-card[data-fill]
+  .card-photo {
+  align-self: stretch;
+}
+.template-workspace
+  .template-paper[data-orientation]
+  .board-slot
+  .mural-card
+  .card-photo
+  img {
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+}
+.template-workspace
+  .template-paper[data-orientation]
+  .board-slot
+  .mural-card:not([data-fill])
+  .card-photo
+  img {
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.template-workspace
+  .template-paper[data-orientation]
+  .mural-card[data-kind="quote"] {
+  justify-content: center;
+}
+
+/* The selected item's options, next to it. */
+.item-toolbar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(calc(-50% + var(--toolbar-shift, 0px)));
+  z-index: 30;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: max-content;
+  max-width: min(calc(100vw - 16px), 560px);
+  cursor: default;
+  text-align: left;
+  line-height: 1.2;
+}
+.item-toolbar[data-below="true"] {
+  bottom: auto;
+  top: calc(100% + 10px);
+}
+.item-toolbar-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #fffdf9;
+  border: 1px solid #ddcfe1;
+  box-shadow: 0 8px 24px #3c2a4633;
+  animation: item-toolbar-in 0.14s ease-out;
+}
+.item-toolbar-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #4b3658;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.item-toolbar-button:hover:not(:disabled),
+.item-toolbar-button[aria-expanded="true"],
+.item-toolbar-button[aria-pressed="true"] {
+  background: #efe5f4;
+  color: #3c2349;
+}
+.item-toolbar-button:disabled {
+  opacity: 0.45;
+}
+.item-toolbar-hint {
+  margin: 0;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #3f2f4b;
+  color: #fff;
+  font-size: 12px;
+}
+@keyframes item-toolbar-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.frame-menu {
+  position: relative;
+}
+.frame-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  min-width: 190px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #fffdf9;
+  border: 1px solid #ddcfe1;
+  box-shadow: 0 10px 26px #3c2a4638;
+}
+.item-toolbar[data-below="false"] .frame-menu-list {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.frame-menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #3f2f4b;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+.frame-menu-list button:hover,
+.frame-menu-list button[aria-pressed="true"] {
+  color: #3c2349;
+  background: #efe5f4;
+}
+.frame-menu-list button[aria-pressed="true"] {
+  font-weight: 700;
+}
+.frame-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  background: #b9c8e6;
+  box-shadow: inset 0 0 0 1px #0001;
+}
+[data-frame-choice="model"] .frame-swatch {
+  outline: 4px solid #e9dff1;
+  outline-offset: -4px;
+}
+[data-frame-choice="plain"] .frame-swatch {
+  background: #b9c8e6;
+}
+[data-frame-choice="polaroid"] .frame-swatch {
+  border: solid #fffdf8;
+  border-width: 3px 3px 7px;
+  box-shadow: 0 0 0 1px #0002;
+}
+[data-frame-choice="album"] .frame-swatch {
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #0002;
+}
+[data-frame-choice="kraft"] .frame-swatch {
+  border: 4px solid #c7a476;
+}
+[data-frame-choice="film"] .frame-swatch {
+  border: solid #302c32;
+  border-width: 5px 2px;
+}
+.book-quote-button {
+  width: 100%;
+  justify-content: center;
+}
+.book-prompts-hint a {
+  font-weight: 600;
+}
+.template-workspace .scrapbook .board-slot:nth-child(3n + 1) .item-toolbar {
+  transform: translateX(calc(-50% + var(--toolbar-shift, 0px))) rotate(1.6deg);
+}
+.template-workspace .scrapbook .board-slot:nth-child(3n + 2) .item-toolbar {
+  transform: translateX(calc(-50% + var(--toolbar-shift, 0px))) rotate(-1.3deg);
+}
+
+@media (max-width: 760px) {
+  .item-toolbar-button {
+    min-height: 40px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+}
+.book-paper-fit,
+.template-elements {
+  position: relative;
+}
+.free-toolbar-anchor {
+  position: absolute;
+  z-index: 40;
+  pointer-events: none;
+}
+.free-toolbar-anchor .item-toolbar {
+  pointer-events: auto;
+}
+
+/* "Adicionar: Foto · Texto · Figurinha · Página", always in sight. */
+.book-add-bar {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 0 6px;
+  scrollbar-width: none;
+}
+.book-add-label {
+  flex: none;
+  color: #6b5a72;
+  font-size: 13px;
+  font-weight: 600;
+}
+.book-add-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid #d9c9e0;
+  background: #fffdf9;
+  color: #4b3658;
+  font-size: 13px;
+  font-weight: 600;
+}
+.book-add-button:hover:not(:disabled) {
+  color: #3c2349;
+  background: #efe5f4;
+  border-color: #c4abd2;
+}
+.book-add-button svg {
+  color: #8750b3;
+}
+@media (max-width: 500px) {
+  .book-add-button {
+    min-height: 42px;
+    padding-inline: 11px;
+  }
+}
+
+/* The library on the left: three tabs, one part open at a time. */
+.book-insert {
+  padding: 3px;
+  border-radius: 12px;
+  background: #f1e9f2;
+}
+.book-insert button {
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 5px;
+}
+.book-insert button[aria-expanded="true"] {
+  background: #fffdf9;
+  box-shadow: 0 1px 3px #4a3a4e22;
+}
+
+.guide-eyebrow {
+  margin: 0 30px 6px 0;
+  color: #8750b3;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* Above an item, leave room for the turning handle. */
+.free-toolbar-anchor .item-toolbar[data-below="false"] {
+  bottom: calc(100% + 40px);
 }
