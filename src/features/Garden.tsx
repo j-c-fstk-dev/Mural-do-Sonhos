@@ -104,9 +104,9 @@ export function PlantPicker({
                     className="garden-choice"
                     onClick={() => setPot(key)}
                   >
-                    <svg viewBox="40 60 120 120" aria-hidden="true">
-                      <Plant plant={plant!} stage={0} x={100} y={110} />
+                    <svg viewBox="56 66 88 88" aria-hidden="true">
                       <Pot pot={key} x={100} y={110} />
+                      <Plant plant={plant!} stage={0} x={100} y={110} />
                     </svg>
                     <strong>
                       {pots[key].name}{" "}
@@ -253,9 +253,9 @@ export function GardenCard({
   if (!garden.plant)
     return (
       <section className="garden-card garden-card-empty">
-        <svg viewBox="40 60 120 120" aria-hidden="true">
-          <Plant plant="girassol" stage={0} x={100} y={110} />
+        <svg viewBox="56 66 88 88" aria-hidden="true">
           <Pot pot="terracota" x={100} y={110} />
+          <Plant plant="girassol" stage={0} x={100} y={110} />
         </svg>
         <div>
           <p className="eyebrow">MEU JARDIM DOS SONHOS</p>

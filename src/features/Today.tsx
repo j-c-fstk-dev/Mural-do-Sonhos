@@ -197,6 +197,7 @@ export function Today({
               viewBox="40 40 120 150"
               aria-hidden="true"
             >
+              <Pot pot={store.data.garden.pot ?? "terracota"} x={100} y={130} />
               <g className="reveal-grow">
                 <Plant
                   plant={store.data.garden.plant!}
@@ -205,7 +206,6 @@ export function Today({
                   y={130}
                 />
               </g>
-              <Pot pot={store.data.garden.pot ?? "terracota"} x={100} y={130} />
             </svg>
           ) : (
             <div className="home-reveal-seed" aria-hidden="true">
