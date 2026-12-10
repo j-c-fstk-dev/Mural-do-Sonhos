@@ -1120,3 +1120,73 @@ test("as cópias das funções para o painel do Supabase estão atualizadas", as
       output,
     );
 });
+
+test("the garden grows with conquests and dries without care", async () => {
+  const { gardenState, careStreak } = await import("../src/data/garden");
+  const { diaryNotes, weekSummary } = await import("../src/data/diary");
+  const { applyPlan, planOf } = await import("../src/data/cloudPlan");
+  const data = migrateLegacy({
+    dream: "Viajar",
+    goal: "Juntar dinheiro",
+    action: "Abrir poupança",
+    done: true,
+  });
+  data.garden.plant = "cacto";
+  data.garden.pot = "azul";
+  data.garden.planted_on = "2026-03-01";
+  data.garden.checkins = ["2026-03-01", "2026-03-02"];
+  data.tasks[0].completed_at = new Date("2026-03-02T15:00:00").toISOString();
+  let state = gardenState(data, "2026-03-02");
+  assert.equal(state.stage, 1);
+  assert.equal(state.health, "viva");
+  assert.equal(state.level, "vaso");
+  assert.deepEqual(
+    state.fresh.map((unlock) => unlock.id),
+    ["step-1"],
+  );
+  assert.equal(careStreak(data, "2026-03-02"), 2);
+  assert.equal(gardenState(data, "2026-03-04").health, "sede");
+  assert.equal(gardenState(data, "2026-03-05").health, "murcha");
+  assert.equal(gardenState(data, "2026-03-07").health, "seca");
+  // A diary entry is care too, and the plant gets better.
+  data.diary.push({
+    ...rowBase(),
+    day: "2026-03-07",
+    text: "Voltei",
+    difficulty: "Cansaço",
+    photo_id: null,
+  });
+  assert.equal(gardenState(data, "2026-03-07").health, "viva");
+  // A big goal reached: a flower, a bed and a new plant to choose.
+  data.goals[0].reached_at = new Date("2026-03-07T10:00:00").toISOString();
+  state = gardenState(data, "2026-03-07");
+  assert.equal(state.level, "canteiro");
+  assert.equal(state.plantsToChoose, 1);
+  assert.ok(!state.pots.includes("dourado"));
+  // The week's summary and the notes for the AI.
+  const week = weekSummary(data, "2026-03-02", "2026-03-08");
+  assert.equal(week.cared, 2);
+  assert.equal(week.goals.length, 1);
+  assert.equal(week.difficulties.length, 1);
+  assert.deepEqual(diaryNotes(week.entries), [
+    "2026-03-07 · Diário: Voltei\n2026-03-07 · Dificuldade: Cansaço",
+  ]);
+  // The cloud copy takes the garden and the diary, but not the photo.
+  data.diary[0].photo_id = crypto.randomUUID();
+  const other = freshWorkspace();
+  applyPlan(other, JSON.parse(JSON.stringify(planOf(data))));
+  assert.equal(other.garden.plant, "cacto");
+  assert.equal(other.diary[0].text, "Voltei");
+  assert.equal(other.diary[0].photo_id, null);
+  const same = structuredClone(data);
+  applyPlan(same, JSON.parse(JSON.stringify(planOf(data))));
+  assert.equal(same.diary[0].photo_id, data.diary[0].photo_id);
+  // Older copies without a garden keep the device's own.
+  const old = JSON.parse(JSON.stringify(planOf(freshWorkspace())));
+  delete old.garden;
+  delete old.diary;
+  const kept = structuredClone(data);
+  applyPlan(kept, old);
+  assert.equal(kept.garden.plant, "cacto");
+  assert.equal(kept.diary.length, 1);
+});

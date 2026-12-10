@@ -1,0 +1,447 @@
+import type { GardenPlant, GardenPot, Health } from "../data/garden";
+
+const potColors: Record<GardenPot, { body: string; rim: string }> = {
+  terracota: { body: "#c9744f", rim: "#b0603d" },
+  azul: { body: "#7c9bd1", rim: "#6383bb" },
+  branco: { body: "#f5f0e8", rim: "#e2d9cc" },
+  listrado: { body: "#f3e6d3", rim: "#d98a8a" },
+  dourado: { body: "#e0b84e", rim: "#c59a2e" },
+};
+
+const leafColor: Record<GardenPlant, string> = {
+  girassol: "#5f9e4f",
+  lavanda: "#8fa98a",
+  margarida: "#6aa05a",
+  cacto: "#5c9a6b",
+};
+
+function Leaf({
+  x,
+  y,
+  size,
+  side,
+  color,
+  thin = false,
+}: {
+  x: number;
+  y: number;
+  size: number;
+  side: 1 | -1;
+  color: string;
+  thin?: boolean;
+}) {
+  const w = thin ? size * 0.32 : size * 0.55;
+  return (
+    <path
+      className="plant-leaf"
+      d={`M${x} ${y} q${side * size * 0.5} ${-w} ${side * size} 0 q${-side * size * 0.5} ${w} ${-side * size} 0z`}
+      fill={color}
+    />
+  );
+}
+
+function Flower({
+  plant,
+  x,
+  y,
+  open,
+}: {
+  plant: GardenPlant;
+  x: number;
+  y: number;
+  open: boolean;
+}) {
+  if (!open)
+    return (
+      <ellipse
+        className="plant-bud"
+        cx={x}
+        cy={y}
+        rx={6}
+        ry={9}
+        fill={
+          plant === "girassol"
+            ? "#d9b13b"
+            : plant === "lavanda"
+              ? "#9b7fc4"
+              : plant === "cacto"
+                ? "#e48aa8"
+                : "#f3efe6"
+        }
+        stroke="#6aa05a"
+        strokeWidth={2}
+      />
+    );
+  if (plant === "lavanda")
+    return (
+      <g className="plant-flower">
+        {Array.from({ length: 7 }, (_, i) => (
+          <ellipse
+            key={i}
+            cx={x + (i % 2 ? 3 : -3)}
+            cy={y - i * 5}
+            rx={4}
+            ry={3.2}
+            fill={i % 2 ? "#9b7fc4" : "#8a6bb8"}
+          />
+        ))}
+      </g>
+    );
+  const petals = plant === "girassol" ? 14 : plant === "cacto" ? 6 : 12;
+  const length = plant === "girassol" ? 17 : plant === "cacto" ? 8 : 12;
+  const color =
+    plant === "girassol"
+      ? "#f2c230"
+      : plant === "cacto"
+        ? "#ee8fb0"
+        : "#fffdf7";
+  const center =
+    plant === "girassol"
+      ? "#7a4b2a"
+      : plant === "cacto"
+        ? "#f6d36b"
+        : "#f2c230";
+  return (
+    <g className="plant-flower">
+      {Array.from({ length: petals }, (_, i) => (
+        <ellipse
+          key={i}
+          cx={x}
+          cy={y - length / 2 - 3}
+          rx={plant === "girassol" ? 4.5 : 3.6}
+          ry={length / 2}
+          fill={color}
+          stroke={plant === "margarida" ? "#e6dccb" : "none"}
+          strokeWidth={0.8}
+          transform={`rotate(${(360 / petals) * i} ${x} ${y})`}
+        />
+      ))}
+      <circle
+        cx={x}
+        cy={y}
+        r={plant === "girassol" ? 9 : plant === "cacto" ? 3.5 : 5.5}
+        fill={center}
+      />
+    </g>
+  );
+}
+
+/** One plant, growing from its base at (x, y). Stage 0 is the seed. */
+export function Plant({
+  plant,
+  stage,
+  x = 100,
+  y = 150,
+  scale = 1,
+}: {
+  plant: GardenPlant;
+  stage: number;
+  x?: number;
+  y?: number;
+  scale?: number;
+}) {
+  const leaf = leafColor[plant];
+  if (stage <= 0)
+    return (
+      <g className="plant-seed">
+        <ellipse cx={x} cy={y - 3} rx={5} ry={3.5} fill="#8a5a3c" />
+        <path
+          d={`M${x - 1} ${y - 6} q2 -3 4 -2`}
+          stroke="#6aa05a"
+          strokeWidth={1.5}
+          fill="none"
+        />
+      </g>
+    );
+  const transform = `translate(${x} ${y}) scale(${scale}) translate(${-x} ${-y})`;
+  if (plant === "cacto") {
+    const height = [0, 16, 30, 48, 58, 62][Math.min(stage, 5)];
+    const top = y - height;
+    return (
+      <g transform={transform}>
+        <g className="plant-body">
+          <rect
+            x={x - 11}
+            y={top}
+            width={22}
+            height={height}
+            rx={11}
+            fill={leaf}
+          />
+          {stage >= 3 && (
+            <>
+              <path
+                d={`M${x - 10} ${y - height * 0.45} h-9 v-16`}
+                stroke={leaf}
+                strokeWidth={9}
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path
+                d={`M${x + 10} ${y - height * 0.6} h8 v-12`}
+                stroke={leaf}
+                strokeWidth={9}
+                strokeLinecap="round"
+                fill="none"
+              />
+            </>
+          )}
+          {[0.25, 0.5, 0.75].map((share) => (
+            <line
+              key={share}
+              x1={x - 3}
+              x2={x + 3}
+              y1={top + height * share}
+              y2={top + height * share - 2}
+              stroke="#e9f1dc"
+              strokeWidth={1}
+            />
+          ))}
+          {stage >= 4 && (
+            <Flower plant={plant} x={x} y={top + 2} open={stage >= 5} />
+          )}
+        </g>
+      </g>
+    );
+  }
+  const height = [0, 22, 46, 70, 84, 92][Math.min(stage, 5)];
+  const top = y - height;
+  const thin = plant === "lavanda";
+  const pairs = Math.min(stage + 1, 5);
+  const stems = plant === "lavanda" && stage >= 3 ? [-12, 0, 12] : [0];
+  return (
+    <g transform={transform}>
+      <g className="plant-body">
+        {stems.map((offset) => (
+          <path
+            key={offset}
+            d={`M${x} ${y} Q${x + offset * 0.3} ${y - height / 2} ${x + offset} ${top + Math.abs(offset)}`}
+            stroke="#5b8f48"
+            strokeWidth={plant === "girassol" ? 4 : 3}
+            fill="none"
+            strokeLinecap="round"
+          />
+        ))}
+        {Array.from({ length: pairs }, (_, i) => {
+          const ly = y - 8 - (i * (height - 14)) / Math.max(1, pairs);
+          const size =
+            (plant === "girassol" ? 24 : 18) *
+            (1 - i * 0.08) *
+            (stage === 1 ? 0.6 : 1);
+          return (
+            <g key={i}>
+              <Leaf
+                x={x}
+                y={ly}
+                size={size}
+                side={-1}
+                color={leaf}
+                thin={thin}
+              />
+              <Leaf
+                x={x}
+                y={ly - 5}
+                size={size}
+                side={1}
+                color={leaf}
+                thin={thin}
+              />
+            </g>
+          );
+        })}
+        {stage >= 4 &&
+          stems.map((offset) => (
+            <Flower
+              key={offset}
+              plant={plant}
+              x={x + offset}
+              y={top + Math.abs(offset)}
+              open={stage >= 5}
+            />
+          ))}
+      </g>
+    </g>
+  );
+}
+
+export function Pot({
+  pot,
+  x = 100,
+  y = 150,
+}: {
+  pot: GardenPot;
+  x?: number;
+  y?: number;
+}) {
+  const color = potColors[pot];
+  return (
+    <g className="garden-pot">
+      <path
+        d={`M${x - 38} ${y + 6} L${x + 38} ${y + 6} L${x + 29} ${y + 58} L${x - 29} ${y + 58} Z`}
+        fill={color.body}
+        stroke={pot === "branco" ? "#d6ccbd" : "none"}
+      />
+      {pot === "listrado" &&
+        [18, 30, 42].map((dy) => (
+          <path
+            key={dy}
+            d={`M${x - 38 + dy * 0.17} ${y + dy} L${x + 38 - dy * 0.17} ${y + dy}`}
+            stroke="#d98a8a"
+            strokeWidth={5}
+          />
+        ))}
+      {pot === "dourado" && (
+        <path
+          d={`M${x - 24} ${y + 14} L${x - 19} ${y + 50}`}
+          stroke="#fff3c4"
+          strokeWidth={4}
+          strokeLinecap="round"
+          opacity={0.8}
+        />
+      )}
+      <rect
+        x={x - 43}
+        y={y - 4}
+        width={86}
+        height={14}
+        rx={4}
+        fill={color.rim}
+      />
+      <ellipse cx={x} cy={y - 2} rx={36} ry={4} fill="#6b4a35" />
+    </g>
+  );
+}
+
+/** The whole garden: a pot, a bed or a garden, as conquests come. */
+export function GardenScene({
+  plant,
+  pot,
+  stage,
+  beds,
+  level,
+  health,
+  butterflies = false,
+  label,
+}: {
+  plant: GardenPlant;
+  pot: GardenPot;
+  stage: number;
+  beds: { plant: GardenPlant; pot: GardenPot }[];
+  level: "vaso" | "canteiro" | "jardim";
+  health: Health;
+  butterflies?: boolean;
+  label: string;
+}) {
+  const other = Math.max(1, stage - 1);
+  return (
+    <svg
+      className="garden-scene"
+      viewBox="0 0 320 230"
+      role="img"
+      aria-label={label}
+      data-health={health}
+      data-level={level}
+    >
+      <defs>
+        <linearGradient id="garden-sky" x1="0" x2="0" y1="0" y2="1">
+          <stop
+            offset="0"
+            stopColor={level === "jardim" ? "#dfeefa" : "#f6eefa"}
+          />
+          <stop offset="1" stopColor="#fdf9f2" />
+        </linearGradient>
+      </defs>
+      <rect width="320" height="230" rx="18" fill="url(#garden-sky)" />
+      <circle
+        className="garden-sun"
+        cx="272"
+        cy="42"
+        r="18"
+        fill="#f8d66d"
+        opacity={health === "seca" ? 0.35 : 0.9}
+      />
+      {level === "jardim" && (
+        <>
+          <path d="M0 175 Q80 150 160 168 T320 160 V230 H0Z" fill="#a9cf8c" />
+          {Array.from({ length: 9 }, (_, i) => (
+            <g key={i}>
+              <rect
+                x={10 + i * 36}
+                y={150}
+                width={6}
+                height={36}
+                rx={2}
+                fill="#e9dcc6"
+              />
+            </g>
+          ))}
+          <rect x="0" y="160" width="320" height="4" fill="#e9dcc6" />
+          <rect x="0" y="174" width="320" height="4" fill="#e9dcc6" />
+          <path d="M0 230 Q160 190 320 230Z" fill="#94c27a" />
+        </>
+      )}
+      {level === "canteiro" && (
+        <g className="garden-bed">
+          <rect x="150" y="176" width="160" height="34" rx="6" fill="#b98a5e" />
+          <rect x="146" y="170" width="168" height="10" rx="4" fill="#9f7149" />
+          <ellipse cx="230" cy="174" rx="78" ry="4" fill="#6b4a35" />
+        </g>
+      )}
+      <g className="garden-plants">
+        {level === "vaso" ? (
+          <g transform="translate(160 218) scale(1.3) translate(-160 -218)">
+            <Plant plant={plant} stage={stage} x={160} y={160} />
+            <Pot pot={pot} x={160} y={160} />
+          </g>
+        ) : (
+          <>
+            <g>
+              <Plant plant={plant} stage={stage} x={80} y={150} scale={0.9} />
+              <Pot pot={pot} x={80} y={150} />
+            </g>
+            {beds.slice(0, 4).map((bed, i) =>
+              level === "canteiro" ? (
+                <Plant
+                  key={i}
+                  plant={bed.plant}
+                  stage={other}
+                  x={190 + i * 45}
+                  y={172}
+                  scale={0.62}
+                />
+              ) : (
+                <g key={i}>
+                  <Plant
+                    plant={bed.plant}
+                    stage={other}
+                    x={180 + i * 52}
+                    y={172}
+                    scale={0.62}
+                  />
+                </g>
+              ),
+            )}
+          </>
+        )}
+      </g>
+      {butterflies && health !== "seca" && (
+        <g className="garden-butterflies" aria-hidden="true">
+          {[
+            [215, 70, "#c48ad8"],
+            [250, 104, "#f2a65a"],
+          ].map(([bx, by, color]) => (
+            <g
+              key={String(color)}
+              className="butterfly"
+              transform={`translate(${bx} ${by})`}
+            >
+              <ellipse cx={-5} cy={0} rx={6} ry={4.5} fill={String(color)} />
+              <ellipse cx={5} cy={0} rx={6} ry={4.5} fill={String(color)} />
+              <rect x={-1} y={-4} width={2} height={8} rx={1} fill="#4a3a4e" />
+            </g>
+          ))}
+        </g>
+      )}
+    </svg>
+  );
+}

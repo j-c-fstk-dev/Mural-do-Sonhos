@@ -133,6 +133,8 @@ async function buildBackup(data: Workspace, repository: Repository) {
     throw new Error(
       "Uma imagem não foi encontrada. Corrija o mural antes de exportar.",
     );
+  // Diary photos go too, when they are still on this device.
+  for (const entry of data.diary) if (entry.photo_id) ids.add(entry.photo_id);
   const encoded = await Promise.all(
     assets
       .filter((asset) => ids.has(asset.id))

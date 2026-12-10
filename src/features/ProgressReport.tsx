@@ -15,6 +15,7 @@ export function ProgressReport({
   period,
   notes,
   onUse,
+  summaryOnly = false,
 }: ScreenProps & {
   dreamId: string;
   start: string;
@@ -22,6 +23,8 @@ export function ProgressReport({
   period: "day" | "week";
   notes?: string[];
   onUse?: (report: Report) => void;
+  /** Only the AI summary, for screens that already list what happened. */
+  summaryOnly?: boolean;
 }) {
   const dream = [store.data.dream, ...store.data.other_dreams].find(
     (item) => item.id === dreamId,
@@ -32,11 +35,23 @@ export function ProgressReport({
   const hasEvidence = entries.length > 0 || notes?.some((note) => note.trim());
   return (
     <section className="surface">
-      <h2>{period === "day" ? "Relatório do dia" : "Registros da semana"}</h2>
-      {dream?.description && (
+      <h2>
+        {summaryOnly
+          ? "Resumo com IA"
+          : period === "day"
+            ? "Relatório do dia"
+            : "Registros da semana"}
+      </h2>
+      {summaryOnly && (
+        <p className="muted">
+          A IA lê o que você anotou no diário e os passos que fez, e escreve um
+          resumo da semana para você.
+        </p>
+      )}
+      {!summaryOnly && dream?.description && (
         <p className="small muted">Sonho: {dream.description}</p>
       )}
-      {entries.length ? (
+      {summaryOnly ? null : entries.length ? (
         <ol className="timeline report-timeline">
           {entries.map((entry, i) => (
             <li key={i}>
@@ -86,7 +101,7 @@ export function ProgressReport({
             })
           }
         >
-          Gerar relatório com IA
+          {summaryOnly ? "Escrever o resumo com IA" : "Gerar relatório com IA"}
         </button>
       )}
       <Feedback action={action} />

@@ -1624,3 +1624,92 @@ test("the add buttons at the top open each part of the library", async ({
     page.getByRole("button", { name: "Passo a passo do mural" }),
   ).toBeVisible();
 });
+
+test("the dream garden grows with steps and the diary keeps the day", async ({
+  page,
+}) => {
+  await openApp(page);
+  await navigate(page, "/plano");
+  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
+  await page.getByLabel("O que você quer fazer um dia?").fill("Viajar");
+  await page.getByRole("button", { name: "Salvar sonho" }).click();
+  await page.getByRole("button", { name: "Criar primeira meta" }).click();
+  await page.getByLabel("O que você quer conseguir?").fill("Juntar dinheiro");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  await page.getByRole("button", { name: "Adicionar passo" }).click();
+  await page.getByLabel("O que você vai fazer?").fill("Abrir uma poupança");
+  await page.getByRole("button", { name: "Salvar passo" }).click();
+
+  // Planting: a plant, then a pot.
+  await navigate(page, "/");
+  await page.getByRole("button", { name: "Escolher minha planta" }).click();
+  const picker = page.getByRole("dialog", { name: "Plante o seu sonho" });
+  await picker.getByRole("radio", { name: /Lavanda/ }).click();
+  await picker.getByRole("button", { name: "Escolher o vaso" }).click();
+  await expect(picker.getByRole("radio", { name: /Dourado/ })).toBeDisabled();
+  await picker.getByRole("radio", { name: /Azul/ }).click();
+  await picker.getByRole("button", { name: "Plantar meu sonho" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Seu sonho foi plantado!" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Ver meu dia" }).click();
+  await expect(
+    page.getByRole("img", { name: /Meu jardim: Semente/ }),
+  ).toBeVisible();
+  // Planting counts as care today.
+  await expect(page.getByText("Regado hoje").first()).toBeVisible();
+
+  // The first step makes it sprout, with a small party.
+  await page.getByRole("button", { name: "Escolher para hoje" }).click();
+  await page.getByRole("button", { name: "Fiz esse passo" }).click();
+  const party = page.getByRole("dialog", { name: "Primeiro broto" });
+  await expect(party).toBeVisible();
+  await party.getByRole("button", { name: "Que lindo!" }).click();
+  await expect(party).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Você fez 1 passo hoje" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: /Meu jardim: Broto/ }),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "Ver meu jardim" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Meu jardim", level: 1 }),
+  ).toBeVisible();
+  await expect(page.locator(".garden-unlocks li[data-reached]")).toHaveCount(1);
+  await expect(page.getByLabel("Mudinha: 1 de 5")).toBeVisible();
+  await page.getByRole("radio", { name: "Terracota" }).click();
+  await expect(page.getByRole("radio", { name: "Terracota" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+
+  // The diary: a photo, the day and a difficulty, in the week's summary.
+  await navigate(page, "/diario");
+  await page.getByLabel("Escolher a foto do dia").setInputFiles(photo);
+  await expect(page.getByAltText("Foto do dia escolhida")).toBeVisible();
+  await page.getByLabel("Como foi o seu dia?").fill("Abri a poupança!");
+  await page.getByLabel("Teve alguma dificuldade?").fill("Pouco tempo livre");
+  await page.getByRole("button", { name: "Guardar no diário" }).click();
+  await expect(page.getByText("Seu dia foi guardado no diário.")).toBeVisible();
+  const summary = page.getByRole("list", { name: "Resumo da semana" });
+  await expect(summary).toContainText("1passo feito");
+  await expect(summary).toContainText("1dia no diário");
+  await expect(page.locator(".diary-list")).toContainText([
+    "Abrir uma poupança",
+    "Pouco tempo livre",
+  ]);
+  await page.reload();
+  await expect(page.getByLabel("Como foi o seu dia?")).toHaveValue(
+    "Abri a poupança!",
+  );
+  await expect(page.locator(".diary-entry img")).toBeVisible();
+  await navigate(page, "/");
+  await expect(
+    page.getByRole("heading", { name: "Você já escreveu sobre hoje" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Seu sonho foi plantado!" }),
+  ).toHaveCount(0);
+});
