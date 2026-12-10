@@ -69,6 +69,17 @@
 .garden-butterflies .butterfly:nth-child(2) .butterfly-wings {
   animation-delay: -0.16s;
 }
+.garden-butterflies .butterfly-frames {
+  animation: garden-wing-frames 0.5s steps(6) infinite;
+}
+.garden-butterflies .butterfly:nth-child(2) .butterfly-frames {
+  animation-delay: -0.25s;
+}
+@keyframes garden-wing-frames {
+  to {
+    transform: translateX(-768px);
+  }
+}
 @keyframes garden-wings {
   from {
     transform: scaleX(1);
@@ -476,6 +487,7 @@ dialog.garden-party::backdrop {
   .garden-scene .garden-plants,
   .garden-butterflies .butterfly,
   .garden-butterflies .butterfly-wings,
+  .garden-butterflies .butterfly-frames,
   .garden-confetti i,
   .garden-party-card,
   .home-reveal-plant .reveal-grow {

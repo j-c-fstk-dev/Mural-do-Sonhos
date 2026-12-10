@@ -414,6 +414,38 @@ const butterflies = [
   { x: 250, y: 104, name: "laranja" },
 ];
 
+/**
+ * A butterfly beating its wings: a strip of 6 frames (wings open, rising,
+ * almost closed, and back), shown one at a time. Without the strip, the
+ * single picture is squeezed instead.
+ */
+function Butterfly({ name }: { name: string }) {
+  const [strip, setStrip] = useState(true);
+  if (!strip)
+    return (
+      <g className="butterfly-wings">
+        <image
+          href={art(`extras/borboleta-${name}`)}
+          x="-16"
+          y="-16"
+          width="32"
+          height="32"
+        />
+      </g>
+    );
+  return (
+    <svg x="-16" y="-16" width="32" height="32" viewBox="0 0 128 128">
+      <image
+        className="butterfly-frames"
+        href={art(`extras/borboleta-${name}-asas`)}
+        width="768"
+        height="128"
+        onError={() => setStrip(false)}
+      />
+    </svg>
+  );
+}
+
 /** The whole garden: a pot, a bed or a garden, as conquests come. */
 export function GardenScene({
   plant,
@@ -529,15 +561,7 @@ export function GardenScene({
                 className="butterfly"
                 transform={`translate(${item.x} ${item.y})`}
               >
-                <g className="butterfly-wings">
-                  <image
-                    href={art(`extras/borboleta-${item.name}`)}
-                    x="-16"
-                    y="-16"
-                    width="32"
-                    height="32"
-                  />
-                </g>
+                <Butterfly name={item.name} />
               </g>
             ))}
           </g>
