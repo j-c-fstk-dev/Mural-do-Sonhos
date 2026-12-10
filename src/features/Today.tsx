@@ -4,6 +4,8 @@ import { currentRoutine } from "../data/routines";
 import { aiEnabled } from "../data/dreamAi";
 import { focusDream } from "../data/dreams";
 import { NextStep } from "./NextStep";
+import { FirstSteps } from "./FirstSteps";
+import { firstStepsHidden } from "../data/firstSteps";
 import { formatDate } from "../data/dates";
 import { useAction } from "../data/useAction";
 import { useEffect, useState } from "react";
@@ -66,6 +68,7 @@ export function Today({
   // With no plant yet, the reveal waits for the person to choose one.
   const planted = !!store.data.garden.plant;
   const [picking, setPicking] = useState(false);
+  const [stepsHidden, setStepsHidden] = useState(firstStepsHidden);
   useEffect(() => {
     if (!reveal) return;
     sessionStorage.removeItem(REVEAL_KEY);
@@ -254,6 +257,14 @@ export function Today({
       <PageTitle eyebrow={weekday} title={dailyQuestion(date)}>
         Escolha um passo pequeno para chegar mais perto do seu sonho.
       </PageTitle>
+      {!stepsHidden && (
+        <FirstSteps
+          data={store.data}
+          hasMural={mural.hasMural}
+          onPlant={() => setPicking(true)}
+          onHide={() => setStepsHidden(true)}
+        />
+      )}
       {muralPicture ? (
         <section className="home-mural-card">
           {muralPicture}
@@ -267,7 +278,8 @@ export function Today({
           </div>
         </section>
       ) : (
-        !mural.hasMural && (
+        !mural.hasMural &&
+        stepsHidden && (
           <section className="start-card start-mural">
             <Images size={28} aria-hidden="true" />
             <div>
@@ -295,7 +307,7 @@ export function Today({
           />
         ))}
       <div className="today-grid">
-        <section className="today-focus">
+        <section className="today-focus" id="first-step">
           <span className="eyebrow">MEU PASSO DE HOJE</span>
           {next ? (
             <>

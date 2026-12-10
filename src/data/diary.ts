@@ -57,3 +57,22 @@ export function weekSummary(data: Workspace, start: string, end: string) {
     photos: entries.filter((entry) => entry.photo_id),
   };
 }
+
+/** The days of a month like 2026-12, with blanks so weeks start on Monday. */
+export function monthDays(month: string) {
+  const [year, number] = month.split("-").map(Number);
+  const first = new Date(year, number - 1, 1, 12);
+  const blanks = (first.getDay() + 6) % 7;
+  const total = new Date(year, number, 0, 12).getDate();
+  return [
+    ...Array.from({ length: blanks }, () => null),
+    ...Array.from({ length: total }, (_, i) =>
+      localDate(new Date(year, number - 1, i + 1, 12)),
+    ),
+  ];
+}
+
+export function shiftMonth(month: string, by: number) {
+  const [year, number] = month.split("-").map(Number);
+  return localDate(new Date(year, number - 1 + by, 1, 12)).slice(0, 7);
+}

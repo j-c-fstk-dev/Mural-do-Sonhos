@@ -2634,3 +2634,108 @@ dialog:has(.crop-editor) {
     justify-content: center;
   }
 }
+
+/* The first steps on the home, until they are all done. */
+.first-steps {
+  margin: 0 0 22px;
+  padding: 20px 22px 14px;
+  border-radius: 20px;
+  border: 1px solid #e5dce9;
+  background: #fffaf6;
+}
+.first-steps-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 12px;
+}
+.first-steps-heading h2 {
+  margin: 2px 0 0;
+}
+.first-steps-count {
+  font-weight: 700;
+  color: #7d5f93;
+}
+.first-steps-bar {
+  height: 8px;
+  margin: 12px 0 8px;
+  border-radius: 99px;
+  background: #eee6f0;
+  overflow: hidden;
+}
+.first-steps-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #7fb069;
+  transition: width 0.6s ease;
+}
+.first-steps ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.first-step {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 14px;
+}
+.first-step strong {
+  font-weight: 600;
+}
+.first-step p {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  color: #6c6275;
+}
+.first-step-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #d9cfe0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #8a7f94;
+}
+.first-step.done strong {
+  color: #8a7f94;
+  text-decoration: line-through;
+  text-decoration-color: #c9bfd1;
+}
+.first-step.done .first-step-mark {
+  border-color: #7fb069;
+  background: #7fb069;
+  color: #fff;
+}
+.first-step.next {
+  background: #f3ecf6;
+}
+.first-step.next .first-step-mark {
+  border-color: #7d5f93;
+  color: #7d5f93;
+}
+.first-step .button,
+.first-step button {
+  white-space: nowrap;
+}
+.first-steps-hide {
+  margin-top: 6px;
+  font-size: 0.88rem;
+}
+@media (max-width: 640px) {
+  .first-step {
+    grid-template-columns: auto 1fr;
+  }
+  .first-step .button,
+  .first-step button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
