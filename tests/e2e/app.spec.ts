@@ -1697,6 +1697,11 @@ test("the dream garden grows with steps and the diary keeps the day", async ({
     page.getByRole("heading", { name: "Meu jardim", level: 1 }),
   ).toBeVisible();
   await expect(page.locator(".garden-unlocks li[data-reached]")).toHaveCount(1);
+  // Sharing: where the browser can't share files, the picture downloads.
+  const shared = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Compartilhar meu jardim" }).click();
+  expect((await shared).suggestedFilename()).toBe("meu-jardim-dos-sonhos.png");
+  await expect(page.getByText("Imagem baixada.")).toBeVisible();
   await expect(page.getByLabel("Mudinha: 1 de 5")).toBeVisible();
   await page.getByRole("radio", { name: "Terracota" }).click();
   await expect(page.getByRole("radio", { name: "Terracota" })).toHaveAttribute(

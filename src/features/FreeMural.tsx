@@ -23,9 +23,11 @@ import {
   LockOpen,
   RotateCw,
   Shapes,
+  Share2,
   Trash2,
   Type,
 } from "lucide-react";
+import { shareImage, shareMessage } from "../data/share";
 import { PhotoFrameField } from "../components/PhotoFrameField";
 import {
   alignDraggedItem,
@@ -45,6 +47,7 @@ import {
   drawShape,
   drawText,
   exportFreeMural,
+  renderFreeMural,
   fitItem,
   initialPlacement,
   itemHeight,
@@ -1469,6 +1472,24 @@ export function FreeMural({
             }
           >
             <Download size={17} /> Baixar esta página em PNG
+          </button>
+          <button
+            type="button"
+            className="text-button"
+            disabled={!items.length || action.pending}
+            onClick={() =>
+              void action.run(
+                async () =>
+                  shareImage(
+                    await renderFreeMural(store.data, store.repository),
+                    "meu-mural-dos-sonhos.png",
+                    "Esse é o meu mural dos sonhos ✨",
+                  ),
+                shareMessage,
+              )
+            }
+          >
+            <Share2 size={17} /> Compartilhar
           </button>
           {!items.length && (
             <p className="small muted">

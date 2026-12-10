@@ -2739,3 +2739,13 @@ dialog:has(.crop-editor) {
     justify-self: start;
   }
 }
+.home-mural-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.home-mural-links .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
