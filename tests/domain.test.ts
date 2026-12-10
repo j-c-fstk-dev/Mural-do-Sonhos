@@ -1189,6 +1189,13 @@ test("the garden grows with conquests and dries without care", async () => {
   const synced = freshWorkspace();
   applyPlan(synced, withPhotos);
   assert.equal(synced.diary[0].photo_id, data.diary[0].photo_id);
+  // A dream come true makes the plant flower, even without a big goal.
+  const dreamer = structuredClone(data);
+  dreamer.goals[0].reached_at = null;
+  dreamer.dream.achieved_at = new Date("2026-03-07T11:00:00").toISOString();
+  state = gardenState(dreamer, "2026-03-07");
+  assert.equal(state.level, "jardim");
+  assert.equal(state.stage, 5);
   // Older copies without a garden keep the device's own.
   const old = JSON.parse(JSON.stringify(planOf(freshWorkspace())));
   delete old.garden;
