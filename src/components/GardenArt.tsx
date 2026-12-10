@@ -380,7 +380,7 @@ export function GardenScene({
           <path d="M0 230 Q160 190 320 230Z" fill="#94c27a" />
         </>
       )}
-      {level === "canteiro" && (
+      {level !== "vaso" && (
         <g className="garden-bed">
           <rect x="150" y="176" width="160" height="34" rx="6" fill="#b98a5e" />
           <rect x="146" y="170" width="168" height="10" rx="4" fill="#9f7149" />
@@ -399,28 +399,16 @@ export function GardenScene({
               <Plant plant={plant} stage={stage} x={80} y={150} scale={0.9} />
               <Pot pot={pot} x={80} y={150} />
             </g>
-            {beds.slice(0, 4).map((bed, i) =>
-              level === "canteiro" ? (
-                <Plant
-                  key={i}
-                  plant={bed.plant}
-                  stage={other}
-                  x={190 + i * 45}
-                  y={172}
-                  scale={0.62}
-                />
-              ) : (
-                <g key={i}>
-                  <Plant
-                    plant={bed.plant}
-                    stage={other}
-                    x={180 + i * 52}
-                    y={172}
-                    scale={0.62}
-                  />
-                </g>
-              ),
-            )}
+            {beds.slice(0, 4).map((bed, i) => (
+              <Plant
+                key={i}
+                plant={bed.plant}
+                stage={other}
+                x={190 + i * 38}
+                y={172}
+                scale={0.62}
+              />
+            ))}
           </>
         )}
       </g>
