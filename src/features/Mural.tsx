@@ -15,11 +15,14 @@ import {
   Plus,
   Quote,
   Shrink,
+  Share2,
   Trash2,
   X,
 } from "lucide-react";
+import { shareImage, shareMessage } from "../data/share";
 import {
   exportMural,
+  renderMural,
   importGalleryPhotos,
   removeGalleryPhoto,
   sortedCards,
@@ -1129,6 +1132,27 @@ export function Mural({
             }
           >
             <Download size={17} /> Baixar esta página em PNG
+          </button>
+          <button
+            className="secondary"
+            disabled={
+              (!cards.length &&
+                !store.data.free_items.some((item) => item.kind !== "photo")) ||
+              action.pending
+            }
+            onClick={() =>
+              void action.run(
+                async () =>
+                  shareImage(
+                    await renderMural(store.data, store.repository),
+                    "meu-mural-dos-sonhos.png",
+                    "Esse é o meu mural dos sonhos ✨",
+                  ),
+                shareMessage,
+              )
+            }
+          >
+            <Share2 size={17} /> Compartilhar
           </button>
         </div>
         {!cards.length &&

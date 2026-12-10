@@ -4,6 +4,7 @@ import { currentRoutine } from "../data/routines";
 import { aiEnabled } from "../data/dreamAi";
 import { focusDream } from "../data/dreams";
 import { NextStep } from "./NextStep";
+import { shareImage, shareMessage } from "../data/share";
 import { FirstSteps } from "./FirstSteps";
 import { firstStepsHidden } from "../data/firstSteps";
 import { formatDate } from "../data/dates";
@@ -15,6 +16,7 @@ import {
   Compass,
   Images,
   Plus,
+  Share2,
   Sparkles,
   Sprout,
 } from "lucide-react";
@@ -34,6 +36,7 @@ export function Today({
   const [date, setDate] = useState(localDate);
   const [edit, setEdit] = useState<Task | "new" | null>(null);
   const action = useAction();
+  const share = useAction();
   const [completed, setCompleted] = useState<Task | null>(null);
   const [defaultGoal, setDefaultGoal] = useState<string>();
   useEffect(() => {
@@ -274,7 +277,28 @@ export function Today({
                 <span className="eyebrow">MEU SONHO</span> {dream.description}
               </p>
             )}
-            <a href="#/mural">Abrir meu mural →</a>
+            <div className="home-mural-links">
+              <button
+                type="button"
+                className="text-button"
+                disabled={share.pending}
+                onClick={() =>
+                  void share.run(
+                    async () =>
+                      shareImage(
+                        await (await fetch(mural.url)).blob(),
+                        "meu-mural-dos-sonhos.png",
+                        "Esse é o meu mural dos sonhos ✨",
+                      ),
+                    shareMessage,
+                  )
+                }
+              >
+                <Share2 size={16} /> Compartilhar
+              </button>
+              <a href="#/mural">Abrir meu mural →</a>
+            </div>
+            <Feedback action={share} />
           </div>
         </section>
       ) : (

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Droplets, Lock, Sparkles, Sprout } from "lucide-react";
+import { Droplets, Lock, Share2, Sparkles, Sprout } from "lucide-react";
+import { renderGardenPicture } from "../data/gardenPicture";
+import { shareImage, shareMessage } from "../data/share";
 import { GardenScene, Plant, Pot } from "../components/GardenArt";
 import { Feedback, Modal, PageTitle, type ScreenProps } from "../components/ui";
 import {
@@ -345,6 +347,8 @@ export function Garden({ store }: ScreenProps) {
   const streak = careStreak(store.data, today);
   const action = useAction();
   const [picking, setPicking] = useState<"plant" | "more" | null>(null);
+  const hero = useRef<HTMLElement>(null);
+  const share = useAction();
   return (
     <>
       <PageTitle eyebrow="MEU JARDIM DOS SONHOS" title="Meu jardim">
@@ -354,7 +358,11 @@ export function Garden({ store }: ScreenProps) {
         <GardenCard store={store} today={today} />
       ) : (
         <>
-          <section className="garden-hero surface" data-health={state.health}>
+          <section
+            className="garden-hero surface"
+            data-health={state.health}
+            ref={hero}
+          >
             <GardenScene
               plant={garden.plant}
               pot={garden.pot ?? "terracota"}
@@ -400,6 +408,41 @@ export function Garden({ store }: ScreenProps) {
                 </button>
               )}
               <Feedback action={action} />
+              <button
+                type="button"
+                className="secondary"
+                disabled={share.pending}
+                onClick={() =>
+                  void share.run(async () => {
+                    const svg =
+                      hero.current?.querySelector<SVGSVGElement>(
+                        "svg.garden-scene",
+                      );
+                    if (!svg) return null;
+                    const days = state.counts.days;
+                    const picture = await renderGardenPicture(
+                      svg,
+                      `${plants[garden.plant!].name} · ${stageNames[state.stage]}`,
+                      [
+                        days === 1
+                          ? "1 dia cuidando do meu sonho"
+                          : `${days} dias cuidando do meu sonho`,
+                        state.counts.steps === 1
+                          ? "1 passo dado"
+                          : `${state.counts.steps} passos dados`,
+                      ],
+                    );
+                    return shareImage(
+                      picture,
+                      "meu-jardim-dos-sonhos.png",
+                      "Olha como está o meu jardim dos sonhos 🌱",
+                    );
+                  }, shareMessage)
+                }
+              >
+                <Share2 size={17} /> Compartilhar meu jardim
+              </button>
+              <Feedback action={share} />
             </div>
           </section>
           {state.plantsToChoose > 0 && (
