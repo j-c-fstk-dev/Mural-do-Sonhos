@@ -33,6 +33,7 @@ import {
   stepGoal,
 } from "../data/stairPlan";
 import { useAction } from "../data/useAction";
+import { REVEAL_KEY } from "../data/muralPreview";
 
 const levels = ["Passos", "Metas pequenas", "Metas maiores", "Sonho"];
 const feelingChoices = [
@@ -464,11 +465,18 @@ export function StairPlan({
             </ul>
           </div>
           <div className="actions stair-done">
-            <a className="button" href={`#/plano/sonho/${dream.id}`}>
-              Ver meu plano <ArrowRight size={17} />
+            <a
+              className="button"
+              href="#/"
+              onClick={() => sessionStorage.setItem(REVEAL_KEY, "1")}
+            >
+              Ver meu dia <ArrowRight size={17} />
             </a>
-            <a className="button secondary" href="#/">
+            <a className="button secondary" href="#/mural">
               Montar meu mural
+            </a>
+            <a className="text-button" href={`#/plano/sonho/${dream.id}`}>
+              Ver meu plano
             </a>
             {emptyBigGoal(data, dream, big?.id) && (
               <button

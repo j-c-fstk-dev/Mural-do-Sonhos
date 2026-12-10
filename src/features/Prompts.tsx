@@ -104,7 +104,7 @@ export function Prompts({ store }: ScreenProps) {
             >
               <Copy size={17} /> Copiar pedido
             </button>
-            <a href="#/">Voltar ao mural →</a>
+            <a href="#/mural">Voltar ao mural →</a>
           </div>
         </section>
       </div>

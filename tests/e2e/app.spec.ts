@@ -2,8 +2,15 @@ import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs/promises";
 const photo = "public/icons/icon-512.png";
 async function confirmAge(page: Page) {
+  await page.getByRole("button", { name: "Pular apresentação" }).click();
   await page.getByLabel("Tenho 16 anos ou mais.").check();
-  await page.getByRole("button", { name: "Montar meu mural" }).click();
+  await page.getByRole("button", { name: "Começar", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Vamos começar?" }),
+  ).toBeVisible();
+  await page.evaluate(() => {
+    location.hash = "/mural";
+  });
 }
 
 async function openApp(page: Page) {
@@ -189,9 +196,15 @@ test("complete backup round-trip includes original photos and rejects malformed 
   expect(payload.workspace.cards).toHaveLength(1);
   page.on("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Apagar todos os dados" }).click();
-  await expect(page.getByLabel("Tenho 16 anos ou mais.")).toBeVisible();
+  await page.getByRole("button", { name: "Pular apresentação" }).click();
   await page.getByLabel("Tenho 16 anos ou mais.").check();
-  await page.getByRole("button", { name: "Montar meu mural" }).click();
+  await page.getByRole("button", { name: "Começar", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Vamos começar?" }),
+  ).toBeVisible();
+  await page.evaluate(() => {
+    location.hash = "/mural";
+  });
   await page.getByRole("button", { name: "Escolher um modelo" }).click();
   await page.getByRole("button", { name: "Recortes", exact: true }).click();
   await expect(page.locator(".mural-card")).toHaveCount(0);
@@ -204,7 +217,7 @@ test("complete backup round-trip includes original photos and rejects malformed 
   await expect(
     page.getByRole("status").filter({ hasText: "Cópia aberta" }),
   ).toBeVisible();
-  await navigate(page, "/");
+  await navigate(page, "/mural");
   await expect(page.locator(".mural-card img")).toHaveCount(1);
   await navigate(page, "/ajustes");
   await page.getByLabel("Arquivo da cópia").setInputFiles({
@@ -215,7 +228,7 @@ test("complete backup round-trip includes original photos and rejects malformed 
   await expect(
     page.getByRole("alert").filter({ hasText: "não é uma cópia válida" }),
   ).toBeVisible();
-  await navigate(page, "/");
+  await navigate(page, "/mural");
   await expect(page.locator(".mural-card img")).toHaveCount(1);
 });
 
@@ -352,7 +365,13 @@ test("the staircase guide builds the plan one stage at a time", async ({
 
   await navigate(page, "/hoje");
   await expect(page.getByText("Separar lápis e papel").first()).toBeVisible();
-  await expect(page.getByText("Não sabe por onde começar?")).toHaveCount(0);
+  // With a plan, the home asks the question of the day and offers to redo.
+  await expect(
+    page.getByRole("heading", { name: "Vamos começar?" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Refazer com o passo a passo" }),
+  ).toBeVisible();
   await navigate(page, "/plano");
   // The bigger goal and its small goal.
   await expect(page.locator(".goal-card")).toHaveCount(2);
@@ -458,16 +477,18 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
   await page.getByRole("button", { name: "Livre", exact: true }).click();
   if (await compactMural(page))
     await page.getByRole("button", { name: "Abrir menu" }).click();
-  await page.getByRole("button", { name: "Conhecer o app" }).click();
+  await page
+    .getByRole("button", { name: "Como funciona o Mural dos Sonhos" })
+    .click();
   for (const title of [
-    "Junte ideias no mural",
-    "Use uma folha para cada ideia",
-    "Escolha algo para fazer",
+    "Bem-vindo ao Mural dos Sonhos",
+    "Escreva seus sonhos",
+    "Monte seu mural",
   ]) {
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
     await page.getByRole("button", { name: "Próximo", exact: true }).click();
   }
-  await page.getByRole("button", { name: "Começar", exact: true }).click();
+  await page.getByRole("button", { name: "Entendi", exact: true }).click();
   const closeMenu = page.getByRole("button", { name: "Fechar menu" });
   if ((await compactMural(page)) && (await closeMenu.isVisible()))
     await closeMenu.click();
@@ -808,7 +829,7 @@ test("tablet keeps the sheet beside a hierarchical library and tools at the bott
   );
   await sidebar.getByRole("button", { name: "Voltar à navegação" }).click();
   await expect(
-    sidebar.getByRole("link", { name: "Hoje", exact: true }),
+    sidebar.getByRole("link", { name: "Início", exact: true }),
   ).toBeVisible();
   await expect(
     sidebar.getByRole("button", { name: "Fotos", exact: true }),
@@ -816,7 +837,7 @@ test("tablet keeps the sheet beside a hierarchical library and tools at the bott
   await page.getByRole("button", { name: "Fechar menu", exact: true }).click();
   await page.getByRole("button", { name: "Abrir menu", exact: true }).click();
   await expect(
-    sidebar.getByRole("link", { name: "Hoje", exact: true }),
+    sidebar.getByRole("link", { name: "Início", exact: true }),
   ).toBeVisible();
   await sidebar.getByRole("link", { name: "Meu mural", exact: true }).click();
   await expect(sidebar).toBeHidden();
@@ -1306,13 +1327,18 @@ test("first photo stays in its chosen slot and navigation returns to the sheet",
   );
   if (await compactMural(page))
     await page.getByRole("button", { name: "Abrir menu" }).click();
-  await page.getByRole("link", { name: "Hoje", exact: true }).click();
+  await page.getByRole("link", { name: "Início", exact: true }).click();
+  // Without a plan yet, the home shows the two ways to start, and the mural.
   await expect(
-    page.getByRole("heading", { name: "O que vou fazer hoje?" }),
+    page.getByRole("heading", { name: "Vamos começar?" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Visitar meu mural →" }),
-  ).toHaveCount(1);
+    page.getByRole("link", { name: "Montar meus sonhos" }),
+  ).toBeVisible();
+  await expect(page.locator(".home-mural img")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Continuar meu mural" }),
+  ).toBeVisible();
   const menu = page.getByRole("button", { name: "Abrir menu" });
   if (await menu.isVisible()) await menu.click();
   await page.getByRole("link", { name: "Meu mural", exact: true }).click();
@@ -1502,4 +1528,41 @@ test("photos keep their proportion, stretch when freed and can be cut", async ({
   const freePng = page.waitForEvent("download");
   await page.getByRole("button", { name: "Baixar esta página em PNG" }).click();
   await freePng;
+});
+
+test("the first visit presents the app, then opens the home", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const title of [
+    "Bem-vindo ao Mural dos Sonhos",
+    "Escreva seus sonhos",
+    "Monte seu mural",
+    "Um passo por dia",
+  ]) {
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    if (title !== "Um passo por dia")
+      await page.getByRole("button", { name: "Próximo", exact: true }).click();
+  }
+  await page.getByRole("button", { name: "Vamos começar" }).click();
+  await expect(page.getByText(/sonhos\s*saírem do papel/)).toBeVisible();
+  await page.getByLabel("Tenho 16 anos ou mais.").check();
+  await page.getByRole("button", { name: "Começar", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Vamos começar?" }),
+  ).toBeVisible();
+  // A newcomer sees only the two ways to start.
+  await expect(page.getByText("REVISÃO SEMANAL")).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Montar meus sonhos" }),
+  ).toHaveAttribute("href", "#/jornada");
+  await page.getByRole("link", { name: "Montar meu mural" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Como quer começar seu mural?" }),
+  ).toBeVisible();
+  // The presentation does not come back.
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Bem-vindo ao Mural dos Sonhos" }),
+  ).toHaveCount(0);
 });
