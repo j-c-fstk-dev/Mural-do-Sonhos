@@ -11,13 +11,22 @@ import {
   plants,
   pots,
   stageNames,
+  stagePoints,
   unlocks,
   type GardenPlant,
   type GardenPot,
 } from "../data/garden";
 import { localDate } from "../data/model";
-import { plantGarden, waterGarden } from "../data/garden";
+import { plantGarden, plantSeed, waterGarden } from "../data/garden";
 import { useAction } from "../data/useAction";
+
+/* A small plant still fills its thumbnail: the frame follows its height. */
+const thumbHeights = [14, 24, 44, 70, 100, 120];
+function thumbView(stage: number) {
+  const height = thumbHeights[stage] ?? 120;
+  const width = height * (64 / 70);
+  return `${100 - width / 2} ${152 - height} ${width} ${height}`;
+}
 
 function healthMessage(health: string, away: number, caredToday: boolean) {
   if (caredToday) return "Você cuidou do seu jardim hoje. Volte amanhã!";
@@ -165,10 +174,7 @@ export function GardenCelebration({ store }: ScreenProps) {
         onClose={() => setChoosing(false)}
         onDone={(plant) =>
           store.mutate((data) => {
-            data.garden.beds = [
-              ...data.garden.beds,
-              { plant, pot: data.garden.pot ?? "terracota" },
-            ].slice(0, 8);
+            plantSeed(data, plant);
             if (!data.garden.seen.includes(unlock.id))
               data.garden.seen = [...data.garden.seen, unlock.id].slice(-80);
           })
@@ -189,7 +195,7 @@ export function GardenCelebration({ store }: ScreenProps) {
           plant={garden.plant}
           pot={garden.pot ?? "terracota"}
           stage={state.stage}
-          beds={garden.beds}
+          beds={state.beds}
           level={state.level}
           health="viva"
           butterflies={state.butterflies}
@@ -300,7 +306,7 @@ export function GardenCard({
           plant={garden.plant}
           pot={garden.pot ?? "terracota"}
           stage={state.stage}
-          beds={garden.beds}
+          beds={state.beds}
           level={state.level}
           health={state.health}
           butterflies={state.butterflies}
@@ -367,7 +373,7 @@ export function Garden({ store }: ScreenProps) {
               plant={garden.plant}
               pot={garden.pot ?? "terracota"}
               stage={state.stage}
-              beds={garden.beds}
+              beds={state.beds}
               level={state.level}
               health={state.health}
               butterflies={state.butterflies}
@@ -445,14 +451,83 @@ export function Garden({ store }: ScreenProps) {
               <Feedback action={share} />
             </div>
           </section>
-          {state.plantsToChoose > 0 && (
+          {state.seeds > 0 && (
             <section className="surface garden-new">
-              <h2>Você ganhou uma planta nova!</h2>
-              <button type="button" onClick={() => setPicking("more")}>
-                <Sprout size={17} /> Escolher a planta
-              </button>
+              <h2>
+                {state.seeds === 1
+                  ? "Você tem 1 semente para plantar"
+                  : `Você tem ${state.seeds} sementes para plantar`}
+              </h2>
+              {state.plantsToChoose > 0 ? (
+                <>
+                  <p>
+                    Ela começa pequenininha e cresce com os seus pontos de
+                    cuidado.
+                  </p>
+                  <button type="button" onClick={() => setPicking("more")}>
+                    <Sprout size={17} /> Plantar uma semente
+                  </button>
+                </>
+              ) : (
+                <p>
+                  {state.level === "vaso"
+                    ? "Guarde as sementes: quando você alcançar uma meta grande, o vaso vira canteiro e você pode plantar."
+                    : "O canteiro está cheio. Guarde as sementes para quando o jardim crescer."}
+                </p>
+              )}
             </section>
           )}
+          <section className="surface">
+            <h2>Minhas plantas</h2>
+            <ul className="garden-plants-list">
+              {[
+                {
+                  key: "main",
+                  plant: garden.plant!,
+                  stage: state.stage,
+                  points: state.points,
+                },
+                ...state.beds.map((bed, i) => ({ key: String(i), ...bed })),
+              ].map((item) => {
+                const needed = stagePoints[item.stage];
+                const before = stagePoints[item.stage - 1] ?? 0;
+                return (
+                  <li key={item.key}>
+                    <svg viewBox={thumbView(item.stage)} aria-hidden="true">
+                      <Plant
+                        plant={item.plant}
+                        stage={item.stage}
+                        x={100}
+                        y={150}
+                      />
+                    </svg>
+                    <div>
+                      <h3>
+                        {plants[item.plant].name} · {stageNames[item.stage]}
+                      </h3>
+                      {needed === undefined ? (
+                        <p className="small">Florida! 🌼</p>
+                      ) : (
+                        <>
+                          <p className="small">
+                            {needed - item.points === 1
+                              ? "Falta 1 ponto"
+                              : `Faltam ${needed - item.points} pontos`}{" "}
+                            para {stageNames[item.stage + 1]}.
+                          </p>
+                          <progress
+                            value={Math.max(0, item.points - before)}
+                            max={needed - before}
+                            aria-label={`${plants[item.plant].name}: ${item.points} de ${needed} pontos`}
+                          />
+                        </>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
           <section className="surface">
             <h2>Como cuidar</h2>
             <ul className="garden-rules">
@@ -466,9 +541,21 @@ export function Garden({ store }: ScreenProps) {
                 cuidar que ela se recupera.
               </li>
               <li>
-                <strong>Para crescer:</strong> faça passos e alcance metas. Com
-                uma meta grande, o vaso vira canteiro. Com um sonho realizado, a
-                planta floresce e tudo vira um jardim.
+                <strong>Pontos de cuidado:</strong> cada passo feito, dia no
+                diário e dia regado vale 1 ponto. Uma meta pequena vale 3 e uma
+                meta grande vale 5. Todas as plantas crescem com os pontos que
+                você faz depois de plantá-las.
+              </li>
+              <li>
+                <strong>Sementes:</strong> você ganha 1 semente por meta
+                pequena, 1 a cada 7 dias de cuidado, 2 por meta grande e 3 por
+                sonho realizado. Elas são plantadas no canteiro e nascem
+                pequenininhas.
+              </li>
+              <li>
+                <strong>O jardim cresce:</strong> com uma meta grande, o vaso
+                vira canteiro. Com um sonho realizado, a sua primeira planta
+                floresce e tudo vira um jardim.
               </li>
             </ul>
             <a href="#/jardim/previa">Ver como o jardim cresce →</a>
@@ -543,10 +630,7 @@ export function Garden({ store }: ScreenProps) {
           onDone={(plant) =>
             store
               .mutate((data) => {
-                data.garden.beds = [
-                  ...data.garden.beds,
-                  { plant, pot: data.garden.pot ?? "terracota" },
-                ].slice(0, 8);
+                plantSeed(data, plant);
               })
               .then(() => setPicking(null))
           }

@@ -644,3 +644,54 @@ dialog .diary-form {
   align-items: center;
   gap: 8px;
 }
+
+/* Each plant with its stage and the points for the next one. */
+.garden-plants-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.garden-plants-list li {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #fbf6ef;
+}
+.garden-plants-list svg {
+  width: 64px;
+  height: 70px;
+}
+.garden-plants-list h3 {
+  margin: 0 0 2px;
+  font-size: 16px;
+}
+.garden-plants-list p {
+  margin: 0 0 6px;
+}
+.garden-plants-list progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: #ece3d6;
+  appearance: none;
+  overflow: hidden;
+}
+.garden-plants-list progress::-webkit-progress-bar {
+  background: #ece3d6;
+}
+.garden-plants-list progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: #6f9a5b;
+}
+.garden-plants-list progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: #6f9a5b;
+}

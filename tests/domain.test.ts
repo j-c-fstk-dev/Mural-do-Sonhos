@@ -1161,7 +1161,43 @@ test("the garden grows with conquests and dries without care", async () => {
   data.goals[0].reached_at = new Date("2026-03-07T10:00:00").toISOString();
   state = gardenState(data, "2026-03-07");
   assert.equal(state.level, "canteiro");
-  assert.equal(state.plantsToChoose, 1);
+  // A big goal gives 2 seeds, and the bed has 4 places.
+  assert.equal(state.seeds, 2);
+  assert.equal(state.plantsToChoose, 2);
+  // Points since planting: 1 step, 3 days watered or written, 1 big goal.
+  assert.equal(state.points, 1 + 3 + 5);
+  // A seed starts at the beginning and grows with its own points.
+  const { plantSeed, carePoints, pointsStage } =
+    await import("../src/data/garden");
+  assert.equal(plantSeed(data, "lavanda", "2026-03-07"), true);
+  state = gardenState(data, "2026-03-07");
+  assert.equal(state.beds[0].planted_on, "2026-03-07");
+  // Planted on the day of the diary entry and the big goal: 1 + 5 points.
+  assert.equal(state.beds[0].points, 6);
+  assert.equal(state.beds[0].stage, 2);
+  assert.equal(state.seeds, 1);
+  assert.equal(pointsStage(0), 0);
+  assert.equal(pointsStage(20), 5);
+  assert.equal(carePoints(data, "2026-03-08", "2026-03-08"), 0);
+  // It flowers too, with enough care.
+  const grown = structuredClone(data);
+  grown.garden.checkins.push("2026-03-08", "2026-03-09", "2026-03-10");
+  for (const day of ["2026-03-08", "2026-03-09", "2026-03-10"])
+    grown.diary.push({
+      ...rowBase(),
+      day,
+      text: "",
+      difficulty: "",
+      photo_id: null,
+    });
+  for (const day of ["2026-03-09", "2026-03-10"])
+    grown.goals.push({
+      ...structuredClone(grown.goals[0]),
+      id: crypto.randomUUID(),
+      reached_at: new Date(`${day}T10:00:00`).toISOString(),
+    });
+  // 6 + 3 watered + 3 written + 2 big goals = 22 points.
+  assert.equal(gardenState(grown, "2026-03-10").beds[0].stage, 5);
   assert.ok(!state.pots.includes("dourado"));
   // The week's summary and the notes for the AI.
   const week = weekSummary(data, "2026-03-02", "2026-03-08");
