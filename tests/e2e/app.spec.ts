@@ -1825,3 +1825,26 @@ test("in the free mural a photo can be dragged from the panel to the sheet", asy
     page.getByRole("button", { name: "Foto: icon-512", exact: true }),
   ).toHaveCount(1);
 });
+
+test("the garden preview shows every look without changing the garden", async ({
+  page,
+}) => {
+  await openApp(page);
+  await navigate(page, "/jardim/previa");
+  await expect(
+    page.getByRole("heading", { name: "Como o jardim cresce" }),
+  ).toBeVisible();
+  const scene = page.locator(".garden-preview .garden-scene");
+  await expect(scene).toHaveAttribute("data-level", "jardim");
+  await expect(scene.locator(".butterfly")).toHaveCount(2);
+  await page.getByLabel(/Fase:/).fill("1");
+  await page.getByLabel("Nível").selectOption("vaso");
+  await page.getByLabel("Saúde").selectOption("seca");
+  await expect(scene).toHaveAttribute("data-health", "seca");
+  await expect(scene).toHaveAttribute("aria-label", /Broto, Vaso/);
+  await expect(scene.locator(".butterfly")).toHaveCount(0);
+  await page.getByRole("link", { name: /Voltar para o meu jardim/ }).click();
+  await expect(
+    page.getByRole("link", { name: "Ver como o jardim cresce →" }),
+  ).toBeVisible();
+});

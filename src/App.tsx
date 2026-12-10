@@ -45,6 +45,7 @@ import { Plan } from "./features/Plan";
 import { History, Today } from "./features/Today";
 import { Review } from "./features/Review";
 import { Garden, GardenCelebration } from "./features/Garden";
+import { GardenPreview } from "./features/GardenPreview";
 import { Diary } from "./features/Diary";
 import { Prompts } from "./features/Prompts";
 import { Settings } from "./features/Settings";
@@ -486,6 +487,8 @@ function App({ account }: { account?: Account }) {
             <Review store={loaded} />
           ) : route === "/jardim" ? (
             <Garden store={loaded} />
+          ) : route === "/jardim/previa" ? (
+            <GardenPreview />
           ) : route === "/diario" ? (
             <Diary store={loaded} />
           ) : route === "/historico" ? (

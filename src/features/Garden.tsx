@@ -264,9 +264,12 @@ export function GardenCard({
             Escolha uma planta e um vaso. Ela cresce com cada passo e cada meta
             que você alcança.
           </p>
-          <button type="button" onClick={() => setPicking(true)}>
-            <Sprout size={17} /> Escolher minha planta
-          </button>
+          <div className="inline-actions">
+            <button type="button" onClick={() => setPicking(true)}>
+              <Sprout size={17} /> Escolher minha planta
+            </button>
+            <a href="#/jardim/previa">Ver como o jardim cresce →</a>
+          </div>
         </div>
         {picking && (
           <PlantPicker
@@ -425,6 +428,7 @@ export function Garden({ store }: ScreenProps) {
                 planta floresce e tudo vira um jardim.
               </li>
             </ul>
+            <a href="#/jardim/previa">Ver como o jardim cresce →</a>
           </section>
           <section className="surface">
             <h2>Meu vaso</h2>
