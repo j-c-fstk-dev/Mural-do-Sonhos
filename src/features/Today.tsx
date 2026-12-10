@@ -14,12 +14,16 @@ import {
   Images,
   Plus,
   Sparkles,
+  Sprout,
 } from "lucide-react";
 import { dailyQuestion } from "../data/dailyQuestion";
 import { REVEAL_KEY, useMuralPreview } from "../data/muralPreview";
-import { changeTask, localDate, monday, type Task } from "../data/model";
+import { changeTask, localDate, type Task } from "../data/model";
 import { Feedback, PageTitle, type ScreenProps } from "../components/ui";
 import { TaskEditor, TaskRow } from "./Plan";
+import { GardenCard, PlantPicker } from "./Garden";
+import { Plant, Pot } from "../components/GardenArt";
+import { gardenState, plantGarden } from "../data/garden";
 
 export function Today({
   store,
@@ -59,12 +63,16 @@ export function Today({
   const [reveal, setReveal] = useState(
     () => sessionStorage.getItem(REVEAL_KEY) === "1",
   );
+  // With no plant yet, the reveal waits for the person to choose one.
+  const planted = !!store.data.garden.plant;
+  const [picking, setPicking] = useState(false);
   useEffect(() => {
     if (!reveal) return;
     sessionStorage.removeItem(REVEAL_KEY);
+    if (!planted) return;
     const timer = setTimeout(() => setReveal(false), 3200);
     return () => clearTimeout(timer);
-  }, [reveal]);
+  }, [reveal, planted]);
   const doneToday = store.data.tasks.filter(
     (task) =>
       task.status === "done" &&
@@ -103,9 +111,7 @@ export function Today({
       </button>
     </div>
   ));
-  const review = store.data.reviews.some(
-    (row) => row.dream_id === dream.id && row.week_of === monday(),
-  );
+  const wroteToday = store.data.diary.some((entry) => entry.day === date);
   const weekday = new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR", {
     weekday: "long",
     day: "numeric",
@@ -178,19 +184,72 @@ export function Today({
     <>
       {reveal && (
         <div
-          className="home-reveal"
+          className={planted ? "home-reveal" : "home-reveal home-reveal-stay"}
           role="status"
-          onClick={() => setReveal(false)}
+          onClick={planted ? () => setReveal(false) : undefined}
         >
-          <div className="home-reveal-seed" aria-hidden="true">
-            <span />
-          </div>
-          <h2>Seu plano está pronto!</h2>
-          <p>Agora é um passo pequeno por dia.</p>
-          <button type="button" onClick={() => setReveal(false)}>
-            Ver meu dia
-          </button>
+          {planted ? (
+            <svg
+              className="home-reveal-plant"
+              viewBox="40 40 120 150"
+              aria-hidden="true"
+            >
+              <g className="reveal-grow">
+                <Plant
+                  plant={store.data.garden.plant!}
+                  stage={1}
+                  x={100}
+                  y={130}
+                />
+              </g>
+              <Pot pot={store.data.garden.pot ?? "terracota"} x={100} y={130} />
+            </svg>
+          ) : (
+            <div className="home-reveal-seed" aria-hidden="true">
+              <span />
+            </div>
+          )}
+          <h2>
+            {planted ? "Seu sonho foi plantado!" : "Seu plano está pronto!"}
+          </h2>
+          <p>
+            {planted
+              ? "Cada passo faz ele crescer. Cuide dele todo dia."
+              : "Agora escolha uma planta e um vaso. Ela vai crescer junto com o seu sonho."}
+          </p>
+          {planted ? (
+            <button type="button" onClick={() => setReveal(false)}>
+              Ver meu dia
+            </button>
+          ) : (
+            <div className="inline-actions">
+              <button type="button" onClick={() => setPicking(true)}>
+                <Sprout size={17} /> Escolher minha planta
+              </button>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => setReveal(false)}
+              >
+                Agora não
+              </button>
+            </div>
+          )}
         </div>
+      )}
+      {picking && (
+        <PlantPicker
+          title="Plante o seu sonho"
+          intro="Escolha a planta que vai crescer junto com o seu sonho."
+          potChoices={gardenState(store.data, date).pots}
+          onClose={() => setPicking(false)}
+          onDone={(plant, pot) =>
+            plantGarden(store, plant, pot, date).then(() => {
+              setPicking(false);
+              setReveal(true);
+            })
+          }
+        />
       )}
       <PageTitle eyebrow={weekday} title={dailyQuestion(date)}>
         Escolha um passo pequeno para chegar mais perto do seu sonho.
@@ -369,6 +428,11 @@ export function Today({
           {stepChoices}
         </section>
       )}
+      <GardenCard
+        store={store}
+        today={date}
+        onPlanted={() => setReveal(true)}
+      />
       <ProgressReport
         key={dream.id + date}
         store={store}
@@ -379,31 +443,34 @@ export function Today({
       />
       <section className="cards">
         <article className="card sage">
-          <p className="eyebrow">REVISÃO SEMANAL</p>
+          <p className="eyebrow">MEU DIÁRIO</p>
           <h2>
-            {review
-              ? "Você já escreveu sobre esta semana"
-              : "Como foi sua semana?"}
+            {wroteToday ? "Você já escreveu sobre hoje" : "Como foi o seu dia?"}
           </h2>
           <p>
-            {review
-              ? "Você pode ler ou mudar o que escreveu."
-              : "Escreva o que deu certo, o que foi difícil e o que quer fazer depois."}
+            {wroteToday
+              ? "Leia o seu diário e veja o resumo da semana."
+              : "Guarde uma foto e algumas palavras sobre o seu dia."}
           </p>
-          <a href="#/revisao">
-            {review ? "Ler minha semana" : "Escrever sobre a semana"} →
+          <a href="#/diario">
+            {wroteToday ? "Ler meu diário" : "Escrever no diário"} →
           </a>
         </article>
         <article className="card peach">
-          <p className="eyebrow">MEUS REGISTROS</p>
+          <p className="eyebrow">PASSOS DE HOJE</p>
           <h2>
-            {doneToday.length}{" "}
-            {doneToday.length === 1
-              ? "passo realizado hoje"
-              : "passos realizados hoje"}
+            {!doneToday.length
+              ? "Nenhum passo feito hoje ainda"
+              : doneToday.length === 1
+                ? "Você fez 1 passo hoje"
+                : `Você fez ${doneToday.length} passos hoje`}
           </h2>
-          <p>Veja o que você já fez ou mudou.</p>
-          <a href="#/historico">Ver histórico →</a>
+          <p>
+            {doneToday.length
+              ? "Cada passo faz o seu jardim crescer."
+              : "Quando marcar um passo como feito, ele aparece aqui."}
+          </p>
+          <a href="#/historico">Ver tudo o que já fiz →</a>
         </article>
       </section>
       <p className="footer-note">{store.data.profile.intention}</p>

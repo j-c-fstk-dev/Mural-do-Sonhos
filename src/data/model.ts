@@ -86,6 +86,19 @@ const color = z.string().regex(/^#[0-9a-f]{6}$/i);
 const photoFrame = z.enum(["plain", "polaroid", "album", "kraft", "film"]);
 export type PhotoFrame = z.infer<typeof photoFrame>;
 const fraction = z.number().min(0).max(1);
+export const gardenPlant = z.enum([
+  "girassol",
+  "lavanda",
+  "margarida",
+  "cacto",
+]);
+export const gardenPot = z.enum([
+  "terracota",
+  "azul",
+  "branco",
+  "listrado",
+  "dourado",
+]);
 /** The part of the photo that shows; the file itself is never cut. */
 const photoCut = {
   crop: z
@@ -341,6 +354,37 @@ export const workspaceSchema = z
         }),
       )
       .max(1000),
+    /**
+     * The garden of dreams: the plant chosen, the pot, the plants that came
+     * with later conquests, the days the person came to care for it and the
+     * conquests already celebrated.
+     */
+    garden: z
+      .object({
+        plant: gardenPlant.nullable().default(null),
+        pot: gardenPot.nullable().default(null),
+        planted_on: date.nullable().default(null),
+        beds: z
+          .array(z.object({ plant: gardenPlant, pot: gardenPot }))
+          .max(8)
+          .default([]),
+        checkins: z.array(date).max(800).default([]),
+        seen: z.array(z.string().max(40)).max(80).default([]),
+      })
+      .prefault({}),
+    /** "Meu diário digital": a photo and a few words for each day. */
+    diary: z
+      .array(
+        z.object({
+          ...base,
+          day: date,
+          text: z.string().max(1000).default(""),
+          difficulty: z.string().max(600).default(""),
+          photo_id: id.nullable().default(null),
+        }),
+      )
+      .max(1500)
+      .default([]),
   })
   .superRefine((data, ctx) => {
     const dreams = [data.dream, ...data.other_dreams];
@@ -356,6 +400,7 @@ export const workspaceSchema = z
       ...data.pages.flatMap((page) => [page.cards, page.free_items]),
       data.events,
       data.reviews,
+      data.diary,
     ];
     for (const group of groups)
       if (new Set(group.map((row) => row.id)).size !== group.length)

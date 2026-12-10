@@ -19,6 +19,8 @@ import {
   Lightbulb,
   Settings as SettingsIcon,
   Sparkles,
+  Sprout,
+  NotebookPen,
   UserRound,
   X,
 } from "lucide-react";
@@ -42,22 +44,27 @@ import { StairPlan } from "./features/StairPlan";
 import { Plan } from "./features/Plan";
 import { History, Today } from "./features/Today";
 import { Review } from "./features/Review";
+import { Garden, GardenCelebration } from "./features/Garden";
+import { Diary } from "./features/Diary";
 import { Prompts } from "./features/Prompts";
 import { Settings } from "./features/Settings";
 import { useAppInstall } from "./pwa";
 import "./App.css";
+import "./features/Garden.css";
 const routes = [
   { path: "/", name: "Início", icon: CalendarCheck },
   { path: "/mural", name: "Meu mural", icon: Images },
   { path: "/plano", name: "Meus sonhos", icon: Compass },
-  { path: "/revisao", name: "Minha semana", icon: Sparkles },
+  { path: "/jardim", name: "Meu jardim", icon: Sprout },
+  { path: "/diario", name: "Meu diário", icon: NotebookPen },
   { path: "/ajustes", name: "Cópias e ajustes", icon: SettingsIcon },
+  { path: "/revisao", name: "Minha semana", icon: Sparkles },
   { path: "/jornada", name: "Montar meu plano", icon: BookOpen },
   { path: "/historico", name: "O que já fiz", icon: HistoryIcon },
   { path: "/prompts", name: "Criar imagens com IA", icon: Lightbulb },
 ];
 // The first entries stay visible; the rest go under "Mais opções".
-const mainRoutes = 5;
+const mainRoutes = 6;
 function currentRoute() {
   const route = location.hash.slice(1) || "/";
   // "Hoje" became the home of the app.
@@ -477,6 +484,10 @@ function App({ account }: { account?: Account }) {
             />
           ) : route === "/revisao" ? (
             <Review store={loaded} />
+          ) : route === "/jardim" ? (
+            <Garden store={loaded} />
+          ) : route === "/diario" ? (
+            <Diary store={loaded} />
           ) : route === "/historico" ? (
             <History store={loaded} />
           ) : route === "/prompts" ? (
@@ -497,6 +508,7 @@ function App({ account }: { account?: Account }) {
         </main>
       </div>
       {replayTour && <IntroModal onClose={() => setReplayTour(false)} />}
+      {!isMural && !replayTour && <GardenCelebration store={loaded} />}
       {needRefresh && (
         <aside className="pwa-toast" role="status">
           <p>

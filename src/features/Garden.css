@@ -1,0 +1,455 @@
+/* Garden: the plant, the pot, the bed and the garden. */
+.garden-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.garden-scene .plant-body,
+.garden-scene .plant-seed {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: filter 0.6s;
+}
+.garden-scene[data-health="viva"] .garden-plants {
+  animation: garden-sway 5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.garden-scene[data-health="sede"] .garden-plants {
+  filter: saturate(0.75);
+}
+.garden-scene[data-health="murcha"] .garden-plants {
+  filter: saturate(0.4) sepia(0.25);
+}
+.garden-scene[data-health="murcha"] .plant-body {
+  transform: rotate(-6deg) scaleY(0.92);
+}
+.garden-scene[data-health="seca"] .garden-plants {
+  filter: grayscale(0.65) sepia(0.55) brightness(0.95);
+}
+.garden-scene[data-health="seca"] .plant-body {
+  transform: rotate(-12deg) scaleY(0.82);
+}
+.garden-butterflies .butterfly {
+  animation: garden-flutter 3.4s ease-in-out infinite;
+}
+.garden-butterflies .butterfly:nth-child(2) {
+  animation-delay: -1.7s;
+}
+@keyframes garden-sway {
+  0%,
+  100% {
+    transform: rotate(-0.6deg);
+  }
+  50% {
+    transform: rotate(0.6deg);
+  }
+}
+@keyframes garden-flutter {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1 1;
+  }
+  50% {
+    translate: -14px -10px;
+    scale: 0.6 1;
+  }
+}
+
+/* The card on Início and the page. */
+.garden-card {
+  display: grid;
+  grid-template-columns: minmax(150px, 230px) 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 20px;
+  margin: 0 0 18px;
+  border-radius: 20px;
+  border: 1px solid #dfe8d8;
+  background: #f7fbf2;
+}
+.garden-card h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+.garden-card p {
+  margin: 0 0 12px;
+  color: #4f5b4a;
+  line-height: 1.5;
+}
+.garden-card-art {
+  display: block;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.garden-card-empty > svg {
+  width: 100%;
+  max-width: 170px;
+  justify-self: center;
+}
+.garden-card[data-health="seca"],
+.garden-card[data-health="murcha"] {
+  background: #fbf6ee;
+  border-color: #eadcc6;
+}
+.garden-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #e3efdc;
+  color: #3f6b34;
+  font-weight: 700;
+}
+.garden-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+}
+.garden-status h2 {
+  margin: 0 0 8px;
+}
+.garden-rules {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  line-height: 1.5;
+}
+.garden-pots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.garden-unlocks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.garden-unlocks li {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f6f2f8;
+  color: #6c6273;
+}
+.garden-unlocks li[data-reached] {
+  background: #eef6e8;
+  color: #36452f;
+}
+.garden-unlocks h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+.garden-unlocks p {
+  margin: 0 0 6px;
+}
+.garden-unlocks progress {
+  width: 100%;
+  max-width: 260px;
+  accent-color: #6f9a5b;
+}
+.garden-unlock-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 20px;
+  color: #6f9a5b;
+}
+
+/* Choosing a plant and a pot. */
+.garden-picker > p {
+  margin-top: 0;
+}
+.garden-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.garden-choice {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 16px;
+  border: 2px solid #e6dcea;
+  background: #fffdf9;
+  color: #443b4e;
+  text-align: center;
+  font-weight: 400;
+}
+.garden-choice:hover:not(:disabled) {
+  background: #f7f1fa;
+  color: #443b4e;
+}
+.garden-choice[aria-checked="true"] {
+  border-color: #6f9a5b;
+  background: #eef6e8;
+  box-shadow: 0 0 0 3px #6f9a5b33;
+}
+.garden-choice:disabled {
+  opacity: 0.55;
+}
+.garden-choice > svg {
+  width: 96px;
+  height: 96px;
+}
+.garden-pots .garden-choice {
+  width: 104px;
+}
+.garden-pot-choice > svg {
+  width: 72px;
+  height: 58px;
+}
+.garden-choice strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.garden-choice span {
+  font-size: 13px;
+  color: #6c6273;
+}
+
+/* A conquest: confetti and the new garden. */
+dialog.garden-party {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+  max-width: min(440px, 92vw);
+}
+dialog.garden-party::backdrop {
+  background: #fffaf6e8;
+}
+.garden-party-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 20px 60px #6b4f7a33;
+  text-align: center;
+  animation: garden-pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.garden-party-card .garden-scene {
+  max-width: 300px;
+}
+.garden-party-card h2 {
+  margin: 6px 0 0;
+  font-size: 26px;
+}
+.garden-party-card p {
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+.garden-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.garden-confetti i {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  width: 9px;
+  height: 14px;
+  border-radius: 3px;
+  background: hsl(calc(var(--i) * 47deg) 75% 68%);
+  animation: garden-confetti 1.6s ease-out calc(var(--i) * 0.03s) both;
+  --angle: calc(var(--i) * 20deg);
+}
+@keyframes garden-confetti {
+  from {
+    transform: rotate(var(--angle)) translateY(0) scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--angle)) translateY(-230px) rotate(240deg) scale(1);
+    opacity: 0;
+  }
+}
+@keyframes garden-pop {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+
+/* The reveal when the dream is planted. */
+.home-reveal-stay {
+  animation: none;
+}
+.home-reveal-plant {
+  width: 150px;
+  height: 180px;
+}
+.home-reveal-plant .reveal-grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: reveal-grow 1s ease-out 0.2s both;
+}
+@keyframes reveal-grow {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* Diary. */
+.diary-form {
+  display: grid;
+  gap: 12px;
+}
+.diary-form h2 {
+  margin: 0;
+}
+.diary-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+.diary-form textarea {
+  font-weight: 400;
+}
+.diary-photo {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.diary-photo img,
+.diary-photo .image-placeholder {
+  max-width: min(100%, 360px);
+  max-height: 320px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.diary-photo-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: min(100%, 360px);
+  padding: 26px 16px;
+  border: 2px dashed #d9cde0;
+  border-radius: 16px;
+  background: #fbf8fc;
+  color: #6b5a78;
+}
+.diary-photo-empty:hover {
+  background: #f4eef7;
+  color: #6b5a78;
+}
+.diary-week-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.diary-week-heading h2 {
+  margin: 0;
+}
+.diary-summary {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.diary-summary li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f6f2f8;
+  color: #5d4d66;
+}
+.diary-summary strong {
+  font-size: 24px;
+  color: #443b4e;
+}
+.diary-list {
+  margin: 0 0 10px;
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.diary-entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.diary-entry {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: start;
+  padding: 12px;
+  border-radius: 14px;
+  background: #fffaf6;
+  border: 1px solid #efe4ea;
+}
+.diary-entry:not(:has(.diary-entry-photo, .image-placeholder)) {
+  grid-template-columns: 1fr;
+}
+.diary-entry-photo,
+.diary-entry .image-placeholder {
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: 12px;
+}
+.diary-entry p {
+  margin: 4px 0;
+  white-space: pre-wrap;
+}
+.diary-entry time {
+  font-weight: 700;
+  color: #7d5f93;
+}
+
+@media (max-width: 640px) {
+  .garden-card,
+  .garden-hero {
+    grid-template-columns: 1fr;
+  }
+  .garden-card-empty > svg {
+    max-width: 120px;
+  }
+  .diary-entry {
+    grid-template-columns: 1fr;
+  }
+  .diary-entry-photo,
+  .diary-entry .image-placeholder {
+    width: 100%;
+    height: 200px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-scene .garden-plants,
+  .garden-butterflies .butterfly,
+  .garden-confetti i,
+  .garden-party-card,
+  .home-reveal-plant .reveal-grow {
+    animation: none;
+  }
+}

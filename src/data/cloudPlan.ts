@@ -12,6 +12,10 @@ export type CloudPlan = {
   /** 2 when the mural is included, so older versions of the app refuse it. */
   version: 1 | 2;
   mural?: CloudMural;
+  /** Older copies have no garden nor diary: the device keeps its own. */
+  garden?: Workspace["garden"];
+  /** The diary text; its photos stay on the device where they were taken. */
+  diary?: Workspace["diary"];
   profile: Pick<
     Workspace["profile"],
     "journey_step" | "journey_completed" | "intention"
@@ -75,6 +79,8 @@ export function planOf(data: Workspace, withMural = false): CloudPlan {
     tasks: data.tasks,
     events: data.events,
     reviews: data.reviews,
+    garden: data.garden,
+    diary: data.diary,
   };
 }
 
@@ -110,6 +116,17 @@ export function applyPlan(data: Workspace, value: unknown) {
     events: plan.events,
     reviews: plan.reviews,
   });
+  if (plan.garden) next.garden = plan.garden;
+  if (Array.isArray(plan.diary)) {
+    // A photo is only on the device that took it.
+    const photos = new Map(
+      data.diary.map((entry) => [entry.id, entry.photo_id]),
+    );
+    next.diary = plan.diary.map((entry) => ({
+      ...entry,
+      photo_id: photos.get(entry.id) ?? null,
+    }));
+  }
   if (plan.mural) {
     const { template, layout_chosen, ...boards } = plan.mural;
     Object.assign(next.profile, { template, layout_chosen });
