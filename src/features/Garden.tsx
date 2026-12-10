@@ -421,8 +421,8 @@ export function Garden({ store }: ScreenProps) {
               </li>
               <li>
                 <strong>Para crescer:</strong> faça passos e alcance metas. Com
-                uma meta grande, o vaso vira canteiro. Com um sonho realizado,
-                vira um jardim.
+                uma meta grande, o vaso vira canteiro. Com um sonho realizado, a
+                planta floresce e tudo vira um jardim.
               </li>
             </ul>
           </section>

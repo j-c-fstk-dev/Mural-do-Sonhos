@@ -112,7 +112,7 @@ export const unlocks: Unlock[] = [
   {
     id: "dream-1",
     title: "Jardim dos sonhos",
-    gift: "Você realizou um sonho! O canteiro virou um jardim, com o vaso Dourado e uma planta nova.",
+    gift: "Você realizou um sonho! Sua planta floriu e o canteiro virou um jardim, com o vaso Dourado e uma planta nova.",
     hint: "Realize um sonho.",
     reached: (c) => c.dreams >= 1,
     progress: (c) => [Math.min(c.dreams, 1), 1],
@@ -173,7 +173,10 @@ export function gardenState(data: Workspace, today = localDate()) {
   const counts = gardenCounts(data);
   const reached = unlocks.filter((unlock) => unlock.reached(counts));
   const reachedIds = new Set(reached.map((unlock) => unlock.id));
-  const stage = growth.filter((id) => reachedIds.has(id)).length;
+  // A dream come true makes the plant flower, whatever came before.
+  const stage = reachedIds.has("dream-1")
+    ? growth.length
+    : growth.filter((id) => reachedIds.has(id)).length;
   const days = [...careDays(data)].filter((day) => day <= today).sort();
   const last = days.at(-1) ?? data.garden.planted_on ?? today;
   const away = Math.max(0, daysBetween(last, today));
