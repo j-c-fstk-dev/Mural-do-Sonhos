@@ -1196,6 +1196,12 @@ test("the garden grows with conquests and dries without care", async () => {
   state = gardenState(dreamer, "2026-03-07");
   assert.equal(state.level, "jardim");
   assert.equal(state.stage, 5);
+  // The diary's month starts on Monday, with blanks before the first day.
+  const { monthDays, shiftMonth } = await import("../src/data/diary");
+  const december = monthDays("2026-12");
+  assert.equal(december.indexOf("2026-12-01"), 1);
+  assert.equal(december.filter(Boolean).length, 31);
+  assert.equal(shiftMonth("2026-01", -1), "2025-12");
   // Older copies without a garden keep the device's own.
   const old = JSON.parse(JSON.stringify(planOf(freshWorkspace())));
   delete old.garden;

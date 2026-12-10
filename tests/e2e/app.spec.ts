@@ -1666,6 +1666,15 @@ test("the dream garden grows with steps and the diary keeps the day", async ({
   await expect(
     page.getByRole("img", { name: /Meu jardim: Semente/ }),
   ).toBeVisible();
+  // The first steps show what is done and what comes next.
+  const firstSteps = page.getByRole("region", {
+    name: "Seus primeiros passos",
+  });
+  await expect(firstSteps).toContainText("Plantar a semente do seu jardim");
+  await expect(firstSteps).toContainText("2 de 5");
+  await expect(
+    firstSteps.getByRole("link", { name: "Montar mural" }),
+  ).toBeVisible();
   // Planting counts as care today.
   await expect(page.getByText("Regado hoje").first()).toBeVisible();
 
@@ -1715,6 +1724,16 @@ test("the dream garden grows with steps and the diary keeps the day", async ({
     "Abri a poupança!",
   );
   await expect(page.locator(".diary-entry img")).toBeVisible();
+  // The month shows the day with its photo, and the day opens to edit it.
+  const todayCell = page.locator(".diary-day[data-today]");
+  await expect(todayCell).toHaveAttribute("aria-label", /com foto/);
+  await expect(todayCell.locator("img")).toBeVisible();
+  await todayCell.click();
+  const day = page.getByRole("dialog", { name: "Meu dia de hoje" });
+  await expect(day.getByLabel("Como foi o seu dia?")).toHaveValue(
+    "Abri a poupança!",
+  );
+  await day.getByRole("button", { name: "Fechar janela" }).click();
   await navigate(page, "/");
   await expect(
     page.getByRole("heading", { name: "Você já escreveu sobre hoje" }),
@@ -1722,6 +1741,13 @@ test("the dream garden grows with steps and the diary keeps the day", async ({
   await expect(
     page.getByRole("heading", { name: "Seu sonho foi plantado!" }),
   ).toHaveCount(0);
+  // Only the mural is missing; the list can be hidden.
+  await expect(firstSteps).toContainText("4 de 5");
+  await firstSteps.getByRole("button", { name: "Esconder esta lista" }).click();
+  await expect(firstSteps).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Montar meu mural" }),
+  ).toBeVisible();
 });
 
 test("an empty space takes a photo or a phrase, and the phrase has text options", async ({

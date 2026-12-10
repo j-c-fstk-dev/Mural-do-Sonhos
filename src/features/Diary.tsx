@@ -16,13 +16,15 @@ import { useAction } from "../data/useAction";
 import { aiEnabled } from "../data/dreamAi";
 import { cloudPhotosOn } from "../data/cloud";
 import { ProgressReport } from "./ProgressReport";
+import { DiaryCalendar } from "./DiaryCalendar";
 import { diaryNotes, weekSummary, type Entry } from "../data/diary";
 
 function EntryForm({
   store,
   day,
   entry,
-}: ScreenProps & { day: string; entry?: Entry }) {
+  heading = true,
+}: ScreenProps & { day: string; entry?: Entry; heading?: boolean }) {
   const [text, setText] = useState(entry?.text ?? "");
   const [difficulty, setDifficulty] = useState(entry?.difficulty ?? "");
   const [photo, setPhoto] = useState<Asset | null>(null);
@@ -69,7 +71,9 @@ function EntryForm({
         }, "Seu dia foi guardado no diário.");
       }}
     >
-      <h2>{day === localDate() ? "Meu dia de hoje" : formatDate(day)}</h2>
+      {heading && (
+        <h2>{day === localDate() ? "Meu dia de hoje" : formatDate(day)}</h2>
+      )}
       <div className="diary-photo">
         {preview ? (
           <img src={preview} alt="Foto do dia escolhida" />
@@ -180,6 +184,18 @@ export function Diary({ store }: ScreenProps) {
         tudo o que conquistou.
       </PageTitle>
       <EntryForm key={today} store={store} day={today} entry={todayEntry} />
+      <DiaryCalendar
+        store={store}
+        renderEntry={(day, entry) => (
+          <EntryForm
+            key={day}
+            store={store}
+            day={day}
+            entry={entry}
+            heading={false}
+          />
+        )}
+      />
       <section className="surface diary-week">
         <div className="diary-week-heading">
           <h2>
