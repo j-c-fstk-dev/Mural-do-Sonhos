@@ -37,7 +37,7 @@ type Unlock = {
   hint: string;
   reached: (counts: GardenCounts) => boolean;
   progress: (counts: GardenCounts) => [number, number];
-  /** It brings a new plant to choose. */
+  /** It brings seeds to plant. */
   newPlant?: boolean;
 };
 
@@ -78,7 +78,7 @@ export const unlocks: Unlock[] = [
   {
     id: "big-1",
     title: "Primeira flor e um canteiro",
-    gift: "Você alcançou uma meta grande! Sua planta floriu e o vaso virou canteiro: escolha uma planta nova.",
+    gift: "Você alcançou uma meta grande! Sua planta floriu, o vaso virou canteiro e você ganhou 2 sementes para plantar nele.",
     hint: "Alcance uma meta grande.",
     reached: (c) => c.bigGoals >= 1,
     progress: (c) => [Math.min(c.bigGoals, 1), 1],
@@ -87,15 +87,16 @@ export const unlocks: Unlock[] = [
   {
     id: "checkin-7",
     title: "Regadora fiel",
-    gift: "Sete dias cuidando do seu sonho. Você ganhou o vaso Listrado.",
+    gift: "Sete dias cuidando do seu sonho. Você ganhou o vaso Listrado e uma semente.",
     hint: "Cuide do seu jardim em 7 dias diferentes.",
     reached: (c) => c.days >= 7,
     progress: (c) => [Math.min(c.days, 7), 7],
+    newPlant: true,
   },
   {
     id: "small-3",
     title: "Canteiro cheio",
-    gift: "Três metas pequenas! Mais uma planta chega ao canteiro.",
+    gift: "Três metas pequenas! Cada uma já te deu uma semente para o canteiro.",
     hint: "Alcance 3 metas pequenas.",
     reached: (c) => c.smallGoals >= 3,
     progress: (c) => [Math.min(c.smallGoals, 3), 3],
@@ -112,7 +113,7 @@ export const unlocks: Unlock[] = [
   {
     id: "dream-1",
     title: "Jardim dos sonhos",
-    gift: "Você realizou um sonho! Sua planta floriu e o canteiro virou um jardim, com o vaso Dourado e uma planta nova.",
+    gift: "Você realizou um sonho! Sua planta floriu e o canteiro virou um jardim, com o vaso Dourado e 3 sementes novas.",
     hint: "Realize um sonho.",
     reached: (c) => c.dreams >= 1,
     progress: (c) => [Math.min(c.dreams, 1), 1],
@@ -128,6 +129,50 @@ export const stageNames = [
   "Com botão",
   "Florida",
 ];
+
+/**
+ * Care points: every plant grows with the points made since it was planted.
+ * A step, a diary day and a day watered are 1, a small goal 3, a big goal 5.
+ */
+export const pointsTable = { step: 1, diary: 1, water: 1, small: 3, big: 5 };
+/** The points a plant needs for each stage after the seed. */
+export const stagePoints = [2, 5, 9, 14, 20];
+
+export function carePoints(data: Workspace, from: string, today = localDate()) {
+  const counts = (day: string) => day >= from && day <= today;
+  const dayOf = (iso: string) => localDate(new Date(iso));
+  let points = 0;
+  for (const task of data.tasks)
+    if (task.status === "done" && task.completed_at)
+      if (counts(dayOf(task.completed_at))) points += pointsTable.step;
+  for (const entry of data.diary)
+    if (counts(entry.day)) points += pointsTable.diary;
+  for (const day of new Set(data.garden.checkins))
+    if (counts(day)) points += pointsTable.water;
+  for (const goal of data.goals)
+    if (goal.reached_at && counts(dayOf(goal.reached_at)))
+      points += goal.parent_goal_id ? pointsTable.small : pointsTable.big;
+  return points;
+}
+
+export function pointsStage(points: number) {
+  return stagePoints.filter((needed) => points >= needed).length;
+}
+
+/** Seeds earned: by small and big goals, dreams and each 7 days of care. */
+export function seedsEarned(counts: GardenCounts) {
+  return (
+    counts.smallGoals +
+    Math.floor(counts.days / 7) +
+    2 * counts.bigGoals +
+    3 * counts.dreams
+  );
+}
+
+/** Places to plant seeds: none in the pot, 4 in the bed. */
+export function bedSlots(level: "vaso" | "canteiro" | "jardim") {
+  return level === "vaso" ? 0 : 4;
+}
 
 /** Days the person cared for the garden: check-ins, steps and diary. */
 export function careDays(data: Workspace) {
@@ -174,9 +219,21 @@ export function gardenState(data: Workspace, today = localDate()) {
   const reached = unlocks.filter((unlock) => unlock.reached(counts));
   const reachedIds = new Set(reached.map((unlock) => unlock.id));
   // A dream come true makes the plant flower, whatever came before.
+  const plantedOn = data.garden.planted_on ?? today;
+  const points = carePoints(data, plantedOn, today);
+  // The first plant grows with conquests and with points, whichever is
+  // ahead; a dream come true makes it flower.
   const stage = reachedIds.has("dream-1")
     ? growth.length
-    : growth.filter((id) => reachedIds.has(id)).length;
+    : Math.max(
+        growth.filter((id) => reachedIds.has(id)).length,
+        pointsStage(points),
+      );
+  // Every other plant starts as a seed and grows with its own points.
+  const beds = data.garden.beds.map((bed) => {
+    const bedPoints = carePoints(data, bed.planted_on ?? plantedOn, today);
+    return { ...bed, points: bedPoints, stage: pointsStage(bedPoints) };
+  });
   const days = [...careDays(data)].filter((day) => day <= today).sort();
   const last = days.at(-1) ?? data.garden.planted_on ?? today;
   const away = Math.max(0, daysBetween(last, today));
@@ -188,7 +245,8 @@ export function gardenState(data: Workspace, today = localDate()) {
       ? "canteiro"
       : "vaso";
   const next = unlocks.find((unlock) => !reachedIds.has(unlock.id));
-  const plantSlots = reached.filter((unlock) => unlock.newPlant).length;
+  const seeds = Math.max(0, seedsEarned(counts) - data.garden.beds.length);
+  const freeSlots = Math.max(0, bedSlots(level) - data.garden.beds.length);
   return {
     counts,
     reached,
@@ -201,8 +259,14 @@ export function gardenState(data: Workspace, today = localDate()) {
     caredToday: days.at(-1) === today,
     /** Conquests reached and not yet celebrated. */
     fresh: reached.filter((unlock) => !data.garden.seen.includes(unlock.id)),
-    /** Plants waiting to be chosen, from conquests. */
-    plantsToChoose: Math.max(0, plantSlots - data.garden.beds.length),
+    points,
+    /** The other plants, each with its own points and stage. */
+    beds,
+    /** Seeds earned and not planted yet. */
+    seeds,
+    freeSlots,
+    /** Seeds that can be planted now: there is a free place. */
+    plantsToChoose: Math.min(seeds, freeSlots),
     pots: (Object.keys(pots) as GardenPot[]).filter(
       (pot) => !pots[pot].unlock || reachedIds.has(pots[pot].unlock!),
     ),
@@ -246,4 +310,18 @@ export function plantGarden(
     if (!data.garden.checkins.includes(today))
       data.garden.checkins = [...data.garden.checkins, today].slice(-800);
   });
+}
+
+/** Plants a seed in the bed, if one was earned and there is a place. */
+export function plantSeed(
+  data: Workspace,
+  plant: GardenPlant,
+  today = localDate(),
+) {
+  if (!gardenState(data, today).plantsToChoose) return false;
+  data.garden.beds = [
+    ...data.garden.beds,
+    { plant, pot: data.garden.pot ?? "terracota", planted_on: today },
+  ].slice(0, 8);
+  return true;
 }

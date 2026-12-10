@@ -44,7 +44,9 @@ export function GardenPreview() {
           pot={pot}
           stage={stage}
           beds={
-            level === "vaso" ? [] : others.map((item) => ({ plant: item, pot }))
+            level === "vaso"
+              ? []
+              : others.map((item) => ({ plant: item, pot, stage }))
           }
           level={level}
           health={health}

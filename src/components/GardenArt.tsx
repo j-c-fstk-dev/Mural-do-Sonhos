@@ -460,14 +460,13 @@ export function GardenScene({
   plant: GardenPlant;
   pot: GardenPot;
   stage: number;
-  beds: { plant: GardenPlant; pot: GardenPot }[];
+  beds: { plant: GardenPlant; pot: GardenPot; stage: number }[];
   level: "vaso" | "canteiro" | "jardim";
   health: Health;
   butterflies?: boolean;
   label: string;
 }) {
   const clip = `garden-clip-${useId().replace(/:/g, "")}`;
-  const other = Math.max(1, stage - 1);
   return (
     <svg
       className="garden-scene"
@@ -544,7 +543,7 @@ export function GardenScene({
                 <Plant
                   key={i}
                   plant={bed.plant}
-                  stage={other}
+                  stage={bed.stage}
                   x={bedSpots[i]}
                   y={174}
                   scale={0.62}

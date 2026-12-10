@@ -373,7 +373,14 @@ export const workspaceSchema = z
         pot: gardenPot.nullable().default(null),
         planted_on: date.nullable().default(null),
         beds: z
-          .array(z.object({ plant: gardenPlant, pot: gardenPot }))
+          .array(
+            z.object({
+              plant: gardenPlant,
+              pot: gardenPot,
+              /** The day it was planted, as a seed. Older beds have none. */
+              planted_on: date.nullable().default(null),
+            }),
+          )
           .max(8)
           .default([]),
         checkins: z.array(date).max(800).default([]),
