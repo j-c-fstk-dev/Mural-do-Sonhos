@@ -1181,6 +1181,14 @@ test("the garden grows with conquests and dries without care", async () => {
   const same = structuredClone(data);
   applyPlan(same, JSON.parse(JSON.stringify(planOf(data))));
   assert.equal(same.diary[0].photo_id, data.diary[0].photo_id);
+  // With photos in the cloud, the diary's photo goes along to other devices.
+  const { planPhotoIds } = await import("../src/data/cloudPlan");
+  const withPhotos = JSON.parse(JSON.stringify(planOf(data, true)));
+  assert.ok(planPhotoIds(withPhotos).includes(data.diary[0].photo_id!));
+  assert.deepEqual(planPhotoIds(JSON.parse(JSON.stringify(planOf(data)))), []);
+  const synced = freshWorkspace();
+  applyPlan(synced, withPhotos);
+  assert.equal(synced.diary[0].photo_id, data.diary[0].photo_id);
   // Older copies without a garden keep the device's own.
   const old = JSON.parse(JSON.stringify(planOf(freshWorkspace())));
   delete old.garden;

@@ -14,6 +14,7 @@ import { localDate, monday, now, rowBase, type Asset } from "../data/model";
 import { nextRoutineDay } from "../data/routines";
 import { useAction } from "../data/useAction";
 import { aiEnabled } from "../data/dreamAi";
+import { cloudPhotosOn } from "../data/cloud";
 import { ProgressReport } from "./ProgressReport";
 import { diaryNotes, weekSummary, type Entry } from "../data/diary";
 
@@ -154,7 +155,9 @@ function EntryForm({
         {entry ? "Salvar as mudanças" : "Guardar no diário"}
       </Submit>
       <p className="small muted">
-        A foto fica só neste aparelho e vai junto na cópia de segurança.
+        {cloudPhotosOn()
+          ? "A foto fica neste aparelho e também na sua cópia da nuvem."
+          : "A foto fica só neste aparelho e vai junto na cópia de segurança. Para guardar também na nuvem, ligue as fotos em Cópias e ajustes."}
       </p>
       <Feedback action={action} />
     </form>

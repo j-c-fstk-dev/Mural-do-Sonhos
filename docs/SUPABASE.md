@@ -64,7 +64,7 @@ Para enviar lembretes por notificação, siga [LEMBRETES.md](LEMBRETES.md).
 
 ## Cópia na nuvem
 
-Para que a pessoa recupere o plano em outro aparelho, execute no **SQL Editor** o arquivo [202612090001_mural_cloud.sql](../supabase/migrations/202612090001_mural_cloud.sql). Para permitir também o mural e as fotos, execute depois [202612100001_mural_photos.sql](../supabase/migrations/202612100001_mural_photos.sql). Ele cria o bucket privado `mural-photos` e as regras de acesso. Não há função nova para publicar, e os dois arquivos podem ser executados de novo sem problema.
+Para que a pessoa recupere o plano em outro aparelho, execute no **SQL Editor** o arquivo [202612090001_mural_cloud.sql](../supabase/migrations/202612090001_mural_cloud.sql). Para permitir também o mural e as fotos, execute depois [202612100001_mural_photos.sql](../supabase/migrations/202612100001_mural_photos.sql). Ele cria o bucket privado `mural-photos` e as regras de acesso. Com as fotos ligadas, as fotos do diário vão para o mesmo bucket, junto com as do mural, sem nenhuma configuração a mais. Não há função nova para publicar, e os dois arquivos podem ser executados de novo sem problema.
 
 O app continua guardando tudo no aparelho. A nuvem é uma cópia, que a pessoa liga em **Cópias e ajustes → Cópia na nuvem**:
 
