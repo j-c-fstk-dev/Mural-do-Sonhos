@@ -13,7 +13,8 @@ import {
 } from "../data/cloud";
 import {
   muralIsEmpty,
-  muralPhotoIds,
+  planOf,
+  planPhotoIds,
   planIsEmpty,
   type CloudPlan,
 } from "../data/cloudPlan";
@@ -45,7 +46,7 @@ export function CloudCopy({ store }: ScreenProps) {
   const status = useCloudStatus();
   const action = useAction();
   const photos = cloudPhotosOn();
-  const photoTotal = store.data.gallery.length + store.data.patterns.length;
+  const photoTotal = planPhotoIds(planOf(store.data, true)).length;
   // The copy in the cloud, when off or in conflict (undefined while checking).
   const [remote, setRemote] = useState<Remote>();
   const off = status.kind === "off";
@@ -61,7 +62,9 @@ export function CloudCopy({ store }: ScreenProps) {
           copy
             ? {
                 updatedAt: copy.updated_at,
-                photos: mural ? muralPhotoIds(mural).length : null,
+                photos: mural
+                  ? planPhotoIds(copy.data as CloudPlan).length
+                  : null,
               }
             : null,
         );
@@ -214,13 +217,13 @@ export function CloudCopy({ store }: ScreenProps) {
           </div>
           <div className="cloud-photos">
             <h3>
-              <Images size={18} aria-hidden="true" /> Mural e fotos
+              <Images size={18} aria-hidden="true" /> Mural, diário e fotos
             </h3>
             {photos ? (
               <>
                 <p className="small">
-                  O mural e as fotos também estão na nuvem, e continuam salvos
-                  neste aparelho.
+                  O mural, as fotos dele e as fotos do diário também estão na
+                  nuvem, e continuam salvos neste aparelho.
                 </p>
                 <button
                   className="text-button"
@@ -244,8 +247,9 @@ export function CloudCopy({ store }: ScreenProps) {
             ) : (
               <>
                 <p className="small">
-                  Hoje o mural e as fotos ficam só neste aparelho. Você pode
-                  guardar uma cópia deles também na sua conta.
+                  Hoje o mural, as fotos dele e as fotos do diário ficam só
+                  neste aparelho. Você pode guardar uma cópia deles também na
+                  sua conta.
                   {photoTotal > 0 && ` ${sizeText(photoTotal)}`}
                 </p>
                 <button

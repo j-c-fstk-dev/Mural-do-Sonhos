@@ -14,7 +14,10 @@ export type CloudPlan = {
   mural?: CloudMural;
   /** Older copies have no garden nor diary: the device keeps its own. */
   garden?: Workspace["garden"];
-  /** The diary text; its photos stay on the device where they were taken. */
+  /**
+   * The diary. Its photos go to the cloud with the mural's, when the person
+   * keeps photos there; otherwise they stay on the device that took them.
+   */
   diary?: Workspace["diary"];
   profile: Pick<
     Workspace["profile"],
@@ -48,6 +51,18 @@ export function muralOf(data: Workspace): CloudMural {
 /** The photo files a mural needs: the gallery and the imported patterns. */
 export function muralPhotoIds(mural: CloudMural) {
   return [...mural.gallery, ...mural.patterns].map((photo) => photo.id);
+}
+
+/** The photos of the days in the diary. */
+export function diaryPhotoIds(diary: Workspace["diary"] = []) {
+  return diary.flatMap((entry) => (entry.photo_id ? [entry.photo_id] : []));
+}
+
+/** Every photo file a copy with photos has: the mural's and the diary's. */
+export function planPhotoIds(plan: Pick<CloudPlan, "mural" | "diary">) {
+  return plan.mural
+    ? [...new Set([...muralPhotoIds(plan.mural), ...diaryPhotoIds(plan.diary)])]
+    : [];
 }
 
 /** Whether the mural has nothing the person made. */
@@ -118,13 +133,16 @@ export function applyPlan(data: Workspace, value: unknown) {
   });
   if (plan.garden) next.garden = plan.garden;
   if (Array.isArray(plan.diary)) {
-    // A photo is only on the device that took it.
+    // With photos in the cloud, the diary's photos came along. Otherwise a
+    // photo is only on the device that took it.
     const photos = new Map(
       data.diary.map((entry) => [entry.id, entry.photo_id]),
     );
     next.diary = plan.diary.map((entry) => ({
       ...entry,
-      photo_id: photos.get(entry.id) ?? null,
+      photo_id: plan.mural
+        ? (entry.photo_id ?? null)
+        : (photos.get(entry.id) ?? null),
     }));
   }
   if (plan.mural) {

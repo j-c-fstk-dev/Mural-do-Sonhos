@@ -10,8 +10,10 @@ import {
   applyPlan,
   muralIsEmpty,
   muralOf,
+  diaryPhotoIds,
   muralPhotoIds,
   planOf,
+  planPhotoIds,
   type CloudPlan,
 } from "./cloudPlan";
 import type { Asset, Workspace } from "./model";
@@ -116,12 +118,12 @@ export async function fetchCloudCopy() {
 }
 
 /**
- * Sends the photos the mural uses that the cloud does not have yet. Returns
- * the ones in the cloud that the mural no longer uses, to remove once the
- * new copy is saved.
+ * Sends the photos of the mural and of the diary that the cloud does not
+ * have yet. Returns the ones in the cloud that are no longer used, to remove
+ * once the new copy is saved.
  */
 async function sendPhotos(store: Store, data: Workspace) {
-  const needed = muralPhotoIds(muralOf(data));
+  const needed = planPhotoIds(planOf(data, true));
   const inCloud = await cloudPhotoIds();
   const missing = needed.filter((id) => !inCloud.has(id));
   for (const [index, id] of missing.entries()) {
@@ -212,9 +214,13 @@ export async function restoreCloudCopy(store: Store, known?: Copy) {
   const assets: Asset[] = [];
   let removeAssets: string[] = [];
   if (mural) {
-    const needed = new Set(muralPhotoIds(mural));
+    const plan = copy.data as CloudPlan;
+    const needed = new Set(planPhotoIds(plan));
     const dates = new Map(
-      [...mural.gallery].map((photo) => [photo.id, photo.created_at]),
+      [...mural.gallery, ...(plan.diary ?? [])].map((photo) => [
+        "photo_id" in photo ? (photo.photo_id ?? "") : photo.id,
+        photo.created_at,
+      ]),
     );
     const missing: string[] = [];
     for (const id of needed)
@@ -236,9 +242,12 @@ export async function restoreCloudCopy(store: Store, known?: Copy) {
         throw cause;
       }
     }
-    removeAssets = muralPhotoIds(muralOf(store.data)).filter(
-      (id) => !needed.has(id),
-    );
+    // Photos of this device's mural, and of its diary when the copy brings
+    // a diary, that the copy no longer has.
+    removeAssets = [
+      ...muralPhotoIds(muralOf(store.data)),
+      ...(Array.isArray(plan.diary) ? diaryPhotoIds(store.data.diary) : []),
+    ].filter((id) => !needed.has(id));
   }
   await store.mutate((draft) => applyPlan(draft, copy.data), {
     assets,
