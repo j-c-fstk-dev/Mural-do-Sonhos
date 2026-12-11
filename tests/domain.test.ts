@@ -1198,6 +1198,26 @@ test("the garden grows with conquests and dries without care", async () => {
     });
   // 6 + 3 watered + 3 written + 2 big goals = 22 points.
   assert.equal(gardenState(grown, "2026-03-10").beds[0].stage, 5);
+  // Decorations come with conquests: a big goal brings the little sign.
+  assert.ok(state.decorEarned.includes("plaquinha"));
+  assert.ok(state.decor.includes("plaquinha"));
+  data.garden.hidden_decor = ["plaquinha"];
+  assert.ok(!gardenState(data, "2026-03-07").decor.includes("plaquinha"));
+  assert.ok(gardenState(data, "2026-03-07").decorEarned.includes("plaquinha"));
+  data.garden.hidden_decor = [];
+  // A dream come true turns the bed into a garden with 9 places.
+  const { bedSlots } = await import("../src/data/garden");
+  assert.deepEqual(
+    (["vaso", "canteiro", "jardim"] as const).map(bedSlots),
+    [0, 4, 9],
+  );
+  // The new plants are part of the garden's data.
+  grown.garden.beds.push(
+    { plant: "rosa", pot: "azul", planted_on: "2026-03-10" },
+    { plant: "tulipa", pot: "azul", planted_on: "2026-03-10" },
+    { plant: "morango", pot: "azul", planted_on: "2026-03-10" },
+  );
+  assert.equal(workspaceSchema.parse(grown).garden.beds.length, 4);
   assert.ok(!state.pots.includes("dourado"));
   // The week's summary and the notes for the AI.
   const week = weekSummary(data, "2026-03-02", "2026-03-08");

@@ -2,10 +2,12 @@ import { useState } from "react";
 import { GardenScene } from "../components/GardenArt";
 import { PageTitle } from "../components/ui";
 import {
+  decor,
   healthText,
   plants,
   pots,
   stageNames,
+  type GardenDecor,
   type GardenPlant,
   type GardenPot,
   type Health,
@@ -29,6 +31,7 @@ export function GardenPreview() {
   const [level, setLevel] = useState<Level>("jardim");
   const [health, setHealth] = useState<Health>("viva");
   const [butterflies, setButterflies] = useState(true);
+  const [withDecor, setWithDecor] = useState(true);
   const others = (Object.keys(plants) as GardenPlant[]).filter(
     (item) => item !== plant,
   );
@@ -46,11 +49,15 @@ export function GardenPreview() {
           beds={
             level === "vaso"
               ? []
-              : others.map((item) => ({ plant: item, pot, stage }))
+              : [...others, ...others]
+                  .slice(0, 9)
+                  .map((item) => ({ plant: item, pot, stage }))
           }
           level={level}
           health={health}
           butterflies={butterflies}
+          decor={withDecor ? (Object.keys(decor) as GardenDecor[]) : []}
+          sign="Viajar"
           label={`Prévia: ${plants[plant].name}, ${stageNames[stage]}, ${levels[level]}`}
         />
         <div className="garden-preview-controls">
@@ -123,6 +130,14 @@ export function GardenPreview() {
               onChange={(event) => setButterflies(event.target.checked)}
             />
             Borboletas (30 dias de cuidado)
+          </label>
+          <label className="garden-preview-check">
+            <input
+              type="checkbox"
+              checked={withDecor}
+              onChange={(event) => setWithDecor(event.target.checked)}
+            />
+            Enfeites e abelha
           </label>
         </div>
         <a href="#/jardim">← Voltar para o meu jardim</a>

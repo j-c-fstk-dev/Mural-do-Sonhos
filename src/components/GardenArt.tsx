@@ -1,5 +1,10 @@
 import { useId, useState } from "react";
-import type { GardenPlant, GardenPot, Health } from "../data/garden";
+import type {
+  GardenDecor,
+  GardenPlant,
+  GardenPot,
+  Health,
+} from "../data/garden";
 
 /**
  * The garden's pictures were made in Blender. Plants and pots share one
@@ -98,6 +103,17 @@ const leafColor: Record<GardenPlant, string> = {
   lavanda: "#8fa98a",
   margarida: "#6aa05a",
   cacto: "#5c9a6b",
+  rosa: "#4f7f45",
+  tulipa: "#5f9a8a",
+  morango: "#5c9a4f",
+};
+
+/** Petal colors of the drawings used when a picture can't load. */
+const petalColor: Partial<Record<GardenPlant, string>> = {
+  girassol: "#f2c230",
+  cacto: "#ee8fb0",
+  rosa: "#d5485a",
+  tulipa: "#f08bb0",
 };
 
 function Leaf({
@@ -149,9 +165,7 @@ function Flower({
             ? "#d9b13b"
             : plant === "lavanda"
               ? "#9b7fc4"
-              : plant === "cacto"
-                ? "#e48aa8"
-                : "#f3efe6"
+              : (petalColor[plant] ?? "#f3efe6")
         }
         stroke="#6aa05a"
         strokeWidth={2}
@@ -174,12 +188,7 @@ function Flower({
     );
   const petals = plant === "girassol" ? 14 : plant === "cacto" ? 6 : 12;
   const length = plant === "girassol" ? 17 : plant === "cacto" ? 8 : 12;
-  const color =
-    plant === "girassol"
-      ? "#f2c230"
-      : plant === "cacto"
-        ? "#ee8fb0"
-        : "#fffdf7";
+  const color = petalColor[plant] ?? "#fffdf7";
   const center =
     plant === "girassol"
       ? "#7a4b2a"
@@ -446,6 +455,196 @@ function Butterfly({ name }: { name: string }) {
   );
 }
 
+// The garden's bed in the ground (2048 × 1024) is HORTA units per pixel,
+// with nine places to plant, from the back row to the front one. Each row is
+// smaller with the distance.
+const HORTA = 0.1295;
+const hortaX = 70;
+const hortaY = 94;
+const hortaSpots = [
+  [690, 540, 0.72],
+  [1024, 540, 0.72],
+  [1358, 540, 0.72],
+  [610, 690, 0.86],
+  [1024, 690, 0.86],
+  [1438, 690, 0.86],
+  [520, 860, 1],
+  [1024, 860, 1],
+  [1528, 860, 1],
+].map(([x, y, scale]) => ({
+  x: hortaX + x * HORTA,
+  y: hortaY + y * HORTA,
+  scale: ((0.66 * HORTA) / PX) * scale,
+}));
+// The first plants go to the front and the middle, so the garden fills up
+// from where the eye looks first.
+const hortaOrder = [7, 4, 6, 8, 3, 5, 1, 0, 2];
+
+type Spot = { x: number; y: number; scale: number };
+
+/**
+ * Where each decoration stands, on each level. In the pot the scene is the
+ * pot's own, which comes closer while the plant is small.
+ */
+const decorSpots: Record<
+  "vaso" | "canteiro" | "jardim",
+  Record<GardenDecor, Spot>
+> = {
+  vaso: {
+    regador: { x: 121, y: 198, scale: 0.8 },
+    sapinho: { x: 199, y: 199, scale: 0.8 },
+    gnomo: { x: 97, y: 197, scale: 0.8 },
+    cogumelos: { x: 222, y: 199, scale: 0.8 },
+    plaquinha: { x: 245, y: 196, scale: 0.8 },
+    banquinho: { x: 66, y: 195, scale: 0.8 },
+    "casinha-abelhas": { x: 272, y: 195, scale: 0.8 },
+  },
+  canteiro: {
+    regador: { x: 112, y: 214, scale: 0.55 },
+    sapinho: { x: 84, y: 224, scale: 0.55 },
+    gnomo: { x: 17, y: 200, scale: 0.6 },
+    cogumelos: { x: 136, y: 226, scale: 0.5 },
+    plaquinha: { x: 300, y: 222, scale: 0.6 },
+    banquinho: { x: 38, y: 224, scale: 0.5 },
+    "casinha-abelhas": { x: 128, y: 196, scale: 0.55 },
+  },
+  jardim: {
+    regador: { x: 72, y: 227, scale: 0.5 },
+    sapinho: { x: 30, y: 226, scale: 0.5 },
+    gnomo: { x: 87, y: 196, scale: 0.5 },
+    cogumelos: { x: 255, y: 143, scale: 0.4 },
+    plaquinha: { x: 108, y: 143, scale: 0.42 },
+    banquinho: { x: 150, y: 140, scale: 0.36 },
+    "casinha-abelhas": { x: 288, y: 141, scale: 0.42 },
+  },
+};
+
+/** Where a bee can land on each plant in flower, in its picture's pixels. */
+const flowerSpot: Record<GardenPlant, [number, number]> = {
+  girassol: [490, 140],
+  lavanda: [517, 150],
+  margarida: [534, 130],
+  cacto: [515, 150],
+  rosa: [425, 130],
+  tulipa: [512, 140],
+  morango: [544, 470],
+};
+/** The little door of the bee house, in its picture's pixels. */
+const beeDoor = [475, 567];
+
+/** A decoration standing on the ground at the spot. */
+function Decor({
+  item,
+  spot,
+  sign,
+}: {
+  item: GardenDecor;
+  spot: Spot;
+  sign?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  const k = PX * spot.scale;
+  return (
+    <g className={`garden-decor garden-decor-${item}`}>
+      <SoilImage
+        href={art(`enfeites/${item}`)}
+        x={spot.x}
+        y={spot.y}
+        scale={spot.scale}
+        onError={() => setFailed(true)}
+      />
+      {item === "plaquinha" && sign && (
+        <text
+          className="garden-sign"
+          x={spot.x}
+          y={spot.y + (653 - 920) * k}
+          fontSize={30 * k}
+          textAnchor="middle"
+          dominantBaseline="middle"
+        >
+          {sign}
+        </text>
+      )}
+    </g>
+  );
+}
+
+/**
+ * A bee that leaves its house, flies to a flower, stays a little and goes
+ * back home. With less motion, it just rests on the flower.
+ */
+function Bee({
+  home,
+  flower,
+  size,
+}: {
+  home: [number, number];
+  flower: [number, number];
+  size: number;
+}) {
+  const [still] = useState(
+    () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+  );
+  const body = (
+    <svg
+      x={-size / 2}
+      y={-size / 2}
+      width={size}
+      height={size}
+      viewBox="0 0 128 128"
+    >
+      <image
+        className="bee-frames"
+        href={art("extras/abelha-asas")}
+        width="512"
+        height="128"
+      />
+    </svg>
+  );
+  if (still)
+    return (
+      <g className="garden-bee" transform={`translate(${flower.join(" ")})`}>
+        {body}
+      </g>
+    );
+  const [hx, hy] = home;
+  const [fx, fy] = flower;
+  const out = fx >= hx ? 1 : -1;
+  const at = `${fx} ${fy}`;
+  return (
+    <g className="garden-bee" opacity="0">
+      <animate
+        attributeName="opacity"
+        dur="16s"
+        repeatCount="indefinite"
+        values="0;1;1;1;1;0;0"
+        keyTimes="0;0.06;0.3;0.56;0.78;0.82;1"
+      />
+      <animateTransform
+        attributeName="transform"
+        type="translate"
+        dur="16s"
+        repeatCount="indefinite"
+        values={`${hx} ${hy};${hx} ${hy};${at};${fx + 1.5} ${fy - 1.5};${at};${hx} ${hy};${hx} ${hy}`}
+        keyTimes="0;0.06;0.3;0.43;0.56;0.8;1"
+      />
+      <g>
+        <animateTransform
+          attributeName="transform"
+          type="scale"
+          dur="16s"
+          repeatCount="indefinite"
+          calcMode="discrete"
+          values={`${out} 1;${-out} 1`}
+          keyTimes="0;0.56"
+        />
+        {body}
+      </g>
+    </g>
+  );
+}
+
 /** The whole garden: a pot, a bed or a garden, as conquests come. */
 export function GardenScene({
   plant,
@@ -455,6 +654,8 @@ export function GardenScene({
   level,
   health,
   butterflies: withButterflies = false,
+  decor = [],
+  sign,
   label,
 }: {
   plant: GardenPlant;
@@ -464,9 +665,54 @@ export function GardenScene({
   level: "vaso" | "canteiro" | "jardim";
   health: Health;
   butterflies?: boolean;
+  /** Decorations in the garden. */
+  decor?: GardenDecor[];
+  /** The words on the little sign. */
+  sign?: string;
   label: string;
 }) {
   const clip = `garden-clip-${useId().replace(/:/g, "")}`;
+  const spots = decorSpots[level];
+  // Where each plant stands: the first one in its pot, the others in the
+  // bed or in the garden's ground.
+  const main =
+    level === "vaso"
+      ? { x: 160, y: 160 }
+      : level === "jardim"
+        ? { x: 45, y: 176 }
+        : { x: 80, y: 150 };
+  const placed = beds.slice(0, level === "jardim" ? 9 : 4).map((bed, i) => {
+    const spot =
+      level === "jardim"
+        ? hortaSpots[hortaOrder[i]]
+        : { x: bedSpots[i], y: 174, scale: 0.62 };
+    return { ...bed, ...spot, row: level === "jardim" ? hortaOrder[i] : i };
+  });
+  // The bee visits a plant in flower, if there is one.
+  const flowering = [
+    ...(stage >= 5 ? [{ plant, ...main, scale: 1 }] : []),
+    ...placed.filter((bed) => bed.stage >= 5),
+  ][0];
+  const house = spots["casinha-abelhas"];
+  const bee =
+    decor.includes("casinha-abelhas") && flowering && health !== "seca"
+      ? {
+          home: [
+            house.x + (beeDoor[0] - 512) * PX * house.scale,
+            house.y + (beeDoor[1] - 920) * PX * house.scale,
+          ] as [number, number],
+          flower: [
+            flowering.x +
+              (flowerSpot[flowering.plant][0] - 512) * PX * flowering.scale,
+            flowering.y +
+              (flowerSpot[flowering.plant][1] - 920) * PX * flowering.scale,
+          ] as [number, number],
+          size: level === "vaso" ? 14 : 11,
+        }
+      : null;
+  const decorations = decor.map((item) => (
+    <Decor key={item} item={item} spot={spots[item]} sign={sign} />
+  ));
   return (
     <svg
       className="garden-scene"
@@ -488,7 +734,7 @@ export function GardenScene({
           fill={level === "jardim" ? "#b9cfdc" : "#d9d0dc"}
         />
         <image
-          href={art(`cenario/fundo-${level}`)}
+          href={art(`cenario/fundo-${level === "jardim" ? "horta" : level}`)}
           width="320"
           height="230"
           preserveAspectRatio="xMidYMid slice"
@@ -502,24 +748,34 @@ export function GardenScene({
           height="46"
           opacity={health === "seca" ? 0.35 : 1}
         />
-        {level !== "vaso" && (
-          <ellipse
-            cx={bedX + 1024 * BED}
-            cy={bedY + 714 * BED}
-            rx={1000 * BED}
-            ry={4}
-            fill="#3b2f2a"
-            opacity={0.16}
-          />
+        {level === "canteiro" && (
+          <>
+            <ellipse
+              cx={bedX + 1024 * BED}
+              cy={bedY + 714 * BED}
+              rx={1000 * BED}
+              ry={4}
+              fill="#3b2f2a"
+              opacity={0.16}
+            />
+            <image
+              className="garden-bed"
+              href={art("cenario/canteiro")}
+              x={bedX}
+              y={bedY}
+              width={2048 * BED}
+              height={768 * BED}
+            />
+          </>
         )}
-        {level !== "vaso" && (
+        {level === "jardim" && (
           <image
             className="garden-bed"
-            href={art("cenario/canteiro")}
-            x={bedX}
-            y={bedY}
-            width={2048 * BED}
-            height={768 * BED}
+            href={art("cenario/horta")}
+            x={hortaX}
+            y={hortaY}
+            width={2048 * HORTA}
+            height={1024 * HORTA}
           />
         )}
         <g className="garden-plants">
@@ -530,28 +786,46 @@ export function GardenScene({
                 transform: `translate(160px, 205px) scale(${potZoom[Math.max(0, Math.min(stage, 5))]}) translate(-160px, -200px)`,
               }}
             >
-              <Pot pot={pot} x={160} y={160} />
-              <Plant plant={plant} stage={stage} x={160} y={160} />
+              {decorations}
+              <Pot pot={pot} x={main.x} y={main.y} />
+              <Plant plant={plant} stage={stage} x={main.x} y={main.y} />
+              {bee && <Bee {...bee} />}
             </g>
           ) : (
-            <>
-              <g>
-                <Pot pot={pot} x={80} y={150} />
-                <Plant plant={plant} stage={stage} x={80} y={150} />
-              </g>
-              {beds.slice(0, 4).map((bed, i) => (
-                <Plant
-                  key={i}
-                  plant={bed.plant}
-                  stage={bed.stage}
-                  x={bedSpots[i]}
-                  y={174}
-                  scale={0.62}
-                />
-              ))}
-            </>
+            [
+              {
+                depth: main.y + 39,
+                node: (
+                  <g key="main">
+                    <Pot pot={pot} x={main.x} y={main.y} />
+                    <Plant plant={plant} stage={stage} x={main.x} y={main.y} />
+                  </g>
+                ),
+              },
+              ...placed.map((bed) => ({
+                depth: bed.y,
+                node: (
+                  <Plant
+                    key={`bed-${bed.row}`}
+                    plant={bed.plant}
+                    stage={bed.stage}
+                    x={bed.x}
+                    y={bed.y}
+                    scale={bed.scale}
+                  />
+                ),
+              })),
+              ...decor.map((item, i) => ({
+                depth: spots[item].y,
+                node: decorations[i],
+              })),
+            ]
+              // What stands closer is drawn last, in front.
+              .sort((a, b) => a.depth - b.depth)
+              .map((item) => item.node)
           )}
         </g>
+        {level !== "vaso" && bee && <Bee {...bee} />}
         {withButterflies && health !== "seca" && (
           <g className="garden-butterflies" aria-hidden="true">
             {butterflies.map((item) => (

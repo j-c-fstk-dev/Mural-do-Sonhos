@@ -6,6 +6,7 @@ import { GardenScene, Plant, Pot } from "../components/GardenArt";
 import { Feedback, Modal, PageTitle, type ScreenProps } from "../components/ui";
 import {
   careStreak,
+  decor,
   gardenState,
   healthText,
   plants,
@@ -13,13 +14,21 @@ import {
   stageNames,
   stagePoints,
   unlocks,
+  type GardenDecor,
   type GardenPlant,
   type GardenPot,
 } from "../data/garden";
+import { focusDream } from "../data/dreams";
 import { localDate } from "../data/model";
 import { plantGarden, plantSeed, waterGarden } from "../data/garden";
 import { useAction } from "../data/useAction";
 import { gardenPreviewEnabled } from "../data/gardenPreview";
+
+/** The words on the little sign: the dream, short. */
+function dreamSign(data: ScreenProps["store"]["data"]) {
+  const words = focusDream(data).description.trim();
+  return words.length > 14 ? `${words.slice(0, 13).trim()}…` : words;
+}
 
 /* A small plant still fills its thumbnail: the frame follows its height. */
 const thumbHeights = [14, 24, 44, 70, 100, 120];
@@ -200,6 +209,8 @@ export function GardenCelebration({ store }: ScreenProps) {
           level={state.level}
           health="viva"
           butterflies={state.butterflies}
+          decor={state.decor}
+          sign={dreamSign(store.data)}
           label={`Seu jardim agora: ${stageNames[state.stage]}`}
         />
         <h2 id="garden-party-title">{unlock.title}</h2>
@@ -310,6 +321,8 @@ export function GardenCard({
           level={state.level}
           health={state.health}
           butterflies={state.butterflies}
+          decor={state.decor}
+          sign={dreamSign(store.data)}
           label={`Meu jardim: ${stageNames[state.stage]}, ${healthText[state.health].toLowerCase()}`}
         />
       </a>
@@ -400,6 +413,8 @@ export function Garden({ store }: ScreenProps) {
               level={state.level}
               health={state.health}
               butterflies={state.butterflies}
+              decor={state.decor}
+              sign={dreamSign(store.data)}
               label={`Meu jardim: ${stageNames[state.stage]}, ${healthText[state.health].toLowerCase()}`}
             />
             <div className="garden-status">
@@ -609,6 +624,54 @@ export function Garden({ store }: ScreenProps) {
                     <span>
                       {pots[key].name}
                       {!open && <Lock size={13} aria-label=" bloqueado" />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </details>
+          <details className="surface fold">
+            <summary>
+              <h2>Enfeites</h2>
+              <span className="small muted">
+                {state.decorEarned.length} de {Object.keys(decor).length}
+              </span>
+            </summary>
+            <div className="garden-pots garden-decor-choices">
+              {(Object.keys(decor) as GardenDecor[]).map((key) => {
+                const earned = state.decorEarned.includes(key);
+                const shown = state.decor.includes(key);
+                const unlock = unlocks.find(
+                  (item) => item.id === decor[key].unlock,
+                );
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={shown}
+                    disabled={!earned}
+                    className="garden-choice garden-decor-choice"
+                    onClick={() =>
+                      void store.mutate((data) => {
+                        const hidden = data.garden.hidden_decor;
+                        data.garden.hidden_decor = hidden.includes(key)
+                          ? hidden.filter((item) => item !== key)
+                          : [...hidden, key];
+                      })
+                    }
+                  >
+                    <img
+                      src={`${import.meta.env.BASE_URL}jardim/enfeites/${key}.webp`}
+                      alt=""
+                      loading="lazy"
+                    />
+                    <strong>{decor[key].name}</strong>
+                    <span>
+                      {!earned
+                        ? `Vem com: ${unlock?.title}`
+                        : shown
+                          ? "No jardim"
+                          : "Guardado"}
                     </span>
                   </button>
                 );

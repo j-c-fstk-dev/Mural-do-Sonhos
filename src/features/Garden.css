@@ -75,6 +75,21 @@
 .garden-butterflies .butterfly:nth-child(2) .butterfly-frames {
   animation-delay: -0.25s;
 }
+/* The bee beats its wings fast: 4 frames. */
+.garden-bee .bee-frames {
+  animation: garden-bee-frames 0.16s steps(4) infinite;
+}
+@keyframes garden-bee-frames {
+  to {
+    transform: translateX(-512px);
+  }
+}
+/* The words on the little sign, painted on the wood. */
+.garden-sign {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  fill: #6b4a2f;
+}
 @keyframes garden-wing-frames {
   to {
     transform: translateX(-768px);
@@ -244,6 +259,21 @@
 }
 .garden-pots .garden-choice {
   width: 104px;
+}
+/* A decoration: its picture cut to where it stands. */
+.garden-decor-choice img {
+  width: 72px;
+  height: 64px;
+  object-fit: cover;
+  object-position: 50% 72%;
+}
+.garden-decor-choice[aria-pressed="true"] {
+  border-color: #6f9a5b;
+  background: #eef6e8;
+}
+.garden-decor-choice:disabled img {
+  filter: grayscale(1);
+  opacity: 0.6;
 }
 .garden-pot-choice > svg {
   width: 72px;
@@ -488,6 +518,7 @@ dialog.garden-party::backdrop {
   .garden-butterflies .butterfly,
   .garden-butterflies .butterfly-wings,
   .garden-butterflies .butterfly-frames,
+  .garden-bee .bee-frames,
   .garden-confetti i,
   .garden-party-card,
   .home-reveal-plant .reveal-grow {
