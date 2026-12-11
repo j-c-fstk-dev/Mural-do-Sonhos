@@ -230,8 +230,8 @@ function GoalEditor({
       {!goal && (
         <p className="small muted">
           {parent
-            ? `Ela fica dentro de “${parent.title}”. É um resultado que dá para conferir em poucos dias ou semanas.`
-            : "É uma etapa grande do seu sonho. Depois você pode dividir em metas pequenas."}
+            ? `Dentro de “${parent.title}”. Algo que dá para conferir em poucos dias ou semanas.`
+            : "Uma etapa grande do seu sonho."}
         </p>
       )}
       <form
@@ -282,42 +282,48 @@ function GoalEditor({
             onChange={(event) => setTitle(event.target.value)}
           />
         </label>
-        <label>
-          Como vou saber que consegui? <span className="muted">(opcional)</span>
-          <textarea
-            rows={2}
-            maxLength={500}
-            placeholder="Ex.: Registrar três sessões nesta semana."
-            value={criterion}
-            onChange={(event) => setCriterion(event.target.value)}
-          />
-        </label>
-        <label>
-          Até quando? <span className="muted">(opcional)</span>
-          <input
-            type="date"
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-          />
-        </label>
-        <label>
-          O que pode dificultar?
-          <textarea
-            maxLength={4000}
-            rows={2}
-            value={obstacle}
-            onChange={(event) => setObstacle(event.target.value)}
-          />
-        </label>
-        <label>
-          O que pode ajudar se isso acontecer?
-          <textarea
-            rows={2}
-            maxLength={4000}
-            value={alternative}
-            onChange={(event) => setAlternative(event.target.value)}
-          />
-        </label>
+        <details
+          className="fold-link"
+          open={!!(goal && (criterion || date || obstacle || alternative))}
+        >
+          <summary>Mais detalhes (opcional)</summary>
+          <label>
+            Como vou saber que consegui?
+            <textarea
+              rows={2}
+              maxLength={500}
+              placeholder="Ex.: Registrar três sessões nesta semana."
+              value={criterion}
+              onChange={(event) => setCriterion(event.target.value)}
+            />
+          </label>
+          <label>
+            Até quando?
+            <input
+              type="date"
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+            />
+          </label>
+          <label>
+            O que pode dificultar?
+            <textarea
+              maxLength={4000}
+              rows={2}
+              value={obstacle}
+              onChange={(event) => setObstacle(event.target.value)}
+            />
+          </label>
+          <label>
+            O que pode ajudar se isso acontecer?
+            <textarea
+              rows={2}
+              maxLength={4000}
+              value={alternative}
+              onChange={(event) => setAlternative(event.target.value)}
+            />
+          </label>
+        </details>
         <Feedback action={action} />
         <AiWorking />
         <div className="inline-actions">
@@ -573,10 +579,7 @@ export function Plan({
     `${item.description || "Meu primeiro sonho"}${item.archived ? " · Pausado" : item.achieved_at ? " · Realizado" : ""}`;
   return (
     <>
-      <PageTitle eyebrow="MEU PLANO" title="Meus sonhos">
-        Sonho → metas maiores → metas pequenas → passos. Toque numa meta para
-        ver os detalhes.
-      </PageTitle>
+      <PageTitle eyebrow="MEU PLANO" title="Meus sonhos" />
       <section
         className="dream-banner plan-section"
         id="plan-section-1"
@@ -739,10 +742,7 @@ export function Plan({
         <h2>{shown.description || "Qual é o seu sonho?"}</h2>
         {shown.description && <DreamMural store={store} dreamId={shown.id} />}
         {!shown.description && (
-          <p>
-            Escreva com as suas palavras o que você quer para a sua vida.
-            Depois, você divide o sonho em metas e passos.
-          </p>
+          <p>Com as suas palavras: o que você quer para a sua vida?</p>
         )}
         {dreams.length > 1 && (
           <label>
@@ -777,10 +777,6 @@ export function Plan({
       </section>
       {starting && (
         <div className="plan-starting-note">
-          <p className="muted">
-            Depois de escrever o sonho, aparecem aqui as metas, os passos e o
-            seu progresso.
-          </p>
           <button className="text-button" onClick={() => setShowTour(true)}>
             Ver como funciona
           </button>
@@ -957,19 +953,13 @@ export function Plan({
                 ))}
               </ul>
             ) : (
-              <p>
-                Os passos feitos, as sessões e as metas alcançadas desta semana
-                aparecem aqui.
+              <p className="muted">
+                O que você fizer nesta semana aparece aqui.
               </p>
             )}
             <div className="inline-actions">
               <a href="#/historico">Ver tudo o que já fiz</a>
-              {shown.id === focused.id && (
-                <>
-                  <a href="#/hoje">Relatório do dia</a>
-                  <a href="#/revisao">Relatório da semana</a>
-                </>
-              )}
+              {shown.id === focused.id && <a href="#/revisao">Minha semana</a>}
             </div>
           </section>
         </>

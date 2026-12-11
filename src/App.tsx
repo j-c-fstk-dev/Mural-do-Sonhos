@@ -1,3 +1,4 @@
+import { gardenPreviewEnabled } from "./data/gardenPreview";
 import { AiJourney } from "./features/AiJourney";
 import { aiEnabled } from "./data/dreamAi";
 import { useCompactEditor } from "./features/useCompactEditor";
@@ -58,14 +59,14 @@ const routes = [
   { path: "/plano", name: "Meus sonhos", icon: Compass },
   { path: "/jardim", name: "Meu jardim", icon: Sprout },
   { path: "/diario", name: "Meu diário", icon: NotebookPen },
-  { path: "/ajustes", name: "Cópias e ajustes", icon: SettingsIcon },
-  { path: "/revisao", name: "Minha semana", icon: Sparkles },
-  { path: "/jornada", name: "Montar meu plano", icon: BookOpen },
+  { path: "/revisao", name: "Minha semana", icon: Sparkles, menu: false },
   { path: "/historico", name: "O que já fiz", icon: HistoryIcon },
+  { path: "/jornada", name: "Montar meu plano", icon: BookOpen },
   { path: "/prompts", name: "Criar imagens com IA", icon: Lightbulb },
+  { path: "/ajustes", name: "Cópias e ajustes", icon: SettingsIcon },
 ];
 // The first entries stay visible; the rest go under "Mais opções".
-const mainRoutes = 6;
+const mainRoutes = 5;
 function currentRoute() {
   const route = location.hash.slice(1) || "/";
   // "Hoje" became the home of the app.
@@ -309,16 +310,18 @@ function App({ account }: { account?: Account }) {
         </section>
       </main>
     );
-  const navLinks = routes.map((item) => (
-    <a
-      href={`#${item.path}`}
-      key={item.path}
-      onClick={closeMobileSidebar}
-      aria-current={route === item.path ? "page" : undefined}
-    >
-      <item.icon size={17} /> {item.name}
-    </a>
-  ));
+  const navLinks = routes
+    .filter((item) => !("menu" in item))
+    .map((item) => (
+      <a
+        href={`#${item.path}`}
+        key={item.path}
+        onClick={closeMobileSidebar}
+        aria-current={route === item.path ? "page" : undefined}
+      >
+        <item.icon size={17} /> {item.name}
+      </a>
+    ));
   return (
     <>
       <a
@@ -487,7 +490,7 @@ function App({ account }: { account?: Account }) {
             <Review store={loaded} />
           ) : route === "/jardim" ? (
             <Garden store={loaded} />
-          ) : route === "/jardim/previa" ? (
+          ) : route === "/jardim/previa" && gardenPreviewEnabled ? (
             <GardenPreview />
           ) : route === "/diario" ? (
             <Diary store={loaded} />

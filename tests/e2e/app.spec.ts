@@ -189,6 +189,8 @@ test("complete backup round-trip includes original photos and rejects malformed 
   expect(payload.assets).toHaveLength(1);
   expect(payload.workspace.cards).toHaveLength(1);
   page.on("dialog", (dialog) => dialog.accept());
+  // Deleting everything waits behind "Outras opções".
+  await page.getByText("Outras opções", { exact: true }).click();
   await page.getByRole("button", { name: "Apagar todos os dados" }).click();
   await page.getByRole("button", { name: "Pular apresentação" }).click();
   await page.getByLabel("Tenho 16 anos ou mais.").check();
@@ -364,7 +366,7 @@ test("the staircase guide builds the plan one stage at a time", async ({
     page.getByRole("heading", { name: "Vamos começar?" }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("link", { name: "Refazer com o passo a passo" }),
+    page.getByRole("link", { name: "Mudar meu sonho ou minhas metas" }),
   ).toBeVisible();
   await navigate(page, "/plano");
   // The bigger goal and its small goal.
@@ -1686,7 +1688,7 @@ test("the dream garden grows with steps and the diary keeps the day", async ({
   await party.getByRole("button", { name: "Que lindo!" }).click();
   await expect(party).toHaveCount(0);
   await expect(
-    page.getByRole("heading", { name: "Você fez 1 passo hoje" }),
+    page.getByRole("heading", { name: "Relatório do dia" }),
   ).toBeVisible();
   await expect(
     page.getByRole("img", { name: /Meu jardim: Broto/ }),
@@ -1702,7 +1704,9 @@ test("the dream garden grows with steps and the diary keeps the day", async ({
   await page.getByRole("button", { name: "Compartilhar meu jardim" }).click();
   expect((await shared).suggestedFilename()).toBe("meu-jardim-dos-sonhos.png");
   await expect(page.getByText("Imagem baixada.")).toBeVisible();
-  await expect(page.getByLabel("Mudinha: 1 de 5")).toBeVisible();
+  await expect(page.getByLabel("Cinco passos: 1 de 5")).toBeVisible();
+  // The pots wait behind "Trocar o vaso".
+  await page.getByText("Trocar o vaso").click();
   await page.getByRole("radio", { name: "Terracota" }).click();
   await expect(page.getByRole("radio", { name: "Terracota" })).toHaveAttribute(
     "aria-checked",

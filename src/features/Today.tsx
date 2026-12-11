@@ -133,10 +133,7 @@ export function Today({
   if (!store.data.goals.length)
     return (
       <>
-        <PageTitle eyebrow={weekday} title="Vamos começar?">
-          Escreva sobre os seus sonhos, crie suas metas e os passos para chegar
-          lá. A gente te ajuda, uma pergunta de cada vez.
-        </PageTitle>
+        <PageTitle eyebrow={weekday} title="Vamos começar?" />
         <section className="start-card start-plan">
           <Compass size={30} aria-hidden="true" />
           <div>
@@ -145,8 +142,8 @@ export function Today({
             </h2>
             <p>
               {dream.description
-                ? `Seu sonho: “${dream.description}”. Agora vamos dividir em metas e passos pequenos.`
-                : "Conte qual é o seu sonho. Depois, a gente divide em metas e em passos pequenos para você fazer no dia a dia."}
+                ? `“${dream.description}”. Agora, as metas e os passos.`
+                : "Seu sonho, dividido em metas e passos pequenos."}
             </p>
           </div>
           <a href="#/jornada" className="button start-button">
@@ -164,8 +161,8 @@ export function Today({
             </h2>
             <p>
               {mural.hasMural
-                ? "Continue montando quando quiser. Ele vai aparecer aqui todo dia para te inspirar."
-                : "Escolha fotos que lembram o que você quer viver. O app monta o mural para você, ou você monta do seu jeito."}
+                ? "Ele aparece aqui todo dia para te inspirar."
+                : "Fotos que lembram o que você quer viver."}
             </p>
           </div>
           {muralPicture}
@@ -257,9 +254,7 @@ export function Today({
           }
         />
       )}
-      <PageTitle eyebrow={weekday} title={dailyQuestion(date)}>
-        Escolha um passo pequeno para chegar mais perto do seu sonho.
-      </PageTitle>
+      <PageTitle eyebrow={weekday} title={dailyQuestion(date)} />
       {!stepsHidden && (
         <FirstSteps
           data={store.data}
@@ -308,10 +303,7 @@ export function Today({
             <Images size={28} aria-hidden="true" />
             <div>
               <h2>Monte o seu mural dos sonhos</h2>
-              <p>
-                Escolha fotos que lembram o seu sonho. Ele vai aparecer aqui
-                todo dia para te inspirar.
-              </p>
+              <p>Fotos que lembram o seu sonho, todo dia aqui.</p>
             </div>
             <a href="#/mural" className="button secondary start-button">
               Montar meu mural <ArrowRight size={19} />
@@ -336,12 +328,10 @@ export function Today({
           {next ? (
             <>
               <h2>{next.title}</h2>
-              {nextGoal && (
-                <p>Isso ajuda você a alcançar “{nextGoal.title}”.</p>
-              )}
+              {nextGoal && <p className="small">Meta: {nextGoal.title}</p>}
               {next.scheduled_on && next.scheduled_on < date && (
                 <p className="small">
-                  A data passou. Você pode marcar outro dia ou mudar o passo.
+                  Esse passo era para antes. Tudo bem, ainda dá tempo.
                 </p>
               )}
               <div className="inline-actions">
@@ -402,12 +392,12 @@ export function Today({
               </h2>
               <p>
                 {needsDream
-                  ? "Escreva o que você quer para a sua vida. Depois, você divide o sonho em metas e passos."
+                  ? "O que você quer para a sua vida?"
                   : !focusGoals.size
-                    ? "Uma meta é uma etapa do seu sonho. Depois, você escolhe um passo pequeno para fazer hoje."
+                    ? "Uma meta é uma etapa do seu sonho."
                     : doneToday.length
-                      ? "Você já deu um passo. Pode escolher outro ou parar por hoje."
-                      : "Escolha algo que você consiga fazer hoje."}
+                      ? "Você já deu um passo hoje. Pode fazer outro ou descansar."
+                      : "Algo pequeno, que caiba no seu dia."}
               </p>
               {needsDream ? (
                 <a href="#/plano" className="button">
@@ -431,15 +421,12 @@ export function Today({
         <aside className="vision-peek">
           <span className="eyebrow">MEU SONHO</span>
           <p>{dream.description || "Escreva o seu sonho em Meus sonhos."}</p>
-          <a href="#/plano" className="button secondary">
-            Ver minhas metas →
-          </a>
+          <a href="#/plano">Ver minhas metas →</a>
         </aside>
       </div>
       {due.length > 1 && (
         <section className="surface">
           <h2>Outros passos para hoje</h2>
-          <p className="muted">Escolha o que quiser fazer.</p>
           {due.slice(1).map((task) => (
             <TaskRow
               key={task.id}
@@ -476,45 +463,22 @@ export function Today({
         start={date}
         end={date}
         period="day"
+        hideEmpty
       />
-      <section className="cards">
-        <article className="card sage">
+      <section className="home-diary sage">
+        <div>
           <p className="eyebrow">MEU DIÁRIO</p>
           <h2>
             {wroteToday ? "Você já escreveu sobre hoje" : "Como foi o seu dia?"}
           </h2>
-          <p>
-            {wroteToday
-              ? "Leia o seu diário e veja o resumo da semana."
-              : "Guarde uma foto e algumas palavras sobre o seu dia."}
-          </p>
-          <a href="#/diario">
-            {wroteToday ? "Ler meu diário" : "Escrever no diário"} →
-          </a>
-        </article>
-        <article className="card peach">
-          <p className="eyebrow">PASSOS DE HOJE</p>
-          <h2>
-            {!doneToday.length
-              ? "Nenhum passo feito hoje ainda"
-              : doneToday.length === 1
-                ? "Você fez 1 passo hoje"
-                : `Você fez ${doneToday.length} passos hoje`}
-          </h2>
-          <p>
-            {doneToday.length
-              ? "Cada passo faz o seu jardim crescer."
-              : "Quando marcar um passo como feito, ele aparece aqui."}
-          </p>
-          <a href="#/historico">Ver tudo o que já fiz →</a>
-        </article>
+        </div>
+        <a href="#/diario" className="button secondary">
+          {wroteToday ? "Ler meu diário" : "Escrever no diário"}
+        </a>
       </section>
       <p className="footer-note">{store.data.profile.intention}</p>
       <nav className="home-redo" aria-label="Mudar o plano">
-        <p>Quer mudar alguma coisa no seu plano?</p>
         <a href="#/plano">Mudar meu sonho ou minhas metas</a>
-        <a href="#/montar-plano/novo">Criar outro sonho</a>
-        <a href="#/montar-plano">Refazer com o passo a passo</a>
         {showIntro && (
           <button type="button" className="link-button" onClick={showIntro}>
             Como funciona o Mural dos Sonhos?

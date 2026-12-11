@@ -41,9 +41,7 @@ function DreamReview({ store, dreamId }: ScreenProps & { dreamId: string }) {
   const end = [nextRoutineDay(start, 6), localDate()].sort()[0];
   return (
     <>
-      <PageTitle eyebrow="COMO FOI?" title="Minha semana">
-        Anote o que aconteceu e o que você quer tentar na próxima semana.
-      </PageTitle>
+      <PageTitle eyebrow="COMO FOI?" title="Minha semana" />
       <div className="review-layout">
         <div className="review-main">
           <ProgressReport
@@ -140,9 +138,6 @@ function DreamReview({ store, dreamId }: ScreenProps & { dreamId: string }) {
                   onChange={(event) => setNext(event.target.value)}
                 />
               </label>
-              <p className="small muted">
-                Se quiser mudar um passo, abra Meus sonhos.
-              </p>
               <Feedback action={action} />
               <div className="inline-actions">
                 <Submit pending={action.pending}>Salvar minha semana</Submit>

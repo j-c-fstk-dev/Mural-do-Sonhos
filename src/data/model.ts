@@ -91,6 +91,18 @@ export const gardenPlant = z.enum([
   "lavanda",
   "margarida",
   "cacto",
+  "rosa",
+  "tulipa",
+  "morango",
+]);
+export const gardenDecor = z.enum([
+  "regador",
+  "sapinho",
+  "cogumelos",
+  "plaquinha",
+  "gnomo",
+  "banquinho",
+  "casinha-abelhas",
 ]);
 export const gardenPot = z.enum([
   "terracota",
@@ -381,9 +393,11 @@ export const workspaceSchema = z
               planted_on: date.nullable().default(null),
             }),
           )
-          .max(8)
+          .max(9)
           .default([]),
         checkins: z.array(date).max(800).default([]),
+        /** Decorations earned that the person took out of the garden. */
+        hidden_decor: z.array(gardenDecor).max(20).default([]),
         seen: z.array(z.string().max(40)).max(80).default([]),
       })
       .prefault({}),

@@ -3,12 +3,27 @@ import type { Store } from "./useWorkspace";
 
 export type GardenPlant = NonNullable<Workspace["garden"]["plant"]>;
 export type GardenPot = NonNullable<Workspace["garden"]["pot"]>;
+export type GardenDecor = Workspace["garden"]["hidden_decor"][number];
 
 export const plants: Record<GardenPlant, { name: string; note: string }> = {
   girassol: { name: "Girassol", note: "Sempre virado para a luz." },
   lavanda: { name: "Lavanda", note: "Calma e perfume no caminho." },
   margarida: { name: "Margarida", note: "Simples e cheia de alegria." },
   cacto: { name: "Cacto", note: "Forte, cresce no seu tempo." },
+  rosa: { name: "Rosa", note: "Cuidado que vira flor." },
+  tulipa: { name: "Tulipa", note: "Começo novo a cada estação." },
+  morango: { name: "Morango", note: "Baixinho e cheio de frutos." },
+};
+
+/** Decorations for the garden, each the prize of a conquest. */
+export const decor: Record<GardenDecor, { name: string; unlock: string }> = {
+  regador: { name: "Regador", unlock: "step-5" },
+  sapinho: { name: "Sapinho", unlock: "small-1" },
+  gnomo: { name: "Gnomo", unlock: "checkin-7" },
+  cogumelos: { name: "Cogumelos", unlock: "step-15" },
+  plaquinha: { name: "Plaquinha com o seu sonho", unlock: "big-1" },
+  banquinho: { name: "Banquinho", unlock: "small-3" },
+  "casinha-abelhas": { name: "Casinha de abelhas", unlock: "checkin-30" },
 };
 
 export const pots: Record<GardenPot, { name: string; unlock?: string }> = {
@@ -53,32 +68,32 @@ export const unlocks: Unlock[] = [
   },
   {
     id: "step-5",
-    title: "Mudinha",
-    gift: "Cinco passos! Sua planta ganhou folhas novas.",
+    title: "Cinco passos",
+    gift: "Cinco passos! Sua planta ganhou folhas novas, e você ganhou um regador.",
     hint: "Faça 5 passos.",
     reached: (c) => c.steps >= 5,
     progress: (c) => [Math.min(c.steps, 5), 5],
   },
   {
     id: "small-1",
-    title: "Folhas fortes",
-    gift: "Você alcançou uma meta pequena. A planta ficou mais forte.",
+    title: "Primeira meta pequena",
+    gift: "Você alcançou uma meta pequena. Um sapinho veio morar no seu jardim.",
     hint: "Alcance uma meta pequena.",
     reached: (c) => c.smallGoals >= 1,
     progress: (c) => [Math.min(c.smallGoals, 1), 1],
   },
   {
     id: "step-15",
-    title: "Botão de flor",
-    gift: "Quinze passos! Apareceu um botão de flor.",
+    title: "Quinze passos",
+    gift: "Quinze passos! Apareceu um botão de flor e nasceram cogumelos.",
     hint: "Faça 15 passos.",
     reached: (c) => c.steps >= 15,
     progress: (c) => [Math.min(c.steps, 15), 15],
   },
   {
     id: "big-1",
-    title: "Primeira flor e um canteiro",
-    gift: "Você alcançou uma meta grande! Sua planta floriu, o vaso virou canteiro e você ganhou 2 sementes para plantar nele.",
+    title: "Primeira meta grande",
+    gift: "Você alcançou uma meta grande! O vaso virou canteiro, com uma plaquinha do seu sonho e 2 sementes para plantar.",
     hint: "Alcance uma meta grande.",
     reached: (c) => c.bigGoals >= 1,
     progress: (c) => [Math.min(c.bigGoals, 1), 1],
@@ -87,7 +102,7 @@ export const unlocks: Unlock[] = [
   {
     id: "checkin-7",
     title: "Regadora fiel",
-    gift: "Sete dias cuidando do seu sonho. Você ganhou o vaso Listrado e uma semente.",
+    gift: "Sete dias cuidando do seu sonho. Você ganhou um gnomo, o vaso Listrado e uma semente.",
     hint: "Cuide do seu jardim em 7 dias diferentes.",
     reached: (c) => c.days >= 7,
     progress: (c) => [Math.min(c.days, 7), 7],
@@ -95,8 +110,8 @@ export const unlocks: Unlock[] = [
   },
   {
     id: "small-3",
-    title: "Canteiro cheio",
-    gift: "Três metas pequenas! Cada uma já te deu uma semente para o canteiro.",
+    title: "Três metas pequenas",
+    gift: "Três metas pequenas! Cada uma te deu uma semente, e agora tem um banquinho para descansar.",
     hint: "Alcance 3 metas pequenas.",
     reached: (c) => c.smallGoals >= 3,
     progress: (c) => [Math.min(c.smallGoals, 3), 3],
@@ -105,7 +120,7 @@ export const unlocks: Unlock[] = [
   {
     id: "checkin-30",
     title: "Borboletas",
-    gift: "Trinta dias de cuidado. As borboletas chegaram ao seu jardim.",
+    gift: "Trinta dias de cuidado. Chegaram as borboletas e uma casinha de abelhas.",
     hint: "Cuide do seu jardim em 30 dias diferentes.",
     reached: (c) => c.days >= 30,
     progress: (c) => [Math.min(c.days, 30), 30],
@@ -113,7 +128,7 @@ export const unlocks: Unlock[] = [
   {
     id: "dream-1",
     title: "Jardim dos sonhos",
-    gift: "Você realizou um sonho! Sua planta floriu e o canteiro virou um jardim, com o vaso Dourado e 3 sementes novas.",
+    gift: "Você realizou um sonho! Sua planta floriu e o canteiro virou uma horta com 9 lugares, o vaso Dourado e 3 sementes novas.",
     hint: "Realize um sonho.",
     reached: (c) => c.dreams >= 1,
     progress: (c) => [Math.min(c.dreams, 1), 1],
@@ -169,9 +184,9 @@ export function seedsEarned(counts: GardenCounts) {
   );
 }
 
-/** Places to plant seeds: none in the pot, 4 in the bed. */
+/** Places to plant seeds: none in the pot, 4 in the bed, 9 in the garden. */
 export function bedSlots(level: "vaso" | "canteiro" | "jardim") {
-  return level === "vaso" ? 0 : 4;
+  return level === "vaso" ? 0 : level === "canteiro" ? 4 : 9;
 }
 
 /** Days the person cared for the garden: check-ins, steps and diary. */
@@ -271,6 +286,16 @@ export function gardenState(data: Workspace, today = localDate()) {
       (pot) => !pots[pot].unlock || reachedIds.has(pots[pot].unlock!),
     ),
     butterflies: reachedIds.has("checkin-30"),
+    /** Decorations earned, in the order they come. */
+    decorEarned: (Object.keys(decor) as GardenDecor[]).filter((item) =>
+      reachedIds.has(decor[item].unlock),
+    ),
+    /** Decorations in the garden now. */
+    decor: (Object.keys(decor) as GardenDecor[]).filter(
+      (item) =>
+        reachedIds.has(decor[item].unlock) &&
+        !data.garden.hidden_decor.includes(item),
+    ),
   };
 }
 
@@ -322,6 +347,6 @@ export function plantSeed(
   data.garden.beds = [
     ...data.garden.beds,
     { plant, pot: data.garden.pot ?? "terracota", planted_on: today },
-  ].slice(0, 8);
+  ].slice(0, 9);
   return true;
 }

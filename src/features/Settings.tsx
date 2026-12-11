@@ -33,14 +33,10 @@ import { CloudCopy } from "./CloudCopy";
 import { cloudAvailable } from "../data/cloud";
 import { pushConfigured } from "../data/push";
 
-const themeOptions: { value: ThemeChoice; label: string; hint: string }[] = [
-  { value: "auto", label: "Automático", hint: "Segue o tema do aparelho." },
-  { value: "light", label: "Claro", hint: "Fundo creme e lilás." },
-  {
-    value: "dark",
-    label: "Escuro",
-    hint: "Tons de ameixa, mais suave à noite.",
-  },
+const themeOptions: { value: ThemeChoice; label: string }[] = [
+  { value: "auto", label: "Automático" },
+  { value: "light", label: "Claro" },
+  { value: "dark", label: "Escuro" },
 ];
 export function Settings({
   store,
@@ -66,8 +62,7 @@ export function Settings({
   return (
     <>
       <PageTitle eyebrow="SEUS ARQUIVOS" title="Cópias e ajustes">
-        Seu mural fica só neste aparelho. Guarde uma cópia de vez em quando para
-        não perder nada e para abrir o mural em outro aparelho.
+        Tudo fica só neste aparelho. Guarde uma cópia de vez em quando.
       </PageTitle>
       <div className="settings-grid">
         {account && <AccountCard account={account} />}
@@ -76,11 +71,7 @@ export function Settings({
         <section className="surface">
           <HardDrive size={25} />
           <h2>Guardar uma cópia</h2>
-          <p>
-            A cópia é um arquivo com suas páginas, fotos, metas e anotações. Com
-            ela, você abre o mural em outro aparelho ou recupera tudo se os
-            dados do navegador forem apagados.
-          </p>
+          <p>Um arquivo com suas páginas, fotos, metas e anotações.</p>
           <div
             className={`backup-last ${backupIsDue(backup) ? "due" : ""}`}
             role="status"
@@ -130,50 +121,43 @@ export function Settings({
               </button>
             )}
           </div>
-          <p className="small muted">
-            Dica: guarde a cópia no Google Drive, no iCloud ou no seu e-mail.
-            Assim você não perde nada se trocar de aparelho. Qualquer pessoa com
-            o arquivo pode abrir a cópia, então guarde em um lugar só seu.
-          </p>
-          {estimate?.usage !== undefined && (
+          <details className="fold-link">
+            <summary>Onde guardar a cópia?</summary>
             <p className="small muted">
-              Espaço usado pelo app: {formatBytes(estimate.usage)}
-              {estimate.quota
-                ? ` de ${formatBytes(estimate.quota)} disponíveis`
-                : ""}
-              .
+              No Google Drive, no iCloud ou no seu e-mail. Quem tiver o arquivo
+              consegue abrir, então guarde num lugar só seu.
             </p>
-          )}
-          <p className="small muted">
-            Se você limpar os dados do navegador, o mural pode ser apagado. Você
-            pode pedir ao navegador para evitar isso.
-          </p>
-          <button
-            className="text-button"
-            disabled={action.pending}
-            onClick={() =>
-              void action.run(async () => {
-                if (!navigator.storage?.persist)
-                  throw new Error(
-                    "Seu navegador não tem essa opção. Guarde uma cópia para não perder nada.",
-                  );
-                const granted = await navigator.storage.persist();
-                if (!granted)
-                  throw new Error(
-                    "O navegador não aceitou o pedido. Guarde uma cópia para não perder nada.",
-                  );
-              }, "Pronto. O navegador vai evitar apagar seus dados.")
-            }
-          >
-            Pedir ao navegador para não apagar meus dados
-          </button>
+          </details>
         </section>
         <section className="surface">
-          <Upload size={25} />
-          <h2>Abrir uma cópia antiga</h2>
-          <p>
-            Escolha uma cópia que você guardou. Ela vai substituir tudo que está
-            salvo neste aparelho.
+          <Palette size={25} />
+          <h2>Aparência</h2>
+          <fieldset className="theme-options">
+            <legend className="sr-only">Tema</legend>
+            {themeOptions.map((option) => (
+              <label key={option.value}>
+                <input
+                  type="radio"
+                  name="theme"
+                  value={option.value}
+                  checked={themeChoice === option.value}
+                  onChange={() => chooseTheme(option.value)}
+                />
+                <span>
+                  <strong>{option.label}</strong>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        </section>
+        <InstallApp {...appInstall} />
+        <details className="surface fold settings-more">
+          <summary>
+            <h2>Outras opções</h2>
+          </summary>
+          <h3>Abrir uma cópia antiga</h3>
+          <p className="small muted">
+            Ela substitui tudo que está salvo neste aparelho.
           </p>
           <button
             className="secondary"
@@ -204,61 +188,63 @@ export function Settings({
               }, "Cópia aberta. Seu mural está pronto.");
             }}
           />
-        </section>
-        <section className="surface">
-          <Palette size={25} />
-          <h2>Aparência</h2>
-          <p>
-            Escolha as cores do app. A folha do mural continua clara, do jeito
-            que vai ficar na imagem.
-          </p>
-          <fieldset className="theme-options">
-            <legend className="sr-only">Tema</legend>
-            {themeOptions.map((option) => (
-              <label key={option.value}>
-                <input
-                  type="radio"
-                  name="theme"
-                  value={option.value}
-                  checked={themeChoice === option.value}
-                  onChange={() => chooseTheme(option.value)}
-                />
-                <span>
-                  <strong>{option.label}</strong>
-                  <small>{option.hint}</small>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-        </section>
-        <InstallApp {...appInstall} />
-        <section className="surface danger-zone">
-          <Trash2 size={25} />
-          <h2>Apagar tudo deste aparelho</h2>
-          <p>
-            Isso apaga as páginas, fotos, metas e anotações. Guarde uma cópia se
-            quiser abrir o mural de novo.
-          </p>
+          <h3>Espaço no aparelho</h3>
+          {estimate?.usage !== undefined && (
+            <p className="small muted">
+              O app usa {formatBytes(estimate.usage)}
+              {estimate.quota
+                ? ` de ${formatBytes(estimate.quota)} disponíveis`
+                : ""}
+              . Se você limpar os dados do navegador, o mural pode ser apagado.
+            </p>
+          )}
           <button
-            className="danger"
+            className="text-button"
             disabled={action.pending}
-            onClick={() => {
-              if (!confirm("Apagar tudo que você guardou neste aparelho?"))
-                return;
-              void action
-                .run(() => store.clear())
-                .then((ok) => {
-                  if (ok) location.hash = "/";
-                });
-            }}
+            onClick={() =>
+              void action.run(async () => {
+                if (!navigator.storage?.persist)
+                  throw new Error(
+                    "Seu navegador não tem essa opção. Guarde uma cópia para não perder nada.",
+                  );
+                const granted = await navigator.storage.persist();
+                if (!granted)
+                  throw new Error(
+                    "O navegador não aceitou o pedido. Guarde uma cópia para não perder nada.",
+                  );
+              }, "Pronto. O navegador vai evitar apagar seus dados.")
+            }
           >
-            <Trash2 size={17} /> Apagar todos os dados
+            Pedir ao navegador para não apagar meus dados
           </button>
-        </section>
+          <div className="danger-zone">
+            <h3>Apagar tudo deste aparelho</h3>
+            <p className="small muted">
+              Apaga páginas, fotos, metas e anotações. Guarde uma cópia antes.
+            </p>
+            <button
+              className="danger"
+              disabled={action.pending}
+              onClick={() => {
+                if (!confirm("Apagar tudo que você guardou neste aparelho?"))
+                  return;
+                void action
+                  .run(() => store.clear())
+                  .then((ok) => {
+                    if (ok) location.hash = "/";
+                  });
+              }}
+            >
+              <Trash2 size={17} /> Apagar todos os dados
+            </button>
+          </div>
+        </details>
       </div>
       <Feedback action={action} />
-      <section className="surface">
-        <h2>Sobre o app</h2>
+      <details className="surface fold">
+        <summary>
+          <h2>Sobre o app</h2>
+        </summary>
         <p>
           Para pessoas a partir de 16 anos. O app não pede senha. Quem usa o
           mesmo perfil do navegador pode ver o que você fez.
@@ -268,7 +254,7 @@ export function Settings({
           mantém o site no ar pode registrar visitas.
         </p>
         <p className="small muted">Versão {__APP_VERSION__}</p>
-      </section>
+      </details>
     </>
   );
 }
