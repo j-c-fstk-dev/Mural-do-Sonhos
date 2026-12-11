@@ -14,10 +14,7 @@ export function InstallApp({
     >
       <Smartphone size={25} aria-hidden="true" />
       <h2 id="install-app-title">Instalar o app</h2>
-      <p>
-        Instale pelo navegador para abrir o mural por um ícone. Depois do
-        primeiro acesso com internet, ele também abre offline.
-      </p>
+      <p>Abra o mural por um ícone, até sem internet.</p>
       {installed ? (
         <p role="status">O Mural dos Sonhos está instalado neste aparelho.</p>
       ) : (
@@ -46,10 +43,7 @@ export function InstallApp({
               instalar.
             </p>
           )}
-          <p className="small muted">
-            Escolha seu aparelho para ver os passos. A instalação começa no
-            próprio site.
-          </p>
+          <p className="small muted">Como instalar no seu aparelho:</p>
         </>
       )}
       <details>

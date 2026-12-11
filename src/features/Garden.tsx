@@ -19,6 +19,7 @@ import {
 import { localDate } from "../data/model";
 import { plantGarden, plantSeed, waterGarden } from "../data/garden";
 import { useAction } from "../data/useAction";
+import { gardenPreviewEnabled } from "../data/gardenPreview";
 
 /* A small plant still fills its thumbnail: the frame follows its height. */
 const thumbHeights = [14, 24, 44, 70, 100, 120];
@@ -268,15 +269,14 @@ export function GardenCard({
         <div>
           <p className="eyebrow">MEU JARDIM DOS SONHOS</p>
           <h2>Plante o seu sonho</h2>
-          <p>
-            Escolha uma planta e um vaso. Ela cresce com cada passo e cada meta
-            que você alcança.
-          </p>
+          <p>Ela cresce com cada passo que você dá.</p>
           <div className="inline-actions">
             <button type="button" onClick={() => setPicking(true)}>
               <Sprout size={17} /> Escolher minha planta
             </button>
-            <a href="#/jardim/previa">Ver como o jardim cresce →</a>
+            {gardenPreviewEnabled && (
+              <a href="#/jardim/previa">Ver como o jardim cresce →</a>
+            )}
           </div>
         </div>
         {picking && (
@@ -316,7 +316,9 @@ export function GardenCard({
       <div>
         <p className="eyebrow">MEU JARDIM DOS SONHOS</p>
         <h2>{healthText[state.health]}</h2>
-        <p>{healthMessage(state.health, state.away, state.caredToday)}</p>
+        {!state.caredToday && (
+          <p>{healthMessage(state.health, state.away, false)}</p>
+        )}
         <div className="inline-actions">
           {state.caredToday ? (
             <span className="garden-done">
@@ -355,11 +357,32 @@ export function Garden({ store }: ScreenProps) {
   const [picking, setPicking] = useState<"plant" | "more" | null>(null);
   const hero = useRef<HTMLElement>(null);
   const share = useAction();
+  const nextUnlock = unlocks.find((unlock) => !state.reachedIds.has(unlock.id));
+  const unlockItem = (unlock: (typeof unlocks)[number]) => {
+    const done = state.reachedIds.has(unlock.id);
+    const [value, total] = unlock.progress(state.counts);
+    return (
+      <li key={unlock.id} data-reached={done || undefined}>
+        <span className="garden-unlock-icon" aria-hidden="true">
+          {done ? "✿" : <Lock size={16} />}
+        </span>
+        <div>
+          <h3>{unlock.title}</h3>
+          <p>{done ? unlock.gift : unlock.hint}</p>
+          {!done && (
+            <progress
+              max={total}
+              value={value}
+              aria-label={`${unlock.title}: ${value} de ${total}`}
+            />
+          )}
+        </div>
+      </li>
+    );
+  };
   return (
     <>
-      <PageTitle eyebrow="MEU JARDIM DOS SONHOS" title="Meu jardim">
-        Sua planta cresce com cada passo, meta e sonho que você alcança.
-      </PageTitle>
+      <PageTitle eyebrow="MEU JARDIM DOS SONHOS" title="Meu jardim" />
       {!garden.plant ? (
         <GardenCard store={store} today={today} />
       ) : (
@@ -389,7 +412,9 @@ export function Garden({ store }: ScreenProps) {
                 · {stageNames[state.stage].toUpperCase()}
               </p>
               <h2>{healthText[state.health]}</h2>
-              <p>{healthMessage(state.health, state.away, state.caredToday)}</p>
+              {!state.caredToday && (
+                <p>{healthMessage(state.health, state.away, false)}</p>
+              )}
               <p className="small muted">
                 {streak === 1
                   ? "1 dia seguido de cuidado."
@@ -460,10 +485,6 @@ export function Garden({ store }: ScreenProps) {
               </h2>
               {state.plantsToChoose > 0 ? (
                 <>
-                  <p>
-                    Ela começa pequenininha e cresce com os seus pontos de
-                    cuidado.
-                  </p>
                   <button type="button" onClick={() => setPicking("more")}>
                     <Sprout size={17} /> Plantar uma semente
                   </button>
@@ -471,8 +492,8 @@ export function Garden({ store }: ScreenProps) {
               ) : (
                 <p>
                   {state.level === "vaso"
-                    ? "Guarde as sementes: quando você alcançar uma meta grande, o vaso vira canteiro e você pode plantar."
-                    : "O canteiro está cheio. Guarde as sementes para quando o jardim crescer."}
+                    ? "Com uma meta grande, o vaso vira canteiro e você planta."
+                    : "O canteiro está cheio. Elas ficam guardadas."}
                 </p>
               )}
             </section>
@@ -528,40 +549,43 @@ export function Garden({ store }: ScreenProps) {
               })}
             </ul>
           </section>
-          <section className="surface">
-            <h2>Como cuidar</h2>
+          <details className="surface fold">
+            <summary>
+              <h2>Como o jardim funciona</h2>
+            </summary>
             <ul className="garden-rules">
               <li>
-                <strong>Todo dia:</strong> regue o jardim, faça um passo ou
-                escreva no diário. Qualquer um desses conta como cuidado.
+                <strong>Todo dia:</strong> regue, faça um passo ou escreva no
+                diário.
               </li>
               <li>
-                <strong>Sem cuidado:</strong> depois de 2 dias a planta fica com
-                sede, depois de 3 murcha e depois de 5 seca. É só voltar a
-                cuidar que ela se recupera.
+                <strong>Sem cuidado:</strong> com 2 dias a planta fica com sede,
+                com 3 murcha e com 5 seca. Cuidando, ela volta.
               </li>
               <li>
-                <strong>Pontos de cuidado:</strong> cada passo feito, dia no
-                diário e dia regado vale 1 ponto. Uma meta pequena vale 3 e uma
-                meta grande vale 5. Todas as plantas crescem com os pontos que
-                você faz depois de plantá-las.
+                <strong>Pontos:</strong> passo feito, dia no diário e dia regado
+                valem 1. Meta pequena vale 3, meta grande vale 5.
               </li>
               <li>
-                <strong>Sementes:</strong> você ganha 1 semente por meta
-                pequena, 1 a cada 7 dias de cuidado, 2 por meta grande e 3 por
-                sonho realizado. Elas são plantadas no canteiro e nascem
-                pequenininhas.
+                <strong>Sementes:</strong> 1 por meta pequena, 1 a cada 7 dias
+                de cuidado, 2 por meta grande e 3 por sonho realizado.
               </li>
               <li>
                 <strong>O jardim cresce:</strong> com uma meta grande, o vaso
-                vira canteiro. Com um sonho realizado, a sua primeira planta
-                floresce e tudo vira um jardim.
+                vira canteiro. Com um sonho realizado, vira jardim.
               </li>
             </ul>
-            <a href="#/jardim/previa">Ver como o jardim cresce →</a>
-          </section>
-          <section className="surface">
-            <h2>Meu vaso</h2>
+            {gardenPreviewEnabled && (
+              <a href="#/jardim/previa">Ver como o jardim cresce →</a>
+            )}
+          </details>
+          <details className="surface fold">
+            <summary>
+              <h2>Trocar o vaso</h2>
+              <span className="small muted">
+                {pots[garden.pot ?? "terracota"].name}
+              </span>
+            </summary>
             <div className="garden-pots" role="radiogroup" aria-label="Vaso">
               {(Object.keys(pots) as GardenPot[]).map((key) => {
                 const open = state.pots.includes(key);
@@ -590,33 +614,22 @@ export function Garden({ store }: ScreenProps) {
                 );
               })}
             </div>
-          </section>
+          </details>
           <section className="surface">
             <h2>Conquistas</h2>
-            <ol className="garden-unlocks">
-              {unlocks.map((unlock) => {
-                const done = state.reachedIds.has(unlock.id);
-                const [value, total] = unlock.progress(state.counts);
-                return (
-                  <li key={unlock.id} data-reached={done || undefined}>
-                    <span className="garden-unlock-icon" aria-hidden="true">
-                      {done ? "✿" : <Lock size={16} />}
-                    </span>
-                    <div>
-                      <h3>{unlock.title}</h3>
-                      <p>{done ? unlock.gift : unlock.hint}</p>
-                      {!done && (
-                        <progress
-                          max={total}
-                          value={value}
-                          aria-label={`${unlock.title}: ${value} de ${total}`}
-                        />
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+            {nextUnlock && (
+              <ol className="garden-unlocks">{unlockItem(nextUnlock)}</ol>
+            )}
+            <details className="fold-link">
+              <summary>
+                Ver todas ({state.reachedIds.size} de {unlocks.length})
+              </summary>
+              <ol className="garden-unlocks">
+                {unlocks
+                  .filter((unlock) => unlock !== nextUnlock)
+                  .map(unlockItem)}
+              </ol>
+            </details>
           </section>
         </>
       )}

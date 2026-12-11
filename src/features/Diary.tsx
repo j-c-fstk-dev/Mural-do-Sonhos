@@ -160,8 +160,8 @@ function EntryForm({
       </Submit>
       <p className="small muted">
         {cloudPhotosOn()
-          ? "A foto fica neste aparelho e também na sua cópia da nuvem."
-          : "A foto fica só neste aparelho e vai junto na cópia de segurança. Para guardar também na nuvem, ligue as fotos em Cópias e ajustes."}
+          ? "A foto fica neste aparelho e na nuvem."
+          : "A foto fica neste aparelho e vai junto na sua cópia."}
       </p>
       <Feedback action={action} />
     </form>
@@ -179,10 +179,7 @@ export function Diary({ store }: ScreenProps) {
   const action = useAction();
   return (
     <>
-      <PageTitle eyebrow="MEU DIÁRIO DIGITAL" title="Meu diário">
-        Uma foto e algumas palavras sobre o seu dia. No fim da semana, você vê
-        tudo o que conquistou.
-      </PageTitle>
+      <PageTitle eyebrow="MEU DIÁRIO DIGITAL" title="Meu diário" />
       <EntryForm key={today} store={store} day={today} entry={todayEntry} />
       <DiaryCalendar
         store={store}
@@ -225,7 +222,8 @@ export function Diary({ store }: ScreenProps) {
           </div>
         </div>
         <p className="small muted">
-          {formatDate(start)} até {formatDate(end)}
+          {formatDate(start)} até {formatDate(end)} ·{" "}
+          <a href="#/revisao">Escrever sobre a semana →</a>
         </p>
         <ul className="diary-summary" aria-label="Resumo da semana">
           <li>
@@ -276,10 +274,7 @@ export function Diary({ store }: ScreenProps) {
         {!summary.entries.length &&
           !summary.steps.length &&
           !summary.goals.length && (
-            <p className="muted">
-              Nada anotado nesta semana ainda. Escreva sobre o seu dia ou faça
-              um passo.
-            </p>
+            <p className="muted">Nada anotado nesta semana ainda.</p>
           )}
         {summary.entries.length > 0 && (
           <>

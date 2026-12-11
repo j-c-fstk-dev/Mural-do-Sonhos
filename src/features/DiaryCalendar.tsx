@@ -63,7 +63,7 @@ export function DiaryCalendar({
         {caredDays === 1
           ? "1 dia cuidando do sonho"
           : `${caredDays} dias cuidando do sonho`}
-        . Toque em um dia para ler ou escrever sobre ele.
+        . Toque em um dia para abrir.
       </p>
       <div className="diary-days" role="group" aria-label={`Dias de ${title}`}>
         {weekdays.map((name) => (

@@ -16,6 +16,7 @@ export function ProgressReport({
   notes,
   onUse,
   summaryOnly = false,
+  hideEmpty = false,
 }: ScreenProps & {
   dreamId: string;
   start: string;
@@ -25,6 +26,8 @@ export function ProgressReport({
   onUse?: (report: Report) => void;
   /** Only the AI summary, for screens that already list what happened. */
   summaryOnly?: boolean;
+  /** Leave nothing on the screen while nothing happened. */
+  hideEmpty?: boolean;
 }) {
   const dream = [store.data.dream, ...store.data.other_dreams].find(
     (item) => item.id === dreamId,
@@ -33,6 +36,7 @@ export function ProgressReport({
   const [report, setReport] = useState<Report>();
   const action = useAction();
   const hasEvidence = entries.length > 0 || notes?.some((note) => note.trim());
+  if (hideEmpty && !entries.length) return null;
   return (
     <section className="surface">
       <h2>
@@ -103,6 +107,11 @@ export function ProgressReport({
         >
           {summaryOnly ? "Escrever o resumo com IA" : "Gerar relatório com IA"}
         </button>
+      )}
+      {period === "day" && !summaryOnly && (
+        <p>
+          <a href="#/historico">Ver tudo o que já fiz →</a>
+        </p>
       )}
       <Feedback action={action} />
       <AiWorking />

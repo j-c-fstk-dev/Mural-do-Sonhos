@@ -53,7 +53,7 @@ export const unlocks: Unlock[] = [
   },
   {
     id: "step-5",
-    title: "Mudinha",
+    title: "Cinco passos",
     gift: "Cinco passos! Sua planta ganhou folhas novas.",
     hint: "Faça 5 passos.",
     reached: (c) => c.steps >= 5,
@@ -61,7 +61,7 @@ export const unlocks: Unlock[] = [
   },
   {
     id: "small-1",
-    title: "Folhas fortes",
+    title: "Primeira meta pequena",
     gift: "Você alcançou uma meta pequena. A planta ficou mais forte.",
     hint: "Alcance uma meta pequena.",
     reached: (c) => c.smallGoals >= 1,
@@ -69,7 +69,7 @@ export const unlocks: Unlock[] = [
   },
   {
     id: "step-15",
-    title: "Botão de flor",
+    title: "Quinze passos",
     gift: "Quinze passos! Apareceu um botão de flor.",
     hint: "Faça 15 passos.",
     reached: (c) => c.steps >= 15,
@@ -77,7 +77,7 @@ export const unlocks: Unlock[] = [
   },
   {
     id: "big-1",
-    title: "Primeira flor e um canteiro",
+    title: "Primeira meta grande",
     gift: "Você alcançou uma meta grande! Sua planta floriu, o vaso virou canteiro e você ganhou 2 sementes para plantar nele.",
     hint: "Alcance uma meta grande.",
     reached: (c) => c.bigGoals >= 1,
@@ -95,7 +95,7 @@ export const unlocks: Unlock[] = [
   },
   {
     id: "small-3",
-    title: "Canteiro cheio",
+    title: "Três metas pequenas",
     gift: "Três metas pequenas! Cada uma já te deu uma semente para o canteiro.",
     hint: "Alcance 3 metas pequenas.",
     reached: (c) => c.smallGoals >= 3,
