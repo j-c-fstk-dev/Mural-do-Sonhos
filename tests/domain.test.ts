@@ -1295,3 +1295,77 @@ test("the garden grows with conquests and dries without care", async () => {
   assert.equal(kept.garden.plant, "cacto");
   assert.equal(kept.diary.length, 1);
 });
+
+test("a Hotmart sale gives access by the buyer's e-mail", async () => {
+  const { purchaseChange } =
+    await import("../supabase/functions/_shared/hotmart");
+  const now = new Date("2026-12-15T12:00:00Z");
+  const options = { products: [], days: 365, now };
+  const sale = (event: string, extra: Record<string, unknown> = {}) => ({
+    id: "evt-1",
+    event,
+    version: "2.0.0",
+    creation_date: Date.parse("2026-12-15T11:59:00Z"),
+    data: {
+      product: { id: 123 },
+      buyer: { email: " Ana@Mail.com " },
+      purchase: { transaction: "HP123", status: "APPROVED", ...extra },
+    },
+  });
+  const paid = purchaseChange(sale("PURCHASE_APPROVED"), options);
+  assert.equal(paid.kind, "record");
+  if (paid.kind !== "record") return;
+  assert.equal(paid.email, "ana@mail.com");
+  assert.equal(paid.transaction, "HP123");
+  assert.equal(paid.status, "active");
+  assert.equal(paid.eventAt, "2026-12-15T11:59:00.000Z");
+  assert.equal(paid.validUntil, "2027-12-15T12:00:00.000Z");
+  // A subscription lasts until the next charge, and 3 days more.
+  const monthly = purchaseChange(
+    sale("PURCHASE_APPROVED", {
+      date_next_charge: Date.parse("2027-01-15T00:00:00Z"),
+    }),
+    options,
+  );
+  assert.equal(
+    monthly.kind === "record" && monthly.validUntil,
+    "2027-01-18T00:00:00.000Z",
+  );
+  const refund = purchaseChange(sale("PURCHASE_REFUNDED"), options);
+  assert.equal(refund.kind === "record" && refund.status, "revoked");
+  // A cancelled subscription ends when the period paid does.
+  const cancel = purchaseChange(
+    {
+      id: "evt-2",
+      event: "SUBSCRIPTION_CANCELLATION",
+      data: {
+        product: { id: 123 },
+        subscriber: { email: "ana@mail.com" },
+        date_next_charge: Date.parse("2027-01-15T00:00:00Z"),
+      },
+    },
+    options,
+  );
+  assert.equal(cancel.kind === "record" && cancel.status, "ends");
+  assert.equal(
+    cancel.kind === "record" && cancel.validUntil,
+    "2027-01-15T00:00:00.000Z",
+  );
+  // Other events, other products and sales with no e-mail change nothing.
+  assert.equal(
+    purchaseChange(sale("PURCHASE_DELAYED"), options).kind,
+    "ignore",
+  );
+  assert.equal(
+    purchaseChange(sale("PURCHASE_APPROVED"), { ...options, products: ["9"] })
+      .kind,
+    "ignore",
+  );
+  assert.equal(
+    purchaseChange(
+      { event: "PURCHASE_APPROVED", data: { purchase: { transaction: "X" } } },
+      options,
+    ).kind,
+    "ignore",
+  );
+});

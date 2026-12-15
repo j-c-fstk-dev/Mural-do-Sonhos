@@ -4,6 +4,12 @@ import { z } from "zod";
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const accessEnabled = import.meta.env.VITE_MURAL_ACCESS === "on";
+/** Where access is sold (the Hotmart checkout), if set. Only https. */
+export const buyUrl = /^https:\/\//.test(
+  import.meta.env.VITE_MURAL_BUY_URL ?? "",
+)
+  ? (import.meta.env.VITE_MURAL_BUY_URL as string)
+  : "";
 export const accessClient =
   accessEnabled && url && key ? createClient(url, key) : null;
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import {
+  buyUrl,
   grantIsValid,
   parseAccess,
   readGrant,
@@ -214,7 +215,11 @@ export function AccountGate({
           >
             {!sentTo ? (
               <>
-                <p>Digite seu e-mail para receber um código de entrada.</p>
+                <p>
+                  Digite seu e-mail para receber um código de entrada.
+                  {buyUrl &&
+                    " Se você comprou o acesso, use o mesmo e-mail da compra."}
+                </p>
                 <label>
                   E-mail{" "}
                   <input
@@ -248,6 +253,11 @@ export function AccountGate({
             <button disabled={pending}>
               {sentTo ? "Entrar" : "Enviar código"}
             </button>
+            {!sentTo && buyUrl && (
+              <a className="text-button" href={buyUrl}>
+                Ainda não tem acesso? Comprar
+              </a>
+            )}
             {sentTo && (
               <>
                 <button
@@ -285,7 +295,18 @@ export function AccountGate({
                     ? "Conecte-se à internet para confirmar seu acesso e voltar a editar."
                     : "Sua conta está sem acesso à edição. Você pode baixar uma cópia dos murais deste navegador."}
             </p>
+            {checked && !canEdit && !unreachable && !grant && buyUrl && (
+              <p className="small muted">
+                Já comprou? O acesso vem para o mesmo e-mail da compra e pode
+                levar alguns minutos. Depois, toque em “Verificar acesso”.
+              </p>
+            )}
             <div className="account-actions">
+              {checked && !canEdit && !unreachable && !grant && buyUrl && (
+                <a className="button" href={buyUrl}>
+                  Comprar acesso
+                </a>
+              )}
               {canEdit && (
                 <button onClick={() => setAccount(false)}>
                   Voltar ao mural
