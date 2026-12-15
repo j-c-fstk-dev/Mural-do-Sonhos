@@ -1857,3 +1857,75 @@ test("the garden preview shows every look without changing the garden", async ({
     page.getByRole("link", { name: "Ver como o jardim cresce →" }),
   ).toBeVisible();
 });
+
+test("a new plant goes where the person chooses, with a sign of their own", async ({
+  page,
+}) => {
+  await openApp(page);
+  await navigate(page, "/plano");
+  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
+  await page.getByLabel("O que você quer fazer um dia?").fill("Viajar");
+  await page.getByRole("button", { name: "Salvar sonho" }).click();
+  await page.getByRole("button", { name: "Criar primeira meta" }).click();
+  await page.getByLabel("O que você quer conseguir?").fill("Juntar dinheiro");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  await navigate(page, "/");
+  await page.getByRole("button", { name: "Escolher minha planta" }).click();
+  const picker = page.getByRole("dialog", { name: "Plante o seu sonho" });
+  await picker.getByRole("radio", { name: /Lavanda/ }).click();
+  await picker.getByRole("button", { name: "Escolher o vaso" }).click();
+  await picker.getByRole("button", { name: "Plantar meu sonho" }).click();
+  await page.getByRole("button", { name: "Ver meu dia" }).click();
+
+  // A big goal reached: the pot becomes a bed, with seeds to plant.
+  await navigate(page, "/plano");
+  await page
+    .getByRole("button", { name: "Opções da meta: Juntar dinheiro" })
+    .click();
+  await page.getByRole("button", { name: "Alcancei a meta maior" }).click();
+  const party = page.getByRole("dialog", { name: "Primeira meta grande" });
+  await party.getByRole("button", { name: "Escolher a planta nova" }).click();
+  const choose = page.getByRole("dialog", { name: "Escolha uma planta nova" });
+  await choose.getByRole("radio", { name: /Rosa/ }).click();
+  await choose.getByRole("button", { name: "Escolher o lugar" }).click();
+  // The bed's four places, the first one chosen; the third one now.
+  const places = choose.getByRole("radiogroup", { name: "Lugar para plantar" });
+  await expect(places.getByRole("radio")).toHaveCount(4);
+  await expect(
+    places.getByRole("radio", { name: "Canteiro, lugar 1" }),
+  ).toHaveAttribute("aria-checked", "true");
+  await places.getByRole("radio", { name: "Canteiro, lugar 3" }).click();
+  await choose.getByRole("button", { name: "Plantar aqui" }).click();
+  await expect(choose).toHaveCount(0);
+
+  // The second seed: the place taken shows its plant.
+  await navigate(page, "/jardim");
+  for (const name of ["Primeira meta grande", "Primeiro broto"]) {
+    const more = page.getByRole("dialog", { name });
+    if (await more.isVisible()) await more.getByRole("button").last().click();
+  }
+  await page.getByRole("button", { name: "Plantar uma semente" }).click();
+  const again = page.getByRole("dialog", { name: "Escolha uma planta nova" });
+  await again.getByRole("radio", { name: /Tulipa/ }).click();
+  await again.getByRole("button", { name: "Escolher o lugar" }).click();
+  await expect(
+    again.getByRole("radio", { name: "Canteiro, lugar 3: Rosa" }),
+  ).toBeDisabled();
+  await again.getByRole("button", { name: "Voltar" }).click();
+  await again.getByRole("button", { name: "Fechar janela" }).click();
+
+  // The little sign: a ready word, or one of the person's own.
+  await page.getByText("Enfeites").click();
+  const words = page.getByRole("radiogroup", { name: "Palavra da plaquinha" });
+  await expect(words.getByRole("radio", { name: "Gratidão" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await page.getByLabel(/Ou escreva a sua/).fill("Família unida demais");
+  await expect(page.getByLabel(/Ou escreva a sua/)).toHaveValue("Família unid");
+  await page.getByLabel(/Ou escreva a sua/).fill("Família");
+  await page.getByRole("button", { name: "Usar" }).click();
+  await expect(page.locator(".garden-hero .garden-sign")).toHaveText("Família");
+  await words.getByRole("radio", { name: "Coragem" }).click();
+  await expect(page.locator(".garden-hero .garden-sign")).toHaveText("Coragem");
+});

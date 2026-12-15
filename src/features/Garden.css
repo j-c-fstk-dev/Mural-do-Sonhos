@@ -289,6 +289,107 @@
   color: #6c6273;
 }
 
+/* Where to plant: the ground's places, as they are seen. The garden's back
+   row is narrower, as it is farther away. */
+.garden-places {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 12px 10px;
+  border-radius: 18px;
+  background: linear-gradient(#a7835f, #8a6747);
+}
+.garden-places-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.garden-places[data-level="jardim"] .garden-places-row:first-child {
+  padding: 0 8%;
+}
+.garden-places[data-level="jardim"] .garden-places-row:nth-child(2) {
+  padding: 0 4%;
+}
+.garden-place {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 104px;
+  padding: 6px 4px;
+  border: 2px dashed #f3e6d466;
+  border-radius: 14px;
+  background: #6f5039;
+  color: #fff7ec;
+  font-weight: 400;
+}
+.garden-place:hover:not(:disabled) {
+  background: #7b5a40;
+  color: #fff7ec;
+}
+.garden-place[aria-checked="true"] {
+  border: 2px solid #d8f0c4;
+  background: #5f7f45;
+  box-shadow: 0 0 0 3px #d8f0c455;
+}
+.garden-place:disabled {
+  border-style: solid;
+  border-color: transparent;
+  background: #7a5b43;
+  opacity: 0.8;
+}
+.garden-place > svg {
+  width: 100%;
+  max-width: 64px;
+  aspect-ratio: 1;
+  height: auto;
+}
+.garden-place ellipse {
+  fill: #4e3828;
+}
+.garden-place span {
+  font-size: 12px;
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The word on the little sign. */
+.garden-sign-picker {
+  margin-top: 18px;
+}
+.garden-sign-picker h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.garden-sign-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.garden-sign-words .chip[aria-checked="true"] {
+  border-color: #6f9a5b;
+  background: #eef6e8;
+}
+.garden-sign-own {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.garden-sign-own input,
+.garden-sign-own button {
+  margin: 0;
+}
+.garden-sign-own label {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
 /* A conquest: confetti and the new garden. */
 dialog.garden-party {
   border: 0;

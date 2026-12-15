@@ -1205,6 +1205,34 @@ test("the garden grows with conquests and dries without care", async () => {
   assert.ok(!gardenState(data, "2026-03-07").decor.includes("plaquinha"));
   assert.ok(gardenState(data, "2026-03-07").decorEarned.includes("plaquinha"));
   data.garden.hidden_decor = [];
+  // The sign shows a ready word, or the person's own.
+  const { gardenSign, placeBeds } = await import("../src/data/garden");
+  assert.equal(gardenSign(data), "Gratidão");
+  data.garden.sign = "Família";
+  assert.equal(gardenSign(workspaceSchema.parse(data)), "Família");
+  data.garden.sign = "Uma palavra longa demais";
+  assert.throws(() => workspaceSchema.parse(data));
+  data.garden.sign = null;
+  // The first seed took the bed's first place; the next goes where chosen,
+  // if that place is free and on this level.
+  assert.equal(state.beds[0].slot, 6);
+  assert.deepEqual(state.openPlaces, [7, 8, 4]);
+  const placing = structuredClone(data);
+  placing.goals.push({
+    ...structuredClone(placing.goals[0]),
+    id: crypto.randomUUID(),
+  });
+  assert.equal(plantSeed(placing, "rosa", "2026-03-07", 0), true);
+  assert.equal(placing.garden.beds[1].slot, 7);
+  assert.equal(plantSeed(placing, "tulipa", "2026-03-07", 4), true);
+  assert.equal(placing.garden.beds[2].slot, 4);
+  // Older plants, with no place, take the next free one and keep it.
+  assert.deepEqual(
+    placeBeds([{ slot: null }, { slot: 6 }, { slot: null }]).map(
+      (bed) => bed.slot,
+    ),
+    [7, 6, 8],
+  );
   // A dream come true turns the bed into a garden with 9 places.
   const { bedSlots } = await import("../src/data/garden");
   assert.deepEqual(
