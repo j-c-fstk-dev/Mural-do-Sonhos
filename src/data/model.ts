@@ -391,11 +391,19 @@ export const workspaceSchema = z
               pot: gardenPot,
               /** The day it was planted, as a seed. Older beds have none. */
               planted_on: date.nullable().default(null),
+              /**
+               * Its place in the garden's ground, 0 to 8, from the back row
+               * to the front one. Older beds have none and take the next
+               * free place.
+               */
+              slot: z.number().int().min(0).max(8).nullable().default(null),
             }),
           )
           .max(9)
           .default([]),
         checkins: z.array(date).max(800).default([]),
+        /** The word on the little sign, chosen by the person. */
+        sign: z.string().trim().max(12).nullable().default(null),
         /** Decorations earned that the person took out of the garden. */
         hidden_decor: z.array(gardenDecor).max(20).default([]),
         seen: z.array(z.string().max(40)).max(80).default([]),

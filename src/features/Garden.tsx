@@ -5,9 +5,13 @@ import { shareImage, shareMessage } from "../data/share";
 import { GardenScene, Plant, Pot } from "../components/GardenArt";
 import { Feedback, Modal, PageTitle, type ScreenProps } from "../components/ui";
 import {
+  bedPlaces,
   careStreak,
   decor,
+  gardenSign,
   gardenState,
+  signMaxLength,
+  signWords,
   healthText,
   plants,
   pots,
@@ -18,16 +22,67 @@ import {
   type GardenPlant,
   type GardenPot,
 } from "../data/garden";
-import { focusDream } from "../data/dreams";
 import { localDate } from "../data/model";
 import { plantGarden, plantSeed, waterGarden } from "../data/garden";
 import { useAction } from "../data/useAction";
 import { gardenPreviewEnabled } from "../data/gardenPreview";
 
-/** The words on the little sign: the dream, short. */
-function dreamSign(data: ScreenProps["store"]["data"]) {
-  const words = focusDream(data).description.trim();
-  return words.length > 14 ? `${words.slice(0, 13).trim()}…` : words;
+/** The word on the little sign: a ready one, or one of the person's own. */
+function SignPicker({ store }: { store: ScreenProps["store"] }) {
+  const current = gardenSign(store.data);
+  const [own, setOwn] = useState(signWords.includes(current) ? "" : current);
+  const save = (word: string) =>
+    void store.mutate((data) => {
+      data.garden.sign = word.trim().slice(0, signMaxLength) || null;
+    });
+  return (
+    <div className="garden-sign-picker">
+      <h3>Palavra da plaquinha</h3>
+      <div
+        className="garden-sign-words"
+        role="radiogroup"
+        aria-label="Palavra da plaquinha"
+      >
+        {signWords.map((word) => (
+          <button
+            key={word}
+            type="button"
+            role="radio"
+            aria-checked={current === word}
+            className="chip"
+            onClick={() => save(word)}
+          >
+            {word}
+          </button>
+        ))}
+      </div>
+      <form
+        className="garden-sign-own"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (own.trim()) save(own);
+        }}
+      >
+        <label>
+          Ou escreva a sua (até {signMaxLength} letras)
+          <input
+            value={own}
+            maxLength={signMaxLength}
+            onChange={(event) => setOwn(event.target.value)}
+            placeholder="Ex.: Família"
+          />
+        </label>
+        <button type="submit" className="secondary" disabled={!own.trim()}>
+          Usar
+        </button>
+      </form>
+    </div>
+  );
+}
+
+/** The ground of the garden, for choosing where a new plant goes. */
+function groundOf(state: ReturnType<typeof gardenState>): Ground {
+  return { level: state.level, beds: state.beds, open: state.openPlaces };
 }
 
 /* A small plant still fills its thumbnail: the frame follows its height. */
@@ -46,12 +101,111 @@ function healthMessage(health: string, away: number, caredToday: boolean) {
   return `Faz ${away} dias sem cuidado. Regue para ela voltar a ficar bonita.`;
 }
 
-/** Chooses a plant, then a pot. */
+/** The ground to plant in: which places it has and what grows in each. */
+type Ground = {
+  level: "vaso" | "canteiro" | "jardim";
+  beds: { plant: GardenPlant; slot: number }[];
+  open: number[];
+};
+
+/**
+ * The places of the ground, as they are seen: the bed's four in a row, the
+ * garden's nine in three rows, the back one on top.
+ */
+function PlacePicker({
+  ground,
+  plant,
+  place,
+  onPick,
+}: {
+  ground: Ground;
+  plant: GardenPlant;
+  place: number | undefined;
+  onPick: (slot: number) => void;
+}) {
+  const rows =
+    ground.level === "jardim"
+      ? [
+          [0, 1, 2],
+          [3, 4, 5],
+          [6, 7, 8],
+        ]
+      : [bedPlaces];
+  const rowNames =
+    ground.level === "jardim" ? ["Fundo", "Meio", "Frente"] : ["Canteiro"];
+  return (
+    <div
+      className="garden-places"
+      data-level={ground.level}
+      role="radiogroup"
+      aria-label="Lugar para plantar"
+    >
+      {rows.map((row, r) => (
+        <div className="garden-places-row" key={r}>
+          {row.map((slot, i) => {
+            const taken = ground.beds.find((bed) => bed.slot === slot);
+            const open = ground.open.includes(slot);
+            const label = `${rowNames[r]}, lugar ${i + 1}`;
+            return (
+              <button
+                key={slot}
+                type="button"
+                role="radio"
+                aria-checked={place === slot}
+                aria-label={
+                  taken ? `${label}: ${plants[taken.plant].name}` : label
+                }
+                disabled={!open}
+                className="garden-place"
+                onClick={() => onPick(slot)}
+              >
+                <svg viewBox="40 40 120 120" aria-hidden="true">
+                  {taken ? (
+                    <Plant
+                      plant={taken.plant}
+                      stage={5}
+                      x={100}
+                      y={150}
+                      scale={0.95}
+                    />
+                  ) : place === slot ? (
+                    <Plant
+                      plant={plant}
+                      stage={3}
+                      x={100}
+                      y={150}
+                      scale={0.95}
+                    />
+                  ) : (
+                    <ellipse cx="100" cy="146" rx="26" ry="8" />
+                  )}
+                </svg>
+                <span>
+                  {taken
+                    ? plants[taken.plant].name
+                    : place === slot
+                      ? "Aqui"
+                      : "Livre"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Chooses a plant, then a pot. A new plant for the ground chooses its place
+ * instead of a pot.
+ */
 export function PlantPicker({
   title,
   intro,
   potChoices,
   skipPot = false,
+  ground,
   onClose,
   onDone,
 }: {
@@ -59,15 +213,23 @@ export function PlantPicker({
   intro: string;
   potChoices: GardenPot[];
   skipPot?: boolean;
+  /** With it, the person chooses where the plant goes. */
+  ground?: Ground;
   onClose: () => void;
-  onDone: (plant: GardenPlant, pot: GardenPot) => Promise<unknown>;
+  onDone: (
+    plant: GardenPlant,
+    pot: GardenPot,
+    slot?: number,
+  ) => Promise<unknown>;
 }) {
   const [plant, setPlant] = useState<GardenPlant>();
   const [pot, setPot] = useState<GardenPot>("terracota");
-  const [step, setStep] = useState<"plant" | "pot">("plant");
+  const [place, setPlace] = useState(ground?.open[0]);
+  const [step, setStep] = useState<"plant" | "pot" | "place">("plant");
   const action = useAction();
-  const finish = (chosen: GardenPlant, chosenPot: GardenPot) =>
-    void action.run(() => onDone(chosen, chosenPot));
+  const finish = (chosen: GardenPlant, chosenPot: GardenPot, slot?: number) =>
+    void action.run(() => onDone(chosen, chosenPot, slot));
+  const choosePlace = Boolean(ground && ground.open.length > 1);
   return (
     <Modal title={title} onClose={onClose}>
       <div className="garden-picker">
@@ -99,10 +261,49 @@ export function PlantPicker({
             <button
               type="button"
               disabled={!plant || action.pending}
-              onClick={() => (skipPot ? finish(plant!, pot) : setStep("pot"))}
+              onClick={() =>
+                !skipPot
+                  ? setStep("pot")
+                  : choosePlace
+                    ? setStep("place")
+                    : finish(plant!, pot, place)
+              }
             >
-              {skipPot ? "Plantar" : "Escolher o vaso"}
+              {!skipPot
+                ? "Escolher o vaso"
+                : choosePlace
+                  ? "Escolher o lugar"
+                  : "Plantar"}
             </button>
+          </>
+        ) : step === "place" && ground ? (
+          <>
+            <p>
+              Onde plantar a sua {plants[plant!].name.toLowerCase()}? Toque num
+              lugar livre.
+            </p>
+            <PlacePicker
+              ground={ground}
+              plant={plant!}
+              place={place}
+              onPick={setPlace}
+            />
+            <div className="inline-actions">
+              <button
+                type="button"
+                disabled={place === undefined || action.pending}
+                onClick={() => finish(plant!, pot, place)}
+              >
+                <Sprout size={17} /> Plantar aqui
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => setStep("plant")}
+              >
+                Voltar
+              </button>
+            </div>
           </>
         ) : (
           <>
@@ -181,10 +382,11 @@ export function GardenCelebration({ store }: ScreenProps) {
         intro="Ela vai crescer no seu canteiro, ao lado da primeira."
         potChoices={state.pots}
         skipPot
+        ground={groundOf(state)}
         onClose={() => setChoosing(false)}
-        onDone={(plant) =>
+        onDone={(plant, _pot, slot) =>
           store.mutate((data) => {
-            plantSeed(data, plant);
+            plantSeed(data, plant, undefined, slot);
             if (!data.garden.seen.includes(unlock.id))
               data.garden.seen = [...data.garden.seen, unlock.id].slice(-80);
           })
@@ -210,7 +412,7 @@ export function GardenCelebration({ store }: ScreenProps) {
           health="viva"
           butterflies={state.butterflies}
           decor={state.decor}
-          sign={dreamSign(store.data)}
+          sign={gardenSign(store.data)}
           label={`Seu jardim agora: ${stageNames[state.stage]}`}
         />
         <h2 id="garden-party-title">{unlock.title}</h2>
@@ -322,7 +524,7 @@ export function GardenCard({
           health={state.health}
           butterflies={state.butterflies}
           decor={state.decor}
-          sign={dreamSign(store.data)}
+          sign={gardenSign(store.data)}
           label={`Meu jardim: ${stageNames[state.stage]}, ${healthText[state.health].toLowerCase()}`}
         />
       </a>
@@ -414,7 +616,7 @@ export function Garden({ store }: ScreenProps) {
               health={state.health}
               butterflies={state.butterflies}
               decor={state.decor}
-              sign={dreamSign(store.data)}
+              sign={gardenSign(store.data)}
               label={`Meu jardim: ${stageNames[state.stage]}, ${healthText[state.health].toLowerCase()}`}
             />
             <div className="garden-status">
@@ -677,6 +879,9 @@ export function Garden({ store }: ScreenProps) {
                 );
               })}
             </div>
+            {state.decorEarned.includes("plaquinha") && (
+              <SignPicker store={store} />
+            )}
           </details>
           <section className="surface">
             <h2>Conquistas</h2>
@@ -702,11 +907,12 @@ export function Garden({ store }: ScreenProps) {
           intro="Ela vai crescer no seu canteiro, ao lado da primeira."
           potChoices={state.pots}
           skipPot
+          ground={groundOf(state)}
           onClose={() => setPicking(null)}
-          onDone={(plant) =>
+          onDone={(plant, _pot, slot) =>
             store
               .mutate((data) => {
-                plantSeed(data, plant);
+                plantSeed(data, plant, undefined, slot);
               })
               .then(() => setPicking(null))
           }

@@ -1,9 +1,11 @@
 import { useId, useState } from "react";
-import type {
-  GardenDecor,
-  GardenPlant,
-  GardenPot,
-  Health,
+import {
+  bedPlaces,
+  placeBeds,
+  type GardenDecor,
+  type GardenPlant,
+  type GardenPot,
+  type Health,
 } from "../data/garden";
 
 /**
@@ -476,9 +478,6 @@ const hortaSpots = [
   y: hortaY + y * HORTA,
   scale: ((0.66 * HORTA) / PX) * scale,
 }));
-// The first plants go to the front and the middle, so the garden fills up
-// from where the eye looks first.
-const hortaOrder = [7, 4, 6, 8, 3, 5, 1, 0, 2];
 
 type Spot = { x: number; y: number; scale: number };
 
@@ -661,7 +660,13 @@ export function GardenScene({
   plant: GardenPlant;
   pot: GardenPot;
   stage: number;
-  beds: { plant: GardenPlant; pot: GardenPot; stage: number }[];
+  /** Plants in the ground, each in its place (0 to 8), if it has one. */
+  beds: {
+    plant: GardenPlant;
+    pot: GardenPot;
+    stage: number;
+    slot?: number | null;
+  }[];
   level: "vaso" | "canteiro" | "jardim";
   health: Health;
   butterflies?: boolean;
@@ -681,13 +686,19 @@ export function GardenScene({
       : level === "jardim"
         ? { x: 45, y: 176 }
         : { x: 80, y: 150 };
-  const placed = beds.slice(0, level === "jardim" ? 9 : 4).map((bed, i) => {
-    const spot =
-      level === "jardim"
-        ? hortaSpots[hortaOrder[i]]
-        : { x: bedSpots[i], y: 174, scale: 0.62 };
-    return { ...bed, ...spot, row: level === "jardim" ? hortaOrder[i] : i };
-  });
+  // The bed shows its four places; the garden, all nine.
+  const placed = placeBeds(
+    beds.map((bed) => ({ ...bed, slot: bed.slot ?? null })),
+  )
+    .filter((bed) => level === "jardim" || bedPlaces.includes(bed.slot))
+    .map((bed) => {
+      const spot =
+        level === "jardim"
+          ? hortaSpots[bed.slot]
+          : { x: bedSpots[bedPlaces.indexOf(bed.slot)], y: 174, scale: 0.62 };
+      const row = level === "jardim" ? bed.slot : bedPlaces.indexOf(bed.slot);
+      return { ...bed, ...spot, row };
+    });
   // The bee visits a plant in flower, if there is one.
   const flowering = [
     ...(stage >= 5 ? [{ plant, ...main, scale: 1 }] : []),

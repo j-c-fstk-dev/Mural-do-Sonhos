@@ -21,7 +21,7 @@ export const decor: Record<GardenDecor, { name: string; unlock: string }> = {
   sapinho: { name: "Sapinho", unlock: "small-1" },
   gnomo: { name: "Gnomo", unlock: "checkin-7" },
   cogumelos: { name: "Cogumelos", unlock: "step-15" },
-  plaquinha: { name: "Plaquinha com o seu sonho", unlock: "big-1" },
+  plaquinha: { name: "Plaquinha com uma palavra", unlock: "big-1" },
   banquinho: { name: "Banquinho", unlock: "small-3" },
   "casinha-abelhas": { name: "Casinha de abelhas", unlock: "checkin-30" },
 };
@@ -93,7 +93,7 @@ export const unlocks: Unlock[] = [
   {
     id: "big-1",
     title: "Primeira meta grande",
-    gift: "Você alcançou uma meta grande! O vaso virou canteiro, com uma plaquinha do seu sonho e 2 sementes para plantar.",
+    gift: "Você alcançou uma meta grande! O vaso virou canteiro, com uma plaquinha para a sua palavra e 2 sementes para plantar.",
     hint: "Alcance uma meta grande.",
     reached: (c) => c.bigGoals >= 1,
     progress: (c) => [Math.min(c.bigGoals, 1), 1],
@@ -184,9 +184,54 @@ export function seedsEarned(counts: GardenCounts) {
   );
 }
 
+/**
+ * The places to plant are the garden's nine, 0 to 8, from the back row to
+ * the front one. The bed's four are four of them, left to right, so nothing
+ * moves when the bed turns into the garden.
+ */
+export const bedPlaces = [6, 7, 8, 4];
+/** The order older plants, with no place of their own, take. */
+const fillOrder = [6, 7, 8, 4, 3, 5, 0, 1, 2];
+export type Level = "vaso" | "canteiro" | "jardim";
+
+/** The places open on each level: none in the pot, 4 in the bed, 9 after. */
+export function levelPlaces(level: Level) {
+  return level === "vaso" ? [] : level === "canteiro" ? bedPlaces : fillOrder;
+}
+
 /** Places to plant seeds: none in the pot, 4 in the bed, 9 in the garden. */
-export function bedSlots(level: "vaso" | "canteiro" | "jardim") {
-  return level === "vaso" ? 0 : level === "canteiro" ? 4 : 9;
+export function bedSlots(level: Level) {
+  return levelPlaces(level).length;
+}
+
+/** Every plant with its place: older ones take the next free place. */
+export function placeBeds<T extends { slot: number | null }>(beds: T[]) {
+  const taken = new Set(
+    beds.map((bed) => bed.slot).filter((slot) => slot !== null),
+  );
+  const free = fillOrder.filter((slot) => !taken.has(slot));
+  return beds.map((bed) => ({
+    ...bed,
+    slot: bed.slot ?? free.shift() ?? 0,
+  }));
+}
+
+/** Words ready for the little sign. */
+export const signWords = [
+  "Gratidão",
+  "Coragem",
+  "Fé",
+  "Calma",
+  "Esperança",
+  "Foco",
+  "Amor",
+  "Vai dar certo",
+];
+export const signMaxLength = 12;
+
+/** The word on the little sign: the one chosen, or the first ready one. */
+export function gardenSign(data: Workspace) {
+  return data.garden.sign?.trim() || signWords[0];
 }
 
 /** Days the person cared for the garden: check-ins, steps and diary. */
@@ -245,7 +290,7 @@ export function gardenState(data: Workspace, today = localDate()) {
         pointsStage(points),
       );
   // Every other plant starts as a seed and grows with its own points.
-  const beds = data.garden.beds.map((bed) => {
+  const beds = placeBeds(data.garden.beds).map((bed) => {
     const bedPoints = carePoints(data, bed.planted_on ?? plantedOn, today);
     return { ...bed, points: bedPoints, stage: pointsStage(bedPoints) };
   });
@@ -261,7 +306,9 @@ export function gardenState(data: Workspace, today = localDate()) {
       : "vaso";
   const next = unlocks.find((unlock) => !reachedIds.has(unlock.id));
   const seeds = Math.max(0, seedsEarned(counts) - data.garden.beds.length);
-  const freeSlots = Math.max(0, bedSlots(level) - data.garden.beds.length);
+  const taken = new Set(beds.map((bed) => bed.slot));
+  const openPlaces = levelPlaces(level).filter((slot) => !taken.has(slot));
+  const freeSlots = openPlaces.length;
   return {
     counts,
     reached,
@@ -269,7 +316,7 @@ export function gardenState(data: Workspace, today = localDate()) {
     stage,
     health,
     away,
-    level: level as "vaso" | "canteiro" | "jardim",
+    level: level as Level,
     next,
     caredToday: days.at(-1) === today,
     /** Conquests reached and not yet celebrated. */
@@ -280,6 +327,8 @@ export function gardenState(data: Workspace, today = localDate()) {
     /** Seeds earned and not planted yet. */
     seeds,
     freeSlots,
+    /** The places free to plant now, in the order they fill. */
+    openPlaces,
     /** Seeds that can be planted now: there is a free place. */
     plantsToChoose: Math.min(seeds, freeSlots),
     pots: (Object.keys(pots) as GardenPot[]).filter(
@@ -337,16 +386,36 @@ export function plantGarden(
   });
 }
 
-/** Plants a seed in the bed, if one was earned and there is a place. */
+/**
+ * Plants a seed, if one was earned and there is a place: the place chosen,
+ * or the next free one.
+ */
 export function plantSeed(
   data: Workspace,
   plant: GardenPlant,
   today = localDate(),
+  slot?: number,
 ) {
-  if (!gardenState(data, today).plantsToChoose) return false;
+  const state = gardenState(data, today);
+  if (!state.plantsToChoose) return false;
+  const place =
+    slot !== undefined && state.openPlaces.includes(slot)
+      ? slot
+      : state.openPlaces[0];
+  // Older plants get their place written down, so none of them moves.
   data.garden.beds = [
-    ...data.garden.beds,
-    { plant, pot: data.garden.pot ?? "terracota", planted_on: today },
+    ...state.beds.map((bed) => ({
+      plant: bed.plant,
+      pot: bed.pot,
+      planted_on: bed.planted_on,
+      slot: bed.slot,
+    })),
+    {
+      plant,
+      pot: data.garden.pot ?? "terracota",
+      planted_on: today,
+      slot: place,
+    },
   ].slice(0, 9);
   return true;
 }
