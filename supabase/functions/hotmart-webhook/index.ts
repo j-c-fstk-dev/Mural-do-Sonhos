@@ -44,7 +44,11 @@ Deno.serve(async (req) => {
   const sent =
     req.headers.get("x-hotmart-hottok") ??
     (typeof body.hottok === "string" ? body.hottok : "");
-  if (!sameSecret(sent.trim(), hottok)) return reply(401, { error: "Denied." });
+  if (!sameSecret(sent.trim(), hottok)) {
+    // Says which, never the value: no hottok sent, or a different one.
+    console.warn("hotmart hottok", sent ? "different" : "missing");
+    return reply(401, { error: "Denied." });
+  }
 
   const products = (Deno.env.get("HOTMART_PRODUCT_IDS") ?? "")
     .split(",")
