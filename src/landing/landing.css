@@ -1,0 +1,315 @@
+/* The sales page: light, warm and quick to read on a phone. */
+:root {
+  --ink: #3f3348;
+  --plum: #61506e;
+  --lilac: #7d5f93;
+  --soft: #6c6273;
+  --line: #e6dcea;
+  --paper: #fdf8f3;
+  --card: #fffdf9;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Trebuchet MS", ui-sans-serif, system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+}
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+h1,
+h2,
+h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  color: #43314f;
+  line-height: 1.15;
+  margin: 0 0 14px;
+}
+h1 {
+  font-size: clamp(36px, 6vw, 58px);
+  letter-spacing: -0.5px;
+}
+h2 {
+  font-size: clamp(28px, 4vw, 40px);
+  text-align: center;
+}
+h3 {
+  font-size: 24px;
+}
+a {
+  color: var(--plum);
+}
+
+.lp-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px clamp(16px, 4vw, 40px);
+  background: #fdf8f3ee;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.lp-brand {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--plum);
+}
+.lp-button {
+  display: inline-block;
+  padding: 15px 28px;
+  border-radius: 14px;
+  background: var(--plum);
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+  text-decoration: none;
+  box-shadow: 0 8px 20px #61506e40;
+  transition:
+    transform 0.15s,
+    background 0.15s;
+}
+.lp-button:hover {
+  background: #4f3f5c;
+  transform: translateY(-1px);
+}
+.lp-button-small {
+  padding: 8px 16px;
+  font-size: 15px;
+  box-shadow: none;
+}
+.lp-eyebrow {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--lilac);
+}
+.lp-small {
+  font-size: 14px;
+  color: var(--soft);
+}
+.lp-lead {
+  font-size: 20px;
+  margin: 0 0 26px;
+}
+.lp-center {
+  max-width: 640px;
+  margin: 0 auto 34px;
+  text-align: center;
+}
+
+.lp-hero {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: clamp(24px, 5vw, 64px);
+  align-items: center;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(32px, 6vw, 80px) clamp(16px, 4vw, 40px);
+}
+.lp-hero-art {
+  margin: 0;
+}
+.lp-hero-art img {
+  border-radius: 18px;
+  box-shadow: 0 24px 50px #43314f2e;
+  transform: rotate(1.5deg);
+}
+
+.lp-section {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(40px, 7vw, 84px) clamp(16px, 4vw, 40px);
+}
+.lp-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.lp-steps li {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px;
+}
+.lp-steps span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: #eef6e8;
+  color: #4d7a3c;
+  font-weight: 700;
+}
+.lp-steps p {
+  margin: 0;
+}
+
+.lp-screens {
+  background: linear-gradient(#f4ecf6, var(--paper));
+  max-width: none;
+}
+.lp-phones {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 260px));
+  justify-content: center;
+  gap: 22px;
+  margin-top: 30px;
+}
+.lp-phones figure {
+  margin: 0;
+  text-align: center;
+}
+.lp-phones img {
+  border-radius: 26px;
+  border: 8px solid #2f2636;
+  box-shadow: 0 18px 36px #43314f30;
+  background: #fff;
+}
+.lp-phones figcaption {
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--soft);
+}
+
+.lp-garden {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: clamp(24px, 5vw, 56px);
+  align-items: center;
+}
+.lp-garden h2 {
+  text-align: left;
+}
+.lp-garden img {
+  border-radius: 22px;
+  box-shadow: 0 18px 40px #43314f26;
+}
+
+.lp-offer {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: clamp(26px, 5vw, 40px);
+  text-align: center;
+  background: var(--card);
+  border: 2px solid #d8c8e2;
+  border-radius: 26px;
+  box-shadow: 0 24px 50px #61506e22;
+}
+.lp-offer h2 {
+  margin-bottom: 6px;
+}
+.lp-price {
+  margin: 6px 0 0;
+  font-family: Georgia, serif;
+  font-size: 72px;
+  line-height: 1;
+  color: #43314f;
+}
+.lp-price small {
+  font-size: 24px;
+  color: var(--soft);
+}
+.lp-offer ul {
+  text-align: left;
+  margin: 22px 0 26px;
+  padding: 0;
+  list-style: none;
+}
+.lp-offer li {
+  position: relative;
+  padding: 5px 0 5px 30px;
+}
+.lp-offer li::before {
+  content: "✓";
+  position: absolute;
+  left: 4px;
+  color: #4d7a3c;
+  font-weight: 700;
+}
+
+.lp-faq {
+  max-width: 760px;
+}
+.lp-faq details {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+}
+.lp-faq summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.lp-faq details p {
+  margin: 10px 0 0;
+}
+
+.lp-last {
+  text-align: center;
+}
+.lp-footer {
+  padding: 30px 16px 40px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--soft);
+  border-top: 1px solid var(--line);
+}
+.lp-footer p {
+  margin: 4px 0;
+}
+
+@media (max-width: 860px) {
+  .lp-hero,
+  .lp-garden {
+    grid-template-columns: 1fr;
+  }
+  .lp-hero {
+    text-align: center;
+  }
+  .lp-garden h2 {
+    text-align: center;
+  }
+  .lp-steps {
+    grid-template-columns: 1fr;
+  }
+  .lp-phones {
+    grid-template-columns: repeat(4, 70vw);
+    justify-content: start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0 8px 16px;
+  }
+  .lp-phones figure {
+    scroll-snap-align: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .lp-button {
+    transition: none;
+  }
+}

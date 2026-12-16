@@ -76,6 +76,12 @@ Com `VITE_MURAL_BUY_URL`, a tela de entrada mostra **"Ainda não tem acesso? Com
 
 O SMTP padrão do Supabase só envia para a equipe do projeto e tem limite baixo por hora. Antes de vender, configure **Authentication → SMTP Settings → Custom SMTP** com um provedor (Resend, Brevo, Amazon SES ou outro) e um remetente do seu domínio verificado. Ajuste **Authentication → Rate Limits** para o volume esperado. O modelo do e-mail com `{{ .Token }}` está em docs/SUPABASE.md.
 
+## 6. Página de vendas e PDF de acesso
+
+- **Página de vendas:** `https://muraldossonhos.netlify.app/conheca/` (código em `conheca/index.html` e `src/landing/`). Os botões de compra levam ao `VITE_MURAL_BUY_URL` e repassam `src`, `sck` e `utm_*` do endereço, para a Hotmart mostrar de onde veio cada venda. Na Hotmart, em **Página de Vendas**, escolha **página externa** com esse endereço.
+- **PDF de acesso:** `docs/venda/como-acessar.pdf`, para **Conteúdo do Produto**. Para mudar o texto, edite `docs/venda/como-acessar.html` e rode `node scripts/make-access-pdf.cjs`.
+- Os prints da página usam ilustrações próprias e dados de exemplo (`public/conheca/`).
+
 ## Lista do lançamento
 
 - [ ] Migração aplicada e função publicada com `--no-verify-jwt`

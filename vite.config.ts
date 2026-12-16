@@ -20,6 +20,15 @@ export default defineConfig({
       ],
     },
   },
+  build: {
+    rollupOptions: {
+      // The app, and the sales page at /conheca/.
+      input: {
+        main: "index.html",
+        conheca: "conheca/index.html",
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
@@ -56,6 +65,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{js,css,html,png,svg,webp,woff2}"],
         navigateFallback: "/index.html",
+        // The sales page is not part of the app offline.
+        navigateFallbackDenylist: [/^\/conheca/],
+        globIgnores: ["conheca/**"],
         cleanupOutdatedCaches: true,
         // Reminders: shows push messages and opens the app on a tap.
         importScripts: ["push-sw.js"],
