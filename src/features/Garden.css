@@ -4,6 +4,10 @@
   width: 100%;
   height: auto;
 }
+/* Dragging sideways turns the garden; up and down still scrolls the page. */
+.garden-scene[data-depth] {
+  touch-action: pan-y;
+}
 .garden-scene .plant-body,
 .garden-scene .plant-seed {
   transform-box: fill-box;

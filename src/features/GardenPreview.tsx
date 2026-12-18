@@ -58,6 +58,7 @@ export function GardenPreview() {
           butterflies={butterflies}
           decor={withDecor ? (Object.keys(decor) as GardenDecor[]) : []}
           sign="Gratidão"
+          depth
           label={`Prévia: ${plants[plant].name}, ${stageNames[stage]}, ${levels[level]}`}
         />
         <div className="garden-preview-controls">
