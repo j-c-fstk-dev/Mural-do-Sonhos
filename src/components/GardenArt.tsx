@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import {
   bedPlaces,
   placeBeds,
@@ -43,6 +43,18 @@ function SoilImage({
   );
 }
 
+/**
+ * Each plant sways at its own pace, so the garden doesn't move as one block.
+ * The pace comes from the place, so it stays the same between renders.
+ */
+function sway(x: number, y: number): CSSProperties {
+  const n = Math.abs(Math.round(x * 7 + y * 13));
+  return {
+    "--sway-time": `${6 + (n % 5) * 0.6}s`,
+    "--sway-delay": `${-((n % 17) * 0.4)}s`,
+  } as CSSProperties;
+}
+
 /** One plant, growing from its base at (x, y). Stage 0 is the seed. */
 export function Plant(props: {
   plant: GardenPlant;
@@ -55,7 +67,10 @@ export function Plant(props: {
   const { plant, stage, x = 100, y = 150, scale = 1 } = props;
   if (failed) return <DrawnPlant {...props} />;
   return (
-    <g className={stage <= 0 ? "plant-seed" : "plant-body"}>
+    <g
+      className={stage <= 0 ? "plant-seed" : "plant-body plant-art"}
+      style={sway(x, y)}
+    >
       <SoilImage
         href={art(`plantas/${plant}-${Math.max(0, Math.min(stage, 5))}`)}
         x={x}
@@ -255,7 +270,7 @@ function DrawnPlant({
     const top = y - height;
     return (
       <g transform={transform}>
-        <g className="plant-body">
+        <g className="plant-body" style={sway(x, y)}>
           <rect
             x={x - 11}
             y={top}
@@ -307,7 +322,7 @@ function DrawnPlant({
   const stems = plant === "lavanda" && stage >= 3 ? [-12, 0, 12] : [0];
   return (
     <g transform={transform}>
-      <g className="plant-body">
+      <g className="plant-body" style={sway(x, y)}>
         {stems.map((offset) => (
           <path
             key={offset}
@@ -424,6 +439,60 @@ const butterflies = [
   { x: 215, y: 70, name: "lilas" },
   { x: 250, y: 104, name: "laranja" },
 ];
+
+/**
+ * A butterfly's own trip around the garden: a loop through a few places
+ * picked at random, on a smooth curve, at its own speed. Each butterfly gets
+ * a different loop each time the garden opens. Still for whoever asked the
+ * phone for less motion.
+ */
+function Flight({
+  x,
+  y,
+  children,
+}: {
+  x: number;
+  y: number;
+  children: ReactNode;
+}) {
+  const [trip] = useState(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+      return null;
+    const points: [number, number][] = [[0, 0]];
+    for (let i = 0; i < 6; i++)
+      points.push([20 + Math.random() * 280 - x, 28 + Math.random() * 140 - y]);
+    return { path: loop(points), time: 24 + Math.random() * 12 };
+  });
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g>
+        {trip && (
+          <animateMotion
+            dur={`${trip.time.toFixed(1)}s`}
+            repeatCount="indefinite"
+            path={trip.path}
+          />
+        )}
+        {children}
+      </g>
+    </g>
+  );
+}
+
+/** A closed, smooth curve through the points (Catmull-Rom as Béziers). */
+function loop(points: [number, number][]) {
+  const n = points.length;
+  const at = (i: number) => points[(i + n) % n];
+  const f = (v: number) => v.toFixed(1);
+  let d = `M${f(points[0][0])} ${f(points[0][1])}`;
+  for (let i = 0; i < n; i++) {
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(p2[0])} ${f(p2[1])}`;
+  }
+  return d;
+}
 
 /**
  * A butterfly beating its wings: a strip of 6 frames (wings open, rising,
@@ -840,13 +909,11 @@ export function GardenScene({
         {withButterflies && health !== "seca" && (
           <g className="garden-butterflies" aria-hidden="true">
             {butterflies.map((item) => (
-              <g
-                key={item.name}
-                className="butterfly"
-                transform={`translate(${item.x} ${item.y})`}
-              >
-                <Butterfly name={item.name} />
-              </g>
+              <Flight key={item.name} x={item.x} y={item.y}>
+                <g className="butterfly">
+                  <Butterfly name={item.name} />
+                </g>
+              </Flight>
             ))}
           </g>
         )}

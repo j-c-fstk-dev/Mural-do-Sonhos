@@ -10,10 +10,16 @@
   transform-origin: 50% 100%;
   transition: filter 0.6s;
 }
-.garden-scene[data-health="viva"] .garden-plants {
-  animation: garden-sway 5s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
+/* The picture of a plant reaches below the soil: its base is at 71.875% of
+   its height (920 of 1280 px). */
+.garden-scene .plant-art {
+  transform-origin: 50% 71.875%;
+}
+/* Only the plants move: each bends gently in the breeze, at its own pace,
+   with its base still in the soil. Pots, beds and decorations stay still. */
+.garden-scene[data-health="viva"] .plant-body {
+  animation: garden-sway var(--sway-time, 7s) ease-in-out var(--sway-delay, 0s)
+    infinite;
 }
 .garden-scene[data-health="sede"] .garden-plants {
   filter: saturate(0.75);
@@ -30,8 +36,9 @@
 .garden-scene[data-health="seca"] .plant-body {
   transform: rotate(-12deg) scaleY(0.82);
 }
+/* The trip around the garden is in the drawing; here, a small bob. */
 .garden-butterflies .butterfly {
-  animation: garden-flutter 7s ease-in-out infinite;
+  animation: garden-flutter 1.6s ease-in-out infinite;
 }
 .garden-butterflies .butterfly:nth-child(2) {
   animation-delay: -1.7s;
@@ -39,10 +46,10 @@
 @keyframes garden-sway {
   0%,
   100% {
-    transform: rotate(-0.6deg);
+    transform: skewX(-1.4deg);
   }
   50% {
-    transform: rotate(0.6deg);
+    transform: skewX(1.4deg);
   }
 }
 /* The butterflies wander around, and beat their wings fast. */
@@ -52,13 +59,13 @@
     translate: 0 0;
   }
   25% {
-    translate: -16px -12px;
+    translate: 0 -3px;
   }
   50% {
-    translate: -6px -22px;
+    translate: 0 1px;
   }
   75% {
-    translate: 10px -8px;
+    translate: 0 -2px;
   }
 }
 .garden-butterflies .butterfly-wings {
@@ -615,7 +622,7 @@ dialog.garden-party::backdrop {
   .garden-scene .garden-zoom {
     transition: none;
   }
-  .garden-scene .garden-plants,
+  .garden-scene .plant-body,
   .garden-butterflies .butterfly,
   .garden-butterflies .butterfly-wings,
   .garden-butterflies .butterfly-frames,
