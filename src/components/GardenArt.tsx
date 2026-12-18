@@ -1,4 +1,12 @@
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  type RefObject,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import {
   bedPlaces,
   placeBeds,
@@ -725,6 +733,7 @@ export function GardenScene({
   decor = [],
   sign,
   label,
+  depth = false,
 }: {
   plant: GardenPlant;
   pot: GardenPot;
@@ -744,7 +753,14 @@ export function GardenScene({
   /** The words on the little sign. */
   sign?: string;
   label: string;
+  /** Depth: the garden turns a little with the finger or the phone's tilt. */
+  depth?: boolean;
 }) {
+  const scene = useRef<SVGSVGElement>(null);
+  useDepth(scene, depth);
+  // The line in the ground that stays put: what is in front of it moves one
+  // way, what is behind it the other.
+  const y0 = 165;
   const clip = `garden-clip-${useId().replace(/:/g, "")}`;
   const spots = decorSpots[level];
   // Where each plant stands: the first one in its pot, the others in the
@@ -795,8 +811,10 @@ export function GardenScene({
   ));
   return (
     <svg
+      ref={scene}
       className="garden-scene"
       viewBox="0 0 320 230"
+      data-depth={depth || undefined}
       role="img"
       aria-label={label}
       data-health={health}
@@ -813,23 +831,33 @@ export function GardenScene({
           height="230"
           fill={level === "jardim" ? "#b9cfdc" : "#d9d0dc"}
         />
-        <image
-          href={art(`cenario/fundo-${level === "jardim" ? "horta" : level}`)}
-          width="320"
-          height="230"
-          preserveAspectRatio="xMidYMid slice"
-        />
-        <image
-          className="garden-sun"
-          href={art("extras/sol")}
-          x="250"
-          y="18"
-          width="46"
-          height="46"
-          opacity={health === "seca" ? 0.35 : 1}
-        />
+        <g style={depth ? away(-45) : undefined}>
+          {/* With depth, the background is a bit bigger: it never shows its
+              edges when it moves. */}
+          <image
+            href={art(`cenario/fundo-${level === "jardim" ? "horta" : level}`)}
+            x={depth ? -14 : 0}
+            y={depth ? -10 : 0}
+            width={depth ? 348 : 320}
+            height={depth ? 250 : 230}
+            preserveAspectRatio="xMidYMid slice"
+          />
+        </g>
+        <g style={depth ? away(-60) : undefined}>
+          <image
+            className="garden-sun"
+            href={art("extras/sol")}
+            x="250"
+            y="18"
+            width="46"
+            height="46"
+            opacity={health === "seca" ? 0.35 : 1}
+          />
+        </g>
         {level === "canteiro" && (
-          <>
+          // The wooden box stands upright: it moves with the plants on top,
+          // without leaning.
+          <g style={depth ? away(174 - y0) : undefined}>
             <ellipse
               cx={bedX + 1024 * BED}
               cy={bedY + 714 * BED}
@@ -846,35 +874,41 @@ export function GardenScene({
               width={2048 * BED}
               height={768 * BED}
             />
-          </>
+          </g>
         )}
         {level === "jardim" && (
-          <image
-            className="garden-bed"
-            href={art("cenario/horta")}
-            x={hortaX}
-            y={hortaY}
-            width={2048 * HORTA}
-            height={1024 * HORTA}
-          />
+          <g style={depth ? ground(y0) : undefined}>
+            <image
+              className="garden-bed"
+              href={art("cenario/horta")}
+              x={hortaX}
+              y={hortaY}
+              width={2048 * HORTA}
+              height={1024 * HORTA}
+            />
+          </g>
         )}
         <g className="garden-plants">
           {level === "vaso" ? (
-            <g
-              className="garden-zoom"
-              style={{
-                transform: `translate(160px, 205px) scale(${potZoom[Math.max(0, Math.min(stage, 5))]}) translate(-160px, -200px)`,
-              }}
-            >
-              {decorations}
-              <Pot pot={pot} x={main.x} y={main.y} />
-              <Plant plant={plant} stage={stage} x={main.x} y={main.y} />
-              {bee && <Bee {...bee} />}
+            <g style={depth ? away(35) : undefined}>
+              <g
+                className="garden-zoom"
+                style={{
+                  transform: `translate(160px, 205px) scale(${potZoom[Math.max(0, Math.min(stage, 5))]}) translate(-160px, -200px)`,
+                }}
+              >
+                {decorations}
+                <Pot pot={pot} x={main.x} y={main.y} />
+                <Plant plant={plant} stage={stage} x={main.x} y={main.y} />
+                {bee && <Bee {...bee} />}
+              </g>
             </g>
           ) : (
             [
               {
+                key: "main",
                 depth: main.y + 39,
+                base: main.y + 25,
                 node: (
                   <g key="main">
                     <Pot pot={pot} x={main.x} y={main.y} />
@@ -883,7 +917,9 @@ export function GardenScene({
                 ),
               },
               ...placed.map((bed) => ({
+                key: `bed-${bed.row}`,
                 depth: bed.y,
+                base: bed.y,
                 node: (
                   <Plant
                     key={`bed-${bed.row}`}
@@ -896,18 +932,34 @@ export function GardenScene({
                 ),
               })),
               ...decor.map((item, i) => ({
+                key: item,
                 depth: spots[item].y,
+                base: spots[item].y,
                 node: decorations[i],
               })),
             ]
               // What stands closer is drawn last, in front.
               .sort((a, b) => a.depth - b.depth)
-              .map((item) => item.node)
+              // With depth, each one moves as much as its place in the
+              // ground: in step with the ground under it.
+              .map((item) =>
+                depth ? (
+                  <g key={item.key} style={away(item.base - y0)}>
+                    {item.node}
+                  </g>
+                ) : (
+                  item.node
+                ),
+              )
           )}
         </g>
         {level !== "vaso" && bee && <Bee {...bee} />}
         {withButterflies && health !== "seca" && (
-          <g className="garden-butterflies" aria-hidden="true">
+          <g
+            className="garden-butterflies"
+            aria-hidden="true"
+            style={depth ? away(-20) : undefined}
+          >
             {butterflies.map((item) => (
               <Flight key={item.name} x={item.x} y={item.y}>
                 <g className="butterfly">
@@ -920,4 +972,117 @@ export function GardenScene({
       </g>
     </svg>
   );
+}
+
+/*
+ * Depth. The scene has two numbers, --s and --t, from -1 to 1 times a small
+ * amount: how far the eye moved sideways and up. The ground leans with them
+ * (a shear), and each thing standing on it moves as much as the ground under
+ * its base, so the plants stay in their holes. The background, far away,
+ * moves the other way.
+ */
+const SIDE = 0.2;
+const UP = 0.12;
+
+/** Moves something that stands `d` units in front of the still line. */
+function away(d: number): CSSProperties {
+  return {
+    transform: `translate(calc(var(--s, 0) * ${d}px), calc(var(--t, 0) * ${d}px))`,
+  };
+}
+
+/** Leans and stretches the ground around the still line `y0`. */
+function ground(y0: number): CSSProperties {
+  return {
+    transform: `translateY(${y0}px) skewX(calc(var(--s, 0) * 1rad)) scaleY(calc(1 + var(--t, 0))) translateY(${-y0}px)`,
+  };
+}
+
+// The phone asks once (on iPhone) whether the garden may read its tilt.
+let tiltAsked = false;
+
+/**
+ * Follows the finger (dragging sideways on the garden, or the mouse over it)
+ * and the phone's tilt, smoothly, and goes back to rest when they stop.
+ * Nothing for whoever asked the phone for less motion.
+ */
+function useDepth(ref: RefObject<SVGSVGElement | null>, on: boolean) {
+  useEffect(() => {
+    const svg = ref.current;
+    if (!on || !svg) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+    let aimX = 0;
+    let aimY = 0;
+    let x = 0;
+    let y = 0;
+    let frame = 0;
+    let tilting = false;
+    let base: [number, number] | null = null;
+    const step = () => {
+      x += (aimX - x) * 0.1;
+      y += (aimY - y) * 0.1;
+      svg.style.setProperty("--s", (-x * SIDE).toFixed(4));
+      svg.style.setProperty("--t", (-y * UP).toFixed(4));
+      frame =
+        Math.abs(aimX - x) + Math.abs(aimY - y) > 0.002
+          ? requestAnimationFrame(step)
+          : 0;
+    };
+    const aim = (nx: number, ny: number) => {
+      aimX = clamp(nx);
+      aimY = clamp(ny);
+      if (!frame) frame = requestAnimationFrame(step);
+    };
+    const move = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" && !event.buttons) return;
+      const box = svg.getBoundingClientRect();
+      aim(
+        ((event.clientX - box.left) / box.width) * 2 - 1,
+        ((event.clientY - box.top) / box.height) * 2 - 1,
+      );
+    };
+    const rest = () => {
+      if (!tilting) aim(0, 0);
+    };
+    const tilt = (event: DeviceOrientationEvent) => {
+      if (event.gamma == null || event.beta == null) return;
+      // The way the phone is held now is the middle; it follows slowly, so
+      // the garden settles when the phone stays still at any angle.
+      base = base
+        ? [
+            base[0] + (event.gamma - base[0]) * 0.02,
+            base[1] + (event.beta - base[1]) * 0.02,
+          ]
+        : [event.gamma, event.beta];
+      tilting = true;
+      aim((event.gamma - base[0]) / 18, (event.beta - base[1]) / 18);
+    };
+    const ask = () => {
+      const orientation = DeviceOrientationEvent as unknown as {
+        requestPermission?: () => Promise<string>;
+      };
+      if (tiltAsked || typeof orientation.requestPermission !== "function")
+        return;
+      tiltAsked = true;
+      void orientation.requestPermission().catch(() => undefined);
+    };
+    svg.addEventListener("pointermove", move);
+    svg.addEventListener("pointerdown", ask);
+    svg.addEventListener("pointerleave", rest);
+    svg.addEventListener("pointerup", rest);
+    svg.addEventListener("pointercancel", rest);
+    window.addEventListener("deviceorientation", tilt);
+    return () => {
+      cancelAnimationFrame(frame);
+      svg.removeEventListener("pointermove", move);
+      svg.removeEventListener("pointerdown", ask);
+      svg.removeEventListener("pointerleave", rest);
+      svg.removeEventListener("pointerup", rest);
+      svg.removeEventListener("pointercancel", rest);
+      window.removeEventListener("deviceorientation", tilt);
+      svg.style.removeProperty("--s");
+      svg.style.removeProperty("--t");
+    };
+  }, [ref, on]);
 }

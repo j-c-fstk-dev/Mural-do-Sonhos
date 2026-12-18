@@ -617,6 +617,7 @@ export function Garden({ store }: ScreenProps) {
               butterflies={state.butterflies}
               decor={state.decor}
               sign={gardenSign(store.data)}
+              depth
               label={`Meu jardim: ${stageNames[state.stage]}, ${healthText[state.health].toLowerCase()}`}
             />
             <div className="garden-status">
