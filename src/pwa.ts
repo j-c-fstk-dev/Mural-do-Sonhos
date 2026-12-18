@@ -58,3 +58,29 @@ export function useAppInstall() {
 
   return { available: !!prompt && !installed, installed, status, install };
 }
+
+/**
+ * Moves to the new version and reloads the page. The plugin reloads only
+ * when the new version was found during this visit: on a phone it usually
+ * came in an earlier one and was left waiting, and then nothing reloaded.
+ * So the page reloads as soon as the new version takes over, or after a few
+ * seconds at the latest.
+ */
+export async function applyUpdate(
+  updateServiceWorker: (reload?: boolean) => Promise<void>,
+) {
+  let reloaded = false;
+  const reload = () => {
+    if (reloaded) return;
+    reloaded = true;
+    window.location.reload();
+  };
+  const sw = navigator.serviceWorker;
+  sw?.addEventListener("controllerchange", reload, { once: true });
+  window.setTimeout(reload, 4000);
+  await updateServiceWorker(true).catch(() => undefined);
+  // The waiting version, even if the plugin did not see it.
+  const registration = await sw?.getRegistration().catch(() => undefined);
+  registration?.waiting?.postMessage({ type: "SKIP_WAITING" });
+  if (!registration?.waiting && !registration?.installing) reload();
+}

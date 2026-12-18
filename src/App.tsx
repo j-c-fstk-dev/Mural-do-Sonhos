@@ -50,7 +50,7 @@ import { GardenPreview } from "./features/GardenPreview";
 import { Diary } from "./features/Diary";
 import { Prompts } from "./features/Prompts";
 import { Settings } from "./features/Settings";
-import { useAppInstall } from "./pwa";
+import { applyUpdate, useAppInstall } from "./pwa";
 import "./App.css";
 import "./features/Garden.css";
 const routes = [
@@ -520,7 +520,7 @@ function App({ account }: { account?: Account }) {
           <p>
             Tem uma versão nova. Salve o que está escrevendo antes de atualizar.
           </p>
-          <button onClick={() => void updateServiceWorker(true)}>
+          <button onClick={() => void applyUpdate(updateServiceWorker)}>
             Atualizar
           </button>
           <button
