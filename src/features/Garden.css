@@ -4,9 +4,13 @@
   width: 100%;
   height: auto;
 }
-/* Dragging sideways turns the garden; up and down still scrolls the page. */
+/* A finger on the garden only moves the garden, in any direction: the page
+   doesn't scroll. To scroll, touch outside the garden. */
 .garden-scene[data-depth] {
-  touch-action: pan-y;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .garden-scene .plant-body,
 .garden-scene .plant-seed {
