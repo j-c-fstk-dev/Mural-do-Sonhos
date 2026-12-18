@@ -1002,8 +1002,9 @@ function ground(y0: number): CSSProperties {
 let tiltAsked = false;
 
 /**
- * Follows the finger (dragging sideways on the garden, or the mouse over it)
- * and the phone's tilt, smoothly, and goes back to rest when they stop.
+ * Follows the finger (dragging on the garden, in any direction, or the mouse
+ * over it) and the phone's tilt, smoothly, and goes back to rest when they
+ * stop.
  * Nothing for whoever asked the phone for less motion.
  */
 function useDepth(ref: RefObject<SVGSVGElement | null>, on: boolean) {
@@ -1058,6 +1059,13 @@ function useDepth(ref: RefObject<SVGSVGElement | null>, on: boolean) {
       tilting = true;
       aim((event.gamma - base[0]) / 18, (event.beta - base[1]) / 18);
     };
+    // The finger keeps moving the garden even if it slides off the picture,
+    // until it lifts.
+    const hold = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") return;
+      svg.setPointerCapture?.(event.pointerId);
+      move(event);
+    };
     const ask = () => {
       const orientation = DeviceOrientationEvent as unknown as {
         requestPermission?: () => Promise<string>;
@@ -1069,6 +1077,7 @@ function useDepth(ref: RefObject<SVGSVGElement | null>, on: boolean) {
     };
     svg.addEventListener("pointermove", move);
     svg.addEventListener("pointerdown", ask);
+    svg.addEventListener("pointerdown", hold);
     svg.addEventListener("pointerleave", rest);
     svg.addEventListener("pointerup", rest);
     svg.addEventListener("pointercancel", rest);
@@ -1077,6 +1086,7 @@ function useDepth(ref: RefObject<SVGSVGElement | null>, on: boolean) {
       cancelAnimationFrame(frame);
       svg.removeEventListener("pointermove", move);
       svg.removeEventListener("pointerdown", ask);
+      svg.removeEventListener("pointerdown", hold);
       svg.removeEventListener("pointerleave", rest);
       svg.removeEventListener("pointerup", rest);
       svg.removeEventListener("pointercancel", rest);
