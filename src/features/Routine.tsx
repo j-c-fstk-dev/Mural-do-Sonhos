@@ -56,34 +56,38 @@ export function Routine({
     <section className="routine-panel" aria-label="Sessões recorrentes">
       {active && progress && (
         <>
-          {compact && <h2>Sua sessão da rotina</h2>}
-          <strong>{active.title}</strong>
-          <p className="small muted">
-            {goal.title} · {active.minutes} min por sessão
-            {active.time ? ` · às ${active.time}` : ""}
+          {/* The next session first; the rest waits behind a link. */}
+          <p className="eyebrow">
+            {compact ? "MINHA PRÓXIMA SESSÃO" : "PRÓXIMA SESSÃO"}
           </p>
-          <p role="status">
-            {progress.done} de {progress.total} sessões feitas
-          </p>
-          {next && (
-            <p className="small">
-              Próxima sessão sem registro: {formatDate(next)}
+          {next ? (
+            <p className="routine-next">
+              <strong>
+                {next === today
+                  ? "Hoje"
+                  : next < today
+                    ? `${formatDate(next)} (ficou para trás)`
+                    : formatDate(next)}
+              </strong>
+              {active.time ? ` às ${active.time}` : ""} · {active.minutes} min
+            </p>
+          ) : (
+            <p className="routine-next">
+              <strong>Todas as sessões têm registro.</strong>
             </p>
           )}
-          <ul className="routine-days">
-            {active.days.map((day) => {
-              const record = active.records.find((item) => item.day === day);
-              return (
-                <li key={day}>
-                  {formatDate(day)} ·{" "}
-                  {record
-                    ? `${labels[record.status]}${record.minutes ? ` · ${record.minutes} min` : ""}`
-                    : "Sem registro"}
-                  {!compact && record?.note ? ` · ${record.note}` : ""}
-                </li>
-              );
-            })}
-          </ul>
+          <p className="routine-what">
+            {active.title}
+            {compact && <span className="muted"> · {goal.title}</span>}
+          </p>
+          <p className="routine-count small muted" role="status">
+            <progress
+              value={progress.done}
+              max={progress.total}
+              aria-hidden="true"
+            />
+            {progress.done} de {progress.total} sessões feitas
+          </p>
         </>
       )}
       <div className="inline-actions">
@@ -99,9 +103,7 @@ export function Routine({
           </button>
         )}
         {due.length > 0 && (
-          <button className="secondary" onClick={() => setScreen("record")}>
-            {label}
-          </button>
+          <button onClick={() => setScreen("record")}>{label}</button>
         )}
         {canReview && (
           <button className="secondary" onClick={() => setScreen("review")}>
@@ -109,6 +111,25 @@ export function Routine({
           </button>
         )}
       </div>
+      {active && (
+        <details className="routine-all">
+          <summary>Ver todas as sessões ({active.days.length})</summary>
+          <ul className="routine-days">
+            {active.days.map((day) => {
+              const record = active.records.find((item) => item.day === day);
+              return (
+                <li key={day} data-next={day === next || undefined}>
+                  {formatDate(day)} ·{" "}
+                  {record
+                    ? `${labels[record.status]}${record.minutes ? ` · ${record.minutes} min` : ""}`
+                    : "Sem registro"}
+                  {!compact && record?.note ? ` · ${record.note}` : ""}
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      )}
       {!compact && (goal.routine_cycles?.length ?? 0) > 1 && (
         <details>
           <summary>Períodos anteriores</summary>

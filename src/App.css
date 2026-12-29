@@ -1774,11 +1774,43 @@ footer a {
   margin-block: 12px;
 }
 .routine-days {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
   padding-inline-start: 18px;
   font-size: 0.9rem;
+}
+.routine-days [data-next] {
+  font-weight: 700;
+}
+.routine-panel > .eyebrow {
+  margin: 0 0 4px;
+}
+.routine-next {
+  margin: 0;
+  font-size: 20px;
+  color: #3f2f4b;
+}
+.routine-what {
+  margin: 2px 0 8px;
+}
+.routine-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.routine-count progress {
+  width: 90px;
+  height: 6px;
+}
+.routine-all {
+  margin-top: 8px;
+  font-size: 14px;
+}
+.routine-all > summary {
+  cursor: pointer;
+  color: #5d4d66;
 }
 
 .plan-starting-note {
@@ -2001,6 +2033,50 @@ footer a {
   font-size: 20px;
   font-weight: 600;
   margin: 6px 0 14px;
+}
+/* The dream screen: each part is a title until it is opened. */
+.plan-fold {
+  padding: 0;
+  margin-bottom: 14px;
+}
+.plan-fold > h2 {
+  margin: 0;
+  font-size: inherit;
+}
+.plan-fold-toggle {
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  color: #3f2f4b;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-weight: 400;
+  text-align: left;
+}
+.plan-fold-toggle:hover {
+  background: #f6eff8;
+  color: #3f2f4b;
+}
+.plan-fold-toggle svg {
+  flex: none;
+  color: #7d5f93;
+  transition: transform 0.2s;
+}
+.plan-fold[data-open="true"] .plan-fold-toggle svg {
+  transform: rotate(180deg);
+}
+.plan-fold-body {
+  padding: 0 20px 20px;
+}
+.goals-fold .goals-new {
+  margin-bottom: 16px;
 }
 /* The next step is what the page is about: it stands out. */
 .next-step-card {

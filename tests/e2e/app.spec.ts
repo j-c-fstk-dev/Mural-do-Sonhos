@@ -369,6 +369,9 @@ test("the staircase guide builds the plan one stage at a time", async ({
     page.getByRole("link", { name: "Mudar meu sonho ou minhas metas" }),
   ).toBeVisible();
   await navigate(page, "/plano");
+  // The parts of the dream are titles until opened.
+  await expect(page.locator(".goal-card")).toHaveCount(0);
+  await page.getByRole("button", { name: "Minhas metas" }).click();
   // The bigger goal and its small goal.
   await expect(page.locator(".goal-card")).toHaveCount(2);
 
@@ -379,6 +382,9 @@ test("the staircase guide builds the plan one stage at a time", async ({
     page.getByRole("heading", { name: "Sua escada está pronta! ✦" }),
   ).toBeVisible();
   await navigate(page, "/plano");
+  // The parts of the dream are titles until opened.
+  await expect(page.locator(".goal-card")).toHaveCount(0);
+  await page.getByRole("button", { name: "Minhas metas" }).click();
   // The bigger goal and its small goal.
   await expect(page.locator(".goal-card")).toHaveCount(2);
 });
@@ -1890,6 +1896,7 @@ test("a new plant goes where the person chooses, with a sign of their own", asyn
 
   // A big goal reached: the pot becomes a bed, with seeds to plant.
   await navigate(page, "/plano");
+  await page.getByRole("button", { name: "Minhas metas" }).click();
   await page
     .getByRole("button", { name: "Opções da meta: Juntar dinheiro" })
     .click();

@@ -58,7 +58,7 @@ const routes = [
   { path: "/plano", name: "Meus sonhos", icon: Compass, group: "Realizar" },
   {
     path: "/jornada",
-    name: "Montar meu plano",
+    name: "Planejar meu sonho",
     icon: BookOpen,
     group: "Realizar",
   },
@@ -330,16 +330,32 @@ function App({ account }: { account?: Account }) {
         </section>
       </main>
     );
-  const navLink = (item: (typeof routes)[number]) => (
-    <a
-      href={`#${item.path}`}
-      key={item.path}
-      onClick={closeMobileSidebar}
-      aria-current={route === item.path ? "page" : undefined}
-    >
-      <item.icon size={17} /> {item.name}
-    </a>
-  );
+  // With a dream already planned, the menu offers a new one.
+  const planned = store.data.goals.length > 0;
+  const navLink = (item: (typeof routes)[number]) => {
+    const dreamLink = item.path === "/jornada";
+    const name = dreamLink && planned ? "Planejar novo sonho" : item.name;
+    const href =
+      dreamLink && planned
+        ? aiEnabled
+          ? "#/novo-sonho"
+          : "#/montar-plano/novo"
+        : `#${item.path}`;
+    const current =
+      route === item.path ||
+      (dreamLink &&
+        (route === "/novo-sonho" || route === "/montar-plano/novo"));
+    return (
+      <a
+        href={href}
+        key={item.path}
+        onClick={closeMobileSidebar}
+        aria-current={current ? "page" : undefined}
+      >
+        <item.icon size={17} /> {name}
+      </a>
+    );
+  };
   const ungrouped = routes.filter(
     (item) => !("menu" in item) && !("group" in item),
   );
