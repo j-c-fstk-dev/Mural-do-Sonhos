@@ -55,18 +55,38 @@ import "./App.css";
 import "./features/Garden.css";
 const routes = [
   { path: "/", name: "Início", icon: CalendarCheck },
-  { path: "/mural", name: "Meu mural", icon: Images },
-  { path: "/plano", name: "Meus sonhos", icon: Compass },
-  { path: "/jardim", name: "Meu jardim", icon: Sprout },
-  { path: "/diario", name: "Meu diário", icon: NotebookPen },
+  { path: "/plano", name: "Meus sonhos", icon: Compass, group: "Realizar" },
+  {
+    path: "/jornada",
+    name: "Montar meu plano",
+    icon: BookOpen,
+    group: "Realizar",
+  },
+  { path: "/mural", name: "Meu mural", icon: Images, group: "Visualizar" },
+  {
+    path: "/prompts",
+    name: "Criar imagens com IA",
+    icon: Lightbulb,
+    group: "Visualizar",
+  },
+  { path: "/jardim", name: "Meu jardim", icon: Sprout, group: "Acompanhar" },
+  {
+    path: "/diario",
+    name: "Meu diário",
+    icon: NotebookPen,
+    group: "Acompanhar",
+  },
   { path: "/revisao", name: "Minha semana", icon: Sparkles, menu: false },
-  { path: "/historico", name: "O que já fiz", icon: HistoryIcon },
-  { path: "/jornada", name: "Montar meu plano", icon: BookOpen },
-  { path: "/prompts", name: "Criar imagens com IA", icon: Lightbulb },
+  {
+    path: "/historico",
+    name: "O que já fiz",
+    icon: HistoryIcon,
+    group: "Acompanhar",
+  },
   { path: "/ajustes", name: "Cópias e ajustes", icon: SettingsIcon },
 ];
-// The first entries stay visible; the rest go under "Mais opções".
-const mainRoutes = 5;
+// The menu, in the order of the app: realize the dream, see it, follow it.
+const menuGroups = ["Realizar", "Visualizar", "Acompanhar"] as const;
 function currentRoute() {
   const route = location.hash.slice(1) || "/";
   // "Hoje" became the home of the app.
@@ -310,18 +330,19 @@ function App({ account }: { account?: Account }) {
         </section>
       </main>
     );
-  const navLinks = routes
-    .filter((item) => !("menu" in item))
-    .map((item) => (
-      <a
-        href={`#${item.path}`}
-        key={item.path}
-        onClick={closeMobileSidebar}
-        aria-current={route === item.path ? "page" : undefined}
-      >
-        <item.icon size={17} /> {item.name}
-      </a>
-    ));
+  const navLink = (item: (typeof routes)[number]) => (
+    <a
+      href={`#${item.path}`}
+      key={item.path}
+      onClick={closeMobileSidebar}
+      aria-current={route === item.path ? "page" : undefined}
+    >
+      <item.icon size={17} /> {item.name}
+    </a>
+  );
+  const ungrouped = routes.filter(
+    (item) => !("menu" in item) && !("group" in item),
+  );
   return (
     <>
       <a
@@ -397,16 +418,23 @@ function App({ account }: { account?: Account }) {
           >
             <summary>Ir para outra parte do app</summary>
             <nav aria-label="Navegação principal">
-              {navLinks.slice(0, mainRoutes)}
-              <details
-                className="book-nav-more"
-                open={routes
-                  .slice(mainRoutes)
-                  .some((item) => item.path === route)}
-              >
-                <summary>Mais opções</summary>
-                {navLinks.slice(mainRoutes)}
-              </details>
+              {navLink(ungrouped[0])}
+              {menuGroups.map((group) => (
+                <div
+                  className="book-nav-section"
+                  role="group"
+                  aria-labelledby={`nav-${group}`}
+                  key={group}
+                >
+                  <p className="book-nav-heading" id={`nav-${group}`}>
+                    {group}
+                  </p>
+                  {routes
+                    .filter((item) => "group" in item && item.group === group)
+                    .map(navLink)}
+                </div>
+              ))}
+              {ungrouped.slice(1).map(navLink)}
             </nav>
           </details>
           <button

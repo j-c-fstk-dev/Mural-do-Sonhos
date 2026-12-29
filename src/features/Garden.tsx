@@ -597,7 +597,9 @@ export function Garden({ store }: ScreenProps) {
   };
   return (
     <>
-      <PageTitle eyebrow="MEU JARDIM DOS SONHOS" title="Meu jardim" />
+      <PageTitle eyebrow="MEU JARDIM DOS SONHOS" title="Meu jardim">
+        Aqui você vê o seu cuidado virar planta.
+      </PageTitle>
       {!garden.plant ? (
         <GardenCard store={store} today={today} />
       ) : (
@@ -659,7 +661,7 @@ export function Garden({ store }: ScreenProps) {
               <Feedback action={action} />
               <button
                 type="button"
-                className="secondary"
+                className="text-button garden-share"
                 disabled={share.pending}
                 onClick={() =>
                   void share.run(async () => {
@@ -689,7 +691,7 @@ export function Garden({ store }: ScreenProps) {
                   }, shareMessage)
                 }
               >
-                <Share2 size={17} /> Compartilhar meu jardim
+                <Share2 size={16} /> Compartilhar meu jardim
               </button>
               <Feedback action={share} />
             </div>
@@ -771,28 +773,11 @@ export function Garden({ store }: ScreenProps) {
             <summary>
               <h2>Como o jardim funciona</h2>
             </summary>
-            <ul className="garden-rules">
-              <li>
-                <strong>Todo dia:</strong> regue, faça um passo ou escreva no
-                diário.
-              </li>
-              <li>
-                <strong>Sem cuidado:</strong> com 2 dias a planta fica com sede,
-                com 3 murcha e com 5 seca. Cuidando, ela volta.
-              </li>
-              <li>
-                <strong>Pontos:</strong> passo feito, dia no diário e dia regado
-                valem 1. Meta pequena vale 3, meta grande vale 5.
-              </li>
-              <li>
-                <strong>Sementes:</strong> 1 por meta pequena, 1 a cada 7 dias
-                de cuidado, 2 por meta grande e 3 por sonho realizado.
-              </li>
-              <li>
-                <strong>O jardim cresce:</strong> com uma meta grande, o vaso
-                vira canteiro. Com um sonho realizado, vira jardim.
-              </li>
-            </ul>
+            <p>
+              Cada passo feito, cada dia no diário e cada meta alcançada fazem a
+              sua planta crescer; se ficar uns dias sem cuidar, ela murcha, mas
+              volta quando você cuida.
+            </p>
             {gardenPreviewEnabled && (
               <a href="#/jardim/previa">Ver como o jardim cresce →</a>
             )}

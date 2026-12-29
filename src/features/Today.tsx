@@ -147,22 +147,23 @@ export function Today({
             </p>
           </div>
           <a href="#/jornada" className="button start-button">
-            {dream.description ? "Continuar meu plano" : "Montar meus sonhos"}{" "}
+            {dream.description ? "Continuar meu plano" : "Começar meu plano"}{" "}
             <ArrowRight size={19} />
           </a>
         </section>
-        <section className="start-card start-mural">
-          <Images size={28} aria-hidden="true" />
+        {/* One main action: the plan. The mural is a quieter choice. */}
+        <section className="start-card start-mural start-quiet">
+          <Images size={22} aria-hidden="true" />
           <div>
             <h2>
               {mural.hasMural
                 ? "Seu mural dos sonhos"
-                : "Monte o seu mural dos sonhos"}
+                : "Prefere começar pelas fotos?"}
             </h2>
             <p>
               {mural.hasMural
                 ? "Ele aparece aqui todo dia para te inspirar."
-                : "Fotos que lembram o que você quer viver."}
+                : "Monte um mural com imagens do que você quer viver."}
             </p>
           </div>
           {muralPicture}
@@ -255,73 +256,6 @@ export function Today({
         />
       )}
       <PageTitle eyebrow={weekday} title={dailyQuestion(date)} />
-      {!stepsHidden && (
-        <FirstSteps
-          data={store.data}
-          hasMural={mural.hasMural}
-          onPlant={() => setPicking(true)}
-          onHide={() => setStepsHidden(true)}
-        />
-      )}
-      {muralPicture ? (
-        <section className="home-mural-card">
-          {muralPicture}
-          <div className="home-mural-caption">
-            {dream.description && (
-              <p>
-                <span className="eyebrow">MEU SONHO</span> {dream.description}
-              </p>
-            )}
-            <div className="home-mural-links">
-              <button
-                type="button"
-                className="text-button"
-                disabled={share.pending}
-                onClick={() =>
-                  void share.run(
-                    async () =>
-                      shareImage(
-                        await (await fetch(mural.url)).blob(),
-                        "meu-mural-dos-sonhos.png",
-                        "Esse é o meu mural dos sonhos ✨",
-                      ),
-                    shareMessage,
-                  )
-                }
-              >
-                <Share2 size={16} /> Compartilhar
-              </button>
-              <a href="#/mural">Abrir meu mural →</a>
-            </div>
-            <Feedback action={share} />
-          </div>
-        </section>
-      ) : (
-        !mural.hasMural &&
-        stepsHidden && (
-          <section className="start-card start-mural">
-            <Images size={28} aria-hidden="true" />
-            <div>
-              <h2>Monte o seu mural dos sonhos</h2>
-              <p>Fotos que lembram o seu sonho, todo dia aqui.</p>
-            </div>
-            <a href="#/mural" className="button secondary start-button">
-              Montar meu mural <ArrowRight size={19} />
-            </a>
-          </section>
-        )
-      )}
-      {store.data.goals
-        .filter((goal) => focusGoals.has(goal.id) && currentRoutine(goal))
-        .map((goal) => (
-          <Routine
-            key={goal.id}
-            store={store}
-            goal={goal}
-            today={date}
-            compact
-          />
-        ))}
       <div className="today-grid">
         <section className="today-focus" id="first-step">
           <span className="eyebrow">MEU PASSO DE HOJE</span>
@@ -424,6 +358,25 @@ export function Today({
           <a href="#/plano">Ver minhas metas →</a>
         </aside>
       </div>
+      {!stepsHidden && (
+        <FirstSteps
+          data={store.data}
+          hasMural={mural.hasMural}
+          onPlant={() => setPicking(true)}
+          onHide={() => setStepsHidden(true)}
+        />
+      )}
+      {store.data.goals
+        .filter((goal) => focusGoals.has(goal.id) && currentRoutine(goal))
+        .map((goal) => (
+          <Routine
+            key={goal.id}
+            store={store}
+            goal={goal}
+            today={date}
+            compact
+          />
+        ))}
       {due.length > 1 && (
         <section className="surface">
           <h2>Outros passos para hoje</h2>
@@ -456,6 +409,49 @@ export function Today({
         today={date}
         onPlanted={() => setReveal(true)}
       />
+      {muralPicture ? (
+        <section className="home-mural-card">
+          {muralPicture}
+          <div className="home-mural-caption">
+            <div className="home-mural-links">
+              <button
+                type="button"
+                className="text-button"
+                disabled={share.pending}
+                onClick={() =>
+                  void share.run(
+                    async () =>
+                      shareImage(
+                        await (await fetch(mural.url)).blob(),
+                        "meu-mural-dos-sonhos.png",
+                        "Esse é o meu mural dos sonhos ✨",
+                      ),
+                    shareMessage,
+                  )
+                }
+              >
+                <Share2 size={16} /> Compartilhar
+              </button>
+              <a href="#/mural">Abrir meu mural →</a>
+            </div>
+            <Feedback action={share} />
+          </div>
+        </section>
+      ) : (
+        !mural.hasMural &&
+        stepsHidden && (
+          <section className="start-card start-mural">
+            <Images size={28} aria-hidden="true" />
+            <div>
+              <h2>Monte o seu mural dos sonhos</h2>
+              <p>Fotos que lembram o seu sonho, todo dia aqui.</p>
+            </div>
+            <a href="#/mural" className="button secondary start-button">
+              Montar meu mural <ArrowRight size={19} />
+            </a>
+          </section>
+        )
+      )}
       <ProgressReport
         key={dream.id + date}
         store={store}

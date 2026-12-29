@@ -8,16 +8,13 @@ import {
   type ScreenProps,
 } from "../components/ui";
 import { formatDate } from "../data/dates";
-import { focusDream } from "../data/dreams";
 import { compressImage } from "../data/media";
 import { localDate, monday, now, rowBase, type Asset } from "../data/model";
 import { nextRoutineDay } from "../data/routines";
 import { useAction } from "../data/useAction";
-import { aiEnabled } from "../data/dreamAi";
 import { cloudPhotosOn } from "../data/cloud";
-import { ProgressReport } from "./ProgressReport";
 import { DiaryCalendar } from "./DiaryCalendar";
-import { diaryNotes, weekSummary, type Entry } from "../data/diary";
+import { weekSummary, type Entry } from "../data/diary";
 
 function EntryForm({
   store,
@@ -170,16 +167,14 @@ function EntryForm({
 
 export function Diary({ store }: ScreenProps) {
   const today = localDate();
-  const [weeksBack, setWeeksBack] = useState(0);
-  const start = nextRoutineDay(monday(), -7 * weeksBack);
-  const end = [nextRoutineDay(start, 6), today].sort()[0];
-  const summary = weekSummary(store.data, start, end);
+  const summary = weekSummary(store.data, monday(), today);
   const todayEntry = store.data.diary.find((entry) => entry.day === today);
-  const dream = focusDream(store.data);
   const action = useAction();
   return (
     <>
-      <PageTitle eyebrow="MEU DIÁRIO DIGITAL" title="Meu diário" />
+      <PageTitle eyebrow="MEU DIÁRIO DIGITAL" title="Meu diário">
+        Aqui você registra como foi o seu dia.
+      </PageTitle>
       <EntryForm key={today} store={store} day={today} entry={todayEntry} />
       <DiaryCalendar
         store={store}
@@ -193,166 +188,173 @@ export function Diary({ store }: ScreenProps) {
           />
         )}
       />
-      <section className="surface diary-week">
-        <div className="diary-week-heading">
-          <h2>
-            {weeksBack === 0
-              ? "Minha semana"
-              : weeksBack === 1
-                ? "Semana passada"
-                : `Semana de ${formatDate(start)}`}
-          </h2>
-          <div className="inline-actions">
+      {summary.entries.length > 0 && (
+        <section className="surface diary-week">
+          {summary.entries.length > 0 && (
+            <>
+              <h2>Esta semana no diário</h2>
+              <ol className="diary-entries">
+                {summary.entries
+                  .slice()
+                  .sort((a, b) => b.day.localeCompare(a.day))
+                  .map((entry) => (
+                    <li key={entry.id} className="diary-entry">
+                      {entry.photo_id && (
+                        <LocalImage
+                          assetId={entry.photo_id}
+                          repository={store.repository}
+                          alt={`Foto do dia ${formatDate(entry.day)}`}
+                          className="diary-entry-photo"
+                        />
+                      )}
+                      <div>
+                        <time dateTime={entry.day}>
+                          {formatDate(entry.day)}
+                        </time>
+                        {entry.text && <p>{entry.text}</p>}
+                        {entry.difficulty && (
+                          <p className="small">
+                            <strong>Dificuldade:</strong> {entry.difficulty}
+                          </p>
+                        )}
+                        <button
+                          type="button"
+                          className="text-button"
+                          aria-label={`Apagar o dia ${formatDate(entry.day)} do diário`}
+                          disabled={action.pending}
+                          onClick={() => {
+                            if (
+                              !window.confirm(
+                                "Apagar este dia do diário? A foto também sai.",
+                              )
+                            )
+                              return;
+                            void action.run(
+                              () =>
+                                store.mutate(
+                                  (data) => {
+                                    data.diary = data.diary.filter(
+                                      (item) => item.id !== entry.id,
+                                    );
+                                  },
+                                  {
+                                    removeAssets: entry.photo_id
+                                      ? [entry.photo_id]
+                                      : [],
+                                  },
+                                ),
+                              "Dia apagado do diário.",
+                            );
+                          }}
+                        >
+                          <Trash2 size={15} /> Apagar
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+              </ol>
+            </>
+          )}
+          <Feedback action={action} />
+        </section>
+      )}
+      <p className="diary-to-week">
+        <a href="#/revisao">Ver o que avançou na semana →</a>
+      </p>
+    </>
+  );
+}
+
+/** The week in numbers: for Minha semana, where the person looks back. */
+export function WeekSummary({ store }: ScreenProps) {
+  const today = localDate();
+  const [weeksBack, setWeeksBack] = useState(0);
+  const start = nextRoutineDay(monday(), -7 * weeksBack);
+  const end = [nextRoutineDay(start, 6), today].sort()[0];
+  const summary = weekSummary(store.data, start, end);
+  return (
+    <section className="surface diary-week">
+      <div className="diary-week-heading">
+        <h2>
+          {weeksBack === 0
+            ? "Esta semana"
+            : weeksBack === 1
+              ? "Semana passada"
+              : `Semana de ${formatDate(start)}`}
+        </h2>
+        <div className="inline-actions">
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => setWeeksBack((value) => value + 1)}
+          >
+            ← Semana anterior
+          </button>
+          {weeksBack > 0 && (
             <button
               type="button"
               className="secondary"
-              onClick={() => setWeeksBack((value) => value + 1)}
+              onClick={() => setWeeksBack((value) => value - 1)}
             >
-              ← Semana anterior
+              Próxima semana →
             </button>
-            {weeksBack > 0 && (
-              <button
-                type="button"
-                className="secondary"
-                onClick={() => setWeeksBack((value) => value - 1)}
-              >
-                Próxima semana →
-              </button>
-            )}
-          </div>
-        </div>
-        <p className="small muted">
-          {formatDate(start)} até {formatDate(end)} ·{" "}
-          <a href="#/revisao">Escrever sobre a semana →</a>
-        </p>
-        <ul className="diary-summary" aria-label="Resumo da semana">
-          <li>
-            <strong>
-              {summary.cared} de {summary.total}
-            </strong>
-            dias cuidando do seu sonho
-          </li>
-          <li>
-            <strong>{summary.steps.length}</strong>
-            {summary.steps.length === 1 ? "passo feito" : "passos feitos"}
-          </li>
-          <li>
-            <strong>{summary.goals.length}</strong>
-            {summary.goals.length === 1 ? "meta alcançada" : "metas alcançadas"}
-          </li>
-          <li>
-            <strong>{summary.entries.length}</strong>
-            {summary.entries.length === 1 ? "dia no diário" : "dias no diário"}
-          </li>
-        </ul>
-        {(summary.steps.length > 0 || summary.goals.length > 0) && (
-          <>
-            <h3>Conquistas</h3>
-            <ul className="diary-list">
-              {summary.goals.map((goal) => (
-                <li key={goal.id}>🏆 Meta alcançada: {goal.title}</li>
-              ))}
-              {summary.steps.slice(0, 12).map((task) => (
-                <li key={task.id}>✓ {task.title}</li>
-              ))}
-            </ul>
-          </>
-        )}
-        {summary.difficulties.length > 0 && (
-          <>
-            <h3>Dificuldades</h3>
-            <ul className="diary-list">
-              {summary.difficulties.map((entry) => (
-                <li key={entry.id}>
-                  <span className="muted">{formatDate(entry.day)}:</span>{" "}
-                  {entry.difficulty}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        {!summary.entries.length &&
-          !summary.steps.length &&
-          !summary.goals.length && (
-            <p className="muted">Nada anotado nesta semana ainda.</p>
           )}
-        {summary.entries.length > 0 && (
-          <>
-            <h3>Dias no diário</h3>
-            <ol className="diary-entries">
-              {summary.entries
-                .slice()
-                .sort((a, b) => b.day.localeCompare(a.day))
-                .map((entry) => (
-                  <li key={entry.id} className="diary-entry">
-                    {entry.photo_id && (
-                      <LocalImage
-                        assetId={entry.photo_id}
-                        repository={store.repository}
-                        alt={`Foto do dia ${formatDate(entry.day)}`}
-                        className="diary-entry-photo"
-                      />
-                    )}
-                    <div>
-                      <time dateTime={entry.day}>{formatDate(entry.day)}</time>
-                      {entry.text && <p>{entry.text}</p>}
-                      {entry.difficulty && (
-                        <p className="small">
-                          <strong>Dificuldade:</strong> {entry.difficulty}
-                        </p>
-                      )}
-                      <button
-                        type="button"
-                        className="text-button"
-                        aria-label={`Apagar o dia ${formatDate(entry.day)} do diário`}
-                        disabled={action.pending}
-                        onClick={() => {
-                          if (
-                            !window.confirm(
-                              "Apagar este dia do diário? A foto também sai.",
-                            )
-                          )
-                            return;
-                          void action.run(
-                            () =>
-                              store.mutate(
-                                (data) => {
-                                  data.diary = data.diary.filter(
-                                    (item) => item.id !== entry.id,
-                                  );
-                                },
-                                {
-                                  removeAssets: entry.photo_id
-                                    ? [entry.photo_id]
-                                    : [],
-                                },
-                              ),
-                            "Dia apagado do diário.",
-                          );
-                        }}
-                      >
-                        <Trash2 size={15} /> Apagar
-                      </button>
-                    </div>
-                  </li>
-                ))}
-            </ol>
-          </>
-        )}
-        <Feedback action={action} />
-      </section>
-      {aiEnabled && (
-        <ProgressReport
-          summaryOnly
-          key={start + summary.entries.length}
-          store={store}
-          dreamId={dream.id}
-          start={start}
-          end={end}
-          period="week"
-          notes={diaryNotes(summary.entries)}
-        />
+        </div>
+      </div>
+      <p className="small muted">
+        {formatDate(start)} até {formatDate(end)}
+      </p>
+      <ul className="diary-summary" aria-label="Resumo da semana">
+        <li>
+          <strong>
+            {summary.cared} de {summary.total}
+          </strong>
+          dias cuidando do seu sonho
+        </li>
+        <li>
+          <strong>{summary.steps.length}</strong>
+          {summary.steps.length === 1 ? "passo feito" : "passos feitos"}
+        </li>
+        <li>
+          <strong>{summary.goals.length}</strong>
+          {summary.goals.length === 1 ? "meta alcançada" : "metas alcançadas"}
+        </li>
+        <li>
+          <strong>{summary.entries.length}</strong>
+          {summary.entries.length === 1 ? "dia no diário" : "dias no diário"}
+        </li>
+      </ul>
+      {(summary.steps.length > 0 || summary.goals.length > 0) && (
+        <>
+          <h3>Conquistas</h3>
+          <ul className="diary-list">
+            {summary.goals.map((goal) => (
+              <li key={goal.id}>🏆 Meta alcançada: {goal.title}</li>
+            ))}
+            {summary.steps.slice(0, 12).map((task) => (
+              <li key={task.id}>✓ {task.title}</li>
+            ))}
+          </ul>
+        </>
       )}
-    </>
+      {summary.difficulties.length > 0 && (
+        <>
+          <h3>Dificuldades</h3>
+          <ul className="diary-list">
+            {summary.difficulties.map((entry) => (
+              <li key={entry.id}>
+                <span className="muted">{formatDate(entry.day)}:</span>{" "}
+                {entry.difficulty}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {!summary.entries.length &&
+        !summary.steps.length &&
+        !summary.goals.length && (
+          <p className="muted">Nada anotado nesta semana ainda.</p>
+        )}
+    </section>
   );
 }

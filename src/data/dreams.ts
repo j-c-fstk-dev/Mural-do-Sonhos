@@ -42,6 +42,17 @@ export function dreamPages(data: Workspace, dreamId: string) {
   ].filter(({ paper }) => boardDreamId(data, paper) === dreamId);
 }
 
+/**
+ * The pages the person linked to this dream on purpose. A page nobody linked
+ * still counts for the first dream inside the mural (its cards and goals),
+ * but it doesn't show as linked.
+ */
+export function linkedDreamPages(data: Workspace, dreamId: string) {
+  return dreamPages(data, dreamId).filter(
+    ({ paper }) => paper.dreamId === dreamId,
+  );
+}
+
 /** The page's name: its title, or "Página N" when it has none. */
 export function pageName(paper: { title: string }, number: number) {
   return paper.title.trim() || `Página ${number}`;

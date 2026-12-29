@@ -622,6 +622,18 @@ main {
 .dream-mural .notice {
   flex-basis: 100%;
 }
+/* Below the plan, a quiet line: the mural is linked only on request. */
+.dream-mural {
+  margin: 0 0 24px;
+}
+.dream-mural-choose {
+  flex: 1;
+  display: grid;
+  gap: 10px;
+}
+.dream-mural:has(.dream-mural-choose) {
+  align-items: flex-start;
+}
 .link-button {
   display: inline;
   min-height: 0;
@@ -641,7 +653,8 @@ main {
   display: grid;
   gap: 22px;
 }
-.goal-card {
+.goal-card,
+.goal-list > .goal-card {
   margin: 0;
 }
 .row-tools {
@@ -761,6 +774,114 @@ main {
 }
 .journey .eyebrow {
   margin-top: 23px;
+}
+/* One question at a time: the question and its example come first. */
+.journey-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.journey-top .eyebrow {
+  margin: 0;
+}
+.journey-ask progress {
+  margin: 12px 0 6px;
+}
+.journey-question {
+  display: grid;
+  gap: 8px;
+  margin-top: 22px;
+}
+.journey-question > span {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  line-height: 1.2;
+  color: #3f3249;
+  font-weight: 400;
+}
+.journey-example {
+  font-size: 15px;
+  color: #6d5d77;
+  font-weight: 400;
+}
+.journey-question textarea {
+  margin-top: 6px;
+}
+.journey-ideas {
+  border: 0;
+  padding: 0;
+  margin: 16px 0 6px;
+  display: grid;
+  gap: 8px;
+}
+.journey-ideas legend {
+  font-size: 14px;
+  color: #6d5d77;
+  margin-bottom: 6px;
+}
+.journey-ideas .check-label {
+  background: #fff9;
+  border-radius: 11px;
+  padding: 12px 14px;
+}
+.journey-alt {
+  margin-top: 26px;
+  text-align: center;
+}
+.journey .journey-note {
+  font-size: 12px;
+  text-align: center;
+  margin-top: 6px;
+}
+/* The plan to confirm: short cards, the first step in front. */
+.plan-draft .draft-card {
+  background: #fffdfa;
+  border: 1px solid #e3d9e8;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 0 0 10px;
+}
+.draft-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7d5f93;
+  margin: 0 0 4px;
+}
+.draft-dream,
+.draft-step {
+  font-size: 18px;
+  color: #3f3249;
+  margin: 0;
+}
+.draft-first {
+  border-color: #b49bc6;
+  box-shadow: 0 6px 18px #61506e1c;
+}
+.draft-step {
+  font-weight: 600;
+}
+.draft-title {
+  font-size: 20px;
+  margin: 22px 0 10px;
+}
+.draft-goal {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.draft-goal p {
+  margin: 0;
+}
+.draft-goal-title {
+  font-weight: 600;
+  color: #3f3249;
+}
+.draft-redo {
+  margin-top: 14px;
 }
 .progress-label {
   display: flex;
@@ -1214,7 +1335,7 @@ footer a {
   background: #fff;
   z-index: 20;
 }
-.skip-link:focus {
+.skip-link:focus-visible {
   transform: translateY(0);
 }
 @media (min-width: 1450px) {
@@ -1330,7 +1451,8 @@ footer a {
     gap: 5px;
   }
   main {
-    padding: 0 18px;
+    padding: 0 max(22px, env(safe-area-inset-right)) 0
+      max(22px, env(safe-area-inset-left));
   }
   .page-title {
     margin: 28px 0 23px;
@@ -1550,8 +1672,11 @@ footer a {
     order: 1;
   }
   .journey {
-    padding: 24px;
+    padding: 22px 20px;
     margin-top: 25px;
+  }
+  .journey-question > span {
+    font-size: 24px;
   }
   .journey h1 {
     font-size: 29px;
@@ -1873,8 +1998,14 @@ footer a {
 }
 
 .next-step-card .next-step-title {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
+  margin: 6px 0 14px;
+}
+/* The next step is what the page is about: it stands out. */
+.next-step-card {
+  border-color: #c8b4d6;
+  box-shadow: 0 8px 22px #61506e18;
 }
 
 .goal-card {
@@ -2473,6 +2604,21 @@ dialog:has(.crop-editor) {
 }
 .start-plan h2 {
   font-size: 28px;
+}
+.start-quiet {
+  background: transparent;
+  border-style: dashed;
+  padding: 18px 20px;
+}
+.start-quiet h2 {
+  font-size: 19px;
+}
+.start-quiet p {
+  font-size: 15px;
+}
+.start-quiet .start-button {
+  min-height: 44px;
+  font-size: 15px;
 }
 .home-how {
   margin: 4px auto 20px;

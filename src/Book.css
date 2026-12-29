@@ -578,8 +578,16 @@
     cursor: pointer;
     padding: 8px;
   }
-  .book-nav-group nav {
+  /* Outside the mural the menu is always open: no "Ir para…" toggle. */
+  .book-shell:not([data-mural="true"]) .book-nav-group > summary {
+    display: none;
+  }
+  /* In the mural editor the menu is short: two columns. */
+  .book-shell[data-mural="true"] .book-nav-group nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .book-shell[data-mural="true"] .book-nav-group nav > a {
+    grid-column: 1 / -1;
   }
 }
 @media (max-width: 630px) {
@@ -596,15 +604,26 @@
   }
 }
 
-.book-nav-more {
+/* The menu in three groups: Realizar, Visualizar, Acompanhar. */
+.book-nav-section {
+  display: grid;
+  gap: 2px;
   grid-column: 1 / -1;
+  grid-template-columns: inherit;
+  margin-top: 8px;
 }
-.book-nav-more summary {
-  min-height: 38px;
-  padding: 9px 8px;
-  color: #52435b;
-  cursor: pointer;
-  font-size: 13px;
+.book-nav-heading {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 4px 8px 2px;
+  color: #7a6585;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.book-nav-section + a {
+  margin-top: 8px;
 }
 .book-layout-options .book-layout-name {
   display: flex;
@@ -1020,11 +1039,16 @@
   .book-toolbar {
     gap: 0 4px;
   }
+  /* One row to move around (page, undo, guide), one row to build. */
   .book-pagination {
-    flex-basis: 100%;
+    flex: 1;
+    min-width: 0;
   }
   .book-page-status {
-    max-width: 52vw;
+    max-width: 46vw;
+  }
+  .book-add-label {
+    display: none;
   }
 }
 
@@ -1466,6 +1490,19 @@
 }
 .book-add-button svg {
   color: #8750b3;
+}
+/* The quickest way to fill the page stands out. */
+.book-add-button.book-assemble {
+  background: #5f4a70;
+  border-color: #5f4a70;
+  color: #fffaf6;
+}
+.book-add-button.book-assemble svg {
+  color: inherit;
+}
+.book-add-button.book-assemble:hover:not(:disabled) {
+  background: #4c3a5b;
+  color: #fff;
 }
 @media (max-width: 500px) {
   .book-add-button {
