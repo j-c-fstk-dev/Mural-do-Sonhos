@@ -1726,6 +1726,11 @@ test("the dream garden grows with steps and the diary keeps the day", async ({
   await page.getByLabel("Teve alguma dificuldade?").fill("Pouco tempo livre");
   await page.getByRole("button", { name: "Guardar no diário" }).click();
   await expect(page.getByText("Seu dia foi guardado no diário.")).toBeVisible();
+  // The diary keeps the days; the week in numbers is in Minha semana.
+  await expect(
+    page.getByRole("list", { name: "Resumo da semana" }),
+  ).toHaveCount(0);
+  await page.getByRole("link", { name: "Ver o que avançou na semana" }).click();
   const summary = page.getByRole("list", { name: "Resumo da semana" });
   await expect(summary).toContainText("1passo feito");
   await expect(summary).toContainText("1dia no diário");
@@ -1733,6 +1738,7 @@ test("the dream garden grows with steps and the diary keeps the day", async ({
     "Abrir uma poupança",
     "Pouco tempo livre",
   ]);
+  await navigate(page, "/diario");
   await page.reload();
   await expect(page.getByLabel("Como foi o seu dia?")).toHaveValue(
     "Abri a poupança!",

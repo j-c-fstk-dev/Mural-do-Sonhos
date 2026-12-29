@@ -1,4 +1,6 @@
 import { ProgressReport } from "./ProgressReport";
+import { WeekSummary } from "./Diary";
+import { diaryNotes, weekSummary } from "../data/diary";
 import { focusDream } from "../data/dreams";
 import { nextRoutineDay } from "../data/routines";
 import { formatDate } from "../data/dates";
@@ -41,9 +43,12 @@ function DreamReview({ store, dreamId }: ScreenProps & { dreamId: string }) {
   const end = [nextRoutineDay(start, 6), localDate()].sort()[0];
   return (
     <>
-      <PageTitle eyebrow="COMO FOI?" title="Minha semana" />
+      <PageTitle eyebrow="COMO FOI?" title="Minha semana">
+        Aqui você vê o que avançou e o que precisa de atenção.
+      </PageTitle>
       <div className="review-layout">
         <div className="review-main">
+          <WeekSummary store={store} />
           <ProgressReport
             key={start}
             store={store}
@@ -51,7 +56,12 @@ function DreamReview({ store, dreamId }: ScreenProps & { dreamId: string }) {
             start={start}
             end={end}
             period="week"
-            notes={[wins, challenges, next]}
+            notes={[
+              wins,
+              challenges,
+              next,
+              ...diaryNotes(weekSummary(store.data, start, end).entries),
+            ]}
             onUse={(report) => {
               if (
                 (wins || challenges || next) &&

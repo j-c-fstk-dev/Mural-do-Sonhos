@@ -1039,11 +1039,16 @@
   .book-toolbar {
     gap: 0 4px;
   }
+  /* One row to move around (page, undo, guide), one row to build. */
   .book-pagination {
-    flex-basis: 100%;
+    flex: 1;
+    min-width: 0;
   }
   .book-page-status {
-    max-width: 52vw;
+    max-width: 46vw;
+  }
+  .book-add-label {
+    display: none;
   }
 }
 
@@ -1485,6 +1490,19 @@
 }
 .book-add-button svg {
   color: #8750b3;
+}
+/* The quickest way to fill the page stands out. */
+.book-add-button.book-assemble {
+  background: #5f4a70;
+  border-color: #5f4a70;
+  color: #fffaf6;
+}
+.book-add-button.book-assemble svg {
+  color: inherit;
+}
+.book-add-button.book-assemble:hover:not(:disabled) {
+  background: #4c3a5b;
+  color: #fff;
 }
 @media (max-width: 500px) {
   .book-add-button {

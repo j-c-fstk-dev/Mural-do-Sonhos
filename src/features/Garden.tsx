@@ -597,7 +597,9 @@ export function Garden({ store }: ScreenProps) {
   };
   return (
     <>
-      <PageTitle eyebrow="MEU JARDIM DOS SONHOS" title="Meu jardim" />
+      <PageTitle eyebrow="MEU JARDIM DOS SONHOS" title="Meu jardim">
+        Aqui você vê o seu cuidado virar planta.
+      </PageTitle>
       {!garden.plant ? (
         <GardenCard store={store} today={today} />
       ) : (
@@ -659,7 +661,7 @@ export function Garden({ store }: ScreenProps) {
               <Feedback action={action} />
               <button
                 type="button"
-                className="secondary"
+                className="text-button garden-share"
                 disabled={share.pending}
                 onClick={() =>
                   void share.run(async () => {
@@ -689,7 +691,7 @@ export function Garden({ store }: ScreenProps) {
                   }, shareMessage)
                 }
               >
-                <Share2 size={17} /> Compartilhar meu jardim
+                <Share2 size={16} /> Compartilhar meu jardim
               </button>
               <Feedback action={share} />
             </div>

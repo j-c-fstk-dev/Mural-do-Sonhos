@@ -987,25 +987,15 @@ export function Book({
         </button>
         <button
           type="button"
-          className="text-button"
-          data-guide="assemble"
-          onClick={() => {
-            setAssembled("");
-            setCompose(true);
-          }}
-        >
-          <Images size={17} /> Montar com fotos
-        </button>
-        <button
-          type="button"
           className="text-button book-help-button"
           aria-label="Passo a passo do mural"
+          title="Passo a passo do mural"
           aria-expanded={guiding || firstGuide}
           disabled={firstGuide}
           onClick={() => setReplayGuide(true)}
         >
-          <ListChecks size={17} aria-hidden="true" />{" "}
-          {compact ? "Passo a passo" : "Passo a passo do mural"}
+          <ListChecks size={17} aria-hidden="true" />
+          {!compact && " Passo a passo do mural"}
         </button>
         {!compact && (
           <button
@@ -1024,7 +1014,19 @@ export function Book({
           aria-label="Adicionar ao mural"
           data-guide="add"
         >
-          <span className="book-add-label">Adicionar:</span>
+          {/* Building the page: the quickest way first, then piece by piece. */}
+          <button
+            type="button"
+            className="book-add-button book-assemble"
+            data-guide="assemble"
+            onClick={() => {
+              setAssembled("");
+              setCompose(true);
+            }}
+          >
+            <Images size={17} aria-hidden="true" /> Montar com fotos
+          </button>
+          <span className="book-add-label">ou adicione:</span>
           {(
             [
               ["photos", "foto", "Foto", ImagePlus],
