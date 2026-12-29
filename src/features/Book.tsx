@@ -88,6 +88,28 @@ export function Book({
     tool: EditTool | null;
   } | null>(null);
   const openTools = useCallback(() => setShowTools(true), []);
+  // A tap anywhere outside the sheet (and its editing panels) puts the
+  // editing tools away.
+  const [dismiss, setDismiss] = useState(0);
+  const [editingTitle, setEditingTitle] = useState(false);
+  useEffect(() => {
+    if (!editorVisible) return;
+    const down = (event: PointerEvent) => {
+      const target = event.target;
+      if (
+        !(target instanceof Element) ||
+        target.closest(
+          // Undo keeps the item chosen, to see the change come back.
+          ".free-paper, .mural-grid, .template-overlay, .item-toolbar, .book-mobile-dock, #book-inspector, dialog, .guide-focus, .editor-guide, .book-undo",
+        )
+      )
+        return;
+      setDock(null);
+      setDismiss((value) => value + 1);
+    };
+    document.addEventListener("pointerdown", down);
+    return () => document.removeEventListener("pointerdown", down);
+  }, [editorVisible]);
   const titleInput = useRef<HTMLInputElement>(null);
   const patternInput = useRef<HTMLInputElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -1163,16 +1185,52 @@ export function Book({
                 <Compass size={17} /> Ligar a um sonho
               </button>
             ) : null}
-            <h1
-              className="book-page-title"
-              tabIndex={-1}
-              style={{
-                fontFamily: fonts[paper.titleFont].family,
-                color: paper.titleColor,
-              }}
-            >
-              {title}
-            </h1>
+            {editingTitle ? (
+              <input
+                className="book-page-title book-page-title-input"
+                aria-label="Título da página"
+                autoFocus
+                maxLength={4000}
+                defaultValue={
+                  paper.title ||
+                  (!pageId ? (namedDream?.description ?? "") : "")
+                }
+                placeholder={`Página ${index + 1}`}
+                style={{
+                  fontFamily: fonts[paper.titleFont].family,
+                  color: paper.titleColor,
+                }}
+                onFocus={(event) => event.currentTarget.select()}
+                onBlur={(event) => {
+                  const value = event.currentTarget.value.trim();
+                  setEditingTitle(false);
+                  if (value !== paper.title) updatePaper({ title: value });
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") event.currentTarget.blur();
+                  if (event.key === "Escape") setEditingTitle(false);
+                }}
+              />
+            ) : (
+              <h1
+                className="book-page-title"
+                tabIndex={-1}
+                style={{
+                  fontFamily: fonts[paper.titleFont].family,
+                  color: paper.titleColor,
+                }}
+              >
+                {/* Tap the title to write a new one, right there. */}
+                <button
+                  type="button"
+                  className="book-title-edit"
+                  title="Toque para mudar o título"
+                  onClick={() => setEditingTitle(true)}
+                >
+                  {title}
+                </button>
+              </h1>
+            )}
             <Mural
               key={scoped.data.profile.template}
               store={scoped}
@@ -1182,6 +1240,7 @@ export function Book({
               showInspector={openTools}
               onContext={compact ? setContext : undefined}
               openTool={openTool}
+              dismiss={dismiss}
             />
           </section>
         </div>

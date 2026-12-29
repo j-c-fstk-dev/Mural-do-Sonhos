@@ -105,9 +105,11 @@ export function CloudCopy({ store }: ScreenProps) {
       : `Encontramos uma cópia do seu plano de ${when(stamp)}.`;
 
   return (
-    <section className="surface" aria-labelledby="cloud-title">
-      <Cloud size={25} aria-hidden="true" />
-      <h2 id="cloud-title">Cópia na nuvem</h2>
+    <details className="surface fold settings-fold">
+      <summary>
+        <Cloud size={20} aria-hidden="true" />
+        <h2 id="cloud-title">Cópia na nuvem</h2>
+      </summary>
       <p>
         Guarda automaticamente seus sonhos, metas, passos, rotinas e semanas na
         sua conta. Assim você continua de onde parou em outro aparelho ou se os
@@ -270,7 +272,7 @@ export function CloudCopy({ store }: ScreenProps) {
         </>
       )}
       <Feedback action={action} />
-    </section>
+    </details>
   );
 }
 

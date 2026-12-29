@@ -68,9 +68,14 @@ export function Settings({
         {account && <AccountCard account={account} />}
         {account && cloudAvailable && <CloudCopy store={store} />}
         {account && pushConfigured && <Reminders />}
-        <section className="surface">
-          <HardDrive size={25} />
-          <h2>Guardar uma cópia</h2>
+        <details className="surface fold settings-fold">
+          <summary>
+            <HardDrive size={20} aria-hidden="true" />
+            <h2>Guardar uma cópia</h2>
+            {backupIsDue(backup) && (
+              <span className="settings-due">Hora de uma cópia nova</span>
+            )}
+          </summary>
           <p>Um arquivo com suas páginas, fotos, metas e anotações.</p>
           <div
             className={`backup-last ${backupIsDue(backup) ? "due" : ""}`}
@@ -128,10 +133,12 @@ export function Settings({
               consegue abrir, então guarde num lugar só seu.
             </p>
           </details>
-        </section>
-        <section className="surface">
-          <Palette size={25} />
-          <h2>Aparência</h2>
+        </details>
+        <details className="surface fold settings-fold">
+          <summary>
+            <Palette size={20} aria-hidden="true" />
+            <h2>Aparência</h2>
+          </summary>
           <fieldset className="theme-options">
             <legend className="sr-only">Tema</legend>
             {themeOptions.map((option) => (
@@ -149,7 +156,7 @@ export function Settings({
               </label>
             ))}
           </fieldset>
-        </section>
+        </details>
         <InstallApp {...appInstall} />
         <details className="surface fold settings-more">
           <summary>
@@ -262,8 +269,10 @@ export function Settings({
 function AccountCard({ account }: { account: Account }) {
   const action = useAction();
   return (
-    <section className="surface" aria-labelledby="account-card-title">
-      <h2 id="account-card-title">Minha conta</h2>
+    <details className="surface fold settings-fold">
+      <summary>
+        <h2 id="account-card-title">Minha conta</h2>
+      </summary>
       <p>
         Você entrou como <strong>{account.email || "sua conta"}</strong>.
       </p>
@@ -298,6 +307,6 @@ function AccountCard({ account }: { account: Account }) {
           <LogOut size={16} aria-hidden="true" /> Sair da conta
         </button>
       </div>
-    </section>
+    </details>
   );
 }

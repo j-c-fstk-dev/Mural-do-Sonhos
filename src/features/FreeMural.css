@@ -190,8 +190,28 @@
 }
 .book-page-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  margin-top: 8px;
+  gap: 28px;
+  margin-top: 10px;
+}
+.book-page-actions > p {
+  flex-basis: 100%;
+  text-align: center;
+}
+/* Download and share: two round icons, well apart. */
+.mural-icon-action {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #d9c9e0;
+  background: #fffaf6;
+  color: #5f4a70;
+}
+.mural-icon-action:hover:not(:disabled) {
+  background: #efe5f4;
 }
 .book-insert {
   display: flex;
@@ -478,4 +498,7 @@
 }
 .book-ratio-field button[aria-pressed="true"] {
   font-weight: 700;
+}
+.mural-icon-action + .mural-icon-action {
+  margin-left: 14px;
 }

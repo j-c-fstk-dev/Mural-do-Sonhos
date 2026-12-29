@@ -177,6 +177,8 @@ test("complete backup round-trip includes original photos and rejects malformed 
   await uploadPhoto(page);
   await navigate(page, "/ajustes");
   const download = page.waitForEvent("download");
+  // Each card of Cópias e ajustes opens from its title.
+  await page.getByText("Guardar uma cópia", { exact: true }).click();
   await page.getByRole("button", { name: "Baixar cópia", exact: true }).click();
   const backup = await download;
   expect(backup.suggestedFilename()).toMatch(
@@ -789,6 +791,8 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
   });
   await navigate(page, "/ajustes");
   const backupDownload = page.waitForEvent("download");
+  // Each card of Cópias e ajustes opens from its title.
+  await page.getByText("Guardar uma cópia", { exact: true }).click();
   await page.getByRole("button", { name: "Baixar cópia", exact: true }).click();
   const backupFile = await backupDownload;
   const backup = JSON.parse(
@@ -1050,6 +1054,8 @@ test("auto assembly uses the layout, keeps its cards and exports a custom paper"
 
   await navigate(page, "/ajustes");
   const pendingBackup = page.waitForEvent("download");
+  // Each card of Cópias e ajustes opens from its title.
+  await page.getByText("Guardar uma cópia", { exact: true }).click();
   await page.getByRole("button", { name: "Baixar cópia", exact: true }).click();
   const backup = await pendingBackup;
   const payload = JSON.parse(await fs.readFile((await backup.path())!, "utf8"));
@@ -1065,7 +1071,8 @@ test("installation settings offer device guides, a native prompt and a valid man
 }) => {
   await openApp(page);
   await navigate(page, "/ajustes");
-  const section = page.getByRole("region", { name: "Instalar o app" });
+  const section = page.locator(".install-app");
+  await section.getByText("Instalar o app", { exact: true }).click();
   await section.getByText("Android · Chrome", { exact: true }).click();
   await expect(section.getByText(/Instalar e criar atalho/)).toBeVisible();
   await section.getByText("iPhone e iPad · Safari", { exact: true }).click();

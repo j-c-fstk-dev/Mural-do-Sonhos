@@ -1461,8 +1461,10 @@ export function FreeMural({
       {!isTemplate && (
         <div className="book-page-actions">
           <button
+            aria-label="Baixar esta página em PNG"
+            title="Baixar esta página em PNG"
             type="button"
-            className="text-button"
+            className="icon-button mural-icon-action"
             disabled={!items.length || action.pending}
             onClick={() =>
               void action.run(
@@ -1471,11 +1473,13 @@ export function FreeMural({
               )
             }
           >
-            <Download size={17} /> Baixar esta página em PNG
+            <Download size={22} aria-hidden="true" />
           </button>
           <button
+            aria-label="Compartilhar"
+            title="Compartilhar"
             type="button"
-            className="text-button"
+            className="icon-button mural-icon-action"
             disabled={!items.length || action.pending}
             onClick={() =>
               void action.run(
@@ -1489,7 +1493,7 @@ export function FreeMural({
               )
             }
           >
-            <Share2 size={17} /> Compartilhar
+            <Share2 size={22} aria-hidden="true" />
           </button>
           {!items.length && (
             <p className="small muted">
