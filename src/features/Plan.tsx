@@ -9,13 +9,15 @@ import {
   addDream,
   allDreams,
   dreamLooksAchieved,
-  dreamPages,
+  goalsOutsideDream,
+  linkedDreamPages,
   focusDream,
   keepDreamGoing,
   maintenanceGoal,
   pageName,
   removeDream,
   rootGoals,
+  setBoardDream,
   setDreamAchieved,
   setGoalReached,
   stopKeepingDream,
@@ -26,7 +28,7 @@ import { NextStep } from "./NextStep";
 import { formatDate } from "../data/dates";
 import { useAction } from "../data/useAction";
 import { useState } from "react";
-import { Images, Plus, Pencil } from "lucide-react";
+import { Check, Images, Plus, Pencil } from "lucide-react";
 import {
   changeTask,
   localDate,
@@ -492,10 +494,10 @@ export function Plan({
       !goals.some((item) => item.parent_goal_id === goal.id) &&
       !store.data.tasks.some((task) => task.goal_id === goal.id) &&
       !currentRoutine(goal);
-    // A new goal opens, so the person can add steps right away.
-    if (empty || goal.id === nextGoal?.id) return true;
-    if (goal.parent_goal_id) return false;
-    return activeRoots.length === 1 || goal.id === nextGoal?.parent_goal_id;
+    // A new goal opens, so the person can add steps right away. The others
+    // stay closed: the next step is already at the top of the page. A dream
+    // with a single goal shows it open.
+    return empty || (!goal.parent_goal_id && activeRoots.length === 1);
   }
   const isOpen = (goal: Goal) => opened[goal.id] ?? openByDefault(goal);
   function showGoal(goal: Goal) {
@@ -509,6 +511,18 @@ export function Plan({
       target?.focus({ preventScroll: true });
       target?.scrollIntoView({ block: "start" });
     }, 50);
+  }
+  // "Fiz!" on the next step: the same as ticking it in its goal.
+  function finishStep(task: Task) {
+    const goal = goals.find((item) => item.id === task.goal_id);
+    void action
+      .run(() =>
+        store.mutate((data) => changeTask(data, task.id, { status: "done" })),
+      )
+      .then((ok) => {
+        if (ok && goal && (aiEnabled || goal.parent_goal_id))
+          setCompleted(task);
+      });
   }
   function toggleReached(goal: Goal) {
     void action
@@ -740,7 +754,6 @@ export function Plan({
           )}
         </div>
         <h2>{shown.description || "Qual é o seu sonho?"}</h2>
-        {shown.description && <DreamMural store={store} dreamId={shown.id} />}
         {!shown.description && (
           <p>Com as suas palavras: o que você quer para a sua vida?</p>
         )}
@@ -864,9 +877,27 @@ export function Plan({
             id="plan-section-0"
             tabIndex={-1}
           >
-            <h2>Meu próximo passo</h2>
+            <h2>Seu próximo passo</h2>
             {nextStep ? (
-              <p className="next-step-title">{nextStep.title}</p>
+              <>
+                <p className="next-step-title">{nextStep.title}</p>
+                <div className="inline-actions">
+                  <button
+                    disabled={action.pending}
+                    onClick={() => finishStep(nextStep)}
+                  >
+                    <Check size={17} /> Fiz!
+                  </button>
+                  {nextGoal && nextGoal.id !== keepGoal?.id && (
+                    <button
+                      className="text-button"
+                      onClick={() => showGoal(nextGoal)}
+                    >
+                      Ver a meta
+                    </button>
+                  )}
+                </div>
+              </>
             ) : (
               !sessionGoal && (
                 <p>
@@ -889,11 +920,17 @@ export function Plan({
             {sessionGoal && sessionGoal.id === keepGoal?.id && !nextStep && (
               <p>Sua próxima sessão está na rotina do sonho, acima.</p>
             )}
-            {nextGoal && nextGoal.id !== keepGoal?.id && !shown.archived && (
-              <button className="secondary" onClick={() => showGoal(nextGoal)}>
-                Abrir meta
-              </button>
-            )}
+            {!nextStep &&
+              nextGoal &&
+              nextGoal.id !== keepGoal?.id &&
+              !shown.archived && (
+                <button
+                  className="secondary"
+                  onClick={() => showGoal(nextGoal)}
+                >
+                  Abrir meta
+                </button>
+              )}
           </section>
           <div
             className="section-heading plan-section"
@@ -906,13 +943,13 @@ export function Plan({
                 onClick={() => newGoal()}
                 disabled={shown.archived || store.data.goals.length >= 100}
               >
-                <Plus size={17} /> Nova meta maior
+                <Plus size={17} /> Nova meta
               </button>
             )}
           </div>
           <Feedback action={action} />
           {!roots.length && !shown.archived && (
-            <Empty title="Crie sua primeira meta maior">
+            <Empty title="Crie sua primeira meta">
               <p>
                 Exemplo: se seu sonho é tocar violão, uma meta pode ser aprender
                 uma música.
@@ -962,6 +999,7 @@ export function Plan({
               {shown.id === focused.id && <a href="#/revisao">Minha semana</a>}
             </div>
           </section>
+          {shown.description && <DreamMural store={store} dreamId={shown.id} />}
         </>
       )}
       {celebrating && (
@@ -1127,7 +1165,10 @@ export function Plan({
   );
 }
 
-/** The pages of the mural of a dream, or a way to start one. */
+/**
+ * The mural pages linked to this dream. Nothing is linked on its own: the
+ * person chooses a page, or makes a new one, when they want to.
+ */
 function DreamMural({
   store,
   dreamId,
@@ -1135,7 +1176,16 @@ function DreamMural({
   dreamId: string;
 }) {
   const action = useAction();
-  const pages = dreamPages(store.data, dreamId);
+  const [choosing, setChoosing] = useState(false);
+  const pages = linkedDreamPages(store.data, dreamId);
+  const all = [
+    { id: null as string | null, number: 1, paper: store.data.paper },
+    ...store.data.pages.map((page, index) => ({
+      id: page.id as string | null,
+      number: index + 2,
+      paper: page.paper,
+    })),
+  ].filter(({ paper }) => paper.dreamId !== dreamId);
   function open(pageId: string | null) {
     void action
       .run(() =>
@@ -1145,6 +1195,26 @@ function DreamMural({
       )
       .then((ok) => {
         if (ok) location.hash = "#/mural";
+      });
+  }
+  function link(pageId: string | null) {
+    const lost = goalsOutsideDream(store.data, pageId, dreamId).length;
+    if (
+      lost &&
+      !confirm(
+        lost === 1
+          ? "Um recorte desta página está ligado a uma meta de outro sonho e vai perder essa ligação. Continuar?"
+          : `${lost} recortes desta página estão ligados a metas de outro sonho e vão perder essa ligação. Continuar?`,
+      )
+    )
+      return;
+    void action
+      .run(
+        () => store.mutate((data) => setBoardDream(data, pageId, dreamId)),
+        "Página ligada ao sonho.",
+      )
+      .then((ok) => {
+        if (ok) setChoosing(false);
       });
   }
   function newPage() {
@@ -1187,18 +1257,48 @@ function DreamMural({
             </span>
           ))}
         </p>
-      ) : (
+      ) : !choosing ? (
         <p>
-          Este sonho ainda não tem página no mural.{" "}
           <button
             type="button"
             className="link-button"
-            disabled={action.pending}
-            onClick={newPage}
+            onClick={() => setChoosing(true)}
           >
-            Criar uma página para ele
+            Ligar uma página do mural a este sonho
           </button>
         </p>
+      ) : (
+        <div className="dream-mural-choose">
+          <p>Qual página do mural é deste sonho?</p>
+          <div className="inline-actions">
+            {all.map((page) => (
+              <button
+                key={page.id ?? "first"}
+                type="button"
+                className="secondary"
+                disabled={action.pending}
+                onClick={() => link(page.id)}
+              >
+                {pageName(page.paper, page.number)}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="secondary"
+              disabled={action.pending}
+              onClick={newPage}
+            >
+              <Plus size={16} /> Página nova
+            </button>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => setChoosing(false)}
+            >
+              Agora não
+            </button>
+          </div>
+        </div>
       )}
       <Feedback action={action} />
     </div>

@@ -1389,26 +1389,31 @@ test("each page of the mural shows and changes its dream", async ({ page }) => {
     .getByLabel("O que você quer fazer um dia?")
     .fill("Viajar pelo Brasil");
   await page.getByRole("button", { name: "Salvar sonho" }).click();
-  await expect(page.locator(".dream-mural")).toHaveText("No mural: Página 1");
+  // Nothing is linked on its own: the person links a page when they want.
+  await expect(page.locator(".dream-mural")).toHaveText(
+    "Ligar uma página do mural a este sonho",
+  );
   await page.getByRole("button", { name: "Opções do sonho" }).click();
   await page.getByRole("button", { name: "Novo sonho" }).click();
   await page.getByLabel("O que você quer fazer um dia?").fill("Ter minha casa");
   await page.getByRole("button", { name: "Salvar sonho" }).click();
-  await page.getByRole("button", { name: "Criar uma página para ele" }).click();
+  await page
+    .getByRole("button", { name: "Ligar uma página do mural a este sonho" })
+    .click();
+  await page.getByRole("button", { name: "Página nova" }).click();
   await expect(page.locator(".book-dream")).toContainText("Ter minha casa");
   await expect(page.getByText("Página 2 de 2")).toBeVisible();
 
   await page.getByRole("button", { name: "Página anterior" }).click();
-  await expect(page.locator(".book-dream")).toContainText("Viajar pelo Brasil");
+  await expect(page.locator(".book-dream")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Ligar a um sonho" }),
+  ).toBeVisible();
   if (await compactMural(page)) {
     await page.locator(".mural-grid").dispatchEvent("click");
     await dockTool(page, "Título");
   } else if (await page.locator("#page-dream").isHidden())
     await page.getByRole("button", { name: "Abrir ferramentas" }).click();
-  await page.locator("#page-dream").selectOption({ label: "Nenhum sonho" });
-  await expect(
-    page.getByRole("button", { name: "Ligar a um sonho" }),
-  ).toBeVisible();
   await page.locator("#page-dream").selectOption({ label: "Ter minha casa" });
   await page.locator(".book-dream").click();
   await expect(page.locator(".dream-banner h2")).toHaveText("Ter minha casa");

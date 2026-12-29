@@ -622,6 +622,18 @@ main {
 .dream-mural .notice {
   flex-basis: 100%;
 }
+/* Below the plan, a quiet line: the mural is linked only on request. */
+.dream-mural {
+  margin: 0 0 24px;
+}
+.dream-mural-choose {
+  flex: 1;
+  display: grid;
+  gap: 10px;
+}
+.dream-mural:has(.dream-mural-choose) {
+  align-items: flex-start;
+}
 .link-button {
   display: inline;
   min-height: 0;
@@ -641,7 +653,8 @@ main {
   display: grid;
   gap: 22px;
 }
-.goal-card {
+.goal-card,
+.goal-list > .goal-card {
   margin: 0;
 }
 .row-tools {
@@ -1985,8 +1998,14 @@ footer a {
 }
 
 .next-step-card .next-step-title {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
+  margin: 6px 0 14px;
+}
+/* The next step is what the page is about: it stands out. */
+.next-step-card {
+  border-color: #c8b4d6;
+  box-shadow: 0 8px 22px #61506e18;
 }
 
 .goal-card {

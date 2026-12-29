@@ -41,7 +41,6 @@ import { useMuralHistory } from "../data/book";
 import {
   allDreams,
   boardDream,
-  boardDreamId,
   goalsOutsideDream,
   setBoardDream,
 } from "../data/dreams";
@@ -103,7 +102,8 @@ export function Book({
   const pages = [null, ...store.data.pages.map((page) => page.id)];
   const index = pages.indexOf(pageId);
   const paper = scoped.data.paper;
-  const pageDream = boardDream(store.data, paper);
+  // Only a dream the person linked to this page shows as its dream.
+  const pageDream = paper.dreamId ? boardDream(store.data, paper) : null;
   const namedDream = pageDream?.description ? pageDream : null;
   const dreamChoices = allDreams(store.data).filter(
     (dream) =>
@@ -318,11 +318,12 @@ export function Book({
             template: "free",
             cards: [],
             free_items: [],
-            // A new page belongs to the same dream as the page before it.
+            // A new page belongs to the same dream as the page before it,
+            // if the person linked that one.
             paper: {
               ...paper,
               title: "",
-              dreamId: boardDreamId(store.data, paper),
+              dreamId: paper.dreamId ?? null,
             },
           });
           data.profile.active_page = id;
