@@ -2605,6 +2605,21 @@ dialog:has(.crop-editor) {
 .start-plan h2 {
   font-size: 28px;
 }
+.start-quiet {
+  background: transparent;
+  border-style: dashed;
+  padding: 18px 20px;
+}
+.start-quiet h2 {
+  font-size: 19px;
+}
+.start-quiet p {
+  font-size: 15px;
+}
+.start-quiet .start-button {
+  min-height: 44px;
+  font-size: 15px;
+}
 .home-how {
   margin: 4px auto 20px;
   display: flex;

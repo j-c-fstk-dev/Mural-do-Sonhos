@@ -578,8 +578,16 @@
     cursor: pointer;
     padding: 8px;
   }
-  .book-nav-group nav {
+  /* Outside the mural the menu is always open: no "Ir para…" toggle. */
+  .book-shell:not([data-mural="true"]) .book-nav-group > summary {
+    display: none;
+  }
+  /* In the mural editor the menu is short: two columns. */
+  .book-shell[data-mural="true"] .book-nav-group nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .book-shell[data-mural="true"] .book-nav-group nav > a {
+    grid-column: 1 / -1;
   }
 }
 @media (max-width: 630px) {
@@ -596,15 +604,26 @@
   }
 }
 
-.book-nav-more {
+/* The menu in three groups: Realizar, Visualizar, Acompanhar. */
+.book-nav-section {
+  display: grid;
+  gap: 2px;
   grid-column: 1 / -1;
+  grid-template-columns: inherit;
+  margin-top: 8px;
 }
-.book-nav-more summary {
-  min-height: 38px;
-  padding: 9px 8px;
-  color: #52435b;
-  cursor: pointer;
-  font-size: 13px;
+.book-nav-heading {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 4px 8px 2px;
+  color: #7a6585;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.book-nav-section + a {
+  margin-top: 8px;
 }
 .book-layout-options .book-layout-name {
   display: flex;

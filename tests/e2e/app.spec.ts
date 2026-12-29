@@ -1342,7 +1342,7 @@ test("first photo stays in its chosen slot and navigation returns to the sheet",
     page.getByRole("heading", { name: "Vamos começar?" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Montar meus sonhos" }),
+    page.getByRole("link", { name: "Começar meu plano" }),
   ).toBeVisible();
   await expect(page.locator(".home-mural img")).toBeVisible();
   await expect(
@@ -1598,7 +1598,7 @@ test("the first visit presents the app, then opens the home", async ({
   // A newcomer sees only the two ways to start.
   await expect(page.getByText("REVISÃO SEMANAL")).toHaveCount(0);
   await expect(
-    page.getByRole("link", { name: "Montar meus sonhos" }),
+    page.getByRole("link", { name: "Começar meu plano" }),
   ).toHaveAttribute("href", "#/jornada");
   await page.getByRole("link", { name: "Montar meu mural" }).click();
   await expect(
