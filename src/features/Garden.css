@@ -178,13 +178,6 @@
 .garden-status h2 {
   margin: 0 0 8px;
 }
-.garden-rules {
-  margin: 0;
-  padding-left: 20px;
-  display: grid;
-  gap: 8px;
-  line-height: 1.5;
-}
 .garden-pots {
   display: flex;
   flex-wrap: wrap;
