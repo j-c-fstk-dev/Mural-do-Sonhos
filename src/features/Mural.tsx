@@ -191,8 +191,11 @@ export function Mural({
   showInspector,
   onContext,
   openTool,
+  dismiss = 0,
 }: ScreenProps & {
   openTool?: (context: EditContext, tool: EditTool) => void;
+  /** Goes up when the person taps outside the sheet: nothing stays selected. */
+  dismiss?: number;
   library: LibrarySlots;
   inspector: HTMLElement | null;
   closeMobileSidebar: () => void;
@@ -201,7 +204,14 @@ export function Mural({
 }) {
   const [overlay, setOverlay] = useState<HTMLDivElement | null>(null);
   const [deselection, setDeselection] = useState(0);
-  const [activeCardId, setActiveCard] = useState<string | null>(null);
+  const [activeCardState, setActiveCardState] = useState<{
+    id: string;
+    dismiss: number;
+  } | null>(null);
+  const activeCardId =
+    activeCardState?.dismiss === dismiss ? activeCardState.id : null;
+  const setActiveCard = (id: string | null) =>
+    setActiveCardState(id ? { id, dismiss } : null);
   const [editor, setEditor] = useState<Card | "quote" | null>(null);
   const [quoteSlot, setQuoteSlot] = useState<number>();
   /** An empty space asks what goes in it: a photo or a phrase. */
@@ -463,6 +473,7 @@ export function Mural({
         showInspector={showInspector}
         onContext={onContext}
         openTool={openTool}
+        deselection={dismiss}
       />
     );
 
@@ -1099,7 +1110,7 @@ export function Mural({
         <FreeMural
           store={store}
           overlay={overlay}
-          deselection={deselection}
+          deselection={deselection + dismiss * 1000}
           library={library}
           inspector={inspector}
           closeMobileSidebar={closeMobileSidebar}
@@ -1119,6 +1130,9 @@ export function Mural({
             <Plus size={17} /> Mais espaços para fotos
           </button>
           <button
+            className="icon-button mural-icon-action"
+            aria-label="Baixar esta página em PNG"
+            title="Baixar esta página em PNG"
             disabled={
               (!cards.length &&
                 !store.data.free_items.some((item) => item.kind !== "photo")) ||
@@ -1131,10 +1145,12 @@ export function Mural({
               )
             }
           >
-            <Download size={17} /> Baixar esta página em PNG
+            <Download size={22} aria-hidden="true" />
           </button>
           <button
-            className="secondary"
+            aria-label="Compartilhar"
+            title="Compartilhar"
+            className="icon-button mural-icon-action"
             disabled={
               (!cards.length &&
                 !store.data.free_items.some((item) => item.kind !== "photo")) ||
@@ -1152,7 +1168,7 @@ export function Mural({
               )
             }
           >
-            <Share2 size={17} /> Compartilhar
+            <Share2 size={22} aria-hidden="true" />
           </button>
         </div>
         {!cards.length &&

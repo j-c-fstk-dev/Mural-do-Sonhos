@@ -177,6 +177,8 @@ test("complete backup round-trip includes original photos and rejects malformed 
   await uploadPhoto(page);
   await navigate(page, "/ajustes");
   const download = page.waitForEvent("download");
+  // Each card of Cópias e ajustes opens from its title.
+  await page.getByText("Guardar uma cópia", { exact: true }).click();
   await page.getByRole("button", { name: "Baixar cópia", exact: true }).click();
   const backup = await download;
   expect(backup.suggestedFilename()).toMatch(
@@ -369,6 +371,9 @@ test("the staircase guide builds the plan one stage at a time", async ({
     page.getByRole("link", { name: "Mudar meu sonho ou minhas metas" }),
   ).toBeVisible();
   await navigate(page, "/plano");
+  // The parts of the dream are titles until opened.
+  await expect(page.locator(".goal-card")).toHaveCount(0);
+  await page.getByRole("button", { name: "Minhas metas" }).click();
   // The bigger goal and its small goal.
   await expect(page.locator(".goal-card")).toHaveCount(2);
 
@@ -379,6 +384,9 @@ test("the staircase guide builds the plan one stage at a time", async ({
     page.getByRole("heading", { name: "Sua escada está pronta! ✦" }),
   ).toBeVisible();
   await navigate(page, "/plano");
+  // The parts of the dream are titles until opened.
+  await expect(page.locator(".goal-card")).toHaveCount(0);
+  await page.getByRole("button", { name: "Minhas metas" }).click();
   // The bigger goal and its small goal.
   await expect(page.locator(".goal-card")).toHaveCount(2);
 });
@@ -783,6 +791,8 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
   });
   await navigate(page, "/ajustes");
   const backupDownload = page.waitForEvent("download");
+  // Each card of Cópias e ajustes opens from its title.
+  await page.getByText("Guardar uma cópia", { exact: true }).click();
   await page.getByRole("button", { name: "Baixar cópia", exact: true }).click();
   const backupFile = await backupDownload;
   const backup = JSON.parse(
@@ -1044,6 +1054,8 @@ test("auto assembly uses the layout, keeps its cards and exports a custom paper"
 
   await navigate(page, "/ajustes");
   const pendingBackup = page.waitForEvent("download");
+  // Each card of Cópias e ajustes opens from its title.
+  await page.getByText("Guardar uma cópia", { exact: true }).click();
   await page.getByRole("button", { name: "Baixar cópia", exact: true }).click();
   const backup = await pendingBackup;
   const payload = JSON.parse(await fs.readFile((await backup.path())!, "utf8"));
@@ -1059,7 +1071,8 @@ test("installation settings offer device guides, a native prompt and a valid man
 }) => {
   await openApp(page);
   await navigate(page, "/ajustes");
-  const section = page.getByRole("region", { name: "Instalar o app" });
+  const section = page.locator(".install-app");
+  await section.getByText("Instalar o app", { exact: true }).click();
   await section.getByText("Android · Chrome", { exact: true }).click();
   await expect(section.getByText(/Instalar e criar atalho/)).toBeVisible();
   await section.getByText("iPhone e iPad · Safari", { exact: true }).click();
@@ -1890,6 +1903,7 @@ test("a new plant goes where the person chooses, with a sign of their own", asyn
 
   // A big goal reached: the pot becomes a bed, with seeds to plant.
   await navigate(page, "/plano");
+  await page.getByRole("button", { name: "Minhas metas" }).click();
   await page
     .getByRole("button", { name: "Opções da meta: Juntar dinheiro" })
     .click();

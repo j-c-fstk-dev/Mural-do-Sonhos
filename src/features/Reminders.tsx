@@ -26,9 +26,11 @@ export function Reminders() {
   const times = [first, second].filter(Boolean);
 
   return (
-    <section className="surface" aria-labelledby="reminders-title">
-      <Bell size={25} aria-hidden="true" />
-      <h2 id="reminders-title">Lembretes</h2>
+    <details className="surface fold settings-fold">
+      <summary>
+        <Bell size={20} aria-hidden="true" />
+        <h2 id="reminders-title">Lembretes</h2>
+      </summary>
       <p>
         Um lembrete por dia para você voltar ao seu plano. Ele só chega nos dias
         em que você ainda não abriu o app e fica mais espaçado se você der uma
@@ -136,6 +138,6 @@ export function Reminders() {
           </div>
         </form>
       )}
-    </section>
+    </details>
   );
 }

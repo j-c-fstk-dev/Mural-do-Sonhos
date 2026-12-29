@@ -8,12 +8,11 @@ export function InstallApp({
   install,
 }: ReturnType<typeof useAppInstall>) {
   return (
-    <section
-      className="surface install-app"
-      aria-labelledby="install-app-title"
-    >
-      <Smartphone size={25} aria-hidden="true" />
-      <h2 id="install-app-title">Instalar o app</h2>
+    <details className="surface fold settings-fold install-app">
+      <summary>
+        <Smartphone size={20} aria-hidden="true" />
+        <h2 id="install-app-title">Instalar o app</h2>
+      </summary>
       <p>Abra o mural por um ícone, até sem internet.</p>
       {installed ? (
         <p role="status">O Mural dos Sonhos está instalado neste aparelho.</p>
@@ -102,6 +101,6 @@ export function InstallApp({
           </li>
         </ul>
       </details>
-    </section>
+    </details>
   );
 }

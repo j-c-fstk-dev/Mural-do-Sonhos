@@ -28,7 +28,8 @@ import { NextStep } from "./NextStep";
 import { formatDate } from "../data/dates";
 import { useAction } from "../data/useAction";
 import { useState } from "react";
-import { Check, Images, Plus, Pencil } from "lucide-react";
+import { Check, ChevronDown, Images, Plus, Pencil } from "lucide-react";
+import type { ReactNode } from "react";
 import {
   changeTask,
   localDate,
@@ -500,7 +501,22 @@ export function Plan({
     return empty || (!goal.parent_goal_id && activeRoots.length === 1);
   }
   const isOpen = (goal: Goal) => opened[goal.id] ?? openByDefault(goal);
+  // The parts below the dream are titles until the person opens one; opening
+  // one closes the others. A dream without goals shows its goals open.
+  const [openPart, setOpenPart] = useState<PlanPart | null>(null);
+  const part = openPart ?? (roots.length ? null : "goals");
+  const togglePart = (name: PlanPart) =>
+    setOpenPart(part === name ? "none" : name);
+  function showPart(name: PlanPart, section: number) {
+    setOpenPart(name);
+    window.setTimeout(() => {
+      const target = document.getElementById(`plan-section-${section}`);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "start" });
+    }, 50);
+  }
   function showGoal(goal: Goal) {
+    setOpenPart("goals");
     setOpened((state) => ({
       ...state,
       [goal.id]: true,
@@ -536,6 +552,7 @@ export function Plan({
   function newGoal(parent?: Goal, previous?: Goal) {
     setPreviousId(previous?.id);
     setParentId(parent?.id);
+    setOpenPart("goals");
     setGoalEditor("new");
   }
   function achieveDream() {
@@ -872,12 +889,13 @@ export function Plan({
               )}
             </section>
           )}
-          <section
-            className="surface plan-section next-step-card"
-            id="plan-section-0"
-            tabIndex={-1}
+          <PlanFold
+            section={0}
+            title="Meu próximo passo"
+            className="next-step-card"
+            open={part === "next"}
+            onToggle={() => togglePart("next")}
           >
-            <h2>Seu próximo passo</h2>
             {nextStep ? (
               <>
                 <p className="next-step-title">{nextStep.title}</p>
@@ -931,55 +949,57 @@ export function Plan({
                   Abrir meta
                 </button>
               )}
-          </section>
-          <div
-            className="section-heading plan-section"
-            id="plan-section-2"
-            tabIndex={-1}
+          </PlanFold>
+          <PlanFold
+            section={2}
+            title="Minhas metas"
+            className="goals-fold"
+            open={part === "goals"}
+            onToggle={() => togglePart("goals")}
           >
-            <h2>Minhas metas</h2>
             {roots.length > 0 && (
               <button
+                className="goals-new"
                 onClick={() => newGoal()}
                 disabled={shown.archived || store.data.goals.length >= 100}
               >
                 <Plus size={17} /> Nova meta
               </button>
             )}
-          </div>
-          <Feedback action={action} />
-          {!roots.length && !shown.archived && (
-            <Empty title="Crie sua primeira meta">
-              <p>
-                Exemplo: se seu sonho é tocar violão, uma meta pode ser aprender
-                uma música.
-              </p>
-              <button onClick={() => newGoal()}>Criar primeira meta</button>
-            </Empty>
-          )}
-          <div className="goal-list">
-            {activeRoots.map((goal) => (
-              <GoalCard {...cardProps} goal={goal} key={goal.id} />
-            ))}
-          </div>
-          {reachedRoots.length > 0 && (
-            <details className="reached-goals">
-              <summary>
-                Metas maiores alcançadas ({reachedRoots.length})
-              </summary>
-              <div className="goal-list">
-                {reachedRoots.map((goal) => (
-                  <GoalCard {...cardProps} goal={goal} key={goal.id} />
-                ))}
-              </div>
-            </details>
-          )}
-          <section
-            className="surface plan-section"
-            id="plan-section-3"
-            tabIndex={-1}
+            <Feedback action={action} />
+            {!roots.length && !shown.archived && (
+              <Empty title="Crie sua primeira meta">
+                <p>
+                  Exemplo: se seu sonho é tocar violão, uma meta pode ser
+                  aprender uma música.
+                </p>
+                <button onClick={() => newGoal()}>Criar primeira meta</button>
+              </Empty>
+            )}
+            <div className="goal-list">
+              {activeRoots.map((goal) => (
+                <GoalCard {...cardProps} goal={goal} key={goal.id} />
+              ))}
+            </div>
+            {reachedRoots.length > 0 && (
+              <details className="reached-goals">
+                <summary>
+                  Metas maiores alcançadas ({reachedRoots.length})
+                </summary>
+                <div className="goal-list">
+                  {reachedRoots.map((goal) => (
+                    <GoalCard {...cardProps} goal={goal} key={goal.id} />
+                  ))}
+                </div>
+              </details>
+            )}
+          </PlanFold>
+          <PlanFold
+            section={3}
+            title="Meu progresso"
+            open={part === "progress"}
+            onToggle={() => togglePart("progress")}
           >
-            <h2>Meu progresso</h2>
             {week.entries.length ? (
               <ul className="progress-list">
                 {week.entries.slice(0, 3).map((entry, index) => (
@@ -998,7 +1018,7 @@ export function Plan({
               <a href="#/historico">Ver tudo o que já fiz</a>
               {shown.id === focused.id && <a href="#/revisao">Minha semana</a>}
             </div>
-          </section>
+          </PlanFold>
           {shown.description && <DreamMural store={store} dreamId={shown.id} />}
         </>
       )}
@@ -1036,11 +1056,18 @@ export function Plan({
           }}
           onShowSection={(section) => {
             setShowTour(false);
-            window.setTimeout(() => {
-              const target = document.getElementById(`plan-section-${section}`);
-              target?.focus({ preventScroll: true });
-              target?.scrollIntoView({ block: "start" });
-            }, 50);
+            const name = (["next", null, "goals", "progress"] as const)[
+              section
+            ];
+            if (name) showPart(name, section);
+            else
+              window.setTimeout(() => {
+                const target = document.getElementById(
+                  `plan-section-${section}`,
+                );
+                target?.focus({ preventScroll: true });
+                target?.scrollIntoView({ block: "start" });
+              }, 50);
           }}
         />
       )}
@@ -1162,6 +1189,53 @@ export function Plan({
         </Modal>
       )}
     </>
+  );
+}
+
+type PlanPart = "next" | "goals" | "progress" | "none";
+
+/** A part of the dream screen: only its title until the person opens it. */
+function PlanFold({
+  section,
+  title,
+  className = "",
+  open,
+  onToggle,
+  children,
+}: {
+  section: number;
+  title: string;
+  className?: string;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  const id = `plan-section-${section}`;
+  return (
+    <section
+      className={`surface plan-section plan-fold ${className}`}
+      id={id}
+      tabIndex={-1}
+      data-open={open}
+    >
+      <h2>
+        <button
+          type="button"
+          className="plan-fold-toggle"
+          aria-expanded={open}
+          aria-controls={`${id}-body`}
+          onClick={onToggle}
+        >
+          {title}
+          <ChevronDown size={20} aria-hidden="true" />
+        </button>
+      </h2>
+      {open && (
+        <div className="plan-fold-body" id={`${id}-body`}>
+          {children}
+        </div>
+      )}
+    </section>
   );
 }
 

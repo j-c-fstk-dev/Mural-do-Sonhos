@@ -377,10 +377,10 @@ function DraftView({
         }}
       >
         <div className="draft-card">
-          <p className="draft-label">Seu sonho</p>
+          <p className="draft-label">Meu sonho</p>
           {editDream ? (
             <textarea
-              aria-label="Seu sonho"
+              aria-label="Meu sonho"
               required
               rows={2}
               maxLength={500}
@@ -404,11 +404,13 @@ function DraftView({
         </div>
         {first && (
           <div className="draft-card draft-first">
-            <p className="draft-label">Seu primeiro passo</p>
+            <p className="draft-label">Meu primeiro passo</p>
             <p className="draft-step">{first.step}</p>
           </div>
         )}
-        {draft.goals.length > 0 && <h2 className="draft-title">Suas metas</h2>}
+        {draft.goals.length > 0 && (
+          <h2 className="draft-title">Minhas metas</h2>
+        )}
         {draft.goals.map((item, index) =>
           open.includes(index) ? (
             <fieldset key={index} className="draft-card">

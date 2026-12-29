@@ -267,6 +267,31 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
+/* The title is a button: tapping it opens a field in its place. */
+.book-title-edit {
+  all: unset;
+  cursor: text;
+  border-radius: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+.book-title-edit:hover {
+  background: #fffaf680;
+  box-shadow: 0 0 0 4px #fffaf680;
+}
+.book-title-edit:focus-visible {
+  outline: 2px solid #8452a0;
+  outline-offset: 3px;
+}
+.book-page-title-input {
+  display: block;
+  width: min(100%, 34ch);
+  min-height: 0;
+  padding: 2px 8px;
+  border: 2px solid #8452a0;
+  border-radius: 8px;
+  background: #fffdf8;
+  white-space: normal;
+}
 .book-inspector {
   position: sticky;
   top: 106px;
@@ -582,13 +607,6 @@
   .book-shell:not([data-mural="true"]) .book-nav-group > summary {
     display: none;
   }
-  /* In the mural editor the menu is short: two columns. */
-  .book-shell[data-mural="true"] .book-nav-group nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .book-shell[data-mural="true"] .book-nav-group nav > a {
-    grid-column: 1 / -1;
-  }
 }
 @media (max-width: 630px) {
   .book-editor {
@@ -769,6 +787,10 @@
 }
 .book-shell[data-compact-mural="true"][data-menu="true"] {
   --mural-library-edge: var(--mural-library-width);
+}
+/* The menu in the mural: one narrow column, the page still in sight. */
+.book-shell[data-compact-mural="true"][data-menu-level="navigation"] {
+  --mural-library-width: min(232px, calc(100vw - 56px));
 }
 .book-shell[data-compact-mural="true"] .book-sidebar {
   display: block;
