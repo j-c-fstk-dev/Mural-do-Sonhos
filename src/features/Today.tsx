@@ -135,7 +135,7 @@ export function Today({
     </a>
   ) : null;
 
-  // Someone who just arrived: only the two ways to start.
+  // Someone who just arrived: the plan, the mural and the garden.
   if (!store.data.goals.length)
     return (
       <>
@@ -178,6 +178,7 @@ export function Today({
             <ArrowRight size={19} />
           </a>
         </section>
+        <GardenCard store={store} today={date} quiet />
         {showIntro && (
           <button
             type="button"

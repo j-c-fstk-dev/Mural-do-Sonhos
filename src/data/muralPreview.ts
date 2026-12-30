@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { dreamPages } from "./dreams";
 import { renderFreeMural } from "./freeBoard";
-import { renderMural } from "./media";
+import { renderMural } from "../components/muralPicture";
 import type { Workspace } from "./model";
 import type { Repository } from "./repository";
 

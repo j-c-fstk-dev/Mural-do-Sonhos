@@ -22,9 +22,7 @@ import {
 } from "lucide-react";
 import { shareImage, shareMessage } from "../data/share";
 import {
-  exportMural,
   muralSlots,
-  renderMural,
   importGalleryPhotos,
   removeGalleryPhoto,
   sortedCards,
@@ -43,6 +41,7 @@ import {
   type LibrarySlots,
 } from "./ItemToolbar";
 import { CardFace } from "../components/MuralSheet";
+import { exportMural, renderMural } from "../components/muralPicture";
 import { cardLook } from "../data/cardText";
 import { FreeMural } from "./FreeMural";
 import { Feedback, Modal, Submit, type ScreenProps } from "../components/ui";

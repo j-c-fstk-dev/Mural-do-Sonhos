@@ -483,7 +483,13 @@ export function GardenCard({
   store,
   today,
   onPlanted,
-}: ScreenProps & { today: string; onPlanted?: () => void }) {
+  quiet = false,
+}: ScreenProps & {
+  today: string;
+  onPlanted?: () => void;
+  /** Beside a more important action, the button is lighter. */
+  quiet?: boolean;
+}) {
   const garden = store.data.garden;
   const state = gardenState(store.data, today);
   const action = useAction();
@@ -497,10 +503,14 @@ export function GardenCard({
         </svg>
         <div>
           <p className="eyebrow">MEU JARDIM DOS SONHOS</p>
-          <h2>Plante o seu sonho</h2>
-          <p>Ela cresce com cada passo que você dá.</p>
+          <h2>Comece a cultivar seu jardim</h2>
+          <p>Escolha uma planta. Ela cresce com cada passo que você dá.</p>
           <div className="inline-actions">
-            <button type="button" onClick={() => setPicking(true)}>
+            <button
+              type="button"
+              className={quiet ? "secondary" : undefined}
+              onClick={() => setPicking(true)}
+            >
               <Sprout size={17} /> Escolher minha planta
             </button>
             {gardenPreviewEnabled && (

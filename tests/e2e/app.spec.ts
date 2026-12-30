@@ -2308,20 +2308,24 @@ test("the home shows the mural page just as it was left in the editor", async ({
   const look = (root: string) =>
     page.locator(`${root} .template-paper`).evaluate((sheet) => {
       const box = sheet.getBoundingClientRect();
-      return [
-        sheet,
-        ...sheet.querySelectorAll(".mural-card, .mural-card img"),
-      ].map((element) => {
-        const rect = element.getBoundingClientRect();
-        return [
-          (rect.left - box.left) / box.width,
-          (rect.top - box.top) / box.width,
-          rect.width / box.width,
-          rect.height / box.width,
-        ];
-      });
+      return [...sheet.querySelectorAll(".mural-card, .mural-card img")].map(
+        (element) => {
+          const rect = element.getBoundingClientRect();
+          return [
+            (rect.left - box.left) / box.width,
+            (rect.top - box.top) / box.width,
+            rect.width / box.width,
+            rect.height / box.width,
+          ];
+        },
+      );
     });
   const editor = await look(".book-stage");
+  // The downloaded picture has the shape of the used part of the sheet.
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Baixar esta página em PNG" }).click();
+  const png = await fs.readFile((await (await pending).path())!);
+  const pngRatio = png.readUInt32BE(20) / png.readUInt32BE(16);
   await navigate(page, "/");
   await expect(page.locator(".home-sheet .mural-card img")).toBeVisible();
   await expect
@@ -2334,6 +2338,8 @@ test("the home shows the mural page just as it was left in the editor", async ({
       );
     })
     .toBeLessThan(0.004);
+  const shown = (await page.locator(".home-sheet .mural-sheet").boundingBox())!;
+  expect(Math.abs(shown.height / shown.width - pngRatio)).toBeLessThan(0.02);
   // Nothing is written over it, and no button of the editor shows.
   await expect(page.locator(".home-sheet")).not.toContainText(
     "Mural dos Sonhos",
@@ -2343,4 +2349,30 @@ test("the home shows the mural page just as it was left in the editor", async ({
   await expect(page.locator(".book-stage .mural-card")).toBeVisible();
   // Opening the mural is not a change.
   await expect(page.locator(".mural-saved")).toHaveText("");
+});
+
+test("someone who just arrived can start by the garden", async ({ page }) => {
+  await openApp(page);
+  await navigate(page, "/");
+  await expect(
+    page.getByRole("heading", { name: "Vamos começar?" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Comece a cultivar seu jardim" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Escolher minha planta" }).click();
+  const picker = page.getByRole("dialog", { name: "Plante o seu sonho" });
+  await picker.getByRole("radio", { name: /Lavanda/ }).click();
+  await picker.getByRole("button", { name: "Escolher o vaso" }).click();
+  await picker.getByRole("button", { name: "Plantar meu sonho" }).click();
+  await expect(
+    page.getByRole("link", { name: "Abrir meu jardim" }),
+  ).toBeVisible();
+  // The other two ways to start are still there.
+  await expect(
+    page.getByRole("link", { name: /Começar meu plano/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Montar meu mural/ }),
+  ).toBeVisible();
 });
