@@ -2093,3 +2093,42 @@ test("a finished stage offers the next one, and a reload does not reopen it", as
     sheet.getByRole("region", { name: "Etapa: Guardar R$ 200" }),
   ).toHaveCount(0);
 });
+
+test("reaching a goal from its sheet never leaves the screen stuck", async ({
+  page,
+}) => {
+  await openApp(page);
+  await navigate(page, "/plano");
+  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
+  await page.getByLabel("O que você quer fazer um dia?").fill("Viajar");
+  await page.getByRole("button", { name: "Salvar sonho" }).click();
+  await page.getByRole("button", { name: "Criar primeira meta" }).click();
+  await page.getByLabel("O que você quer conseguir?").fill("Juntar dinheiro");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  await page.getByRole("button", { name: "Ver tudo" }).click();
+  await page.getByRole("button", { name: "Adicionar etapa" }).click();
+  await page.getByLabel("O que você quer conseguir?").fill("Guardar R$ 100");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  const stage = page.getByRole("region", { name: "Etapa: Guardar R$ 100" });
+  await stage.getByRole("button", { name: "Adicionar passo" }).click();
+  await page.getByLabel("O que você vai fazer?").fill("Abrir uma poupança");
+  await page.getByRole("button", { name: "Salvar passo" }).click();
+  await stage
+    .getByRole("button", { name: "Concluir: Abrir uma poupança" })
+    .click();
+  const done = page.getByRole("dialog", { name: "Passo feito!" });
+  await done.getByRole("button", { name: "Sim, concluí esta etapa" }).click();
+  const finished = page.getByRole("dialog", { name: "Etapa concluída!" });
+  await finished.getByRole("button", { name: "Sim, alcancei a meta" }).click();
+  await expect(finished.getByText("Meta alcançada.")).toBeVisible();
+  // The sheet closed with the goal; the celebration closes as asked.
+  await expect(page.locator("dialog.goal-sheet")).toHaveCount(0);
+  await finished.getByRole("button", { name: "Fechar janela" }).click();
+  for (const name of ["Primeira meta", "Primeiro broto"]) {
+    const more = page.getByRole("dialog", { name });
+    if (await more.isVisible()) await more.getByRole("button").last().click();
+  }
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Nova meta", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Nova meta" })).toBeVisible();
+});

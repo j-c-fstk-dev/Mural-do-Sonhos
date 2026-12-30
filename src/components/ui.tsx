@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X, LoaderCircle } from "lucide-react";
 import type { Store } from "../data/useWorkspace";
 import { useAction } from "../data/useAction";
@@ -37,7 +38,9 @@ export function Modal({
     dialog.showModal();
     return () => dialog.close();
   }, []);
-  return (
+  // On the page itself, so a dialog opened from inside a closed part (such as
+  // a list that folds) never stays open out of sight, blocking every tap.
+  return createPortal(
     <dialog
       ref={ref}
       onCancel={onClose}
@@ -55,7 +58,8 @@ export function Modal({
         </button>
       </div>
       {children}
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }
 export function Empty({
