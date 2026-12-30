@@ -107,14 +107,16 @@ function ProgressRing({ share, label }: { share: number; label: string }) {
       aria-label={label}
     >
       <circle cx="18" cy="18" r="15" className="goal-ring-track" />
-      <circle
-        cx="18"
-        cy="18"
-        r="15"
-        className="goal-ring-fill"
-        strokeDasharray={`${share * length} ${length}`}
-        transform="rotate(-90 18 18)"
-      />
+      {share > 0 && (
+        <circle
+          cx="18"
+          cy="18"
+          r="15"
+          className="goal-ring-fill"
+          strokeDasharray={`${share * length} ${length}`}
+          transform="rotate(-90 18 18)"
+        />
+      )}
       <text x="18" y="21.5" textAnchor="middle">
         {Math.round(share * 100)}%
       </text>

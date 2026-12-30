@@ -1,4 +1,5 @@
-import { Sparkles } from "lucide-react";
+import { Check, Sparkles } from "lucide-react";
+import { Menu } from "../components/Menu";
 import { useState } from "react";
 import { AiWorking } from "../components/AiWorking";
 import { Feedback, Modal, type ScreenProps } from "../components/ui";
@@ -20,6 +21,44 @@ import {
 import { useAction } from "../data/useAction";
 
 const labels = { done: "Feita", partial: "Parcial", skipped: "Não fiz" };
+const at = (day: string) => new Date(`${day}T12:00:00`);
+const weekday = (day: string) =>
+  at(day).toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+const dayMonth = (day: string) =>
+  at(day)
+    .toLocaleDateString("pt-BR", { day: "numeric", month: "short" })
+    .replace(".", "");
+
+/** How many sessions are done, as a ring: "1/6 feitas". */
+function SessionRing({ done, total }: { done: number; total: number }) {
+  const length = 2 * Math.PI * 15;
+  return (
+    <svg
+      className="routine-ring"
+      viewBox="0 0 36 36"
+      role="img"
+      aria-label={`${done} de ${total} sessões feitas`}
+    >
+      <circle cx="18" cy="18" r="15" className="routine-ring-track" />
+      {done > 0 && (
+        <circle
+          cx="18"
+          cy="18"
+          r="15"
+          className="routine-ring-fill"
+          strokeDasharray={`${(done / total) * length} ${length}`}
+          transform="rotate(-90 18 18)"
+        />
+      )}
+      <text x="18" y="18" textAnchor="middle">
+        {done}/{total}
+      </text>
+      <text x="18" y="25" textAnchor="middle" className="routine-ring-small">
+        feitas
+      </text>
+    </svg>
+  );
+}
 
 type Screen = "plan" | "record" | "review";
 
@@ -48,87 +87,160 @@ export function Routine({
   );
   const due = active?.days.filter((day) => day <= today) ?? [];
   const canReview = !!active && routineCanReview(active, today);
+  const upcoming =
+    active?.days
+      .filter(
+        (day) =>
+          day > (next ?? today) &&
+          !active.records.some((record) => record.day === day),
+      )
+      .slice(0, 2) ?? [];
   const label = active?.days.includes(today)
     ? "Registrar sessão de hoje"
     : "Registrar sessão";
 
   return (
-    <section className="routine-panel" aria-label="Sessões recorrentes">
+    <section
+      className={`routine-panel ${active ? "has-routine" : ""}`}
+      aria-label="Sessões recorrentes"
+    >
       {active && progress && (
         <>
-          {/* The next session first; the rest waits behind a link. */}
-          <p className="eyebrow">
-            {compact ? "MINHA PRÓXIMA SESSÃO" : "PRÓXIMA SESSÃO"}
-          </p>
-          {next ? (
-            <p className="routine-next">
-              <strong>
-                {next === today
-                  ? "Hoje"
-                  : next < today
-                    ? `${formatDate(next)} (ficou para trás)`
-                    : formatDate(next)}
-              </strong>
-              {active.time ? ` às ${active.time}` : ""} · {active.minutes} min
+          {/* The next session like an appointment: day, time and length. */}
+          <div className="routine-head">
+            <p className="eyebrow">
+              {next
+                ? compact
+                  ? "MINHA PRÓXIMA SESSÃO"
+                  : "PRÓXIMA SESSÃO"
+                : "MINHAS SESSÕES"}
             </p>
-          ) : (
-            <p className="routine-next">
-              <strong>Todas as sessões têm registro.</strong>
+            {!compact && (
+              <Menu label={`Opções das sessões: ${active.title}`}>
+                {(close) => (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        close();
+                        setNextReview(undefined);
+                        setScreen("plan");
+                      }}
+                    >
+                      Editar sessões
+                    </button>
+                    {canReview && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          close();
+                          setScreen("review");
+                        }}
+                      >
+                        Revisar período
+                      </button>
+                    )}
+                  </>
+                )}
+              </Menu>
+            )}
+          </div>
+          <div className="routine-main">
+            <p
+              className={`routine-clock ${next && next < today ? "is-late" : ""}`}
+            >
+              {next ? (
+                <>
+                  <span>
+                    {next === today
+                      ? "Hoje"
+                      : next < today
+                        ? "Atrasada"
+                        : weekday(next)}
+                  </span>
+                  <strong>{active.time || dayMonth(next)}</strong>
+                  <small>
+                    {active.time && next !== today
+                      ? `${dayMonth(next)} · `
+                      : ""}
+                    {active.minutes} min
+                  </small>
+                </>
+              ) : (
+                <>
+                  <span>Tudo</span>
+                  <strong>✓</strong>
+                  <small>registrado</small>
+                </>
+              )}
             </p>
+            <div className="routine-what">
+              <strong>{active.title}</strong>
+              <span>
+                {!compact && goal.parent_goal_id
+                  ? `etapa ${goal.title}`
+                  : goal.title}
+              </span>
+            </div>
+            <SessionRing done={progress.done} total={progress.total} />
+          </div>
+          {due.length > 0 && (
+            <button
+              className="routine-record"
+              onClick={() => setScreen("record")}
+            >
+              <Check size={17} aria-hidden="true" /> {label}
+            </button>
           )}
-          <p className="routine-what">
-            {active.title}
-            {compact && <span className="muted"> · {goal.title}</span>}
-          </p>
-          <p className="routine-count small muted" role="status">
-            <progress
-              value={progress.done}
-              max={progress.total}
-              aria-hidden="true"
-            />
-            {progress.done} de {progress.total} sessões feitas
-          </p>
+          {!next && canReview && (
+            <button
+              className="routine-record secondary"
+              onClick={() => setScreen("review")}
+            >
+              Revisar período
+            </button>
+          )}
+          {upcoming.length > 0 && (
+            <ul className="routine-upcoming" aria-label="Próximas datas">
+              {upcoming.map((day) => (
+                <li key={day}>
+                  <span>
+                    {weekday(day)}, {dayMonth(day)}
+                  </span>
+                  <span>{active.time || `${active.minutes} min`}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <details className="routine-all">
+            <summary>Ver todas ({active.days.length})</summary>
+            <ul className="routine-days">
+              {active.days.map((day) => {
+                const record = active.records.find((item) => item.day === day);
+                return (
+                  <li key={day} data-next={day === next || undefined}>
+                    {formatDate(day)} ·{" "}
+                    {record
+                      ? `${labels[record.status]}${record.minutes ? ` · ${record.minutes} min` : ""}`
+                      : "Sem registro"}
+                    {!compact && record?.note ? ` · ${record.note}` : ""}
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
         </>
       )}
-      <div className="inline-actions">
-        {!compact && (
-          <button
-            className="text-button"
-            onClick={() => {
-              setNextReview(undefined);
-              setScreen("plan");
-            }}
-          >
-            {active ? "Editar sessões" : "Planejar sessões"}
-          </button>
-        )}
-        {due.length > 0 && (
-          <button onClick={() => setScreen("record")}>{label}</button>
-        )}
-        {canReview && (
-          <button className="secondary" onClick={() => setScreen("review")}>
-            Revisar período
-          </button>
-        )}
-      </div>
-      {active && (
-        <details className="routine-all">
-          <summary>Ver todas as sessões ({active.days.length})</summary>
-          <ul className="routine-days">
-            {active.days.map((day) => {
-              const record = active.records.find((item) => item.day === day);
-              return (
-                <li key={day} data-next={day === next || undefined}>
-                  {formatDate(day)} ·{" "}
-                  {record
-                    ? `${labels[record.status]}${record.minutes ? ` · ${record.minutes} min` : ""}`
-                    : "Sem registro"}
-                  {!compact && record?.note ? ` · ${record.note}` : ""}
-                </li>
-              );
-            })}
-          </ul>
-        </details>
+      {!active && !compact && (
+        <button
+          className="text-button"
+          onClick={() => {
+            setNextReview(undefined);
+            setScreen("plan");
+          }}
+        >
+          Planejar sessões
+        </button>
       )}
       {!compact && (goal.routine_cycles?.length ?? 0) > 1 && (
         <details>
