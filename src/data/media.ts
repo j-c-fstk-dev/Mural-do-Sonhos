@@ -597,6 +597,11 @@ export async function renderMural(data: Workspace, repository: Repository) {
   );
   return blob;
 }
+/** How many spaces a page made with a layout has: rows of six, up to 40. */
+export function muralSlots(cards: Card[], extra = 0) {
+  const last = cards.reduce((max, card) => Math.max(max, card.position), -1);
+  return Math.min(40, Math.max(6, Math.ceil((last + 1) / 6) * 6) + extra);
+}
 export function sortedCards(cards: Card[]) {
   return [...cards].sort((a, b) => a.position - b.position);
 }

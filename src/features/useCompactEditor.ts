@@ -6,6 +6,7 @@ function subscribe(listener: () => void) {
   media.addEventListener("change", listener);
   return () => media.removeEventListener("change", listener);
 }
+export const compactEditor = () => matchMedia(query).matches;
 export function useCompactEditor() {
-  return useSyncExternalStore(subscribe, () => matchMedia(query).matches);
+  return useSyncExternalStore(subscribe, compactEditor);
 }

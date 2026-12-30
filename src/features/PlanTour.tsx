@@ -30,7 +30,14 @@ const steps: Step[] = [
     title: "Meus sonhos",
     what: "É o seu sonho, escrito com as suas palavras.",
     why: "Ele dá direção para tudo o que aparece nesta tela.",
-    how: "No botão ⋯ ao lado do sonho, você edita, cria um novo sonho, pausa, marca como realizado ou exclui. Se apagar um sonho, as metas e os passos dele também são apagados. As fotos do mural continuam guardadas.",
+    how: "No botão ⋯ ao lado do sonho, você edita, cria um novo sonho, escolhe qual aparece no Início, pausa, marca como realizado ou exclui. Se apagar um sonho, as metas e os passos dele também são apagados. As fotos do mural continuam guardadas.",
+  },
+  {
+    section: 1,
+    title: "O sonho no seu mural",
+    what: "Cada página do mural pode ser ligada a um sonho.",
+    why: "A página do seu sonho atual aparece no Início, para te inspirar todo dia.",
+    how: "Embaixo do sonho, toque em Ligar uma página do mural a este sonho e escolha uma página pronta ou uma nova. No mural, você também liga ou troca em Sonho desta página.",
   },
   {
     section: 2,
@@ -58,14 +65,14 @@ const steps: Step[] = [
     title: "Meu próximo passo",
     what: "Mostra o que fazer agora, escolhido a partir das suas metas.",
     why: "Você não precisa decidir sozinho por onde começar.",
-    how: "Se o passo não couber hoje, você pode mudar o dia ou o passo.",
+    how: "Quando terminar, toque em Fiz!. Se o passo não couber agora, toque em Ver a meta para mudar o passo ou o dia.",
   },
   {
     section: 3,
     title: "Meu progresso",
     what: "Mostra as últimas conquistas da semana: passos, sessões e metas alcançadas.",
     why: "Ver que você avança, mesmo quando o caminho é devagar.",
-    how: "Toque em Ver tudo o que já fiz para ver o histórico completo. Quando o sonho está focado em Hoje, aparecem também os relatórios do dia e da semana.",
+    how: "Toque em Ver tudo o que já fiz para ver o histórico completo. Quando o sonho é o que aparece no Início, há também os relatórios do dia e da semana.",
   },
 ];
 

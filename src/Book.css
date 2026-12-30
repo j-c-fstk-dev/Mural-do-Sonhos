@@ -1835,3 +1835,41 @@
   min-width: 0;
   max-width: none;
 }
+
+/* "Mural salvo": shows after each change and goes away on its own. */
+.mural-saved {
+  position: fixed;
+  left: 50%;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 30;
+  pointer-events: none;
+}
+.mural-saved span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 99px;
+  background: #3f6b4f;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px #2c1f3338;
+  animation: mural-saved 2.6s ease-out both;
+}
+@keyframes mural-saved {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  80% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

@@ -3011,6 +3011,33 @@ dialog:has(.crop-editor) {
   max-height: 62dvh;
   object-fit: contain;
 }
+/* The mural just as it is in the editor, made smaller to fit. */
+.home-sheet {
+  position: relative;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.home-sheet > a {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}
+.mural-sheet {
+  position: relative;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: 0 14px 40px #49355629;
+}
+.mural-sheet-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}
+.mural-sheet .empty-slot {
+  visibility: hidden;
+}
 .home-mural-card {
   margin: 0 0 22px;
 }

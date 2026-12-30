@@ -1,5 +1,6 @@
 import { boardHeight, type MuralOrientation } from "../data/muralFormat";
 import { fitItem, itemHeight } from "../data/freeBoard";
+import { rememberSheetWidth } from "../data/sheetWidth";
 import { EditorDock, type EditContext, type EditTool } from "./EditorDock";
 import type { LibraryKind } from "./ItemToolbar";
 
@@ -120,6 +121,23 @@ export function Book({
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const pageId = store.data.profile.active_page;
   const history = useMuralHistory(store, pageId);
+  // The data here only changes once it is saved: a new version of the pages
+  // is a mural that was just saved. Turning the page changes nothing.
+  const {
+    cards,
+    free_items,
+    paper: firstPaper,
+    pages: otherPages,
+  } = store.data;
+  const version = JSON.stringify([
+    store.data.profile.template,
+    cards,
+    free_items,
+    firstPaper,
+    otherPages,
+  ]);
+  const [saved, setSaved] = useState({ version, count: 0 });
+  if (saved.version !== version) setSaved({ version, count: saved.count + 1 });
   const scoped = history.store;
   const pages = [null, ...store.data.pages.map((page) => page.id)];
   const index = pages.indexOf(pageId);
@@ -210,6 +228,8 @@ export function Book({
       if (!compact) openTools();
       else if (target === "first-format")
         setDock({ page: dockPage, context: "paper", tool: "paper" });
+      else if (target === "first-dream")
+        setDock({ page: dockPage, context: "paper", tool: "title" });
       else if (target === "paper" || target === "shapes" || target === "layers")
         setDock({ page: dockPage, context: "paper", tool: null });
     },
@@ -231,6 +251,7 @@ export function Book({
       } else if (compact) closeMobileSidebar();
       if (
         target === "first-title" ||
+        target === "first-dream" ||
         target === "first-paper" ||
         target === "first-format"
       ) {
@@ -238,7 +259,10 @@ export function Book({
           setDock({
             page: dockPage,
             context: "paper",
-            tool: target === "first-title" ? "title" : "paper",
+            tool:
+              target === "first-title" || target === "first-dream"
+                ? "title"
+                : "paper",
           });
         else openTools();
       } else if (compact) setDock(null);
@@ -251,6 +275,9 @@ export function Book({
     const sheet = stageElement?.querySelector(".free-paper, .mural-grid");
     if (!sheet || !stageElement || !editorElement) return;
     const measure = () => {
+      // The home shows the page at this same width.
+      if (sheet.matches(".mural-grid"))
+        rememberSheetWidth(sheet.parentElement!.clientWidth);
       editorElement.style.setProperty(
         "--sheet-height",
         `${sheet.getBoundingClientRect().height}px`,
@@ -535,7 +562,7 @@ export function Book({
               Salvar título
             </button>
           )}
-          <label>
+          <label data-guide="first-dream">
             Sonho desta página
             <select
               id="page-dream"
@@ -1082,6 +1109,7 @@ export function Book({
           completed={[
             !!paper.title.trim(),
             true,
+            true,
             pickedPaper ||
               paper.background !== "#fcf8ee" ||
               paper.texture !== "dots" ||
@@ -1097,6 +1125,7 @@ export function Book({
               (item) => item.kind === "text" && item.body.trim(),
             ),
           ]}
+          hasDreams={dreamChoices.length > 0}
           hidden={chooseLayout || compose}
           pending={action.pending}
           onSkip={finishGuide}
@@ -1105,6 +1134,13 @@ export function Book({
         />
       )}
       <Feedback action={action} />
+      <div className="mural-saved" role="status">
+        {saved.count > 0 && (
+          <span key={saved.count}>
+            <Check size={16} aria-hidden="true" /> Mural salvo
+          </span>
+        )}
+      </div>
       {assembled && (
         <p role="status" className="notice success book-assembled">
           {assembled}
@@ -1270,6 +1306,7 @@ export function Book({
       {guiding && (
         <EditorGuide
           free={template === "free"}
+          hasDreams={dreamChoices.length > 0}
           onFinish={finishGuide}
           openMenu={(target) => {
             const part = tabOf(target);

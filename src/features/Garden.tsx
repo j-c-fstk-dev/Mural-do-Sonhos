@@ -797,11 +797,32 @@ export function Garden({ store }: ScreenProps) {
             <summary>
               <h2>Como o jardim funciona</h2>
             </summary>
-            <p>
-              Cada passo feito, cada dia no diário e cada meta alcançada fazem a
-              sua planta crescer; se ficar uns dias sem cuidar, ela murcha, mas
-              volta quando você cuida.
-            </p>
+            <ul className="garden-how">
+              <li>
+                <strong>Para crescer:</strong> cada passo feito, cada dia
+                regado, cada dia no diário, cada etapa e cada meta alcançada
+                fazem as suas plantas crescerem.
+              </li>
+              <li>
+                <strong>Para não murchar:</strong> cuide um pouco por dia. Se
+                ficar uns dias sem cuidar, a planta murcha, mas volta quando
+                você cuida.
+              </li>
+              <li>
+                <strong>Mais espaço:</strong> com a primeira meta alcançada, o
+                vaso vira canteiro. Com o primeiro sonho realizado, vira um
+                jardim com 9 lugares.
+              </li>
+              <li>
+                <strong>Sementes:</strong> você ganha com etapas, metas, sonhos
+                e a cada 7 dias de cuidado. Com o canteiro cheio, uma semente
+                serve para trocar uma planta por outra.
+              </li>
+              <li>
+                <strong>Enfeites e vasos:</strong> chegam com as conquistas.
+                Você escolhe quais mostrar.
+              </li>
+            </ul>
             {gardenPreviewEnabled && (
               <a href="#/jardim/previa">Ver como o jardim cresce →</a>
             )}

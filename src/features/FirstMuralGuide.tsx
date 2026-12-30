@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
 import { GuideFocus } from "./GuideFocus";
+import { dreamStepBody } from "../data/guideText";
 
 const steps = [
   {
     target: "first-title",
     title: "Dê um nome à página",
-    body: "Escreva em Título da página, por exemplo “Minha viagem dos sonhos”. Aí você também pode mudar a letra e a cor do título.",
+    body: "Escreva em Título da página, por exemplo “Minha viagem dos sonhos”. Aí você também muda a letra e a cor. Depois, é só tocar no título, em cima da folha, para trocar o nome.",
     hint: "Use Salvar título ou aperte Enter.",
+  },
+  {
+    target: "first-dream",
+    title: "Ligue a página ao seu sonho",
+    body: "",
+    hint: "",
   },
   {
     target: "first-format",
@@ -17,31 +24,31 @@ const steps = [
   {
     target: "first-paper",
     title: "Escolha o fundo",
-    body: "Toque numa cor, num papel pronto ou numa estampa para vestir a folha.",
+    body: "Escolha uma cor, um desenho de papel ou um dos Fundos da marca. Também dá para colocar uma imagem sua no fundo.",
     hint: "Escolha um fundo para continuar.",
   },
   {
     target: "assemble",
     title: "Monte com fotos",
-    body: "Escolha uma ou mais fotos, com ou sem moldura, e toque em Montar página. Depois, toque numa foto para mudar a moldura.",
+    body: "Escolha uma ou mais fotos, com ou sem moldura, e toque em Montar página. Depois, toque numa foto da folha: Recortar, Moldura e Preencher aparecem ao lado dela.",
     hint: "Use Montar com fotos para continuar.",
   },
   {
     target: "stickers",
     title: "Cole uma figurinha",
-    body: "Abra Figurinhas e escolha uma. Na folha, arraste para mover ou abra Tamanho e giro para ajustar.",
+    body: "Escolha uma figurinha no painel. Na folha, arraste para mover, puxe os quadradinhos para mudar o tamanho e use a seta redonda para girar.",
     hint: "Cole uma figurinha para continuar.",
   },
   {
     target: "text",
     title: "Escreva na folha",
-    body: "Abra Texto e escolha um exemplo. Use o lápis na folha ou Editar texto para escrever do seu jeito. Nas ferramentas você também muda letra, tamanho, cor e fundo.",
+    body: "Escolha um exemplo no painel. Depois, toque no texto na folha: na barra ao lado dele, use Editar texto para escrever do seu jeito e Letra e cor para mudar o visual.",
     hint: "Coloque uma caixa de texto para continuar.",
   },
   {
     target: "finish",
     title: "A primeira página está pronta!",
-    body: "Agora crie uma folha nova e experimente montar do seu jeito.",
+    body: "O mural salva sozinho a cada mudança e aparece no Início. Agora crie uma folha nova e experimente montar do seu jeito.",
     hint: "",
   },
 ] as const;
@@ -50,6 +57,7 @@ export type FirstMuralTarget = (typeof steps)[number]["target"];
 
 export function FirstMuralGuide({
   completed,
+  hasDreams,
   hidden,
   pending,
   onSkip,
@@ -57,6 +65,7 @@ export function FirstMuralGuide({
   onNewPage,
 }: {
   completed: boolean[];
+  hasDreams: boolean;
   hidden: boolean;
   pending: boolean;
   onSkip: () => void;
@@ -84,7 +93,9 @@ export function FirstMuralGuide({
           Passo {index + 1} de {steps.length}
         </p>
         <h2>{step.title}</h2>
-        <p>{step.body}</p>
+        <p>
+          {step.target === "first-dream" ? dreamStepBody(hasDreams) : step.body}
+        </p>
       </div>
       <div className="editor-guide-actions">
         <button type="button" className="text-button" onClick={onSkip}>

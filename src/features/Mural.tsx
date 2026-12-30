@@ -1,3 +1,4 @@
+import { cloudPhotosOn } from "../data/cloud";
 import type { EditContext, EditTool } from "./EditorDock";
 import { createPortal } from "react-dom";
 import { useAction } from "../data/useAction";
@@ -22,6 +23,7 @@ import {
 import { shareImage, shareMessage } from "../data/share";
 import {
   exportMural,
+  muralSlots,
   renderMural,
   importGalleryPhotos,
   removeGalleryPhoto,
@@ -32,7 +34,6 @@ import { photoCard } from "../data/autoMural";
 import { boardDreamId, cardDreamId } from "../data/dreams";
 import { PhotoFrameField } from "../components/PhotoFrameField";
 import { LocalImage } from "../components/LocalImage";
-import { PhotoImage } from "../components/PhotoImage";
 import { FILL_FOCUS_Y, isCut, type Crop, type CropShape } from "../data/crop";
 import { CropEditor } from "./CropEditor";
 import {
@@ -41,7 +42,8 @@ import {
   TextStyleMenu,
   type LibrarySlots,
 } from "./ItemToolbar";
-import { cardTextStyle } from "../data/cardText";
+import { CardFace } from "../components/MuralSheet";
+import { cardLook } from "../data/cardText";
 import { FreeMural } from "./FreeMural";
 import { Feedback, Modal, Submit, type ScreenProps } from "../components/ui";
 type Placement = { kind: "photo" | "card"; id: string };
@@ -340,11 +342,7 @@ export function Mural({
         }
       });
   }
-  const slotCount = Math.min(
-    40,
-    Math.max(6, Math.ceil(((cards.at(-1)?.position ?? -1) + 1) / 6) * 6) +
-      extraSlots,
-  );
+  const slotCount = muralSlots(cards, extraSlots);
   function place(item: Placement, position: number) {
     void action
       .run(
@@ -795,28 +793,7 @@ export function Mural({
               >
                 {card ? (
                   <article
-                    className={`mural-card ${card.color}`}
-                    data-kind={card.kind}
-                    data-frame={
-                      card.kind === "image"
-                        ? (card.frame ??
-                          (store.data.profile.template === "polaroid"
-                            ? "polaroid"
-                            : "model"))
-                        : undefined
-                    }
-                    data-fill={
-                      (card.kind === "image" && card.fill) || undefined
-                    }
-                    data-length={
-                      card.kind === "quote"
-                        ? card.body.length <= 40
-                          ? "short"
-                          : card.body.length <= 120
-                            ? "medium"
-                            : "long"
-                        : undefined
-                    }
+                    {...cardLook(card, store.data.profile.template)}
                     data-active-card={activeCardId === card.id}
                     tabIndex={0}
                     onKeyDown={(event) => {
@@ -849,45 +826,12 @@ export function Mural({
                       event.dataTransfer.effectAllowed = "move";
                     }}
                   >
-                    <span className="tape" aria-hidden="true" />
-                    {card.asset_id ? (
-                      <div className="card-photo">
-                        <PhotoImage
-                          assetId={card.asset_id}
-                          repository={store.repository}
-                          alt={card.body}
-                          crop={card.crop}
-                          shape={card.shape}
-                          className={
-                            isCut(card.crop, card.shape) ? "photo-cut" : ""
-                          }
-                          style={
-                            card.fill
-                              ? {
-                                  objectPosition: `${card.focus?.x ?? 50}% ${card.focus?.y ?? FILL_FOCUS_Y}%`,
-                                }
-                              : undefined
-                          }
-                          onPointerDown={(event) => startReframe(event, card)}
-                        />
-                      </div>
-                    ) : (
-                      <blockquote style={cardTextStyle(card)}>
-                        {card.body}
-                      </blockquote>
-                    )}
-                    {card.caption && (
-                      <p className="card-caption">{card.caption}</p>
-                    )}
-                    {card.goal_id && (
-                      <a className="goal-link" href="#/plano">
-                        {
-                          store.data.goals.find(
-                            (goal) => goal.id === card.goal_id,
-                          )?.title
-                        }
-                      </a>
-                    )}
+                    <CardFace
+                      card={card}
+                      goals={store.data.goals}
+                      repository={store.repository}
+                      onPhotoPointerDown={(event) => startReframe(event, card)}
+                    />
                     {activeCardId === card.id && (
                       <ItemToolbar
                         label={
@@ -1121,7 +1065,7 @@ export function Mural({
             onContext?.(context);
           }}
         />
-        <div className="toolbar">
+        <div className="toolbar" data-guide="share">
           <button
             className="text-button"
             disabled={slotCount >= 40}
@@ -1178,7 +1122,9 @@ export function Mural({
             </p>
           )}
         <p className="small muted mural-backup-hint">
-          Suas fotos ficam só neste aparelho.
+          {cloudPhotosOn()
+            ? "Suas fotos estão neste aparelho e na nuvem."
+            : "Suas fotos ficam só neste aparelho."}
         </p>
         <a href="#/ajustes" className="button secondary mural-backup-link">
           Guardar uma cópia

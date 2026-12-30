@@ -835,3 +835,10 @@ dialog .diary-form {
   border-radius: 999px;
   background: #6f9a5b;
 }
+
+.garden-how {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}

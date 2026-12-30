@@ -24,12 +24,12 @@ const introSlides = [
   {
     icon: Images,
     title: "Monte seu mural",
-    body: "Junte fotos, frases e figurinhas que lembram o seu sonho. O mural aparece toda vez que você abre o app, para te inspirar.",
+    body: "Junte fotos, frases e figurinhas que lembram o seu sonho. Ligue cada página a um sonho: a do seu sonho atual aparece no Início todo dia, para te inspirar.",
   },
   {
     icon: CalendarCheck,
     title: "Um passo por dia",
-    body: "Todo dia o app mostra o seu passo de hoje. Você marca o que fez e vê o quanto já caminhou. Tudo fica guardado neste aparelho.",
+    body: "Todo dia o app mostra o seu passo de hoje. Cada passo feito faz o seu jardim crescer, e no diário você guarda como foi o dia. Tudo fica guardado neste aparelho.",
   },
 ];
 
