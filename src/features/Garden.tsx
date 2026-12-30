@@ -712,7 +712,7 @@ export function Garden({ store }: ScreenProps) {
               ) : (
                 <p>
                   {state.level === "vaso"
-                    ? "Com uma meta grande, o vaso vira canteiro e você planta."
+                    ? "Com uma meta alcançada, o vaso vira canteiro e você planta."
                     : "O canteiro está cheio. Elas ficam guardadas."}
                 </p>
               )}

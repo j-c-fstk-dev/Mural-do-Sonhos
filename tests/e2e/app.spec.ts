@@ -312,13 +312,15 @@ test("the staircase guide builds the plan one stage at a time", async ({
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
 
   // A goal that fails the test gets a tip and can be rewritten.
-  await expect(page.getByRole("img", { name: /Metas maiores/ })).toBeVisible();
-  await page.getByLabel("Uma meta maior").fill("desenhar melhor");
+  await expect(page.getByRole("img", { name: /Metas/ })).toBeVisible();
+  await page.getByLabel("Uma meta", { exact: true }).fill("desenhar melhor");
   await page.getByRole("button", { name: "Adicionar" }).click();
   await page.getByRole("button", { name: "Ainda não" }).click();
   await expect(page.getByText(/terminar 10 desenhos/)).toBeVisible();
   await page.getByRole("button", { name: "Mudar o texto" }).click();
-  await page.getByLabel("Uma meta maior").fill("terminar 10 desenhos");
+  await page
+    .getByLabel("Uma meta", { exact: true })
+    .fill("terminar 10 desenhos");
   await page.getByRole("button", { name: "Adicionar" }).click();
   await page.getByRole("button", { name: "Sim", exact: true }).click();
   await expect(page.locator(".stair-items li")).toHaveText([
@@ -326,7 +328,7 @@ test("the staircase guide builds the plan one stage at a time", async ({
   ]);
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
 
-  await page.getByLabel(/Uma meta pequena/).fill("Desenhar 3 árvores");
+  await page.getByLabel(/Uma etapa/).fill("Desenhar 3 árvores");
   await page.getByRole("button", { name: "Adicionar" }).click();
   await page.getByRole("button", { name: "Sim", exact: true }).click();
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
@@ -1913,8 +1915,8 @@ test("a new plant goes where the person chooses, with a sign of their own", asyn
   await page
     .getByRole("button", { name: "Opções da meta: Juntar dinheiro" })
     .click();
-  await page.getByRole("button", { name: "Alcancei a meta maior" }).click();
-  const party = page.getByRole("dialog", { name: "Primeira meta grande" });
+  await page.getByRole("button", { name: "Alcancei esta meta" }).click();
+  const party = page.getByRole("dialog", { name: "Primeira meta" });
   await party.getByRole("button", { name: "Escolher a planta nova" }).click();
   const choose = page.getByRole("dialog", { name: "Escolha uma planta nova" });
   await choose.getByRole("radio", { name: /Rosa/ }).click();
@@ -1931,7 +1933,7 @@ test("a new plant goes where the person chooses, with a sign of their own", asyn
 
   // The second seed: the place taken shows its plant.
   await navigate(page, "/jardim");
-  for (const name of ["Primeira meta grande", "Primeiro broto"]) {
+  for (const name of ["Primeira meta", "Primeiro broto"]) {
     const more = page.getByRole("dialog", { name });
     if (await more.isVisible()) await more.getByRole("button").last().click();
   }

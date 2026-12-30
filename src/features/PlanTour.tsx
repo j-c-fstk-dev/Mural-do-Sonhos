@@ -16,10 +16,11 @@ const steps: Step[] = [
   {
     section: null,
     title: "Como esta tela funciona",
-    what: "Esta tela organiza o caminho até os seus sonhos em três partes:",
+    what: "Esta tela organiza o caminho até os seus sonhos em degraus:",
     list: [
       "Sonho: o que você quer para a sua vida.",
-      "Meta: uma etapa que leva ao sonho. Uma meta maior pode ter metas pequenas dentro.",
+      "Meta: um resultado que leva ao sonho.",
+      "Etapa: um pedaço menor da meta, que dá para concluir em algumas semanas.",
       "Passo: uma ação que você faz de uma vez.",
     ],
     how: "Vamos ver cada parte, uma por vez. Você pode pular a qualquer momento.",
@@ -34,23 +35,23 @@ const steps: Step[] = [
   {
     section: 2,
     title: "Minhas metas",
-    what: "São as etapas que levam ao seu sonho. Cada meta aparece fechada, com o progresso e o próximo passo. Toque no título para abrir.",
+    what: "São os resultados que levam ao seu sonho. Cada meta mostra o progresso, a etapa de agora e o próximo passo.",
     why: "Dividir o sonho em partes pequenas, que cabem na sua semana.",
-    how: "Toque em Nova meta maior para criar uma etapa grande do sonho. Dentro dela, toque em Adicionar meta pequena para criar um resultado menor, que dá para conferir. Uma meta maior só pode ser alcançada depois que as metas pequenas dentro dela forem alcançadas.",
+    how: "Toque em Nova meta para criar uma meta. Em Ver tudo, toque em Adicionar etapa para dividir a meta em pedaços menores. A meta é alcançada quando todas as etapas dela forem concluídas.",
   },
   {
     section: 2,
     title: "Passos",
     what: "São ações que você faz uma vez só.",
     why: "Mostrar o que fazer agora, sem precisar pensar no sonho inteiro.",
-    how: "Dentro de uma meta, toque em Adicionar passo. Quando terminar, marque o passo como concluído. Os passos feitos aparecem em Meu progresso.",
+    how: "Em Ver tudo, toque em Adicionar passo dentro da etapa. Quando terminar, toque em Fiz! ou marque o passo. Os passos feitos aparecem em Meu progresso.",
   },
   {
     section: 2,
     title: "Sessões",
     what: "Use quando uma mesma atividade se repete em dias diferentes.",
     why: "Ajuda a manter um hábito, um pouco de cada vez.",
-    how: "Dentro de uma meta pequena, toque em Planejar sessões e escolha os dias. Quando fizer a sessão, toque em Registrar sessão e conte como foi. A nota é opcional.",
+    how: "Em Ver tudo, dentro de uma etapa, toque em Planejar sessões e escolha os dias. As sessões ganham um cartão próprio abaixo da meta. Quando fizer a sessão, toque em Registrar sessão.",
   },
   {
     section: 0,

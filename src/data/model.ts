@@ -479,7 +479,7 @@ export const workspaceSchema = z
     )
       ctx.addIssue({
         code: "custom",
-        message: "Meta maior de referência inválida.",
+        message: "Meta de referência inválida.",
       });
     const tasks = new Set(data.tasks.map((task) => task.id));
     if (
