@@ -374,8 +374,11 @@ test("the staircase guide builds the plan one stage at a time", async ({
   // The parts of the dream are titles until opened.
   await expect(page.locator(".goal-card")).toHaveCount(0);
   await page.getByRole("button", { name: "Minhas metas" }).click();
-  // The bigger goal and its small goal.
-  await expect(page.locator(".goal-card")).toHaveCount(2);
+  // The bigger goal is a short card; its small goal waits in "Ver tudo".
+  await expect(page.locator(".goal-card")).toHaveCount(1);
+  await page.getByRole("button", { name: "Ver tudo" }).click();
+  await expect(page.locator("dialog.goal-sheet .goal-stage")).toHaveCount(1);
+  await page.keyboard.press("Escape");
 
   // Coming back continues from the plan, without repeating anything.
   await navigate(page, "/jornada");
@@ -387,8 +390,11 @@ test("the staircase guide builds the plan one stage at a time", async ({
   // The parts of the dream are titles until opened.
   await expect(page.locator(".goal-card")).toHaveCount(0);
   await page.getByRole("button", { name: "Minhas metas" }).click();
-  // The bigger goal and its small goal.
-  await expect(page.locator(".goal-card")).toHaveCount(2);
+  // The bigger goal is a short card; its small goal waits in "Ver tudo".
+  await expect(page.locator(".goal-card")).toHaveCount(1);
+  await page.getByRole("button", { name: "Ver tudo" }).click();
+  await expect(page.locator("dialog.goal-sheet .goal-stage")).toHaveCount(1);
+  await page.keyboard.press("Escape");
 });
 
 test("invalid image preserves gallery; removing a card preserves its original photo", async ({

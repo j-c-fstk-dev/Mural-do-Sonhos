@@ -2102,8 +2102,121 @@ footer a {
 }
 .goal-summary {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  gap: 12px;
+}
+/* How far the goal is, as a ring with the percent inside. */
+.goal-ring {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+.goal-ring circle {
+  fill: none;
+  stroke-width: 4;
+}
+.goal-ring-track {
+  stroke: #ebe2ee;
+}
+.goal-ring-fill {
+  stroke: #897299;
+  stroke-linecap: round;
+}
+.goal-ring text {
+  font-size: 9px;
+  font-weight: 700;
+  fill: currentColor;
+}
+.is-reached .goal-ring-fill {
+  stroke: #6e9a63;
+}
+/* The next step of the goal, with "Fiz!" and "Ver tudo". */
+.goal-next-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f4edf7;
+}
+.goal-next-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7d5f93;
+}
+.goal-next-title {
+  margin: 4px 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.goal-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.goal-plain-actions {
+  margin-top: 10px;
+}
+/* "Ver tudo": every step, stage by stage. A sheet from the bottom on phones. */
+dialog.goal-sheet .modal-heading h2 {
+  font-size: 21px;
+  line-height: 1.25;
+}
+.goal-sheet-progress {
+  margin-bottom: 12px;
+}
+.goal-sheet-progress .goal-progress {
+  flex: 1;
+  width: auto;
+}
+.goal-stage {
+  padding: 10px 0 4px;
+  border-top: 1px solid #ece5e9;
+}
+.goal-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
+}
+.goal-stage-head p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  color: #675a69;
+}
+.goal-stage-head strong {
+  color: #443b4e;
+  font-size: 15px;
+}
+.goal-stage .inline-actions {
+  margin-top: 4px;
+}
+.goal-stage .routine-panel {
+  display: contents;
+}
+.goal-sheet-actions {
+  margin-top: 8px;
+}
+@media (max-width: 640px) {
+  dialog.goal-sheet {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    max-height: 88dvh;
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+  }
+}
+.routine-card {
+  margin-top: -8px;
 }
 .goal-summary-main {
   flex: 1;
@@ -2113,9 +2226,13 @@ footer a {
   margin: 0;
 }
 .goal-title {
-  margin: 2px 0 6px;
-  font-size: 19px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 2px;
+  font-size: 17px;
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 .goal-small .goal-title {
   font-size: 16px;
