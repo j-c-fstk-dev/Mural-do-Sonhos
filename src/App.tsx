@@ -18,6 +18,7 @@ import {
   BookOpen,
   History as HistoryIcon,
   Lightbulb,
+  MessageCircle,
   Settings as SettingsIcon,
   Sparkles,
   Sprout,
@@ -49,6 +50,7 @@ import { Garden, GardenCelebration } from "./features/Garden";
 import { GardenPreview } from "./features/GardenPreview";
 import { Diary } from "./features/Diary";
 import { Prompts } from "./features/Prompts";
+import { SendFeedback } from "./features/SendFeedback";
 import { Settings } from "./features/Settings";
 import { applyUpdate, useAppInstall } from "./pwa";
 import "./App.css";
@@ -84,6 +86,7 @@ const routes = [
     group: "Acompanhar",
   },
   { path: "/ajustes", name: "Cópias e ajustes", icon: SettingsIcon },
+  { path: "/contato", name: "Erros e sugestões", icon: MessageCircle },
 ];
 // The menu, in the order of the app: realize the dream, see it, follow it.
 const menuGroups = ["Realizar", "Visualizar", "Acompanhar"] as const;
@@ -555,6 +558,8 @@ function App({ account }: { account?: Account }) {
             <History store={loaded} />
           ) : route === "/prompts" ? (
             <Prompts store={loaded} />
+          ) : route === "/contato" ? (
+            <SendFeedback email={account?.email} />
           ) : route === "/ajustes" ? (
             <Settings
               store={loaded}

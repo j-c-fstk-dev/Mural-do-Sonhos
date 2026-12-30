@@ -2265,3 +2265,24 @@ test("cancelling the opening of a copy says nothing was opened", async ({
     page.getByRole("status").filter({ hasText: "Cópia aberta" }),
   ).toBeVisible();
 });
+
+test("the menu opens Erros e sugestões, with the contact e-mail", async ({
+  page,
+}) => {
+  await openApp(page);
+  await navigate(page, "/contato");
+  await expect(
+    page.getByRole("heading", { name: "Erros e sugestões", level: 1 }),
+  ).toBeVisible();
+  // Without an account there is nowhere to save a message: only the e-mail.
+  await expect(
+    page.getByRole("link", { name: "natejorgek@gmail.com" }),
+  ).toHaveAttribute("href", /^mailto:natejorgek@gmail\.com/);
+  const openMenu = page.getByRole("button", { name: "Abrir menu" });
+  if (await openMenu.count()) await openMenu.click();
+  await expect(
+    page
+      .getByRole("navigation", { name: "Navegação principal" })
+      .getByRole("link", { name: "Erros e sugestões" }),
+  ).toHaveAttribute("aria-current", "page");
+});
