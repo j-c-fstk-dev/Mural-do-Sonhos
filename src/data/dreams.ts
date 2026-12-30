@@ -225,7 +225,7 @@ export function setGoalReached(data: Workspace, id: string, reached: boolean) {
     reached &&
     data.goals.some((item) => item.parent_goal_id === id && !item.reached_at)
   )
-    throw new Error("Confirme primeiro as metas pequenas desta meta.");
+    throw new Error("Conclua primeiro as etapas desta meta.");
   const stamp = now();
   goal.reached_at = reached ? stamp : null;
   goal.updated_at = stamp;

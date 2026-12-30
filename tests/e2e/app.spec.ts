@@ -312,13 +312,15 @@ test("the staircase guide builds the plan one stage at a time", async ({
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
 
   // A goal that fails the test gets a tip and can be rewritten.
-  await expect(page.getByRole("img", { name: /Metas maiores/ })).toBeVisible();
-  await page.getByLabel("Uma meta maior").fill("desenhar melhor");
+  await expect(page.getByRole("img", { name: /Metas/ })).toBeVisible();
+  await page.getByLabel("Uma meta", { exact: true }).fill("desenhar melhor");
   await page.getByRole("button", { name: "Adicionar" }).click();
   await page.getByRole("button", { name: "Ainda não" }).click();
   await expect(page.getByText(/terminar 10 desenhos/)).toBeVisible();
   await page.getByRole("button", { name: "Mudar o texto" }).click();
-  await page.getByLabel("Uma meta maior").fill("terminar 10 desenhos");
+  await page
+    .getByLabel("Uma meta", { exact: true })
+    .fill("terminar 10 desenhos");
   await page.getByRole("button", { name: "Adicionar" }).click();
   await page.getByRole("button", { name: "Sim", exact: true }).click();
   await expect(page.locator(".stair-items li")).toHaveText([
@@ -326,7 +328,7 @@ test("the staircase guide builds the plan one stage at a time", async ({
   ]);
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
 
-  await page.getByLabel(/Uma meta pequena/).fill("Desenhar 3 árvores");
+  await page.getByLabel(/Uma etapa/).fill("Desenhar 3 árvores");
   await page.getByRole("button", { name: "Adicionar" }).click();
   await page.getByRole("button", { name: "Sim", exact: true }).click();
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
@@ -1913,8 +1915,8 @@ test("a new plant goes where the person chooses, with a sign of their own", asyn
   await page
     .getByRole("button", { name: "Opções da meta: Juntar dinheiro" })
     .click();
-  await page.getByRole("button", { name: "Alcancei a meta maior" }).click();
-  const party = page.getByRole("dialog", { name: "Primeira meta grande" });
+  await page.getByRole("button", { name: "Alcancei esta meta" }).click();
+  const party = page.getByRole("dialog", { name: "Primeira meta" });
   await party.getByRole("button", { name: "Escolher a planta nova" }).click();
   const choose = page.getByRole("dialog", { name: "Escolha uma planta nova" });
   await choose.getByRole("radio", { name: /Rosa/ }).click();
@@ -1931,7 +1933,7 @@ test("a new plant goes where the person chooses, with a sign of their own", asyn
 
   // The second seed: the place taken shows its plant.
   await navigate(page, "/jardim");
-  for (const name of ["Primeira meta grande", "Primeiro broto"]) {
+  for (const name of ["Primeira meta", "Primeiro broto"]) {
     const more = page.getByRole("dialog", { name });
     if (await more.isVisible()) await more.getByRole("button").last().click();
   }
@@ -2029,4 +2031,41 @@ test("a goal card is short and its sessions have a card of their own", async ({
   await expect(
     sessions.getByRole("button", { name: "Revisar período" }),
   ).toBeVisible();
+});
+
+test("a finished stage offers the next one, and a reload does not reopen it", async ({
+  page,
+}) => {
+  await openApp(page);
+  await navigate(page, "/plano");
+  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
+  await page.getByLabel("O que você quer fazer um dia?").fill("Viajar");
+  await page.getByRole("button", { name: "Salvar sonho" }).click();
+  await page.getByRole("button", { name: "Criar primeira meta" }).click();
+  await page.getByLabel("O que você quer conseguir?").fill("Juntar dinheiro");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  await page.getByRole("button", { name: "Ver tudo" }).click();
+  await page.getByRole("button", { name: "Adicionar etapa" }).click();
+  await page.getByLabel("O que você quer conseguir?").fill("Guardar R$ 100");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  const stage = page.getByRole("region", { name: "Etapa: Guardar R$ 100" });
+  await stage.getByRole("button", { name: "Adicionar passo" }).click();
+  await page.getByLabel("O que você vai fazer?").fill("Abrir uma poupança");
+  await page.getByRole("button", { name: "Salvar passo" }).click();
+  await stage
+    .getByRole("button", { name: "Concluir: Abrir uma poupança" })
+    .click();
+  // A stage ends as a stage, not as the whole goal.
+  const done = page.getByRole("dialog", { name: "Passo feito!" });
+  await done.getByRole("button", { name: "Sim, concluí esta etapa" }).click();
+  const finished = page.getByRole("dialog", { name: "Etapa concluída!" });
+  await finished.getByRole("link", { name: "Criar próxima etapa" }).click();
+  await expect(page.getByRole("dialog", { name: "Nova etapa" })).toBeVisible();
+  // The address goes back to the dream: a reload shows the plan only.
+  await expect(page).toHaveURL(/#\/plano\/sonho\//);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Meus sonhos" }),
+  ).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Nova etapa" })).toHaveCount(0);
 });

@@ -116,7 +116,13 @@ export function NextStep({
 
   return (
     <Modal
-      title={confirmed ? "Meta alcançada!" : "Passo feito!"}
+      title={
+        confirmed
+          ? goal.parent_goal_id
+            ? "Etapa concluída!"
+            : "Meta alcançada!"
+          : "Passo feito!"
+      }
       onClose={onClose}
     >
       <p>{confirmed ? goal.title : task.title}</p>
@@ -124,7 +130,7 @@ export function NextStep({
         {confirmed
           ? "Quer planejar o próximo degrau?"
           : canConfirm
-            ? `Você já alcançou “${goal.title}”? Se ainda falta algo, acrescente outra tarefa.`
+            ? `Você já ${goal.parent_goal_id ? "concluiu a etapa" : "alcançou a meta"} “${goal.title}”? Se ainda falta algo, acrescente outro passo.`
             : "Quer escolher o que fazer agora?"}
       </p>
       {goal.success_criterion && !confirmed && (
@@ -148,7 +154,11 @@ export function NextStep({
       {reached !== null && !confirmed && (
         <div className="ai-verdict" role="status">
           <p>
-            <strong>Parece que você já alcançou esta meta.</strong>
+            <strong>
+              {goal.parent_goal_id
+                ? "Parece que você já concluiu esta etapa."
+                : "Parece que você já alcançou esta meta."}
+            </strong>
           </p>
           <p>{reached}</p>
           <p className="small muted">
@@ -156,7 +166,9 @@ export function NextStep({
           </p>
           <div className="inline-actions">
             <button disabled={action.pending} onClick={confirmReached}>
-              Sim, alcancei esta meta
+              {goal.parent_goal_id
+                ? "Sim, concluí esta etapa"
+                : "Sim, alcancei esta meta"}
             </button>
             <button
               className="secondary"
@@ -273,14 +285,16 @@ export function NextStep({
           )}
         {canConfirm && !confirmed && !reached && (
           <button disabled={action.pending} onClick={confirmReached}>
-            Sim, alcancei esta meta
+            {goal.parent_goal_id
+              ? "Sim, concluí esta etapa"
+              : "Sim, alcancei esta meta"}
           </button>
         )}
         {confirmed && parentReady && (
           <div>
             <p>
-              Você alcançou todas as metas pequenas de “{parent.title}”. Já
-              conseguiu o resultado maior?
+              Você concluiu todas as etapas de “{parent.title}”. Já alcançou
+              essa meta?
             </p>
             <button
               type="button"
@@ -292,11 +306,11 @@ export function NextStep({
                     store.mutate((data) =>
                       setGoalReached(data, parent.id, true),
                     ),
-                  "Meta maior alcançada.",
+                  "Meta alcançada.",
                 )
               }
             >
-              Sim, alcancei a meta maior
+              Sim, alcancei a meta
             </button>
           </div>
         )}
@@ -307,9 +321,7 @@ export function NextStep({
               href={`#/plano/nova-meta/${dream.id}/${nextParentId}/${parent?.reached_at ? parent.id : goal.id}`}
               onClick={onClose}
             >
-              {nextParentId
-                ? "Criar próxima meta pequena"
-                : "Criar próxima meta maior"}
+              {nextParentId ? "Criar próxima etapa" : "Criar próxima meta"}
             </a>
             <a className="text-button" href="#/plano" onClick={onClose}>
               Ver meus sonhos

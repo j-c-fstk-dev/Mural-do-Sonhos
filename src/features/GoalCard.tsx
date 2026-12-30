@@ -251,7 +251,7 @@ export function GoalCard(props: GoalCardProps & { goal: Goal }) {
           <GoalMenu
             goal={goal}
             label={`Opções da meta: ${goal.title}`}
-            reachLabel="Alcancei a meta maior"
+            reachLabel="Alcancei esta meta"
             canReach={canConfirm}
             archived={archived}
             onEdit={props.onEdit}
@@ -359,7 +359,7 @@ function GoalSheet(props: GoalCardProps & { goal: Goal; stages: Goal[] }) {
             onEditTask={props.onEditTask}
             onTaskDone={props.onTaskDone}
           />
-          {!goal.reached_at && (
+          {!goal.reached_at && !stages.length && (
             <button
               className="text-button"
               disabled={archived || store.data.tasks.length >= 2000}
@@ -375,7 +375,7 @@ function GoalSheet(props: GoalCardProps & { goal: Goal; stages: Goal[] }) {
       ))}
       {reached.length > 0 && (
         <details className="reached-goals">
-          <summary>Etapas alcançadas ({reached.length})</summary>
+          <summary>Etapas concluídas ({reached.length})</summary>
           {reached.map((stage) => (
             <Stage {...props} goal={stage} key={stage.id} />
           ))}
@@ -384,14 +384,14 @@ function GoalSheet(props: GoalCardProps & { goal: Goal; stages: Goal[] }) {
       {!goal.reached_at && stages.length > 0 && (
         <p className="small muted">
           {canConfirm
-            ? "Todas as etapas foram alcançadas. Se você conseguiu o resultado maior, confirme."
-            : "Quando todas as etapas forem alcançadas, você pode confirmar esta meta."}
+            ? "Todas as etapas foram concluídas. Se você já alcançou esta meta, confirme."
+            : "Quando todas as etapas forem concluídas, você pode confirmar esta meta."}
         </p>
       )}
       <div className="inline-actions goal-sheet-actions">
         {canConfirm && stages.length > 0 && (
           <button disabled={archived} onClick={() => props.onReached(goal)}>
-            Alcancei a meta maior
+            Alcancei esta meta
           </button>
         )}
         {!goal.reached_at && (
@@ -437,7 +437,7 @@ function Stage(props: GoalCardProps & { goal: Goal }) {
         <GoalMenu
           goal={goal}
           label={`Opções da etapa: ${goal.title}`}
-          reachLabel="Alcancei esta etapa"
+          reachLabel="Concluí esta etapa"
           canReach={true}
           archived={archived}
           onEdit={props.onEdit}
@@ -471,7 +471,7 @@ function Stage(props: GoalCardProps & { goal: Goal }) {
               disabled={archived}
               onClick={() => props.onReached(goal)}
             >
-              Alcancei esta etapa
+              Concluí esta etapa
             </button>
           )}
         </div>

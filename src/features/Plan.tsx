@@ -27,7 +27,7 @@ import { GoalCard, type GoalCardProps } from "./GoalCard";
 import { NextStep } from "./NextStep";
 import { formatDate } from "../data/dates";
 import { useAction } from "../data/useAction";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ChevronDown, Images, Plus, Pencil } from "lucide-react";
 import type { ReactNode } from "react";
 import {
@@ -222,11 +222,11 @@ function GoalEditor({
       title={
         goal
           ? small
-            ? "Editar meta pequena"
-            : "Editar meta maior"
+            ? "Editar etapa"
+            : "Editar meta"
           : small
-            ? "Nova meta pequena"
-            : "Nova meta maior"
+            ? "Nova etapa"
+            : "Nova meta"
       }
       onClose={onClose}
     >
@@ -395,6 +395,12 @@ export function Plan({
       ? "new"
       : null,
   );
+  // The link that opens the new-goal editor is used once: the address goes
+  // back to the dream, so a reload does not open the editor again.
+  useEffect(() => {
+    if (newGoalDream)
+      history.replaceState(history.state, "", `#/plano/sonho/${newGoalDream}`);
+  }, [newGoalDream]);
   const [taskEditor, setTaskEditor] = useState<Task | "new" | null>(null);
   const [parentId, setParentId] = useState(newGoalParent);
   const [previousId, setPreviousId] = useState(previousGoalId);
@@ -807,7 +813,7 @@ export function Plan({
           {dreamLooksAchieved(store.data, shown) && (
             <section className="surface dream-outcome">
               <h2>Você realizou este sonho?</h2>
-              <p>Todas as metas maiores deste sonho foram alcançadas.</p>
+              <p>Todas as metas deste sonho foram alcançadas.</p>
               <div className="inline-actions">
                 <button disabled={action.pending} onClick={achieveDream}>
                   Sim, realizei!
@@ -973,9 +979,7 @@ export function Plan({
             </div>
             {reachedRoots.length > 0 && (
               <details className="reached-goals">
-                <summary>
-                  Metas maiores alcançadas ({reachedRoots.length})
-                </summary>
+                <summary>Metas alcançadas ({reachedRoots.length})</summary>
                 <div className="goal-list">
                   {reachedRoots.map((goal) => (
                     <GoalCard {...cardProps} goal={goal} key={goal.id} />
@@ -1080,9 +1084,15 @@ export function Plan({
         />
       )}{" "}
       {reachedGoal && (
-        <Modal title="Meta alcançada!" onClose={() => setReachedGoal(null)}>
+        <Modal
+          title={
+            reachedGoal.parent_goal_id ? "Etapa concluída!" : "Meta alcançada!"
+          }
+          onClose={() => setReachedGoal(null)}
+        >
           <p>
-            Você alcançou “{reachedGoal.title}”. Quer planejar o próximo degrau?
+            {reachedGoal.parent_goal_id ? "Você concluiu" : "Você alcançou"} “
+            {reachedGoal.title}”. Quer planejar o próximo degrau?
           </p>
           <div className="inline-actions">
             <button
@@ -1094,8 +1104,8 @@ export function Plan({
               }}
             >
               {reachedGoal.parent_goal_id
-                ? "Criar próxima meta pequena"
-                : "Criar próxima meta maior"}
+                ? "Criar próxima etapa"
+                : "Criar próxima meta"}
             </button>
             <button
               className="text-button"

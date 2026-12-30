@@ -43,9 +43,7 @@ export function reportContext(
       entries.push({
         day,
         at: goal.reached_at!,
-        label: goal.parent_goal_id
-          ? "Meta pequena alcançada"
-          : "Meta alcançada",
+        label: goal.parent_goal_id ? "Etapa concluída" : "Meta alcançada",
         title: goal.title,
         text: `Meta alcançada: ${goal.title}`,
       });

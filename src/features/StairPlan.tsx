@@ -35,7 +35,7 @@ import {
 import { useAction } from "../data/useAction";
 import { REVEAL_KEY } from "../data/muralPreview";
 
-const levels = ["Passos", "Metas pequenas", "Metas maiores", "Sonho"];
+const levels = ["Passos", "Etapas", "Metas", "Sonho"];
 const feelingChoices = [
   "Feliz",
   "Em paz",
@@ -256,7 +256,7 @@ export function StairPlan({
           </h1>
           <p>
             Imagine que o seu sonho já aconteceu. O que você conseguiu no
-            caminho? Essas são as <strong>metas maiores</strong>.
+            caminho? Essas são as <strong>metas</strong>.
           </p>
           <Examples items={examples.big} />
           <ItemList
@@ -269,8 +269,8 @@ export function StairPlan({
             pending={action.pending}
           />
           <AddItem
-            label="Uma meta maior"
-            limitText="Já são 3 metas maiores. Para colocar mais, use Meus sonhos."
+            label="Uma meta"
+            limitText="Já são 3 metas. Para colocar mais, use Meus sonhos."
             full={bigGoals(data, dream).length >= STAIR_LIMIT}
             check="Dá para saber quando ficou pronta?"
             hint="Coloque um número ou algo que dá para ver. Em vez de “desenhar melhor”, escreva “terminar 10 desenhos”."
@@ -284,7 +284,7 @@ export function StairPlan({
             onBack={() => go(2)}
             onNext={() => go(4)}
             canNext={bigGoals(data, dream).length > 0}
-            nextHint="Escreva pelo menos uma meta maior."
+            nextHint="Escreva pelo menos uma meta."
           />
         </>
       )}
@@ -295,11 +295,11 @@ export function StairPlan({
             Agora, pedaços menores
           </h1>
           <p>
-            Divida a meta maior em <strong>metas pequenas</strong>: coisas que
-            dá para terminar em algumas semanas.
+            Divida a meta em <strong>etapas</strong>: coisas que dá para
+            terminar em algumas semanas.
           </p>
           <Choose
-            legend="Por qual meta maior você quer começar?"
+            legend="Por qual meta você quer começar?"
             options={bigGoals(data, dream)}
             value={big.id}
             onChange={(id) => {
@@ -318,8 +318,8 @@ export function StairPlan({
             pending={action.pending}
           />
           <AddItem
-            label={`Uma meta pequena de “${big.title}”`}
-            limitText="Já são 3 metas pequenas. Comece por elas!"
+            label={`Uma etapa de “${big.title}”`}
+            limitText="Já são 3 etapas. Comece por elas!"
             full={smallGoals(data, big.id).length >= STAIR_LIMIT}
             check="Você consegue se imaginar terminando em algumas semanas?"
             hint="Divida de novo: o que vem primeiro? Em vez de “juntar R$ 300”, escreva “guardar R$ 50 este mês”."
@@ -333,7 +333,7 @@ export function StairPlan({
             onBack={() => go(3)}
             onNext={() => go(5)}
             canNext={smallGoals(data, big.id).length > 0}
-            nextHint="Escreva uma meta pequena, ou pule se essa meta já é pequena."
+            nextHint="Escreva uma etapa, ou pule se essa meta já é pequena."
             extra={
               !smallGoals(data, big.id).length && (
                 <button
@@ -360,7 +360,7 @@ export function StairPlan({
           </p>
           {smallGoals(data, big.id).length > 1 && (
             <Choose
-              legend="Para qual meta pequena?"
+              legend="Para qual etapa?"
               options={smallGoals(data, big.id)}
               value={target.id}
               onChange={setSmallId}
@@ -488,7 +488,7 @@ export function StairPlan({
                   go(4);
                 }}
               >
-                Dividir outra meta maior
+                Dividir outra meta
               </button>
             )}
           </div>
@@ -510,7 +510,7 @@ function Stair({ level, done }: { level: number | null; done: boolean }) {
       role="img"
       aria-label={
         done
-          ? "Escada completa: passos, metas pequenas, metas maiores e o sonho no topo."
+          ? "Escada completa: passos, etapas, metas e o sonho no topo."
           : level === null
             ? "Escada: passos embaixo, metas no meio e o sonho no topo."
             : `Escada: você está em ${levels[level]}.`
