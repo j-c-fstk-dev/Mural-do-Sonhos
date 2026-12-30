@@ -479,7 +479,7 @@ export function Plan({
       }),
     );
   }
-  // Cards the person opened or closed. The others follow openByDefault.
+  // Goals whose sheet with every step is open: only when the person asks.
   const [opened, setOpened] = useState<Record<string, boolean>>({});
   const [celebrating, setCelebrating] = useState(false);
   const [planKeep, setPlanKeep] = useState(false);
@@ -489,18 +489,7 @@ export function Plan({
     .filter((goal) => goal.reached_at)
     .sort((a, b) => (b.reached_at ?? "").localeCompare(a.reached_at ?? ""));
   const keepGoal = maintenanceGoal(store.data, shown);
-  function openByDefault(goal: Goal) {
-    if (goal.reached_at) return false;
-    const empty =
-      !goals.some((item) => item.parent_goal_id === goal.id) &&
-      !store.data.tasks.some((task) => task.goal_id === goal.id) &&
-      !currentRoutine(goal);
-    // A new goal opens, so the person can add steps right away. The others
-    // stay closed: the next step is already at the top of the page. A dream
-    // with a single goal shows it open.
-    return empty || (!goal.parent_goal_id && activeRoots.length === 1);
-  }
-  const isOpen = (goal: Goal) => opened[goal.id] ?? openByDefault(goal);
+  const isOpen = (goal: Goal) => opened[goal.id] ?? false;
   // The parts below the dream are titles until the person opens one; opening
   // one closes the others. A dream without goals shows its goals open.
   const [openPart, setOpenPart] = useState<PlanPart | null>(null);
@@ -588,6 +577,7 @@ export function Plan({
       setTaskEditor("new");
     },
     onEditTask: setTaskEditor,
+    onFinish: finishStep,
     onTaskDone: (task, goal) => {
       if (aiEnabled || goal.parent_goal_id) setCompleted(task);
     },

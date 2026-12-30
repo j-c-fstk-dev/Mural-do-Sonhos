@@ -374,8 +374,11 @@ test("the staircase guide builds the plan one stage at a time", async ({
   // The parts of the dream are titles until opened.
   await expect(page.locator(".goal-card")).toHaveCount(0);
   await page.getByRole("button", { name: "Minhas metas" }).click();
-  // The bigger goal and its small goal.
-  await expect(page.locator(".goal-card")).toHaveCount(2);
+  // The bigger goal is a short card; its small goal waits in "Ver tudo".
+  await expect(page.locator(".goal-card")).toHaveCount(1);
+  await page.getByRole("button", { name: "Ver tudo" }).click();
+  await expect(page.locator("dialog.goal-sheet .goal-stage")).toHaveCount(1);
+  await page.keyboard.press("Escape");
 
   // Coming back continues from the plan, without repeating anything.
   await navigate(page, "/jornada");
@@ -387,8 +390,11 @@ test("the staircase guide builds the plan one stage at a time", async ({
   // The parts of the dream are titles until opened.
   await expect(page.locator(".goal-card")).toHaveCount(0);
   await page.getByRole("button", { name: "Minhas metas" }).click();
-  // The bigger goal and its small goal.
-  await expect(page.locator(".goal-card")).toHaveCount(2);
+  // The bigger goal is a short card; its small goal waits in "Ver tudo".
+  await expect(page.locator(".goal-card")).toHaveCount(1);
+  await page.getByRole("button", { name: "Ver tudo" }).click();
+  await expect(page.locator("dialog.goal-sheet .goal-stage")).toHaveCount(1);
+  await page.keyboard.press("Escape");
 });
 
 test("invalid image preserves gallery; removing a card preserves its original photo", async ({
@@ -1953,4 +1959,74 @@ test("a new plant goes where the person chooses, with a sign of their own", asyn
   await expect(page.locator(".garden-hero .garden-sign")).toHaveText("Família");
   await words.getByRole("radio", { name: "Coragem" }).click();
   await expect(page.locator(".garden-hero .garden-sign")).toHaveText("Coragem");
+});
+
+test("a goal card is short and its sessions have a card of their own", async ({
+  page,
+}) => {
+  await openApp(page);
+  await navigate(page, "/plano");
+  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
+  await page
+    .getByLabel("O que você quer fazer um dia?")
+    .fill("Trabalhar remoto");
+  await page.getByRole("button", { name: "Salvar sonho" }).click();
+  await page.getByRole("button", { name: "Criar primeira meta" }).click();
+  await page
+    .getByLabel("O que você quer conseguir?")
+    .fill("Preparar currículo");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  // Every step waits in "Ver tudo", stage by stage.
+  await page.getByRole("button", { name: "Ver tudo" }).click();
+  const sheet = page.getByRole("dialog", { name: "Preparar currículo" });
+  await sheet.getByRole("button", { name: "Adicionar etapa" }).click();
+  await page
+    .getByLabel("O que você quer conseguir?")
+    .fill("Aplicar para vagas");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  const stage = sheet.getByRole("region", {
+    name: "Etapa: Aplicar para vagas",
+  });
+  await stage.getByRole("button", { name: "Adicionar passo" }).click();
+  await page.getByLabel("O que você vai fazer?").fill("Enviar para a vaga 1");
+  await page.getByRole("button", { name: "Salvar passo" }).click();
+  await stage.getByRole("button", { name: "Planejar sessões" }).click();
+  await page
+    .getByLabel("Qual atividade você quer repetir?")
+    .fill("Enviar currículos");
+  await page.getByLabel("Horário (opcional)").fill("19:00");
+  await page.getByRole("button", { name: "Salvar sessões" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Planejar sessões" }),
+  ).toHaveCount(0);
+  await sheet.getByRole("button", { name: "Fechar janela" }).click();
+  await expect(sheet).toHaveCount(0);
+
+  // The card: the stage and the next step with "Fiz!".
+  const card = page.locator(".goal-card.goal-big");
+  await expect(card).toContainText("Etapa: Aplicar para vagas");
+  await expect(
+    card.getByRole("button", { name: "Fiz! Enviar para a vaga 1" }),
+  ).toBeVisible();
+
+  // Sessions: the next one like an appointment, then recorded.
+  const sessions = page.getByRole("region", {
+    name: "Sessões: Aplicar para vagas",
+  });
+  await expect(sessions).toContainText("PRÓXIMA SESSÃO");
+  await expect(sessions.locator(".routine-clock")).toContainText("19:00");
+  await expect(
+    sessions.getByRole("img", { name: "0 de 1 sessões feitas" }),
+  ).toBeVisible();
+  await sessions
+    .getByRole("button", { name: "Registrar sessão de hoje" })
+    .click();
+  await page.getByRole("button", { name: "Salvar registro da sessão" }).click();
+  await expect(
+    sessions.getByRole("img", { name: "1 de 1 sessões feitas" }),
+  ).toBeVisible();
+  await expect(sessions).toContainText("MINHAS SESSÕES");
+  await expect(
+    sessions.getByRole("button", { name: "Revisar período" }),
+  ).toBeVisible();
 });
