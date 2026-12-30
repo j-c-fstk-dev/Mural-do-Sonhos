@@ -2238,3 +2238,30 @@ test("the sales page shares a full cover link and both pages show the privacy po
     page.getByRole("link", { name: "Política de privacidade" }),
   ).toHaveAttribute("href", "/privacidade/");
 });
+
+test("cancelling the opening of a copy says nothing was opened", async ({
+  page,
+}) => {
+  await openApp(page);
+  await navigate(page, "/ajustes");
+  await page.getByText("Guardar uma cópia", { exact: true }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Baixar cópia", exact: true }).click();
+  const contents = await fs.readFile((await (await download).path())!);
+  const file = {
+    name: "backup.json",
+    mimeType: "application/json",
+    buffer: contents,
+  };
+  // "Cancelar" in the question: no message that the copy was opened.
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.getByLabel("Arquivo da cópia").setInputFiles(file);
+  await expect(page.getByLabel("Arquivo da cópia")).toBeEnabled();
+  await expect(page.getByText("Cópia aberta")).toHaveCount(0);
+  // "OK": the copy opens and says so.
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByLabel("Arquivo da cópia").setInputFiles(file);
+  await expect(
+    page.getByRole("status").filter({ hasText: "Cópia aberta" }),
+  ).toBeVisible();
+});

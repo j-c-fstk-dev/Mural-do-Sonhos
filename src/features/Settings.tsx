@@ -183,16 +183,22 @@ export function Settings({
               const file = event.target.files?.[0];
               event.target.value = "";
               if (!file) return;
-              void action.run(async () => {
-                const result = await readBackup(file);
-                if (
-                  !confirm(
-                    "Abrir esta cópia e trocar tudo que está salvo aqui? Você pode baixar uma cópia dos dados atuais antes de continuar.",
+              void action.run(
+                async () => {
+                  const result = await readBackup(file);
+                  if (
+                    !confirm(
+                      "Abrir esta cópia e trocar tudo que está salvo aqui? Você pode baixar uma cópia dos dados atuais antes de continuar.",
+                    )
                   )
-                )
-                  return;
-                await store.replace(result.workspace, result.assets);
-              }, "Cópia aberta. Seu mural está pronto.");
+                    return false;
+                  await store.replace(result.workspace, result.assets);
+                  return true;
+                },
+                (opened) =>
+                  // Cancelled: nothing changed, so nothing to announce.
+                  opened ? "Cópia aberta. Seu mural está pronto." : "",
+              );
             }}
           />
           <h3>Espaço no aparelho</h3>
