@@ -77,7 +77,7 @@ test("free-board guides snap photos to each other, then to the page center and e
   await page
     .getByRole("button", { name: "Montar com fotos", exact: true })
     .click();
-  const buffer = await fs.readFile("public/icons/icon-512.png");
+  const buffer = await fs.readFile("tests/e2e/fixtures/icon-512.png");
   await page.getByLabel("Carregar fotos para montar").setInputFiles(
     ["Referência.png", "Mover.png"].map((name) => ({
       name,

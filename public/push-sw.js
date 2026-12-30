@@ -10,8 +10,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(message.title || "Mural dos Sonhos", {
       body: message.body || "Seu sonho está esperando por você. ✦",
-      icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
+      icon: "/icons/flor-192.png",
+      badge: "/icons/flor-192.png",
       tag: message.tag || "mural",
       data: { url: message.url || "/#/hoje" },
     }),
