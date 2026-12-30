@@ -51,7 +51,7 @@ begin
         || E'\nAparelho: ' || new.device
         || E'\nMensagem nº ' || new.id
     )),
-    timeout_milliseconds := 10000
+    timeout_milliseconds := 30000
   );
   return new;
 exception when others then
