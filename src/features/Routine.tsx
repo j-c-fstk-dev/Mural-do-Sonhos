@@ -303,7 +303,7 @@ export function Routine({
   );
 }
 
-function RoutinePlanner({
+export function RoutinePlanner({
   store,
   goal,
   cycle,

@@ -4,8 +4,9 @@ import { Modal, type ScreenProps } from "../components/ui";
 import { formatDate } from "../data/dates";
 import { localDate, type Goal, type Task } from "../data/model";
 import { currentRoutine, routineProgress } from "../data/routines";
-import { Routine } from "./Routine";
+import { Routine, RoutinePlanner } from "./Routine";
 import { TaskRow } from "./TaskRow";
+import { useState, type ReactNode } from "react";
 
 export type GoalCardProps = ScreenProps & {
   goals: Goal[];
@@ -133,7 +134,9 @@ function GoalMenu({
   onEdit,
   onReached,
   onRemove,
+  extra,
 }: {
+  extra?: (close: () => void) => ReactNode;
   goal: Goal;
   label: string;
   reachLabel: string;
@@ -156,6 +159,7 @@ function GoalMenu({
           >
             Editar
           </button>
+          {extra?.(close)}
           <button
             type="button"
             disabled={archived || (!goal.reached_at && !canReach)}
@@ -308,23 +312,45 @@ export function GoalCard(props: GoalCardProps & { goal: Goal }) {
   );
 }
 
-/** Every step of a goal as a list to tick, one stage under the other. */
+/**
+ * Every step of a goal. With stages, a button for each stage at the top and
+ * one stage at a time below, so the person can work on any of them.
+ */
 function GoalSheet(props: GoalCardProps & { goal: Goal; stages: Goal[] }) {
-  const { store, goal, stages, archived } = props;
+  const { store, goal, stages, archived, isOpen } = props;
   const tasks = store.data.tasks.filter((task) => task.goal_id === goal.id);
-  const progress = progressOf(
-    goal,
-    stages,
-    store.data.tasks.filter(
-      (task) =>
-        task.goal_id === goal.id ||
-        stages.some((stage) => stage.id === task.goal_id),
-    ),
+  const ids = new Set(stages.map((stage) => stage.id));
+  const next = store.data.tasks.find(
+    (task) =>
+      ids.has(task.goal_id) &&
+      task.status === "pending" &&
+      !stages.find((stage) => stage.id === task.goal_id)?.reached_at,
   );
-  const open = stages.filter((stage) => !stage.reached_at);
-  const reached = stages.filter((stage) => stage.reached_at);
-  const canConfirm =
-    !goal.reached_at && stages.every((stage) => stage.reached_at);
+  // The stage of now: the one with the next step, or the first not done.
+  const current =
+    stages.find((stage) => stage.id === next?.goal_id) ??
+    stages.find((stage) => !stage.reached_at) ??
+    stages[0];
+  const [chosen, setChosen] = useState<string | undefined>(
+    () => stages.find((stage) => isOpen(stage))?.id ?? current?.id,
+  );
+  // A stage just added is the one shown.
+  const [count, setCount] = useState(stages.length);
+  if (stages.length !== count) {
+    setCount(stages.length);
+    if (stages.length > count) setChosen(stages.at(-1)?.id);
+  }
+  const shown = stages.find((stage) => stage.id === chosen) ?? current;
+  const reached = stages.filter((stage) => stage.reached_at).length;
+  const progress = stages.length
+    ? goal.reached_at
+      ? { text: `Alcançada em ${dayOf(goal.reached_at)}`, share: 1 }
+      : {
+          text: `${reached} de ${stages.length} etapas`,
+          share: reached / stages.length,
+        }
+    : progressOf(goal, [], tasks);
+  const canConfirm = !goal.reached_at && reached === stages.length;
   return (
     <Modal
       title={goal.title}
@@ -342,78 +368,134 @@ function GoalSheet(props: GoalCardProps & { goal: Goal; stages: Goal[] }) {
           <strong>Como vou saber que consegui?</strong> {goal.success_criterion}
         </p>
       )}
-      {goal.obstacle && (
-        <p className="obstacle small">
-          <strong>O que pode atrapalhar:</strong> {goal.obstacle}
-          <br />
-          <strong>O que posso fazer:</strong>{" "}
-          {goal.alternative || "Ainda não escrevi uma ideia."}
-        </p>
-      )}
       {(tasks.length > 0 || !stages.length) && (
-        <div className="goal-stage">
-          <GoalTasks
-            store={store}
-            goal={goal}
-            tasks={tasks}
-            onEditTask={props.onEditTask}
-            onTaskDone={props.onTaskDone}
-          />
-          {!goal.reached_at && !stages.length && (
+        <div className="goal-own-steps">
+          {stages.length > 0 && <p className="eyebrow">Passos da meta</p>}
+          <StepList {...props} owner={goal} tasks={tasks} />
+        </div>
+      )}
+      {stages.length > 0 && (
+        <div className="stage-tabs" role="group" aria-label="Etapas">
+          {stages.map((stage, index) => (
             <button
-              className="text-button"
-              disabled={archived || store.data.tasks.length >= 2000}
-              onClick={() => props.onAddStep(goal)}
+              type="button"
+              key={stage.id}
+              className="stage-tab"
+              aria-pressed={stage.id === shown?.id}
+              aria-label={`Etapa ${index + 1}: ${stage.title}${stage.reached_at ? " (concluída)" : ""}`}
+              onClick={() => setChosen(stage.id)}
             >
-              <Plus size={16} /> Adicionar passo
+              <strong>
+                {stage.reached_at ? (
+                  <Check size={16} aria-hidden="true" />
+                ) : (
+                  index + 1
+                )}
+              </strong>
+              Etapa {index + 1}
+            </button>
+          ))}
+          {!goal.reached_at && (
+            <button
+              type="button"
+              className="stage-tab stage-tab-new"
+              aria-label="Adicionar etapa"
+              disabled={archived || store.data.goals.length >= 100}
+              onClick={() => props.onAddSmallGoal(goal)}
+            >
+              <strong>
+                <Plus size={16} aria-hidden="true" />
+              </strong>
+              Nova
             </button>
           )}
         </div>
       )}
-      {open.map((stage) => (
-        <Stage {...props} goal={stage} key={stage.id} />
-      ))}
-      {reached.length > 0 && (
-        <details className="reached-goals">
-          <summary>Etapas concluídas ({reached.length})</summary>
-          {reached.map((stage) => (
-            <Stage {...props} goal={stage} key={stage.id} />
-          ))}
-        </details>
+      {shown && (
+        <Stage
+          {...props}
+          goal={shown}
+          key={shown.id}
+          number={stages.indexOf(shown) + 1}
+          now={shown.id === current?.id}
+        />
       )}
-      {!goal.reached_at && stages.length > 0 && (
-        <p className="small muted">
-          {canConfirm
-            ? "Todas as etapas foram concluídas. Se você já alcançou esta meta, confirme."
-            : "Quando todas as etapas forem concluídas, você pode confirmar esta meta."}
-        </p>
+      {!stages.length && !goal.reached_at && (
+        <button
+          className="text-button"
+          disabled={archived || store.data.goals.length >= 100}
+          onClick={() => props.onAddSmallGoal(goal)}
+        >
+          <Plus size={16} /> Adicionar etapa
+        </button>
       )}
-      <div className="inline-actions goal-sheet-actions">
-        {canConfirm && stages.length > 0 && (
-          <button disabled={archived} onClick={() => props.onReached(goal)}>
-            Alcancei esta meta
-          </button>
-        )}
-        {!goal.reached_at && (
-          <button
-            className="text-button"
-            disabled={archived || store.data.goals.length >= 100}
-            onClick={() => props.onAddSmallGoal(goal)}
-          >
-            <Plus size={16} /> Adicionar etapa
-          </button>
-        )}
-      </div>
+      {canConfirm && stages.length > 0 && (
+        <button
+          className="goal-confirm"
+          disabled={archived}
+          onClick={() => props.onReached(goal)}
+        >
+          Alcancei esta meta
+        </button>
+      )}
     </Modal>
   );
 }
 
-/** One stage (a small goal) in the sheet: its name, menu and steps. */
-function Stage(props: GoalCardProps & { goal: Goal }) {
-  const { store, goal, archived } = props;
+/** The steps of a goal or a stage, with a clear way to add the first one. */
+function StepList(props: GoalCardProps & { owner: Goal; tasks: Task[] }) {
+  const { store, owner, tasks, archived } = props;
+  const hint = props.hint?.(owner);
+  const canAdd = !owner.reached_at && !archived;
+  const add = () => props.onAddStep(owner);
+  if (!tasks.length && !owner.reached_at)
+    return (
+      <div className="stage-empty">
+        <p>
+          Ainda não tem passos.
+          <br />
+          Comece por uma coisa pequena.
+        </p>
+        <button
+          disabled={!canAdd || store.data.tasks.length >= 2000}
+          onClick={add}
+        >
+          <Plus size={16} aria-hidden="true" /> Adicionar passo
+        </button>
+        {hint && <p className="small muted">{hint}</p>}
+      </div>
+    );
+  return (
+    <>
+      <GoalTasks
+        store={store}
+        goal={owner}
+        tasks={tasks}
+        onEditTask={props.onEditTask}
+        onTaskDone={props.onTaskDone}
+      />
+      {canAdd && (
+        <button
+          className="text-button"
+          disabled={store.data.tasks.length >= 2000}
+          onClick={add}
+        >
+          <Plus size={16} /> Adicionar passo
+        </button>
+      )}
+    </>
+  );
+}
+
+/** One stage in the sheet: its name, its menu and its steps. */
+function Stage(
+  props: GoalCardProps & { goal: Goal; number: number; now: boolean },
+) {
+  const { store, goal, archived, number, now } = props;
+  const [planning, setPlanning] = useState(false);
   const tasks = store.data.tasks.filter((task) => task.goal_id === goal.id);
   const pending = tasks.some((task) => task.status === "pending");
-  const hint = props.hint?.(goal);
+  const hasRoutine = !!currentRoutine(goal);
   return (
     <section
       className={`goal-stage ${goal.reached_at ? "is-reached" : ""}`}
@@ -421,19 +503,12 @@ function Stage(props: GoalCardProps & { goal: Goal }) {
       tabIndex={-1}
       aria-label={`Etapa: ${goal.title}`}
     >
+      <p className="goal-stage-label">
+        Etapa {number}
+        {goal.reached_at ? " · concluída" : now ? " · agora" : ""}
+      </p>
       <div className="goal-stage-head">
-        <p>
-          {goal.reached_at ? (
-            <CheckCircle2
-              size={16}
-              aria-hidden="true"
-              className="goal-done-icon"
-            />
-          ) : (
-            "Etapa: "
-          )}
-          <strong>{goal.title}</strong>
-        </p>
+        <h3>{goal.title}</h3>
         <GoalMenu
           goal={goal}
           label={`Opções da etapa: ${goal.title}`}
@@ -443,38 +518,45 @@ function Stage(props: GoalCardProps & { goal: Goal }) {
           onEdit={props.onEdit}
           onReached={props.onReached}
           onRemove={props.onRemove}
+          extra={
+            !archived && !goal.reached_at && !hasRoutine
+              ? (close) => (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      setPlanning(true);
+                    }}
+                  >
+                    Planejar sessões
+                  </button>
+                )
+              : undefined
+          }
         />
       </div>
-      <GoalTasks
-        store={store}
-        goal={goal}
-        tasks={tasks}
-        onEditTask={props.onEditTask}
-        onTaskDone={props.onTaskDone}
-      />
-      {hint && <p className="small muted">{hint}</p>}
-      {!goal.reached_at && (
-        <div className="inline-actions">
-          <button
-            className="text-button"
-            disabled={archived || store.data.tasks.length >= 2000}
-            onClick={() => props.onAddStep(goal)}
-          >
-            <Plus size={16} /> Adicionar passo
-          </button>
-          {!archived && !currentRoutine(goal) && (
-            <Routine store={store} goal={goal} />
-          )}
-          {tasks.length > 0 && !pending && (
-            <button
-              className="secondary"
-              disabled={archived}
-              onClick={() => props.onReached(goal)}
-            >
-              Concluí esta etapa
-            </button>
-          )}
-        </div>
+      {hasRoutine && !goal.reached_at && (
+        <p className="small muted">
+          As sessões desta etapa ficam abaixo da meta.
+        </p>
+      )}
+      <StepList {...props} owner={goal} tasks={tasks} />
+      {!goal.reached_at && tasks.length > 0 && !pending && (
+        <button
+          className="secondary goal-confirm"
+          disabled={archived}
+          onClick={() => props.onReached(goal)}
+        >
+          Concluí esta etapa
+        </button>
+      )}
+      {planning && (
+        <RoutinePlanner
+          store={store}
+          goal={goal}
+          today={localDate()}
+          onClose={() => setPlanning(false)}
+        />
       )}
     </section>
   );
