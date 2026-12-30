@@ -33,7 +33,7 @@ export function FirstSteps({
     {
       id: "plan",
       title: "Montar o seu plano",
-      hint: "Seu sonho, suas metas e os passos.",
+      hint: "Seu sonho, dividido em etapas e passos.",
       done: data.goals.length > 0,
       href: "#/jornada",
       action: "Montar",
@@ -57,7 +57,7 @@ export function FirstSteps({
     {
       id: "step",
       title: "Fazer o primeiro passo",
-      hint: "Quando fizer, toque em “Fiz esse passo”, aqui embaixo.",
+      hint: "Quando fizer, toque em “Já fiz”, no cartão de cima.",
       done: data.tasks.some((task) => task.status === "done"),
       href: "#first-step",
       action: "Ver o passo",

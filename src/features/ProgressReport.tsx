@@ -63,7 +63,7 @@ export function ProgressReport({
               <div>
                 <span className="eyebrow">{entry.label}</span>
                 <h3>{entry.title}</h3>
-                {entry.goal && <p>Meta: {entry.goal}</p>}
+                {entry.goal && <p>Etapa: {entry.goal}</p>}
                 {entry.detail && (
                   <p className="timeline-note">
                     <strong>Como foi:</strong> {entry.detail}

@@ -317,7 +317,9 @@ export function WeekSummary({ store }: ScreenProps) {
         </li>
         <li>
           <strong>{summary.goals.length}</strong>
-          {summary.goals.length === 1 ? "meta alcançada" : "metas alcançadas"}
+          {summary.goals.length === 1
+            ? "etapa conquistada"
+            : "etapas conquistadas"}
         </li>
         <li>
           <strong>{summary.entries.length}</strong>
@@ -329,7 +331,7 @@ export function WeekSummary({ store }: ScreenProps) {
           <h3>Conquistas</h3>
           <ul className="diary-list">
             {summary.goals.map((goal) => (
-              <li key={goal.id}>🏆 Meta alcançada: {goal.title}</li>
+              <li key={goal.id}>🏆 Etapa conquistada: {goal.title}</li>
             ))}
             {summary.steps.slice(0, 12).map((task) => (
               <li key={task.id}>✓ {task.title}</li>

@@ -6,7 +6,6 @@ import type { Workspace } from "./model";
 import type { Repository } from "./repository";
 
 /** Set when a plan was just made: the home opens with a small reveal. */
-export const REVEAL_KEY = "mural-reveal";
 
 /** The page to show on the home: the dream's first page with something on it. */
 export function previewPage(data: Workspace, dreamId: string) {

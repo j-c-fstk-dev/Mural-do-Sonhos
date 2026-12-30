@@ -92,11 +92,12 @@ export const unlocks: Unlock[] = [
   },
   {
     id: "big-1",
-    title: "Primeira meta",
-    gift: "Você alcançou uma meta! O vaso virou canteiro, com uma plaquinha para a sua palavra e 2 sementes para plantar.",
-    hint: "Alcance uma meta.",
+    title: "Canteiro",
+    gift: "Duas etapas conquistadas! O vaso virou canteiro, com uma plaquinha para a sua palavra e 2 sementes para plantar.",
+    hint: "Conquiste 2 etapas do caminho.",
     reached: (c) => c.bigGoals >= 1,
-    progress: (c) => [Math.min(c.bigGoals, 1), 1],
+    progress: (c) =>
+      c.bigGoals >= 1 ? [2, 2] : [Math.min(c.smallGoals, 1), 2],
     newPlant: true,
   },
   {
@@ -128,7 +129,7 @@ export const unlocks: Unlock[] = [
   {
     id: "dream-1",
     title: "Jardim dos sonhos",
-    gift: "Você realizou um sonho! Sua planta floriu e o canteiro virou uma horta com 9 lugares, o vaso Dourado e 3 sementes novas.",
+    gift: "Você realizou um sonho! Sua planta floriu e o canteiro virou um jardim com 9 lugares, o vaso Dourado e 3 sementes novas.",
     hint: "Realize um sonho.",
     reached: (c) => c.dreams >= 1,
     progress: (c) => [Math.min(c.dreams, 1), 1],
@@ -147,7 +148,8 @@ export const stageNames = [
 
 /**
  * Care points: every plant grows with the points made since it was planted.
- * A step, a diary day and a day watered are 1, a small goal 3, a big goal 5.
+ * A step, a diary day and a day watered are 1, a stage 3, and the bigger goal
+ * of an older plan 5.
  */
 export const pointsTable = { step: 1, diary: 1, water: 1, small: 3, big: 5 };
 /** The points a plant needs for each stage after the seed. */
@@ -166,7 +168,8 @@ export function carePoints(data: Workspace, from: string, today = localDate()) {
     if (counts(day)) points += pointsTable.water;
   for (const goal of data.goals)
     if (goal.reached_at && counts(dayOf(goal.reached_at)))
-      points += goal.parent_goal_id ? pointsTable.small : pointsTable.big;
+      points +=
+        goal.stage || goal.parent_goal_id ? pointsTable.small : pointsTable.big;
   return points;
 }
 
@@ -246,14 +249,21 @@ export function careDays(data: Workspace) {
 
 export function gardenCounts(data: Workspace): GardenCounts {
   const dreams = [data.dream, ...data.other_dreams];
+  const stages = data.goals.filter(
+    (goal) => goal.stage && goal.reached_at,
+  ).length;
   return {
     steps: data.tasks.filter((task) => task.status === "done").length,
-    smallGoals: data.goals.filter(
-      (goal) => goal.parent_goal_id && goal.reached_at,
-    ).length,
-    bigGoals: data.goals.filter(
-      (goal) => !goal.parent_goal_id && goal.reached_at,
-    ).length,
+    smallGoals:
+      stages +
+      data.goals.filter((goal) => goal.parent_goal_id && goal.reached_at)
+        .length,
+    // Every two stages of the path are worth one bigger goal of older plans.
+    bigGoals:
+      Math.floor(stages / 2) +
+      data.goals.filter(
+        (goal) => !goal.stage && !goal.parent_goal_id && goal.reached_at,
+      ).length,
     dreams: dreams.filter((dream) => dream.achieved_at).length,
     days: careDays(data).size,
   };

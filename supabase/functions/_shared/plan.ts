@@ -1,4 +1,12 @@
 import { progressLimits } from "./progress.ts";
+import {
+  readStage,
+  readSteps,
+  readTrail,
+  type TrailDraft,
+  type TrailStage,
+  type TrailStep,
+} from "./trail.ts";
 
 export type PlanDraft = {
   dream: string;
@@ -18,6 +26,9 @@ export type RoutineDraft = {
   reason: string;
 };
 export type Suggestion =
+  | { kind: "trail"; trail: TrailDraft }
+  | { kind: "stage"; stage: TrailStage }
+  | { kind: "steps"; steps: TrailStep[] }
   | { kind: "report"; report: Report }
   | { kind: "routine"; routine: RoutineDraft }
   | { kind: "plan"; plan: PlanDraft }
@@ -35,6 +46,18 @@ export function validText(value: unknown, limit = 500): value is string {
 
 export function parseSuggestion(value: unknown): Suggestion {
   if (typeof value === "object" && value !== null && "kind" in value) {
+    if (value.kind === "trail" && "trail" in value) {
+      const trail = readTrail(value.trail);
+      if (trail) return { kind: "trail", trail };
+    }
+    if (value.kind === "stage" && "stage" in value) {
+      const stage = readStage(value.stage);
+      if (stage) return { kind: "stage", stage };
+    }
+    if (value.kind === "steps" && "steps" in value) {
+      const steps = readSteps(value.steps);
+      if (steps.length) return { kind: "steps", steps };
+    }
     if (value.kind === "report" && "report" in value) {
       const report = value.report as Partial<Report> | null;
       if (

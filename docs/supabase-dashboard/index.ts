@@ -229,6 +229,238 @@ export function parseStepContext(value: unknown): StepContext | null {
   };
 }
 
+// The whole path to a dream: stages in order, each with its small steps and
+// a few questions to check, at its end, whether the person got there.
+
+export type TrailStep = {
+  title: string;
+  /** How to do it, one short instruction at a time. */
+  how: string[];
+  tip: string;
+  minutes: number | null;
+};
+export type TrailStage = {
+  title: string;
+  /** How the person knows the stage is done. */
+  criterion: string;
+  /** Yes-or-no questions asked at the end of the stage. */
+  checks: string[];
+  steps: TrailStep[];
+};
+export type TrailDraft = { dream: string; stages: TrailStage[] };
+
+export const trailLimits = {
+  stages: 8,
+  steps: 7,
+  how: 5,
+  checks: 3,
+  title: 160,
+  line: 300,
+  text: 400,
+};
+
+const text = (value: unknown, limit: number) =>
+  typeof value === "string"
+    ? value.trim().replace(/\s+/g, " ").slice(0, limit).trim()
+    : "";
+const lines = (value: unknown, count: number, limit: number) =>
+  (Array.isArray(value) ? value : [])
+    .map((item) => text(item, limit))
+    .filter(Boolean)
+    .slice(0, count);
+
+/** Reads one step. Small slips of the model are fixed; no title, no step. */
+export function readStep(value: unknown): TrailStep | null {
+  if (typeof value !== "object" || value === null) return null;
+  const step = value as Record<string, unknown>;
+  const title = text(step.title, trailLimits.title);
+  if (!title) return null;
+  const minutes = Math.round(Number(step.minutes));
+  return {
+    title,
+    how: lines(step.how, trailLimits.how, trailLimits.line),
+    tip: text(step.tip, trailLimits.text),
+    minutes: minutes >= 1 && minutes <= 600 ? minutes : null,
+  };
+}
+
+export function readSteps(value: unknown): TrailStep[] {
+  const seen = new Set<string>();
+  return (Array.isArray(value) ? value : [])
+    .map(readStep)
+    .filter((step): step is TrailStep => {
+      const key = step?.title.toLocaleLowerCase("pt-BR");
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, trailLimits.steps);
+}
+
+export function readStage(value: unknown): TrailStage | null {
+  if (typeof value !== "object" || value === null) return null;
+  const stage = value as Record<string, unknown>;
+  const title = text(stage.title, trailLimits.title);
+  const steps = readSteps(stage.steps);
+  if (!title || !steps.length) return null;
+  return {
+    title,
+    criterion: text(stage.criterion, trailLimits.text),
+    checks: lines(stage.checks, trailLimits.checks, trailLimits.line),
+    steps,
+  };
+}
+
+/** Reads a whole path, or null when there is no usable stage in it. */
+export function readTrail(value: unknown): TrailDraft | null {
+  if (typeof value !== "object" || value === null) return null;
+  const trail = value as Record<string, unknown>;
+  const dream = text(trail.dream, 500);
+  const stages = (Array.isArray(trail.stages) ? trail.stages : [])
+    .map(readStage)
+    .filter((stage): stage is TrailStage => !!stage)
+    .slice(0, trailLimits.stages);
+  return dream && stages.length ? { dream, stages } : null;
+}
+
+/** What the person told in the interview, in the order it is asked. */
+export type Interview = {
+  dream: string;
+  why: string;
+  have: string;
+  obstacle: string;
+  time: string;
+  finish: string;
+};
+export const interviewKeys = [
+  "dream",
+  "why",
+  "have",
+  "obstacle",
+  "time",
+  "finish",
+] as const;
+
+export type TrailInput =
+  | {
+      mode: "trail";
+      interview: Interview;
+      /** The answer to the AI's own question, if it asked one. */
+      extra: string;
+      /** What to change in the plan it already wrote. */
+      change: string;
+      /** Steps already done for this dream, not to be repeated. */
+      done: string[];
+    }
+  | {
+      mode: "more";
+      dream: string;
+      stage: string;
+      criterion: string;
+      time: string;
+      /** Finished steps, with the day and what the person told about them. */
+      done: string[];
+      pending: string[];
+      /** The answers to the questions at the end of the stage. */
+      answers: string[];
+      /** What the person says is still missing. */
+      missing: string;
+    }
+  | {
+      mode: "stage";
+      dream: string;
+      finish: string;
+      time: string;
+      stages: string[];
+      missing: string;
+    }
+  | {
+      mode: "how";
+      dream: string;
+      stage: string;
+      step: string;
+      time: string;
+      /** What is hard about the step: it comes back smaller. */
+      trouble: string;
+    };
+
+/** Checks a request of the path modes; null when something is off. */
+export function parseTrailInput(value: unknown): TrailInput | null {
+  if (typeof value !== "object" || value === null) return null;
+  const input = value as Record<string, unknown>;
+  const str = (key: string, limit: number, needed = false) => {
+    const item = input[key];
+    return typeof item === "string" &&
+      item.length <= limit &&
+      (!needed || item.trim())
+      ? item.trim()
+      : null;
+  };
+  const list = (key: string, count: number, limit: number) => {
+    const items = input[key];
+    return Array.isArray(items) &&
+      items.length <= count &&
+      items.every((item) => typeof item === "string" && item.length <= limit)
+      ? (items as string[]).map((item) => item.trim()).filter(Boolean)
+      : null;
+  };
+  const whole = <T extends Record<string, unknown>>(parts: T) =>
+    Object.values(parts).every((part) => part !== null)
+      ? (parts as { [K in keyof T]: NonNullable<T[K]> })
+      : null;
+  if (input.mode === "trail") {
+    const told = input.interview;
+    if (typeof told !== "object" || told === null) return null;
+    const interview = {} as Interview;
+    for (const key of interviewKeys) {
+      const answer = (told as Record<string, unknown>)[key];
+      if (typeof answer !== "string" || answer.length > 800) return null;
+      interview[key] = answer.trim() || "Não sei";
+    }
+    if (interview.dream === "Não sei") return null;
+    const rest = whole({
+      extra: str("extra", 800),
+      change: str("change", 800),
+      done: list("done", 30, 200),
+    });
+    return rest && { mode: "trail", interview, ...rest };
+  }
+  if (input.mode === "more") {
+    const parts = whole({
+      dream: str("dream", 800, true),
+      stage: str("stage", 500, true),
+      criterion: str("criterion", 500),
+      time: str("time", 800),
+      done: list("done", 20, 700),
+      pending: list("pending", 20, 200),
+      answers: list("answers", 6, 500),
+      missing: str("missing", 800),
+    });
+    return parts && { mode: "more", ...parts };
+  }
+  if (input.mode === "stage") {
+    const parts = whole({
+      dream: str("dream", 800, true),
+      finish: str("finish", 800),
+      time: str("time", 800),
+      stages: list("stages", 30, 300),
+      missing: str("missing", 800),
+    });
+    return parts && { mode: "stage", ...parts };
+  }
+  if (input.mode === "how") {
+    const parts = whole({
+      dream: str("dream", 800, true),
+      stage: str("stage", 500, true),
+      step: str("step", 500, true),
+      time: str("time", 800),
+      trouble: str("trouble", 800),
+    });
+    return parts && { mode: "how", ...parts };
+  }
+  return null;
+}
+
 export type PlanDraft = {
   dream: string;
   goals: {
@@ -247,6 +479,9 @@ export type RoutineDraft = {
   reason: string;
 };
 export type Suggestion =
+  | { kind: "trail"; trail: TrailDraft }
+  | { kind: "stage"; stage: TrailStage }
+  | { kind: "steps"; steps: TrailStep[] }
   | { kind: "report"; report: Report }
   | { kind: "routine"; routine: RoutineDraft }
   | { kind: "plan"; plan: PlanDraft }
@@ -264,6 +499,18 @@ export function validText(value: unknown, limit = 500): value is string {
 
 export function parseSuggestion(value: unknown): Suggestion {
   if (typeof value === "object" && value !== null && "kind" in value) {
+    if (value.kind === "trail" && "trail" in value) {
+      const trail = readTrail(value.trail);
+      if (trail) return { kind: "trail", trail };
+    }
+    if (value.kind === "stage" && "stage" in value) {
+      const stage = readStage(value.stage);
+      if (stage) return { kind: "stage", stage };
+    }
+    if (value.kind === "steps" && "steps" in value) {
+      const steps = readSteps(value.steps);
+      if (steps.length) return { kind: "steps", steps };
+    }
     if (value.kind === "report" && "report" in value) {
       const report = value.report as Partial<Report> | null;
       if (
@@ -463,6 +710,78 @@ Você recebe o sonho (dream), a meta ou etapa (goal), como saber que conseguiu (
 - Em reason, explique a escolha em uma frase curta, citando o que a pessoa contou.
 
 Responda: {"kind":"routine","routine":{"title":"atividade","minutes":20,"per_week":3,"reason":"por quê"}}`;
+
+// The path to the dream: every stage and every step, ready from the start.
+const stepRules = `Como escrever cada passo:
+- title: uma ação concreta que começa com um verbo e que a pessoa faz de uma vez só. Nada vago: em vez de "Pesquisar sobre o assunto", escreva o que procurar, onde e quantos resultados anotar.
+- how: de 2 a 4 instruções curtas, na ordem, para quem nunca fez aquilo. Cada uma é uma ação. Use só meios comuns e gratuitos quando existirem. Não invente nomes de sites, cursos, preços, leis ou telefones; se precisar de um dado, ensine como descobrir.
+- tip: uma dica curta que evita o erro mais comum ou deixa o passo mais fácil.
+- minutes: número inteiro de minutos, dentro do tempo que a pessoa disse ter. Se o passo não cabe, divida em dois.
+- Quando algo precisa de treino, crie passos de treino que avancem (mais difícil, mais longo, outra parte), nunca o mesmo passo repetido.
+- O passo depende só da pessoa. "Ser contratada" ou "ser aprovada" não são passos: enviar, praticar, perguntar e comparar são.`;
+
+export const trailPrompt = `Você é um guia experiente que transforma o sonho de uma pessoa em um caminho completo, do ponto em que ela está hoje até o sonho acontecer.
+${common}
+
+Em interview você recebe o que a pessoa contou: dream (o sonho), why (por que importa), have (o que ela já tem ou já fez), obstacle (o que atrapalha), time (o tempo que ela tem) e finish (como ela vai saber que conseguiu). Se extra estiver preenchido, é a resposta dela à sua pergunta. Se change estiver preenchido, é o que ela quer mudar no plano: siga. Em done estão passos que ela já fez: não repita.
+
+Primeiro pense no tamanho do sonho para essa pessoa, contando o que ela já tem:
+- pequeno (dias ou poucas semanas, poucas coisas novas para aprender): 2 ou 3 etapas, com 2 a 4 passos cada;
+- médio (alguns meses): 3 a 5 etapas, com 3 a 5 passos cada;
+- grande (muitos meses ou anos, várias capacidades, dinheiro ou outras pessoas envolvidas): 5 a 7 etapas, com 4 a 6 passos cada.
+Não encha um sonho pequeno de etapas nem esprema um sonho grande em poucas.
+
+Como escrever as etapas:
+- Cada etapa é um resultado que dá para constatar, e a seguinte só faz sentido depois dela. Juntas, elas levam do hoje ao finish, sem buracos.
+- Não use o próprio sonho como título de etapa.
+- A primeira etapa começa de onde a pessoa está. Pule o que ela já tem.
+- Uma etapa cedo no caminho deve enfrentar o que a pessoa disse que atrapalha.
+- A última etapa termina com o sonho acontecendo, do jeito que finish descreve.
+- criterion: uma frase que diz como saber que a etapa foi conquistada.
+- checks: 2 ou 3 perguntas curtas, de sim ou não, sobre o resultado da etapa (não sobre ter feito os passos).
+
+${stepRules}
+- O primeiro passo de todos é tão pequeno que dá para fazer hoje, em até 10 minutos.
+
+Responda:
+{"kind":"trail","trail":{"dream":"o sonho em uma frase curta, com as palavras da pessoa","stages":[{"title":"resultado da etapa","criterion":"como saber que conseguiu","checks":["pergunta?","pergunta?"],"steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":10}]}]}}
+
+Só se extra e change estiverem vazios e for impossível montar um caminho útil (vários sonhos diferentes juntos, ou uma frase sem nenhuma situação concreta), faça uma única pergunta curta:
+{"kind":"question","question":"pergunta","ideas":["opção A","opção B"]}`;
+
+export const morePrompt = `A pessoa terminou os passos de uma etapa do caminho até o sonho, mas ainda não conquistou a etapa. Você sugere os próximos passos para ela conseguir.
+${common}
+
+Você recebe o sonho (dream), a etapa (stage), como saber que conseguiu (criterion), o tempo dela (time), os passos feitos com o que ela contou (done), os que ainda estão na lista (pending), as respostas às perguntas do fim da etapa (answers) e o que ela diz que falta (missing).
+- Descubra o que separa a pessoa do criterion, usando answers, missing e o que ela contou em done.
+- Sugira de 2 a 4 passos novos, em ordem, que resolvam exatamente isso.
+- Se algo não deu certo, mude o jeito ou deixe menor; não mande repetir igual. Não repita nem reformule done ou pending.
+
+${stepRules}
+
+Responda: {"kind":"steps","steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":15}]}`;
+
+export const stagePrompt = `A pessoa concluiu todas as etapas do caminho, mas o sonho ainda não aconteceu. Você cria a próxima etapa.
+${common}
+
+Você recebe o sonho (dream), como ela vai saber que conseguiu (finish), o tempo dela (time), as etapas concluídas (stages) e o que ela diz que falta (missing). Crie uma única etapa, com 3 a 5 passos, que resolva o que falta. Não repita uma etapa concluída nem use o próprio sonho como título.
+- criterion: uma frase que diz como saber que a etapa foi conquistada.
+- checks: 2 ou 3 perguntas curtas, de sim ou não, sobre o resultado da etapa.
+
+${stepRules}
+
+Responda: {"kind":"stage","stage":{"title":"resultado","criterion":"como saber","checks":["pergunta?"],"steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":15}]}}`;
+
+export const howPrompt = `Você explica a uma pessoa como fazer um passo do caminho até o sonho dela.
+${common}
+
+Você recebe o sonho (dream), a etapa (stage), o passo (step), o tempo dela (time) e trouble, o que está difícil para ela.
+- Se trouble estiver vazio, mantenha o title igual a step e escreva how, tip e minutes.
+- Se trouble estiver preenchido, devolva o passo numa versão menor e mais fácil, que resolva o que ela contou. O title muda.
+
+${stepRules}
+
+Responda com exatamente um passo: {"kind":"steps","steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":10}]}`;
 
 // The next-step answer. The model first writes what the evidence shows and
 // what is missing, then decides: a new step, "goal reached" or one question.
@@ -665,7 +984,9 @@ type Turn = { role: "user" | "assistant"; text: string };
 type Attempt = { provider: Provider; model: string; apiKey: string };
 
 // The JSON answer and, for models that think, a little reasoning must fit.
-const maxTokens = 2000;
+const shortAnswer = 2000;
+// A whole path has up to 7 stages with 6 explained steps.
+const longAnswer = 9000;
 
 /** Thinking settings that keep small models fast and leave room for JSON. */
 function geminiThinking(model: string) {
@@ -683,6 +1004,7 @@ async function callModel(
   turns: Turn[],
   schema: object | null,
   timeout: number,
+  maxTokens: number,
 ) {
   const signal = AbortSignal.timeout(timeout);
   let url: string;
@@ -774,7 +1096,7 @@ async function callModel(
             .map((block: { text: string }) => block.text)
             .join("")
         : payload?.choices?.[0]?.message?.content;
-  if (typeof text !== "string" || !text.trim() || text.length > 16_000)
+  if (typeof text !== "string" || !text.trim() || text.length > 60_000)
     throw new Error("empty");
   return text;
 }
@@ -813,6 +1135,7 @@ Deno.serve(async (req) => {
   }
 
   let input:
+    | TrailInput
     | StepInput
     | { mode: "plan"; answers: string[]; extra: string; focus?: string }
     | {
@@ -845,7 +1168,9 @@ Deno.serve(async (req) => {
       Array.isArray(list) &&
       list.length <= count &&
       list.every((item) => validText(item, limit));
-    if (
+    const trail = parseTrailInput(value);
+    if (trail) input = trail;
+    else if (
       value?.mode === "report" &&
       (value.period === "day" || value.period === "week") &&
       validText(value.dream, 600) &&
@@ -974,22 +1299,40 @@ Deno.serve(async (req) => {
         : []),
     ];
     const step = input.mode === "step" && !input.level?.match(/milestone|goal/);
+    const prompts: Record<TrailInput["mode"], string> = {
+      trail: trailPrompt,
+      more: morePrompt,
+      stage: stagePrompt,
+      how: howPrompt,
+    };
+    // The answer each of these requests must have.
+    const wanted: Record<TrailInput["mode"], Suggestion["kind"]> = {
+      trail: "trail",
+      more: "steps",
+      stage: "stage",
+      how: "steps",
+    };
+    const long = input.mode === "trail";
     const system =
-      input.mode === "plan"
-        ? planPrompt
-        : input.mode === "report"
-          ? reportPrompt
-          : input.mode === "routine"
-            ? routinePrompt
-            : step
-              ? stepPrompt
-              : nextGoalPrompt;
+      input.mode in prompts
+        ? prompts[input.mode as TrailInput["mode"]]
+        : input.mode === "plan"
+          ? planPrompt
+          : input.mode === "report"
+            ? reportPrompt
+            : input.mode === "routine"
+              ? routinePrompt
+              : step
+                ? stepPrompt
+                : nextGoalPrompt;
     const firstTurn = JSON.stringify(
       step ? stepModelInput(input as StepInput) : input,
     );
     // Edge functions have a limited run time: share it among all calls, and
-    // keep 20 seconds for the fallback so a slow first model cannot use it up.
-    const deadline = Date.now() + 55_000;
+    // keep some for the fallback so a slow first model cannot use it up. A
+    // whole path is a long answer and gets more of it.
+    const deadline = Date.now() + (long ? 135_000 : 55_000);
+    const reserve = long ? 55_000 : 20_000;
     let rejection: Rejection | null = null;
     // A plan whose goal repeats the dream is asked again, but still beats an
     // error if the model keeps answering the same way.
@@ -999,7 +1342,7 @@ Deno.serve(async (req) => {
 
     for (const [index, attempt] of attempts.entries()) {
       const attemptDeadline =
-        index < attempts.length - 1 ? deadline - 20_000 : deadline;
+        index < attempts.length - 1 ? deadline - reserve : deadline;
       const turns: Turn[] = [{ role: "user", text: firstTurn }];
       // One extra try with feedback when the step repeats the plan.
       for (let round = 0; round < 2; round++) {
@@ -1015,7 +1358,8 @@ Deno.serve(async (req) => {
             system,
             turns,
             step && attempt.provider === "gemini" ? stepAnswerSchema : null,
-            Math.min(left, 20_000),
+            Math.min(left, long ? 80_000 : 20_000),
+            long ? longAnswer : shortAnswer,
           );
         } catch (error) {
           console.warn(
@@ -1044,6 +1388,41 @@ Deno.serve(async (req) => {
             suggestion = answer.suggestion;
           } else {
             suggestion = parseSuggestion(readJson(text));
+            if (input.mode in wanted) {
+              const mode = input.mode as TrailInput["mode"];
+              const asked =
+                input.mode === "trail" &&
+                suggestion.kind === "question" &&
+                !input.extra &&
+                !input.change;
+              if (suggestion.kind !== wanted[mode] && !asked) throw new Error();
+              const known =
+                input.mode === "more" ? [...input.done, ...input.pending] : [];
+              if (suggestion.kind === "steps" && known.length) {
+                const fresh = suggestion.steps.filter(
+                  (item) =>
+                    !known.some((title) => tasksAreSimilar(item.title, title)),
+                );
+                if (!fresh.length) {
+                  console.warn("mural-plan rejected", "repeated steps");
+                  turns.push(
+                    { role: "assistant", text },
+                    {
+                      role: "user",
+                      text: "Esses passos já estão na lista da pessoa. Sugira outros, diferentes.",
+                    },
+                  );
+                  continue;
+                }
+                suggestion = { kind: "steps", steps: fresh };
+              }
+              if (suggestion.kind === "steps" && input.mode === "how")
+                suggestion = {
+                  kind: "steps",
+                  steps: suggestion.steps.slice(0, 1),
+                };
+              return json(200, suggestion);
+            }
             const existing =
               input.mode === "step" ? (input.existing ?? []) : [];
             const copy =

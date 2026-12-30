@@ -164,12 +164,12 @@ function CardEditor({
         </label>
         {goalChoices.length > 0 && (
           <label>
-            Ligar a uma meta
+            Ligar a uma etapa
             <select
               value={goalId}
               onChange={(event) => setGoalId(event.target.value)}
             >
-              <option value="">Nenhuma meta</option>
+              <option value="">Nenhuma etapa</option>
               {goalChoices.map((goal) => (
                 <option key={goal.id} value={goal.id}>
                   {goal.title}

@@ -151,7 +151,7 @@ function DreamReview({ store, dreamId }: ScreenProps & { dreamId: string }) {
               <Feedback action={action} />
               <div className="inline-actions">
                 <Submit pending={action.pending}>Salvar minha semana</Submit>
-                <a href="#/plano">Ver metas e passos →</a>
+                <a href="#/plano">Ver a minha trilha →</a>
               </div>
             </form>
           </section>

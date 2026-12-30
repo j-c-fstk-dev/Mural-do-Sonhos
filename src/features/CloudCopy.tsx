@@ -111,7 +111,7 @@ export function CloudCopy({ store }: ScreenProps) {
         <h2 id="cloud-title">Cópia na nuvem</h2>
       </summary>
       <p>
-        Guarda automaticamente seus sonhos, metas, passos, rotinas e semanas na
+        Guarda automaticamente seus sonhos, etapas, passos, rotinas e semanas na
         sua conta. Assim você continua de onde parou em outro aparelho ou se os
         dados do navegador forem apagados.
       </p>

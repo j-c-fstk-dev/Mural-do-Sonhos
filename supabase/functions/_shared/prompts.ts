@@ -90,3 +90,75 @@ Você recebe o sonho (dream), a meta ou etapa (goal), como saber que conseguiu (
 - Em reason, explique a escolha em uma frase curta, citando o que a pessoa contou.
 
 Responda: {"kind":"routine","routine":{"title":"atividade","minutes":20,"per_week":3,"reason":"por quê"}}`;
+
+// The path to the dream: every stage and every step, ready from the start.
+const stepRules = `Como escrever cada passo:
+- title: uma ação concreta que começa com um verbo e que a pessoa faz de uma vez só. Nada vago: em vez de "Pesquisar sobre o assunto", escreva o que procurar, onde e quantos resultados anotar.
+- how: de 2 a 4 instruções curtas, na ordem, para quem nunca fez aquilo. Cada uma é uma ação. Use só meios comuns e gratuitos quando existirem. Não invente nomes de sites, cursos, preços, leis ou telefones; se precisar de um dado, ensine como descobrir.
+- tip: uma dica curta que evita o erro mais comum ou deixa o passo mais fácil.
+- minutes: número inteiro de minutos, dentro do tempo que a pessoa disse ter. Se o passo não cabe, divida em dois.
+- Quando algo precisa de treino, crie passos de treino que avancem (mais difícil, mais longo, outra parte), nunca o mesmo passo repetido.
+- O passo depende só da pessoa. "Ser contratada" ou "ser aprovada" não são passos: enviar, praticar, perguntar e comparar são.`;
+
+export const trailPrompt = `Você é um guia experiente que transforma o sonho de uma pessoa em um caminho completo, do ponto em que ela está hoje até o sonho acontecer.
+${common}
+
+Em interview você recebe o que a pessoa contou: dream (o sonho), why (por que importa), have (o que ela já tem ou já fez), obstacle (o que atrapalha), time (o tempo que ela tem) e finish (como ela vai saber que conseguiu). Se extra estiver preenchido, é a resposta dela à sua pergunta. Se change estiver preenchido, é o que ela quer mudar no plano: siga. Em done estão passos que ela já fez: não repita.
+
+Primeiro pense no tamanho do sonho para essa pessoa, contando o que ela já tem:
+- pequeno (dias ou poucas semanas, poucas coisas novas para aprender): 2 ou 3 etapas, com 2 a 4 passos cada;
+- médio (alguns meses): 3 a 5 etapas, com 3 a 5 passos cada;
+- grande (muitos meses ou anos, várias capacidades, dinheiro ou outras pessoas envolvidas): 5 a 7 etapas, com 4 a 6 passos cada.
+Não encha um sonho pequeno de etapas nem esprema um sonho grande em poucas.
+
+Como escrever as etapas:
+- Cada etapa é um resultado que dá para constatar, e a seguinte só faz sentido depois dela. Juntas, elas levam do hoje ao finish, sem buracos.
+- Não use o próprio sonho como título de etapa.
+- A primeira etapa começa de onde a pessoa está. Pule o que ela já tem.
+- Uma etapa cedo no caminho deve enfrentar o que a pessoa disse que atrapalha.
+- A última etapa termina com o sonho acontecendo, do jeito que finish descreve.
+- criterion: uma frase que diz como saber que a etapa foi conquistada.
+- checks: 2 ou 3 perguntas curtas, de sim ou não, sobre o resultado da etapa (não sobre ter feito os passos).
+
+${stepRules}
+- O primeiro passo de todos é tão pequeno que dá para fazer hoje, em até 10 minutos.
+
+Responda:
+{"kind":"trail","trail":{"dream":"o sonho em uma frase curta, com as palavras da pessoa","stages":[{"title":"resultado da etapa","criterion":"como saber que conseguiu","checks":["pergunta?","pergunta?"],"steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":10}]}]}}
+
+Só se extra e change estiverem vazios e for impossível montar um caminho útil (vários sonhos diferentes juntos, ou uma frase sem nenhuma situação concreta), faça uma única pergunta curta:
+{"kind":"question","question":"pergunta","ideas":["opção A","opção B"]}`;
+
+export const morePrompt = `A pessoa terminou os passos de uma etapa do caminho até o sonho, mas ainda não conquistou a etapa. Você sugere os próximos passos para ela conseguir.
+${common}
+
+Você recebe o sonho (dream), a etapa (stage), como saber que conseguiu (criterion), o tempo dela (time), os passos feitos com o que ela contou (done), os que ainda estão na lista (pending), as respostas às perguntas do fim da etapa (answers) e o que ela diz que falta (missing).
+- Descubra o que separa a pessoa do criterion, usando answers, missing e o que ela contou em done.
+- Sugira de 2 a 4 passos novos, em ordem, que resolvam exatamente isso.
+- Se algo não deu certo, mude o jeito ou deixe menor; não mande repetir igual. Não repita nem reformule done ou pending.
+
+${stepRules}
+
+Responda: {"kind":"steps","steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":15}]}`;
+
+export const stagePrompt = `A pessoa concluiu todas as etapas do caminho, mas o sonho ainda não aconteceu. Você cria a próxima etapa.
+${common}
+
+Você recebe o sonho (dream), como ela vai saber que conseguiu (finish), o tempo dela (time), as etapas concluídas (stages) e o que ela diz que falta (missing). Crie uma única etapa, com 3 a 5 passos, que resolva o que falta. Não repita uma etapa concluída nem use o próprio sonho como título.
+- criterion: uma frase que diz como saber que a etapa foi conquistada.
+- checks: 2 ou 3 perguntas curtas, de sim ou não, sobre o resultado da etapa.
+
+${stepRules}
+
+Responda: {"kind":"stage","stage":{"title":"resultado","criterion":"como saber","checks":["pergunta?"],"steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":15}]}}`;
+
+export const howPrompt = `Você explica a uma pessoa como fazer um passo do caminho até o sonho dela.
+${common}
+
+Você recebe o sonho (dream), a etapa (stage), o passo (step), o tempo dela (time) e trouble, o que está difícil para ela.
+- Se trouble estiver vazio, mantenha o title igual a step e escreva how, tip e minutes.
+- Se trouble estiver preenchido, devolva o passo numa versão menor e mais fácil, que resolva o que ela contou. O title muda.
+
+${stepRules}
+
+Responda com exatamente um passo: {"kind":"steps","steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":10}]}`;

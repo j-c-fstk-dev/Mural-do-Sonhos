@@ -43,9 +43,9 @@ export function reportContext(
       entries.push({
         day,
         at: goal.reached_at!,
-        label: goal.parent_goal_id ? "Etapa concluída" : "Meta alcançada",
+        label: "Etapa conquistada",
         title: goal.title,
-        text: `Meta alcançada: ${goal.title}`,
+        text: `Etapa conquistada: ${goal.title}`,
       });
     for (const cycle of goal.routine_cycles ?? []) {
       for (const record of cycle.records) {
@@ -63,7 +63,7 @@ export function reportContext(
           title: cycle.title,
           goal: goal.title,
           detail: record.note || undefined,
-          text: `Sessão “${cycle.title}” da meta “${goal.title}”: ${status} (${record.minutes} min)${record.note ? ` · ${record.note}` : ""}`,
+          text: `Sessão “${cycle.title}” da etapa “${goal.title}”: ${status} (${record.minutes} min)${record.note ? ` · ${record.note}` : ""}`,
         });
       }
     }

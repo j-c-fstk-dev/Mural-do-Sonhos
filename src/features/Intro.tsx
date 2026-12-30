@@ -19,7 +19,7 @@ const introSlides = [
   {
     icon: Compass,
     title: "Escreva seus sonhos",
-    body: "Conte o que você quer para a sua vida. A gente ajuda a dividir o sonho em metas e em passos bem pequenos, uma pergunta de cada vez.",
+    body: "Conte o que você quer para a sua vida. Com as suas respostas, o app monta uma trilha até o sonho, com etapas e passos pequenos.",
   },
   {
     icon: Images,
@@ -29,7 +29,7 @@ const introSlides = [
   {
     icon: CalendarCheck,
     title: "Um passo por dia",
-    body: "Todo dia o app mostra o seu passo de hoje. Cada passo feito faz o seu jardim crescer, e no diário você guarda como foi o dia. Tudo fica guardado neste aparelho.",
+    body: "Todo dia o app mostra o seu passo de hoje, com o jeito de fazer. Cada passo faz o seu jardim crescer, e no diário você guarda como foi o dia. Tudo fica guardado neste aparelho.",
   },
 ];
 

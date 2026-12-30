@@ -16,6 +16,12 @@ export default defineConfig({
           // The mural sheet is the person's artwork: it stays light.
           keepLight: [".free-paper", ".template-paper", ".book-page-title"],
           darkAgain: ["dialog"],
+          // The step of now shines on the path at night, too.
+          overrides: {
+            "#ffc93f": "#dba62c",
+            "#d09a17": "#94690a",
+            "#5c4300": "#2e2100",
+          },
         }),
       ],
     },

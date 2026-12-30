@@ -1,4 +1,5 @@
 import { progressLimits } from "../../supabase/functions/_shared/progress";
+import { trailLimits } from "../../supabase/functions/_shared/trail";
 import { PORTRAIT_HEIGHT } from "./muralFormat";
 import {
   brandPapers,
@@ -243,6 +244,17 @@ const dreamOutcome = {
   // Why the dream matters, from the guide that builds the plan step by step.
   feelings: z.array(z.string().max(60)).max(8).default([]),
   why: z.string().max(800).default(""),
+  /** How the person will know the dream came true. */
+  finish: z.string().max(800).default(""),
+  /** The promise made at the end of the interview, with its plan B. */
+  commitment: z
+    .object({
+      made_at: timestamp,
+      obstacle: z.string().max(800),
+      plan_b: z.string().max(300),
+    })
+    .nullable()
+    .default(null),
 };
 
 export const workspaceSchema = z
@@ -287,7 +299,33 @@ export const workspaceSchema = z
       .record(
         z.string(),
         z.object({
-          answers: z.array(z.string().max(800)).max(5),
+          answers: z.array(z.string().max(800)).max(8),
+          /** The path waiting for the person's word, so a reload keeps it. */
+          trail: z
+            .object({
+              dream: z.string().max(4000),
+              stages: z
+                .array(
+                  z.object({
+                    title: z.string().max(500),
+                    criterion: z.string().max(500),
+                    checks: z.array(z.string().max(500)).max(5),
+                    steps: z
+                      .array(
+                        z.object({
+                          title: z.string().max(500),
+                          how: z.array(z.string().max(500)).max(8),
+                          tip: z.string().max(500),
+                          minutes: z.number().int().min(1).max(600).nullable(),
+                        }),
+                      )
+                      .max(20),
+                  }),
+                )
+                .max(20),
+            })
+            .nullable()
+            .optional(),
           extra: z.string().max(800),
           focus: z.string().max(800).optional(),
           ideas: z.array(z.string().max(500)).max(4),
@@ -308,6 +346,16 @@ export const workspaceSchema = z
             .max(progressLimits.criterion)
             .optional(),
           routine_cycles: z.array(routineCycle).max(366).optional(),
+          /**
+           * A stage of the path. Older plans have goals, which hold smaller
+           * goals: on the path, each one without smaller goals is a stage.
+           */
+          stage: z.boolean().optional(),
+          /** Yes-or-no questions asked at the end of the stage. */
+          checks: z
+            .array(z.string().max(trailLimits.line))
+            .max(trailLimits.checks)
+            .optional(),
           title: text.min(1),
           target_date: date.nullable(),
           obstacle: text,
@@ -325,6 +373,13 @@ export const workspaceSchema = z
           status: z.enum(["pending", "done"]),
           completed_at: timestamp.nullable(),
           outcome: z.string().max(progressLimits.outcome).optional(),
+          /** How to do it, one short instruction at a time. */
+          how: z
+            .array(z.string().max(trailLimits.line))
+            .max(trailLimits.how)
+            .optional(),
+          tip: z.string().max(trailLimits.text).optional(),
+          minutes: z.number().int().min(1).max(600).optional(),
         }),
       )
       .max(2000),
@@ -484,7 +539,7 @@ export const workspaceSchema = z
     )
       ctx.addIssue({
         code: "custom",
-        message: "Meta de referência inválida.",
+        message: "Etapa de referência inválida.",
       });
     const tasks = new Set(data.tasks.map((task) => task.id));
     if (
@@ -504,7 +559,10 @@ export const workspaceSchema = z
       data.tasks.some((task) => !goals.has(task.goal_id)) ||
       allCards.some((card) => card.goal_id && !goals.has(card.goal_id))
     )
-      ctx.addIssue({ code: "custom", message: "Meta de referência inválida." });
+      ctx.addIssue({
+        code: "custom",
+        message: "Etapa de referência inválida.",
+      });
     if (data.events.some((event) => !tasks.has(event.task_id)))
       ctx.addIssue({ code: "custom", message: "Ação de referência inválida." });
     if (

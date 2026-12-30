@@ -13,6 +13,7 @@ export const dashboardFunctions = {
     name: "mural-plan",
     sources: [
       "supabase/functions/_shared/progress.ts",
+      "supabase/functions/_shared/trail.ts",
       "supabase/functions/_shared/plan.ts",
       "supabase/functions/_shared/prompts.ts",
       "supabase/functions/_shared/decision.ts",

@@ -112,8 +112,7 @@ main {
 .inline-actions a {
   font-size: 13px;
 }
-.surface,
-.goal-card {
+.surface {
   background: #fffdfa;
   border: 1px solid #e9e3de;
   border-radius: 16px;
@@ -590,23 +589,6 @@ main {
   min-height: 80px;
   font-size: 12px;
 }
-.page-title + .dream-banner {
-  margin-top: 0;
-}
-.dream-banner {
-  background: #eee6f1;
-  border: 1px solid #e5d9eb;
-  padding: 26px;
-  border-radius: 15px;
-  margin: 28px 0;
-}
-.dream-banner h2 {
-  overflow-wrap: anywhere;
-  max-width: 850px;
-}
-.dream-banner a {
-  font-size: 12px;
-}
 .dream-mural {
   display: flex;
   align-items: center;
@@ -649,90 +631,15 @@ main {
   background: transparent;
   color: #43314f;
 }
-.goal-list {
-  display: grid;
-  gap: 22px;
-}
-.goal-card,
-.goal-list > .goal-card {
-  margin: 0;
-}
 .row-tools {
   display: flex;
   gap: 2px;
   flex-shrink: 0;
 }
-.task-row {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 15px 0;
-  border-bottom: 1px solid #ece5e9;
-}
 /* The circle stays 25px; the button around it is a 44px touch target. */
-.task-check {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
-  margin: -9.5px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent !important;
-  color: #fff;
-}
-.task-check::before {
-  content: "";
-  position: absolute;
-  width: 25px;
-  height: 25px;
-  box-sizing: border-box;
-  border: 1.5px solid #b6a6c0;
-  border-radius: 50%;
-  background: #fff;
-}
-.task-check svg {
-  position: relative;
-}
-.task-check:hover {
-  color: #625075 !important;
-}
-.task-check:hover::before {
-  background: #e0d2e8;
-}
-.is-done .task-check::before {
-  background: #897299;
-  border-color: #897299;
-}
-.task-body {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.task-body strong {
-  display: block;
-  font-weight: 500;
-  font-size: 14px;
-}
-.task-body > span {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  color: #6c5f6e;
-  margin-top: 6px;
-}
 .is-done strong {
   color: #6c5f6e;
   text-decoration: line-through;
-}
-.task-body .date-past {
-  color: #845a3c;
 }
 .obstacle {
   background: #f3f0e9;
@@ -842,47 +749,6 @@ main {
   padding: 14px 16px;
   margin: 0 0 10px;
 }
-.draft-label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #7d5f93;
-  margin: 0 0 4px;
-}
-.draft-dream,
-.draft-step {
-  font-size: 18px;
-  color: #3f3249;
-  margin: 0;
-}
-.draft-first {
-  border-color: #b49bc6;
-  box-shadow: 0 6px 18px #61506e1c;
-}
-.draft-step {
-  font-weight: 600;
-}
-.draft-title {
-  font-size: 20px;
-  margin: 22px 0 10px;
-}
-.draft-goal {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-}
-.draft-goal p {
-  margin: 0;
-}
-.draft-goal-title {
-  font-weight: 600;
-  color: #3f3249;
-}
-.draft-redo {
-  margin-top: 14px;
-}
 .progress-label {
   display: flex;
   justify-content: space-between;
@@ -946,38 +812,6 @@ progress {
   font-size: 13px;
   color: #705d78;
 }
-.vision-peek {
-  background: #f2e4d9;
-  border-radius: 18px;
-  overflow: hidden;
-  padding: 20px;
-  text-align: center;
-}
-.vision-peek img {
-  height: 150px;
-  width: 100%;
-  object-fit: cover;
-  border: 6px solid #fffdf8;
-  transform: rotate(2deg);
-  margin-bottom: 15px;
-}
-.vision-peek p {
-  font-family: Georgia, serif;
-  font-size: 20px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.vision-peek a {
-  font-size: 12px;
-}
-.vision-peek a.button {
-  font-size: 15px;
-  min-height: 44px;
-}
-.vision-star {
-  font-size: 65px;
-  color: #b29b72;
-}
 .welcome-note {
   display: flex;
   align-items: center;
@@ -1002,22 +836,6 @@ progress {
 .welcome-note .button {
   font-size: 12px;
   white-space: nowrap;
-}
-.pick-task {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border-top: 1px solid #ece4e9;
-  padding: 14px 0;
-}
-.pick-task > span {
-  flex: 1;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-.pick-task button {
-  font-size: 11px;
-  padding: 9px 12px;
 }
 .cards {
   display: grid;
@@ -1611,8 +1429,7 @@ footer a {
     font-size: 12px;
     padding: 12px 14px;
   }
-  .surface,
-  .goal-card {
+  .surface {
     padding: 21px;
   }
   .section-heading {
@@ -1628,15 +1445,6 @@ footer a {
   .section-heading > a {
     font-size: 11px;
   }
-  .task-row {
-    gap: 9px;
-  }
-  .task-row .row-tools {
-    flex-direction: column;
-  }
-  .task-row .row-tools .icon-button {
-    min-height: 30px;
-  }
   .today-grid,
   .review-layout,
   .prompt-layout,
@@ -1651,11 +1459,6 @@ footer a {
   .today-focus h2 {
     font-size: 28px;
   }
-  .vision-peek img {
-    height: 185px;
-    max-width: 300px;
-    margin-inline: auto;
-  }
   .welcome-note {
     flex-wrap: wrap;
     padding: 20px;
@@ -1665,13 +1468,6 @@ footer a {
   }
   .welcome-note .button {
     width: 100%;
-  }
-  .pick-task {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .pick-task > span {
-    flex-basis: 100%;
   }
   .review-history {
     order: 1;
@@ -1914,34 +1710,9 @@ footer a {
   color: #5d4d66;
 }
 
-.plan-starting-note {
-  margin-top: 0;
-}
-
-.plan-section,
 [id^="plan-goal-"] {
   margin-block: 1rem;
   scroll-margin-top: 1rem;
-}
-
-.plan-tour-step {
-  display: grid;
-  gap: 0.5rem;
-  padding-block: 0.75rem;
-}
-
-.plan-tour-step h3 {
-  margin: 0;
-}
-
-.plan-tour-step ul {
-  margin: 0;
-  padding-left: 1.25rem;
-}
-
-.plan-tour-nav {
-  justify-content: space-between;
-  margin-top: 0.5rem;
 }
 
 .account-actions {
@@ -2054,40 +1825,6 @@ footer a {
 }
 
 /* Plan screen: dream header, outcome card and goals that open and close. */
-.dream-banner {
-  padding: 20px 22px;
-  margin: 18px 0;
-}
-.dream-banner h2 {
-  margin: 6px 0 4px;
-}
-.dream-banner-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.dream-banner-top .menu {
-  margin-left: auto;
-}
-.dream-status {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: #fffdfa;
-  color: #5b4a6b;
-  border: 1px solid #ddd0e6;
-}
-.dream-status.is-achieved {
-  background: #e6eddf;
-  color: #3d5a37;
-  border-color: #cddcc4;
-}
-.dream-status.is-paused {
-  background: #f2ece6;
-  color: #6a5a4c;
-  border-color: #e3d8cc;
-}
 
 .menu {
   position: relative;
@@ -2148,214 +1885,12 @@ footer a {
   text-align: center;
   margin: 0;
 }
-
-.next-step-card .next-step-title {
-  font-size: 20px;
-  font-weight: 600;
-  margin: 6px 0 14px;
-}
 /* The dream screen: each part is a title until it is opened. */
-.plan-fold {
-  padding: 0;
-  margin-bottom: 14px;
-}
-.plan-fold > h2 {
-  margin: 0;
-  font-size: inherit;
-}
-.plan-fold-toggle {
-  width: 100%;
-  min-height: 60px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 20px;
-  background: transparent;
-  border: 0;
-  border-radius: inherit;
-  color: #3f2f4b;
-  font-family: Georgia, serif;
-  font-size: 22px;
-  font-weight: 400;
-  text-align: left;
-}
-.plan-fold-toggle:hover {
-  background: #f6eff8;
-  color: #3f2f4b;
-}
-.plan-fold-toggle svg {
-  flex: none;
-  color: #7d5f93;
-  transition: transform 0.2s;
-}
-.plan-fold[data-open="true"] .plan-fold-toggle svg {
-  transform: rotate(180deg);
-}
-.plan-fold-body {
-  padding: 0 20px 20px;
-}
-.goals-fold .goals-new {
-  margin-bottom: 16px;
-}
 /* The next step is what the page is about: it stands out. */
-.next-step-card {
-  border-color: #c8b4d6;
-  box-shadow: 0 8px 22px #61506e18;
-}
-
-.goal-card {
-  padding: 16px 18px;
-}
-.goal-card.goal-small {
-  padding: 12px 14px;
-  background: #fffaf6;
-  border-radius: 12px;
-}
-.goal-card.is-reached {
-  background: #faf8f6;
-}
-.goal-summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
 /* How far the goal is, as a ring with the percent inside. */
-.goal-ring {
-  flex: none;
-  width: 52px;
-  height: 52px;
-}
-.goal-ring circle {
-  fill: none;
-  stroke-width: 4;
-}
-.goal-ring-track {
-  stroke: #ebe2ee;
-}
-.goal-ring-fill {
-  stroke: #897299;
-  stroke-linecap: round;
-}
-.goal-ring text {
-  font-size: 9px;
-  font-weight: 700;
-  fill: currentColor;
-}
-.is-reached .goal-ring-fill {
-  stroke: #6e9a63;
-}
 /* The next step of the goal, with "Fiz!" and "Ver tudo". */
-.goal-next-box {
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: #f4edf7;
-}
-.goal-next-label {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #7d5f93;
-}
-.goal-next-title {
-  margin: 4px 0 10px;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-.goal-next-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-.goal-plain-actions {
-  margin-top: 10px;
-}
 /* "Ver tudo": every step, stage by stage. A sheet from the bottom on phones. */
-dialog.goal-sheet .modal-heading h2 {
-  font-size: 21px;
-  line-height: 1.25;
-}
-.goal-sheet-progress {
-  margin-bottom: 12px;
-}
-.goal-sheet-progress .goal-progress {
-  flex: 1;
-  width: auto;
-}
 /* One button per stage; the chosen stage shows below. */
-.stage-tabs {
-  display: flex;
-  gap: 8px;
-  margin: 4px 0 16px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-}
-.stage-tab {
-  display: flex;
-  flex: 1 0 72px;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-height: 56px;
-  padding: 8px 6px;
-  border: 1px solid #dccfe3 !important;
-  border-radius: 12px;
-  background: transparent !important;
-  color: #6e5e76 !important;
-  font-size: 12px;
-  font-weight: 500;
-}
-.stage-tab strong {
-  display: flex;
-  align-items: center;
-  min-height: 20px;
-  font-size: 16px;
-  color: #3f2f4b;
-}
-.stage-tab[aria-pressed="true"] {
-  border-color: #61506e !important;
-  background: #61506e !important;
-  color: #fffaf6 !important;
-}
-.stage-tab[aria-pressed="true"] strong {
-  color: #fffaf6;
-}
-.stage-tab:has(svg.lucide-check) strong {
-  color: #4f7a46;
-}
-.stage-tab[aria-pressed="true"]:has(svg.lucide-check) strong {
-  color: #fffaf6;
-}
-.stage-tab-new {
-  flex: 0.6 0 56px;
-  border-style: dashed !important;
-}
-.goal-stage-label {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #7d5f93;
-}
-.goal-stage-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-.goal-stage-head h3 {
-  margin: 2px 0 8px;
-  font-size: 18px;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
 /* A stage without steps: one clear way to add the first one. */
 .stage-empty {
   margin: 6px 0 4px;
@@ -2371,119 +1906,13 @@ dialog.goal-sheet .modal-heading h2 {
 .stage-empty .small {
   margin: 10px 0 0;
 }
-.goal-own-steps {
-  margin-bottom: 14px;
-}
-.goal-confirm {
-  margin-top: 12px;
-}
-@media (max-width: 640px) {
-  dialog.goal-sheet {
-    width: 100%;
-    max-width: none;
-    margin: auto 0 0;
-    max-height: 88dvh;
-    padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
-    border-radius: 22px 22px 0 0;
-    border-bottom: 0;
-  }
-}
 .routine-card {
   margin-top: -8px;
 }
-.goal-summary-main {
-  flex: 1;
-  min-width: 0;
-}
-.goal-summary .eyebrow {
-  margin: 0;
-}
-.goal-title {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin: 0 0 2px;
-  font-size: 17px;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-.goal-small .goal-title {
-  font-size: 16px;
-}
-.goal-toggle {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  width: 100%;
-  min-height: 44px;
-  padding: 6px 0;
-  border: 0;
-  background: none !important;
-  color: inherit !important;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.goal-toggle span {
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-.goal-toggle svg {
-  flex: none;
-  margin-top: 3px;
-}
-.goal-chevron {
-  transition: transform 0.15s;
-  color: #7a6a88;
-}
-.goal-toggle[aria-expanded="true"] .goal-chevron {
-  transform: rotate(180deg);
-}
-.goal-done-icon {
-  color: #4f7a46;
-}
-.goal-meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-size: 13px;
-  color: #675a69;
-}
-.goal-progress {
-  display: inline-block;
-  flex: none;
-  width: 64px;
-  height: 6px;
-  border-radius: 999px;
-  background: #e9e0ec;
-  overflow: hidden;
-}
-.goal-progress > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: #897299;
-}
-.goal-next {
-  margin: 6px 0 0;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-.goal-details {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid #ece5e9;
-}
-.goal-details > p:first-child {
-  margin-top: 0;
-}
-.done-tasks,
-.reached-goals {
+.done-tasks {
   margin-block: 10px;
 }
-.done-tasks > summary,
-.reached-goals > summary {
+.done-tasks > summary {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -2491,15 +1920,6 @@ dialog.goal-sheet .modal-heading h2 {
   font-size: 14px;
   font-weight: 600;
   color: #5b4a6b;
-}
-.reached-goals > .goal-list {
-  margin-top: 8px;
-}
-.progress-list {
-  padding-inline-start: 18px;
-}
-.progress-list li + li {
-  margin-top: 6px;
 }
 .cloud-photos {
   margin-top: 18px;
@@ -2518,87 +1938,6 @@ dialog.goal-sheet .modal-heading h2 {
 }
 
 /* Guide that builds the plan as a staircase. */
-.stair-plan .stair-exit {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  text-decoration: none;
-}
-.stair {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  align-items: end;
-  gap: 4px;
-  margin: 22px 0 6px;
-}
-.stair-step {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 6px 8px;
-  border-radius: 8px 8px 3px 3px;
-  background: #ddd0e6;
-  color: #5b4a68;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-.stair-step small {
-  font-weight: 600;
-  font-size: 11px;
-}
-.stair-step[data-here="true"],
-.stair-step[data-done="true"] {
-  background: #7d5f93;
-  color: #fff;
-}
-.stair-step[data-here="true"] {
-  box-shadow:
-    0 0 0 3px #fff,
-    0 0 0 5px #7d5f93;
-}
-.stair-star {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-}
-.stair-intro {
-  padding-left: 20px;
-  line-height: 1.6;
-}
-.stair-examples {
-  margin: 12px 0;
-  padding: 10px 14px;
-  border-radius: 11px;
-  background: #fff9;
-  color: #6d5d77;
-  font-size: 13px;
-}
-.stair-examples span {
-  font-weight: 700;
-}
-.stair-examples ul {
-  margin: 4px 0 0;
-  padding-left: 18px;
-}
-.stair-sentence {
-  display: grid;
-  gap: 6px;
-  margin: 12px 0;
-}
-.stair-sentence span {
-  font-weight: 700;
-  color: #4f3d61;
-}
-.stair-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 10px 0;
-  padding: 0;
-  border: 0;
-}
 .chip {
   display: inline-flex;
   align-items: center;
@@ -2626,123 +1965,6 @@ dialog.goal-sheet .modal-heading h2 {
 .chip.is-on::before {
   content: "✓ ";
   white-space: pre;
-}
-.stair-days input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.stair-days .chip:focus-within {
-  outline: 2px solid #7d5f93;
-  outline-offset: 2px;
-}
-.stair-check {
-  margin: 12px 0;
-  padding: 12px 14px;
-  border-radius: 11px;
-  background: #fff;
-  border: 1px solid #e5d9eb;
-}
-.stair-check p {
-  margin: 0 0 8px;
-}
-.stair-check-buttons {
-  display: flex;
-  gap: 8px;
-}
-.stair-check-buttons button[aria-pressed="true"].secondary {
-  border-color: #7d5f93;
-}
-.stair-tip {
-  margin-top: 10px !important;
-  color: #5b4a68;
-}
-.stair-items {
-  display: grid;
-  gap: 6px;
-  margin: 12px 0;
-  padding: 0;
-  list-style: none;
-}
-.stair-items li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 6px 6px 12px;
-  border-radius: 10px;
-  background: #fff;
-}
-.stair-items li span {
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-.stair-items li > svg {
-  color: #7d5f93;
-  flex: none;
-}
-.stair-add form {
-  display: grid;
-  gap: 8px;
-  justify-items: start;
-}
-.stair-add label {
-  width: 100%;
-}
-.stair-for {
-  margin: 8px 0;
-}
-.stair-choose {
-  margin: 12px 0;
-}
-.stair-choose legend {
-  margin-bottom: 8px;
-  font-weight: 700;
-  color: #4f3d61;
-}
-.stair-next {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.stair-summary {
-  margin: 16px 0;
-  padding: 16px 18px;
-  border-radius: 14px;
-  background: #fff;
-}
-.stair-summary-dream {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 8px;
-  font-size: 18px;
-  font-weight: 700;
-  color: #4f3d61;
-}
-.stair-summary ul {
-  margin: 4px 0;
-  padding-left: 20px;
-}
-.stair-summary-steps {
-  color: #6d5d77;
-  font-size: 14px;
-  list-style: "→ ";
-}
-.stair-done {
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: 8px;
-}
-@media (max-width: 640px) {
-  .stair-step {
-    padding: 5px;
-    font-size: 11px;
-  }
-  .stair-step small {
-    font-size: 10px;
-  }
 }
 
 /* Cutting a photo */
@@ -3099,52 +2321,6 @@ dialog:has(.crop-editor) {
 .home-reveal button {
   animation: reveal-in 0.6s ease-out 1.2s both;
 }
-.home-reveal-seed {
-  position: relative;
-  width: 120px;
-  height: 120px;
-}
-.home-reveal-seed::before {
-  content: "";
-  position: absolute;
-  left: 30px;
-  right: 30px;
-  bottom: 0;
-  height: 26px;
-  border-radius: 0 0 30px 30px;
-  background: #c79a73;
-}
-.home-reveal-seed span {
-  position: absolute;
-  left: 58px;
-  bottom: 24px;
-  width: 5px;
-  height: 0;
-  background: #6f9a5b;
-  border-radius: 3px;
-  animation: sprout 0.9s ease-out 0.2s forwards;
-}
-.home-reveal-seed span::before,
-.home-reveal-seed span::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  width: 26px;
-  height: 15px;
-  background: #86b26f;
-  border-radius: 15px 0;
-  transform: scale(0);
-  animation: leaf 0.5s ease-out 0.9s forwards;
-}
-.home-reveal-seed span::before {
-  right: 3px;
-  transform-origin: right bottom;
-}
-.home-reveal-seed span::after {
-  left: 3px;
-  border-radius: 0 15px;
-  transform-origin: left bottom;
-}
 @keyframes sprout {
   to {
     height: 62px;
@@ -3390,21 +2566,3 @@ details.fold-link[open] > summary {
 }
 
 /* On a phone the dream is one line under the step of the day. */
-@media (max-width: 760px) {
-  .vision-peek {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 12px;
-    padding: 12px 16px;
-    text-align: left;
-  }
-  .vision-peek .eyebrow {
-    width: 100%;
-  }
-  .vision-peek p {
-    flex: 1;
-    margin: 0;
-    font-size: 18px;
-  }
-}

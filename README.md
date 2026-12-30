@@ -35,8 +35,8 @@ Os testes de navegador iniciam a prévia do build na porta 4173. Para verificar 
 - Modo Livre com até 100 elementos, ordenação por camadas e 50 figurinhas em cinco categorias.
 - Galeria com upload múltiplo e compressão; até 40 fotos e 40 recortes.
 - Arrastar pelo mouse ou alça de toque; alternativa acessível: selecionar foto e tocar no espaço. Reordenação por setas.
-- Legendas, frases, relação opcional com metas e exportação do mural em PNG.
-- Perguntas adaptativas com retomada, sonho principal, metas e ações editáveis.
+- Legendas, frases, relação opcional com etapas e exportação do mural em PNG.
+- Perguntas adaptativas com retomada, sonho principal, trilha de etapas e passos editáveis.
 - Rotina diária, adiamento, histórico de ações e revisão semanal.
 - Prompts copiáveis para usar em ferramentas externas, sem enviar dados a APIs de IA.
 - Backup completo JSON com fotos, restauração validada e exclusão local.

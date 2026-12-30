@@ -10,7 +10,10 @@ import {
   now,
   rowBase,
   workspaceSchema,
+  type Goal,
+  type Workspace,
 } from "../src/data/model";
+import { addDream } from "../src/data/dreams";
 import { localRepository } from "../src/data/repository";
 
 const map = new Map<string, string>();
@@ -21,6 +24,52 @@ Object.defineProperty(globalThis, "localStorage", {
     removeItem: (key: string) => map.delete(key),
   },
 });
+
+/** A plan as older versions of the app wrote it: goals with goals inside. */
+function addPlan(
+  data: Workspace,
+  plan: {
+    dream: string;
+    goals: {
+      title: string;
+      step: string;
+      milestone?: string;
+      criterion?: string;
+    }[];
+  },
+) {
+  const dream = addDream(data, plan.dream);
+  data.focus_dream_id = dream.id;
+  const write = (title: string, parent?: string, criterion = "") => {
+    const goal: Goal = {
+      ...rowBase(),
+      dream_id: dream.id,
+      parent_goal_id: parent,
+      title,
+      success_criterion: criterion,
+      target_date: null,
+      obstacle: "",
+      alternative: "",
+    };
+    data.goals.push(goal);
+    return goal;
+  };
+  for (const item of plan.goals) {
+    const root = write(item.title);
+    const goal = item.milestone
+      ? write(item.milestone, root.id, item.criterion)
+      : root;
+    if (item.step)
+      data.tasks.push({
+        ...rowBase(),
+        goal_id: goal.id,
+        title: item.step,
+        scheduled_on: null,
+        status: "pending",
+        completed_at: null,
+      });
+  }
+}
 
 test("legacy migration preserves dream, editable plan and completion", () => {
   const data = migrateLegacy({
@@ -113,27 +162,17 @@ test("IndexedDB repository keeps photos, replaces atomically, rejects invalid da
 });
 
 test("dreams keep independent plans and deleting one preserves the other", async () => {
-  const { addPlan, addDream, focusDream, removeDream } =
-    await import("../src/data/dreams");
+  const { focusDream, removeDream } = await import("../src/data/dreams");
   const data = freshWorkspace();
-  addPlan(
-    data,
-    {
-      dream: "Viajar com a família",
-      goals: [{ title: "Escolher destino", step: "Comparar duas cidades" }],
-    },
-    ["Tocar violão"],
-  );
+  addPlan(data, {
+    dream: "Viajar com a família",
+    goals: [{ title: "Escolher destino", step: "Comparar duas cidades" }],
+  });
+  addPlan(data, {
+    dream: "Tocar violão",
+    goals: [{ title: "Tocar uma música", step: "Escolher uma música" }],
+  });
   const [guitar] = data.other_dreams;
-  addPlan(
-    data,
-    {
-      dream: "Tocar violão",
-      goals: [{ title: "Tocar uma música", step: "Escolher uma música" }],
-    },
-    [],
-    guitar.id,
-  );
   assert.equal(workspaceSchema.parse(data).goals.length, 2);
   assert.equal(focusDream(data).id, guitar.id);
   guitar.archived = true;
@@ -172,7 +211,7 @@ test("AI suggestions accept structured plans and reject empty or oversized propo
 });
 
 test("o passo feito não conclui a etapa nem a meta", async () => {
-  const { addPlan, setGoalReached } = await import("../src/data/dreams");
+  const { setGoalReached } = await import("../src/data/dreams");
   const { parseSuggestion } =
     await import("../supabase/functions/_shared/plan");
   const result = parseSuggestion({
@@ -191,7 +230,7 @@ test("o passo feito não conclui a etapa nem a meta", async () => {
   assert.equal(result.kind, "plan");
   if (result.kind !== "plan") return;
   const data = freshWorkspace();
-  addPlan(data, result.plan, []);
+  addPlan(data, result.plan);
   const [goal, milestone] = data.goals;
   assert.equal(milestone.parent_goal_id, goal.id);
   assert.equal(data.tasks[0].goal_id, milestone.id);
@@ -300,6 +339,7 @@ test("a IA sugere uma rotina com ritmo leve e datas espalhadas", async () => {
 
 test("o sonho realizado pode continuar com uma rotina", async () => {
   const dreams = await import("../src/data/dreams");
+  const { dreamTrail } = await import("../src/data/trail");
   const data = freshWorkspace();
   const old = workspaceSchema.parse({
     ...data,
@@ -308,7 +348,6 @@ test("o sonho realizado pode continuar com uma rotina", async () => {
   assert.equal(old.dream.achieved_at, null);
   assert.equal(old.dream.maintenance_goal_id, null);
   data.dream.description = "Correr uma prova de 5 km";
-  assert.equal(dreams.dreamLooksAchieved(data, data.dream), false);
   data.goals.push({
     ...rowBase(),
     dream_id: data.dream.id,
@@ -318,23 +357,21 @@ test("o sonho realizado pode continuar com uma rotina", async () => {
     alternative: "",
   });
   const [goal] = data.goals;
-  assert.equal(dreams.dreamLooksAchieved(data, data.dream), false);
   dreams.setGoalReached(data, goal.id, true);
-  assert.equal(dreams.dreamLooksAchieved(data, data.dream), true);
   dreams.setDreamAchieved(data, data.dream.id, true);
   assert.ok(data.dream.achieved_at);
-  assert.equal(dreams.dreamLooksAchieved(data, data.dream), false);
   const keep = dreams.keepDreamGoing(data, data.dream.id);
   assert.equal(dreams.keepDreamGoing(data, data.dream.id), keep);
   assert.equal(data.dream.maintenance_goal_id, keep.id);
   assert.equal(keep.title, "Manter: Correr uma prova de 5 km");
+  // The routine that keeps the dream going is not a stage of the path.
   assert.deepEqual(
-    dreams.rootGoals(data, data.dream).map((item) => item.id),
+    dreamTrail(data, data.dream).stages.map((stage) => stage.goal.id),
     [goal.id],
   );
+  assert.equal(dreamTrail(data, data.dream).finished, true);
   assert.equal(workspaceSchema.safeParse(data).success, true);
   dreams.setDreamAchieved(data, data.dream.id, false);
-  assert.equal(dreams.dreamLooksAchieved(data, data.dream), true);
   dreams.stopKeepingDream(data, data.dream.id);
   assert.equal(data.dream.maintenance_goal_id, null);
   assert.ok(keep.reached_at);
@@ -343,81 +380,19 @@ test("o sonho realizado pode continuar com uma rotina", async () => {
   assert.equal(data.goals.length, 0);
 });
 
-test("a sugestão recebe o critério e o progresso da meta certa", async () => {
-  const { addPlan } = await import("../src/data/dreams");
-  const { isDuplicateTask, stepContext } =
-    await import("../src/data/goalProgress");
+test("o contexto de um passo aceita o formato novo e o antigo", async () => {
   const { parseStepContext } =
     await import("../supabase/functions/_shared/progress");
-  const data = freshWorkspace();
-  addPlan(
-    data,
-    {
-      dream: "Manter a rotina",
-      goals: [
-        {
-          title: "Criar uma rotina",
-          milestone: "Testar a rotina",
-          criterion: "Registrar três sessões",
-          step: "Fazer a primeira sessão",
-        },
-      ],
-    },
-    [],
-  );
-  const [root, goal] = data.goals;
-  const [session] = data.tasks;
-  changeTask(data, session.id, { status: "done" });
-  session.outcome = "Fiz 90 minutos";
-  data.tasks.push(
-    {
-      ...rowBase(),
-      goal_id: goal.id,
-      title: "Escolher horário",
-      outcome: "De manhã funcionou melhor.",
-      scheduled_on: null,
-      status: "done",
-      completed_at: "2026-12-01T10:00:00.000Z",
-    },
-    {
-      ...rowBase(),
-      goal_id: goal.id,
-      title: "Registrar segunda sessão",
-      scheduled_on: null,
-      status: "pending",
-      completed_at: null,
-    },
-    {
-      ...rowBase(),
-      goal_id: root.id,
-      title: "Outra meta",
-      scheduled_on: null,
-      status: "pending",
-      completed_at: null,
-    },
-  );
-  const saved = workspaceSchema.parse(data);
-  assert.equal(saved.tasks[0].outcome, "Fiz 90 minutos");
-  const context = stepContext(
-    saved.goals[1],
-    saved.tasks,
-    session.id,
-    " Fiz 90 minutos ",
-  );
-  const finishedOn = localDate(new Date(session.completed_at!));
-  assert.deepEqual(parseStepContext(context), {
+  const context = {
     criterion: "Registrar três sessões",
     outcome: "Fiz 90 minutos",
-    completedOn: finishedOn,
+    completedOn: "2026-12-02",
     done: [
-      {
-        task: "Escolher horário",
-        on: localDate(new Date("2026-12-01T10:00:00.000Z")),
-        outcome: "De manhã funcionou melhor.",
-      },
+      { task: "Escolher horário", on: "2026-12-01", outcome: "De manhã." },
     ],
     pending: ["Registrar segunda sessão"],
-  });
+  };
+  assert.deepEqual(parseStepContext(context), context);
   // An app that was not reloaded still sends the older shape.
   assert.deepEqual(
     parseStepContext({
@@ -433,15 +408,201 @@ test("a sugestão recebe o critério e o progresso da meta certa", async () => {
     parseStepContext({ ...context, pending: ["a".repeat(161)] }),
     null,
   );
-  assert.equal(
-    isDuplicateTask("  escolher horario!!", goal.id, saved.tasks),
-    true,
+});
+
+const step = (title: string) => ({ title, how: [], tip: "", minutes: null });
+const trailDraft = {
+  dream: "Abrir uma loja",
+  stages: [
+    {
+      title: "Escolher os bolos",
+      criterion: "Ter três bolos",
+      checks: ["Tem três bolos?"],
+      steps: [
+        {
+          title: "Listar os bolos",
+          how: ["Abra o caderno"],
+          tip: "Sem pressa",
+          minutes: 10,
+        },
+        step("Calcular o preço"),
+      ],
+    },
+    {
+      title: "Vender",
+      criterion: "",
+      checks: [],
+      steps: [step("Tirar fotos")],
+    },
+  ],
+};
+
+test("a trilha guarda o caminho inteiro e avança etapa por etapa", async () => {
+  const trail = await import("../src/data/trail");
+  const data = freshWorkspace();
+  const id = trail.saveTrail(data, trailDraft, {
+    interview: trail.readInterview([
+      "Abrir uma loja",
+      "Amo bolos",
+      "",
+      "Dinheiro",
+      "30 minutos",
+    ]),
+    commitment: { obstacle: "Dinheiro", plan_b: "Faço só 5 minutos" },
+  });
+  assert.equal(id, data.dream.id);
+  assert.equal(data.dream.why, "Amo bolos");
+  assert.equal(data.dream.finish, "");
+  assert.equal(data.dream.commitment?.plan_b, "Faço só 5 minutos");
+  const now = () => trail.dreamTrail(data, data.dream);
+  assert.deepEqual(
+    now().stages.map((stage) => stage.state),
+    ["now", "ahead"],
   );
-  assert.equal(isDuplicateTask("Outra meta", goal.id, saved.tasks), false);
+  assert.equal(now().step?.title, "Listar os bolos");
+  assert.deepEqual(now().step?.how, ["Abra o caderno"]);
+  assert.equal(now().total, 3);
+
+  // A step of a later stage can be done first: nothing is locked.
+  changeTask(data, data.tasks[2].id, { status: "done" });
+  assert.equal(now().step?.title, "Listar os bolos");
+  trail.moveStep(data, data.tasks[0].id, 1);
+  assert.equal(now().step?.title, "Calcular o preço");
+
+  for (const task of now().stages[0].steps)
+    changeTask(data, task.id, { status: "done" });
+  // Every step done doesn't conquer the stage: the person says so.
+  assert.equal(now().step, undefined);
+  assert.equal(now().stage?.number, 1);
+  trail.addSteps(data, now().stage!.goal.id, [{ title: "Testar o terceiro" }]);
+  assert.equal(now().step?.title, "Testar o terceiro");
+  trail.conquerStage(data, now().stage!.goal.id);
+  // The step left behind doesn't count any more.
+  assert.equal(now().total, 3);
+  assert.equal(now().stage?.number, 2);
+  trail.conquerStage(data, now().stage!.goal.id);
+  assert.equal(now().finished, true);
+  trail.addStage(data, id, { title: "Abrir as portas" });
+  assert.equal(now().finished, false);
+  assert.equal(workspaceSchema.safeParse(data).success, true);
+});
+
+test("um plano antigo vira trilha sem perder nada", async () => {
+  const trail = await import("../src/data/trail");
+  const data = freshWorkspace();
+  addPlan(data, {
+    dream: "Viajar",
+    goals: [
+      { title: "Planejar", milestone: "Saber o custo", step: "Pesquisar" },
+      { title: "Juntar dinheiro", step: "Abrir poupança" },
+    ],
+  });
+  const now = () => trail.dreamTrail(data, data.dream);
+  assert.deepEqual(
+    now().stages.map((stage) => [stage.goal.title, stage.parent?.title]),
+    [
+      ["Saber o custo", "Planejar"],
+      ["Juntar dinheiro", undefined],
+    ],
+  );
+  trail.conquerStage(data, now().stage!.goal.id);
+  assert.ok(data.goals[0].reached_at, "the bigger goal follows");
+
+  // A new path takes the place of what was not started, and only of that.
+  trail.saveTrail(data, trailDraft, { dreamId: data.dream.id, replace: true });
+  assert.deepEqual(
+    now().stages.map((stage) => stage.goal.title),
+    ["Saber o custo", "Escolher os bolos", "Vender"],
+  );
+  assert.equal(
+    data.tasks.some((task) => task.title === "Abrir poupança"),
+    false,
+  );
+  // Removing the only stage inside a bigger goal takes the empty one too.
+  data.goals[0].reached_at = null;
+  trail.removeStages(data, [data.goals[1].id]);
+  assert.deepEqual(
+    data.goals.map((goal) => goal.title),
+    ["Escolher os bolos", "Vender"],
+  );
+  assert.equal(workspaceSchema.safeParse(data).success, true);
+});
+
+test("a IA do caminho: pedidos conferidos e respostas arrumadas", async () => {
+  const { parseTrailInput, trailLimits } =
+    await import("../supabase/functions/_shared/trail");
+  const { parseSuggestion } =
+    await import("../supabase/functions/_shared/plan");
+  const { readInterview } = await import("../src/data/trail");
+  const request = {
+    mode: "trail",
+    interview: readInterview(["Correr 5 km"]),
+    extra: "",
+    change: "",
+    done: [],
+  };
+  assert.equal(parseTrailInput(request)?.mode, "trail");
+  assert.equal(
+    parseTrailInput({
+      ...request,
+      interview: { ...request.interview, dream: "" },
+    }),
+    null,
+  );
+  assert.equal(parseTrailInput({ ...request, extra: "a".repeat(801) }), null);
+  assert.equal(
+    parseTrailInput({
+      mode: "how",
+      dream: "Correr",
+      stage: "Começar",
+      step: "",
+      time: "",
+      trouble: "",
+    }),
+    null,
+  );
+  // An older app's requests are not of the path.
+  assert.equal(parseTrailInput({ mode: "plan", answers: [] }), null);
+
+  const answer = parseSuggestion({
+    kind: "trail",
+    trail: {
+      dream: "Correr 5 km",
+      stages: [
+        {
+          title: " Começar ",
+          steps: [
+            { title: "Separar o tênis", how: ["Olhe a sola", 3], minutes: "5" },
+            { title: "separar o tênis" },
+            { title: "" },
+          ],
+        },
+        { title: "Etapa sem passos", steps: [] },
+        ...Array.from({ length: 12 }, (_, i) => ({
+          title: `Etapa ${i}`,
+          steps: [{ title: "Correr" }],
+        })),
+      ],
+    },
+  });
+  assert.equal(answer.kind, "trail");
+  if (answer.kind !== "trail") return;
+  assert.equal(answer.trail.stages.length, trailLimits.stages);
+  assert.deepEqual(answer.trail.stages[0], {
+    title: "Começar",
+    criterion: "",
+    checks: [],
+    steps: [
+      { title: "Separar o tênis", how: ["Olhe a sola"], tip: "", minutes: 5 },
+    ],
+  });
+  assert.throws(() =>
+    parseSuggestion({ kind: "trail", trail: { dream: "Correr", stages: [] } }),
+  );
+  assert.throws(() => parseSuggestion({ kind: "steps", steps: [] }));
 });
 
 test("rotinas registram uma sessão por dia, contam só as feitas e mantêm períodos anteriores", async () => {
-  const { addPlan } = await import("../src/data/dreams");
   const {
     currentRoutine,
     nextRoutineDates,
@@ -451,20 +612,16 @@ test("rotinas registram uma sessão por dia, contam só as feitas e mantêm per�
     scheduleRoutine,
   } = await import("../src/data/routines");
   const data = freshWorkspace();
-  addPlan(
-    data,
-    {
-      dream: "Manter a rotina",
-      goals: [
-        {
-          title: "Criar uma rotina",
-          milestone: "Testar a rotina",
-          step: "Preparar a agenda",
-        },
-      ],
-    },
-    [],
-  );
+  addPlan(data, {
+    dream: "Manter a rotina",
+    goals: [
+      {
+        title: "Criar uma rotina",
+        milestone: "Testar a rotina",
+        step: "Preparar a agenda",
+      },
+    ],
+  });
   const goal = data.goals[1];
   const plan = {
     title: "Estudar",
@@ -721,15 +878,6 @@ test("só passos de anotar ou conferir contam como registro", async () => {
   assert.equal(bookkeepingType("Escrever o primeiro capítulo"), null);
   assert.equal(bookkeepingType("Marcar uma consulta com a dentista"), null);
   assert.equal(bookkeepingType("Deixar o celular longe da cama"), null);
-});
-
-test("a resposta à pergunta da IA entra em Como foi", async () => {
-  const { withAnswer } = await import("../src/data/goalProgress");
-  assert.equal(
-    withAnswer(" Consegui. ", "Em 01/12 você conseguiu?", "Sim"),
-    "Consegui.\nEm 01/12 você conseguiu? Sim",
-  );
-  assert.ok(withAnswer("a".repeat(400), "Pergunta?", "Sim").length <= 400);
 });
 
 test("lembretes: mensagens por tempo longe e horários das sessões", async () => {
@@ -1050,62 +1198,6 @@ test("a cópia com fotos leva o mural junto, só quando a pessoa escolhe", async
     tablet.cards.map((card) => card.body),
     ["Do tablet"],
   );
-});
-
-test("a escada monta o plano um degrau de cada vez", async () => {
-  const stair = await import("../src/data/stairPlan");
-  assert.equal(
-    stair.cleanSentence("  um dia eu quero   aprender a desenhar... ", [
-      "um dia eu quero",
-    ]),
-    "Aprender a desenhar",
-  );
-  assert.equal(stair.cleanSentence("Quero"), "Quero");
-  const data = freshWorkspace();
-  assert.equal(stair.resumeStage(data, data.dream), 1);
-  // The first dream is the empty one the app starts with.
-  const dreamId = stair.saveDream(data, undefined, "Aprender a desenhar");
-  assert.equal(dreamId, data.dream.id);
-  assert.equal(data.focus_dream_id, dreamId);
-  assert.equal(stair.resumeStage(data, data.dream), 2);
-  stair.saveWhy(data, dreamId, ["Feliz"], "Porque posso inventar coisas");
-  assert.equal(stair.resumeStage(data, data.dream), 3);
-  const big = stair.addStairGoal(data, dreamId, "Terminar 10 desenhos");
-  stair.addStairGoal(data, dreamId, "Fazer uma exposição em casa");
-  assert.equal(stair.resumeStage(data, data.dream), 4);
-  assert.equal(stair.chosenBigGoal(data, data.dream)?.id, big.id);
-  const small = stair.addStairGoal(data, dreamId, "Desenhar 3 árvores", big.id);
-  assert.equal(stair.stepGoal(data, big).id, small.id);
-  assert.equal(stair.resumeStage(data, data.dream), 5);
-  stair.addStairStep(data, small.id, "Separar lápis e papel");
-  assert.equal(stair.resumeStage(data, data.dream), 6);
-  stair.saveObstacle(data, big.id, "Esquecer", "Deixo um bilhete no espelho");
-  assert.equal(stair.resumeStage(data, data.dream), 7);
-  const [step] = stair.pendingSteps(data, small.id);
-  const [today] = stair.startDays(new Date(2026, 11, 9));
-  assert.deepEqual(today, { date: "2026-12-09", label: "Hoje" });
-  assert.equal(stair.startDays(new Date(2026, 11, 9))[2].label, "Sexta-feira");
-  stair.scheduleStep(data, step.id, today.date);
-  assert.equal(stair.resumeStage(data, data.dream), stair.LAST_STAGE);
-  assert.equal(workspaceSchema.safeParse(data).success, true);
-  // The next bigger goal to break down is the one still empty.
-  assert.equal(
-    stair.emptyBigGoal(data, data.dream, big.id)?.title,
-    "Fazer uma exposição em casa",
-  );
-
-  // Removing: a goal with something inside stays; a step can go.
-  assert.equal(stair.canRemoveGoal(data, big.id), false);
-  assert.throws(() => stair.removeStairGoal(data, big.id));
-  stair.removeStairStep(data, step.id);
-  stair.removeStairGoal(data, small.id);
-  assert.equal(stair.smallGoals(data, big.id).length, 0);
-  // A second dream gets its own why.
-  const other = stair.saveDream(data, undefined, "Ter uma bicicleta");
-  assert.notEqual(other, data.dream.id);
-  stair.saveWhy(data, other, ["Livre"], "");
-  assert.deepEqual(data.other_dreams[0].feelings, ["Livre"]);
-  assert.equal(workspaceSchema.safeParse(data).success, true);
 });
 
 test("as cópias das funções para o painel do Supabase estão atualizadas", async () => {
