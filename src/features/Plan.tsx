@@ -703,7 +703,7 @@ export function Plan({
                         );
                       }}
                     >
-                      Focar em Hoje
+                      Mostrar no Início
                     </button>
                   )}
                   {shown.description && !shown.archived && (
@@ -856,7 +856,7 @@ export function Plan({
                 <>
                   <p>
                     Para manter o sonho vivo, siga a rotina. As sessões também
-                    aparecem em Hoje.
+                    aparecem no Início.
                   </p>
                   <Routine
                     key={keepGoal.id}

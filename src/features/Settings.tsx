@@ -1,3 +1,4 @@
+import { cloudPhotosOn } from "../data/cloud";
 import { useAction } from "../data/useAction";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -62,7 +63,9 @@ export function Settings({
   return (
     <>
       <PageTitle eyebrow="SEUS ARQUIVOS" title="Cópias e ajustes">
-        Tudo fica só neste aparelho. Guarde uma cópia de vez em quando.
+        {cloudPhotosOn()
+          ? "Tudo fica neste aparelho e também na sua cópia na nuvem."
+          : "O mural e as fotos ficam só neste aparelho. Guarde uma cópia de vez em quando."}
       </PageTitle>
       <div className="settings-grid">
         {account && <AccountCard account={account} />}
@@ -263,8 +266,9 @@ export function Settings({
           mesmo perfil do navegador pode ver o que você fez.
         </p>
         <p>
-          Suas fotos ficam no aparelho. O app não tem anúncios. O serviço que
-          mantém o site no ar pode registrar visitas.
+          Suas fotos ficam no aparelho e só vão para a nuvem se você escolher. O
+          app não tem anúncios. O serviço que mantém o site no ar pode registrar
+          visitas.
         </p>
         <p>
           <a href="/privacidade/" target="_blank" rel="noopener">

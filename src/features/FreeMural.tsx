@@ -44,8 +44,6 @@ import type { EditTool } from "./EditorDock";
 import { Feedback, type ScreenProps } from "../components/ui";
 import {
   BOARD_WIDTH,
-  drawShape,
-  drawText,
   exportFreeMural,
   renderFreeMural,
   fitItem,
@@ -63,6 +61,7 @@ import {
 import { fonts, shapes } from "../data/paper";
 import { getSticker, stickerCollections } from "../data/stickers";
 import { useAction } from "../data/useAction";
+import { PaintedItem } from "../components/MuralSheet";
 import "./FreeMural.css";
 
 type PhotoItem = Extract<FreeItem, { kind: "photo" }>;
@@ -209,34 +208,6 @@ function transformItem(
     centerY + shiftX * sin + shiftY * cos - resizedHeight / 2,
     resized.width,
     pageHeight,
-  );
-}
-
-function PaintedItem({
-  item,
-  fontsReady,
-}: {
-  item: TextItem | ShapeItem;
-  fontsReady: boolean;
-}) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current!;
-    const ctx = canvas.getContext("2d")!;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.save();
-    ctx.scale(2, 2);
-    if (item.kind === "text") drawText(ctx, item);
-    else drawShape(ctx, item);
-    ctx.restore();
-  }, [item, fontsReady]);
-  return (
-    <canvas
-      ref={ref}
-      width={Math.ceil(item.width * 2)}
-      height={Math.ceil(itemHeight(item) * 2)}
-      aria-hidden="true"
-    />
   );
 }
 
@@ -1459,7 +1430,7 @@ export function FreeMural({
         </div>,
       )}
       {!isTemplate && (
-        <div className="book-page-actions">
+        <div className="book-page-actions" data-guide="share">
           <button
             aria-label="Baixar esta página em PNG"
             title="Baixar esta página em PNG"

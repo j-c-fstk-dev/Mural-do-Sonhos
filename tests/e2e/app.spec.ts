@@ -525,8 +525,10 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
     "format",
     "layers",
     "paper",
+    "first-dream",
     "first-format",
     "pages",
+    "share",
   ]) {
     await expect(
       page
@@ -535,7 +537,7 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
         )
         .and(page.locator('[data-guide-active="true"]')),
     ).toBeVisible();
-    if (target !== "pages")
+    if (target !== "share")
       await guide
         .getByRole("button", { name: "Continuar", exact: true })
         .click();
@@ -1174,6 +1176,11 @@ test("guided first page adds photos, stickers and editable text to a template", 
   await page.getByRole("button", { name: "Salvar título" }).click();
   await next.click();
 
+  // With no dream yet, the guide says where it will show up.
+  await expect(guide).toContainText("Ligue a página ao seu sonho");
+  await expect(page.locator("#page-dream")).toBeVisible();
+  await next.click();
+
   const format = page.getByLabel("Formato da página");
   await expect(format.locator("..")).toHaveAttribute(
     "data-guide-active",
@@ -1365,7 +1372,9 @@ test("first photo stays in its chosen slot and navigation returns to the sheet",
   await expect(
     page.getByRole("link", { name: "Começar meu plano" }),
   ).toBeVisible();
-  await expect(page.locator(".home-mural img")).toBeVisible();
+  await expect(
+    page.locator(".home-sheet .mural-card img").first(),
+  ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Continuar meu mural" }),
   ).toBeVisible();
@@ -1948,7 +1957,7 @@ test("a new plant goes where the person chooses, with a sign of their own", asyn
   await again.getByRole("button", { name: "Fechar janela" }).click();
 
   // The little sign: a ready word, or one of the person's own.
-  await page.getByText("Enfeites").click();
+  await page.getByRole("heading", { name: "Enfeites" }).click();
   const words = page.getByRole("radiogroup", { name: "Palavra da plaquinha" });
   await expect(words.getByRole("radio", { name: "Gratidão" })).toHaveAttribute(
     "aria-checked",
@@ -2285,4 +2294,53 @@ test("the menu opens Erros e sugestões, with the contact e-mail", async ({
       .getByRole("navigation", { name: "Navegação principal" })
       .getByRole("link", { name: "Erros e sugestões" }),
   ).toHaveAttribute("aria-current", "page");
+});
+
+test("the home shows the mural page just as it was left in the editor", async ({
+  page,
+}) => {
+  await openApp(page);
+  await uploadPhoto(page);
+  const saved = page.locator(".mural-saved");
+  await expect(saved).toContainText("Mural salvo");
+  // Closed panels, so the sheet has the width it was left with.
+  if (await compactMural(page)) await page.keyboard.press("Escape");
+  const look = (root: string) =>
+    page.locator(`${root} .template-paper`).evaluate((sheet) => {
+      const box = sheet.getBoundingClientRect();
+      return [
+        sheet,
+        ...sheet.querySelectorAll(".mural-card, .mural-card img"),
+      ].map((element) => {
+        const rect = element.getBoundingClientRect();
+        return [
+          (rect.left - box.left) / box.width,
+          (rect.top - box.top) / box.width,
+          rect.width / box.width,
+          rect.height / box.width,
+        ];
+      });
+    });
+  const editor = await look(".book-stage");
+  await navigate(page, "/");
+  await expect(page.locator(".home-sheet .mural-card img")).toBeVisible();
+  await expect
+    .poll(async () => {
+      const home = await look(".home-sheet");
+      return Math.max(
+        ...home.flatMap((row, i) =>
+          row.map((value, j) => Math.abs(value - editor[i][j])),
+        ),
+      );
+    })
+    .toBeLessThan(0.004);
+  // Nothing is written over it, and no button of the editor shows.
+  await expect(page.locator(".home-sheet")).not.toContainText(
+    "Mural dos Sonhos",
+  );
+  await expect(page.locator(".home-sheet button")).toHaveCount(0);
+  await page.locator(".home-sheet > a").click();
+  await expect(page.locator(".book-stage .mural-card")).toBeVisible();
+  // Opening the mural is not a change.
+  await expect(page.locator(".mural-saved")).toHaveText("");
 });

@@ -163,8 +163,8 @@ export function StairPlan({
               <strong>No topo</strong> fica o seu sonho.
             </li>
             <li>
-              <strong>No meio</strong> ficam as metas: primeiro as maiores,
-              depois as pequenas.
+              <strong>No meio</strong> ficam as metas, divididas em etapas
+              menores.
             </li>
             <li>
               <strong>Embaixo</strong> ficam os passos: coisas bem pequenas, que
@@ -1112,7 +1112,7 @@ function WhenStage({
           Ainda não sei
         </label>
       </fieldset>
-      {date && <p className="small">Ele vai aparecer em Hoje nesse dia.</p>}
+      {date && <p className="small">Ele vai aparecer no Início nesse dia.</p>}
       <div className="actions">
         <button
           type="button"

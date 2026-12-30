@@ -38,28 +38,39 @@ export function previewPage(data: Workspace, dreamId: string) {
   return id === undefined ? null : { id, data: board(id) };
 }
 
-/** A picture of the mural page, for the home. Empty while there is none. */
+/** The page as a picture, to share or to show. */
+function pagePicture(data: Workspace, repository: Repository) {
+  return (data.profile.template === "free" ? renderFreeMural : renderMural)(
+    data,
+    repository,
+  );
+}
+
+/**
+ * The mural page for the home. A free page comes as a picture (`url`); a page
+ * made with a layout comes as `sheet`, to show just as in the editor.
+ */
 export function useMuralPreview(
   data: Workspace,
   repository: Repository,
   dreamId: string,
 ) {
   const page = previewPage(data, dreamId);
-  const key = page
-    ? JSON.stringify(page.data.free_items) +
-      JSON.stringify(page.data.cards) +
-      JSON.stringify(page.data.paper) +
-      page.data.profile.template
-    : "";
+  const sheet =
+    page && page.data.profile.template !== "free" ? page.data : null;
+  const key =
+    page && !sheet
+      ? JSON.stringify(page.data.free_items) +
+        JSON.stringify(page.data.cards) +
+        JSON.stringify(page.data.paper) +
+        page.data.profile.template
+      : "";
   const [state, setState] = useState<{ key: string; url: string } | null>(null);
   useEffect(() => {
-    if (!page) return;
+    if (!page || sheet) return;
     let live = true;
     let url = "";
-    (page.data.profile.template === "free" ? renderFreeMural : renderMural)(
-      page.data,
-      repository,
-    )
+    pagePicture(page.data, repository)
       .then((blob) => {
         if (!live) return;
         url = URL.createObjectURL(blob);
@@ -76,6 +87,8 @@ export function useMuralPreview(
   return {
     hasMural: !!page,
     pageId: page?.id ?? null,
-    url: state?.key === key ? state.url : "",
+    sheet,
+    url: key && state?.key === key ? state.url : "",
+    picture: () => pagePicture(page!.data, repository),
   };
 }

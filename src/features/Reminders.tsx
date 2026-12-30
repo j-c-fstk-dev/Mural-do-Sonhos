@@ -97,8 +97,8 @@ export function Reminders() {
           </label>
           <p className="small muted">
             O servidor guarda só os horários, o dia em que você abriu o app e o
-            último dia em que cuidou da planta. Seus passos e anotações
-            continuam só neste aparelho.
+            último dia em que cuidou da planta. Seus passos e anotações não são
+            enviados para os lembretes.
           </p>
           <Feedback action={action} />
           <div className="inline-actions">

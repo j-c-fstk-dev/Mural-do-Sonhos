@@ -25,6 +25,7 @@ import { REVEAL_KEY, useMuralPreview } from "../data/muralPreview";
 import { changeTask, localDate, type Task } from "../data/model";
 import { Feedback, PageTitle, type ScreenProps } from "../components/ui";
 import { TaskEditor, TaskRow } from "./Plan";
+import { MuralSheet } from "../components/MuralSheet";
 import { GardenCard, PlantPicker } from "./Garden";
 import { Plant, Pot } from "../components/GardenArt";
 import { gardenState, plantGarden } from "../data/garden";
@@ -123,7 +124,12 @@ export function Today({
     day: "numeric",
     month: "long",
   });
-  const muralPicture = mural.url ? (
+  const muralPicture = mural.sheet ? (
+    <div className="home-sheet">
+      <MuralSheet data={mural.sheet} repository={store.repository} />
+      <a href="#/mural" aria-label="Abrir meu mural" />
+    </div>
+  ) : mural.url ? (
     <a href="#/mural" className="home-mural" aria-label="Abrir meu mural">
       <img src={mural.url} alt="Meu mural dos sonhos" />
     </a>
@@ -422,7 +428,7 @@ export function Today({
                   void share.run(
                     async () =>
                       shareImage(
-                        await (await fetch(mural.url)).blob(),
+                        await mural.picture(),
                         "meu-mural-dos-sonhos.png",
                         "Esse é o meu mural dos sonhos ✨",
                       ),
