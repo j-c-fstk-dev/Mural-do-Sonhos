@@ -402,6 +402,11 @@ export const workspaceSchema = z
           .max(9)
           .default([]),
         checkins: z.array(date).max(800).default([]),
+        /**
+         * Seeds used so far, to plant or to swap a plant. Older gardens have
+         * none: one seed for each plant in the ground.
+         */
+        seeds_used: z.number().int().min(0).max(10000).nullable().default(null),
         /** The word on the little sign, chosen by the person. */
         sign: z.string().trim().max(12).nullable().default(null),
         /** Decorations earned that the person took out of the garden. */

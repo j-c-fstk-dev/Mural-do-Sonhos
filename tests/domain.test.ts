@@ -1246,6 +1246,45 @@ test("the garden grows with conquests and dries without care", async () => {
     { plant: "morango", pot: "azul", planted_on: "2026-03-10" },
   );
   assert.equal(workspaceSchema.parse(grown).garden.beds.length, 4);
+  // A full bed: a seed takes the place of a plant chosen, and is used up.
+  const full = structuredClone(data);
+  full.garden.beds = [6, 7, 8, 4].map((slot) => ({
+    plant: "rosa" as const,
+    pot: "azul" as const,
+    planted_on: "2026-03-07",
+    slot,
+  }));
+  full.garden.seeds_used = null;
+  for (let i = 0; i < 3; i++)
+    full.goals.push({
+      ...structuredClone(full.goals[0]),
+      id: crypto.randomUUID(),
+    });
+  let fullState = gardenState(full, "2026-03-07");
+  // 4 big goals give 8 seeds; older gardens count one per plant: 4 left.
+  assert.equal(fullState.seeds, 4);
+  assert.equal(fullState.plantsToChoose, 0);
+  assert.deepEqual(fullState.swapPlaces, [6, 7, 8, 4]);
+  assert.equal(plantSeed(full, "tulipa", "2026-03-07"), false);
+  assert.equal(plantSeed(full, "tulipa", "2026-03-08", 8), true);
+  fullState = gardenState(full, "2026-03-08");
+  assert.equal(full.garden.beds.length, 4);
+  assert.deepEqual(
+    fullState.beds.find((bed) => bed.slot === 8),
+    {
+      ...fullState.beds.find((bed) => bed.slot === 8)!,
+      plant: "tulipa",
+      planted_on: "2026-03-08",
+    },
+  );
+  assert.equal(fullState.beds.filter((bed) => bed.plant === "rosa").length, 3);
+  assert.equal(full.garden.seeds_used, 5);
+  assert.equal(fullState.seeds, 3);
+  assert.equal(workspaceSchema.parse(full).garden.seeds_used, 5);
+  // Without seeds, nothing can be swapped.
+  full.garden.seeds_used = 8;
+  assert.deepEqual(gardenState(full, "2026-03-08").swapPlaces, []);
+  assert.equal(plantSeed(full, "morango", "2026-03-08", 6), false);
   assert.ok(!state.pots.includes("dourado"));
   // The week's summary and the notes for the AI.
   const week = weekSummary(data, "2026-03-02", "2026-03-08");

@@ -82,7 +82,14 @@ function SignPicker({ store }: { store: ScreenProps["store"] }) {
 
 /** The ground of the garden, for choosing where a new plant goes. */
 function groundOf(state: ReturnType<typeof gardenState>): Ground {
-  return { level: state.level, beds: state.beds, open: state.openPlaces };
+  return state.plantsToChoose || !state.swapPlaces.length
+    ? { level: state.level, beds: state.beds, open: state.openPlaces }
+    : {
+        level: state.level,
+        beds: state.beds,
+        open: state.swapPlaces,
+        swap: true,
+      };
 }
 
 /* A small plant still fills its thumbnail: the frame follows its height. */
@@ -106,6 +113,8 @@ type Ground = {
   level: "vaso" | "canteiro" | "jardim";
   beds: { plant: GardenPlant; slot: number }[];
   open: number[];
+  /** The ground is full: the plant chosen leaves for the new one. */
+  swap?: boolean;
 };
 
 /**
@@ -138,7 +147,7 @@ function PlacePicker({
       className="garden-places"
       data-level={ground.level}
       role="radiogroup"
-      aria-label="Lugar para plantar"
+      aria-label={ground.swap ? "Planta que vai sair" : "Lugar para plantar"}
     >
       {rows.map((row, r) => (
         <div className="garden-places-row" key={r}>
@@ -160,7 +169,7 @@ function PlacePicker({
                 onClick={() => onPick(slot)}
               >
                 <svg viewBox="40 40 120 120" aria-hidden="true">
-                  {taken ? (
+                  {taken && !(ground.swap && place === slot) ? (
                     <Plant
                       plant={taken.plant}
                       stage={5}
@@ -181,11 +190,13 @@ function PlacePicker({
                   )}
                 </svg>
                 <span>
-                  {taken
-                    ? plants[taken.plant].name
-                    : place === slot
-                      ? "Aqui"
-                      : "Livre"}
+                  {ground.swap && taken && place === slot
+                    ? plants[plant].name
+                    : taken
+                      ? plants[taken.plant].name
+                      : place === slot
+                        ? "Aqui"
+                        : "Livre"}
                 </span>
               </button>
             );
@@ -229,7 +240,10 @@ export function PlantPicker({
   const action = useAction();
   const finish = (chosen: GardenPlant, chosenPot: GardenPot, slot?: number) =>
     void action.run(() => onDone(chosen, chosenPot, slot));
-  const choosePlace = Boolean(ground && ground.open.length > 1);
+  // A swap always asks which plant leaves, even with one place.
+  const choosePlace = Boolean(
+    ground && (ground.open.length > 1 || ground.swap),
+  );
   return (
     <Modal title={title} onClose={onClose}>
       <div className="garden-picker">
@@ -279,8 +293,9 @@ export function PlantPicker({
         ) : step === "place" && ground ? (
           <>
             <p>
-              Onde plantar a sua {plants[plant!].name.toLowerCase()}? Toque num
-              lugar livre.
+              {ground.swap
+                ? `O canteiro está cheio. Qual planta vai dar lugar à sua ${plants[plant!].name.toLowerCase()}? Ela sai do jardim.`
+                : `Onde plantar a sua ${plants[plant!].name.toLowerCase()}? Toque num lugar livre.`}
             </p>
             <PlacePicker
               ground={ground}
@@ -294,7 +309,8 @@ export function PlantPicker({
                 disabled={place === undefined || action.pending}
                 onClick={() => finish(plant!, pot, place)}
               >
-                <Sprout size={17} /> Plantar aqui
+                <Sprout size={17} />{" "}
+                {ground.swap ? "Trocar por esta" : "Plantar aqui"}
               </button>
               <button
                 type="button"
@@ -709,11 +725,19 @@ export function Garden({ store }: ScreenProps) {
                     <Sprout size={17} /> Plantar uma semente
                   </button>
                 </>
+              ) : state.swapPlaces.length > 0 ? (
+                <>
+                  <p>
+                    O canteiro está cheio. Use uma semente para trocar uma
+                    planta por outra.
+                  </p>
+                  <button type="button" onClick={() => setPicking("more")}>
+                    <Sprout size={17} /> Trocar uma planta
+                  </button>
+                </>
               ) : (
                 <p>
-                  {state.level === "vaso"
-                    ? "Com uma meta alcançada, o vaso vira canteiro e você planta."
-                    : "O canteiro está cheio. Elas ficam guardadas."}
+                  Com uma meta alcançada, o vaso vira canteiro e você planta.
                 </p>
               )}
             </section>
@@ -889,8 +913,16 @@ export function Garden({ store }: ScreenProps) {
       )}
       {picking === "more" && (
         <PlantPicker
-          title="Escolha uma planta nova"
-          intro="Ela vai crescer no seu canteiro, ao lado da primeira."
+          title={
+            state.plantsToChoose
+              ? "Escolha uma planta nova"
+              : "Trocar uma planta"
+          }
+          intro={
+            state.plantsToChoose
+              ? "Ela vai crescer no seu canteiro, ao lado da primeira."
+              : "Escolha a planta nova. Depois, escolha qual planta ela substitui."
+          }
           potChoices={state.pots}
           skipPot
           ground={groundOf(state)}
