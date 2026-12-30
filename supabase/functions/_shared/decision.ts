@@ -55,19 +55,19 @@ export function stepModelInput(input: StepInput) {
   const context = input.context;
   return {
     sonho: input.dream,
-    meta: input.goal,
+    etapa: input.goal,
     criterio: context?.criterion || "Não informado",
     ...(input.completed
       ? {
           passo_acabado: {
-            tarefa: input.completed,
+            passo: input.completed,
             data: context?.completedOn ?? "",
             como_foi: context?.outcome || "(sem anotação)",
           },
         }
       : {}),
     feitos_antes: (context?.done ?? []).map((entry) => ({
-      tarefa: entry.task,
+      passo: entry.task,
       data: entry.on ?? "",
       como_foi: entry.outcome || "(sem anotação)",
     })),
