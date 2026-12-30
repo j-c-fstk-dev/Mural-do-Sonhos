@@ -84,3 +84,27 @@ Espaço: o plano grátis do Supabase tem 1 GB de arquivos e 5 GB de tráfego por
 Para receber as mensagens da tela **Erros e sugestões**, execute no **SQL Editor** o arquivo [202612300001_mural_feedback.sql](../supabase/migrations/202612300001_mural_feedback.sql). Ele pode ser executado de novo sem problema. Antes disso, a tela avisa que não foi possível enviar e mostra o e-mail de contato.
 
 Para ler as mensagens, abra **Table Editor**, troque o schema de `public` para `mural_private` e abra a tabela `feedback`. Marque `resolved` quando resolver uma. Cada conta pode enviar até 10 mensagens em 24 horas, e só contas com acesso ativo enviam.
+
+### Aviso por e-mail
+
+Para receber um e-mail a cada mensagem nova, pelo Resend:
+
+1. No Resend, em **API Keys → Create API key**, crie uma chave com a permissão **Sending access**.
+2. No **SQL Editor**, guarde a chave e os endereços no Vault. O remetente precisa ser do domínio verificado no Resend:
+
+   ```sql
+   select vault.create_secret('re_SUA_CHAVE', 'mural_resend_key');
+   select vault.create_secret('avisos@SEU-DOMINIO', 'mural_feedback_from');
+   select vault.create_secret('SEU-EMAIL', 'mural_feedback_to');
+   ```
+
+3. Execute o arquivo [202612300002_mural_feedback_email.sql](../supabase/migrations/202612300002_mural_feedback_email.sql). Ele pode ser executado de novo sem problema.
+4. Envie uma mensagem pelo app. **Responder** no e-mail escreve direto para a pessoa.
+
+Se o e-mail não chegar, veja a resposta do Resend (200 é enviado):
+
+```sql
+select status_code, content, error_msg from net._http_response order by created desc limit 5;
+```
+
+Para trocar um valor guardado: `select vault.update_secret((select id from vault.secrets where name = 'mural_feedback_to'), 'NOVO-EMAIL');`. Uma falha no aviso não impede a mensagem de ser salva na tabela.
