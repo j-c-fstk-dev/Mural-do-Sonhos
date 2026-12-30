@@ -26,6 +26,7 @@ export default defineConfig({
       input: {
         main: "index.html",
         conheca: "conheca/index.html",
+        privacidade: "privacidade/index.html",
       },
     },
   },
@@ -66,8 +67,8 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,png,svg,webp,woff2}"],
         navigateFallback: "/index.html",
         // The sales page is not part of the app offline.
-        navigateFallbackDenylist: [/^\/conheca/],
-        globIgnores: ["conheca/**"],
+        navigateFallbackDenylist: [/^\/conheca/, /^\/privacidade/],
+        globIgnores: ["conheca/**", "privacidade/**"],
         cleanupOutdatedCaches: true,
         // Reminders: shows push messages and opens the app on a tap.
         importScripts: ["push-sw.js"],

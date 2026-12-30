@@ -260,6 +260,11 @@ export function Settings({
           Suas fotos ficam no aparelho. O app não tem anúncios. O serviço que
           mantém o site no ar pode registrar visitas.
         </p>
+        <p>
+          <a href="/privacidade/" target="_blank" rel="noopener">
+            Política de privacidade
+          </a>
+        </p>
         <p className="small muted">Versão {__APP_VERSION__}</p>
       </details>
     </>

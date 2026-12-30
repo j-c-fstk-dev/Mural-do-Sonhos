@@ -2215,3 +2215,26 @@ test("with the bed full, a seed swaps a plant chosen by the person", async ({
   ).toBeVisible();
   await expect(page.locator(".garden-plants-list")).toContainText("Tulipa");
 });
+
+test("the sales page shares a full cover link and both pages show the privacy policy", async ({
+  page,
+}) => {
+  await page.goto("/conheca/");
+  // WhatsApp and Instagram need the cover's full address.
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    "https://muraldossonhos.netlify.app/conheca/capa.png",
+  );
+  await page.getByRole("link", { name: "Política de privacidade" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Política de privacidade", level: 1 }),
+  ).toBeVisible();
+  await expect(page.getByText("Em resumo:")).toBeVisible();
+  // The app links to it too, in Sobre o app.
+  await openApp(page);
+  await navigate(page, "/ajustes");
+  await page.getByText("Sobre o app", { exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Política de privacidade" }),
+  ).toHaveAttribute("href", "/privacidade/");
+});
