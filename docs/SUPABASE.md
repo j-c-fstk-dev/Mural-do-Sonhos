@@ -78,3 +78,9 @@ O app continua guardando tudo no aparelho. A nuvem é uma cópia, que a pessoa l
 - Cada pessoa só alcança a própria pasta do bucket. Se você apagar uma conta em **Authentication**, apague também a pasta dela em **Storage → mural-photos**.
 
 Espaço: o plano grátis do Supabase tem 1 GB de arquivos e 5 GB de tráfego por mês, o que cobre umas 40 a 60 pessoas com mural completo. O Pro inclui 100 GB de arquivos e 250 GB de tráfego.
+
+## Erros e sugestões
+
+Para receber as mensagens da tela **Erros e sugestões**, execute no **SQL Editor** o arquivo [202612300001_mural_feedback.sql](../supabase/migrations/202612300001_mural_feedback.sql). Ele pode ser executado de novo sem problema. Antes disso, a tela avisa que não foi possível enviar e mostra o e-mail de contato.
+
+Para ler as mensagens, abra **Table Editor**, troque o schema de `public` para `mural_private` e abra a tabela `feedback`. Marque `resolved` quando resolver uma. Cada conta pode enviar até 10 mensagens em 24 horas, e só contas com acesso ativo enviam.

@@ -2020,6 +2020,25 @@ footer a {
   color: #6d5f72;
 }
 
+/* Erros e sugestões: the kind of message, then the text. */
+.feedback-form {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+}
+.feedback-form p,
+.feedback-form label,
+.feedback-form textarea {
+  margin: 0;
+}
+.feedback-form > button {
+  justify-self: start;
+}
+.feedback-kinds {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  margin: 0 0 6px;
+}
+
 /* AI verdict in the "Passo feito" dialog: goal looks reached, or a question. */
 .ai-verdict {
   display: grid;
