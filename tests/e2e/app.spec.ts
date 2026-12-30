@@ -2215,3 +2215,53 @@ test("with the bed full, a seed swaps a plant chosen by the person", async ({
   ).toBeVisible();
   await expect(page.locator(".garden-plants-list")).toContainText("Tulipa");
 });
+
+test("the sales page shares a full cover link and both pages show the privacy policy", async ({
+  page,
+}) => {
+  await page.goto("/conheca/");
+  // WhatsApp and Instagram need the cover's full address.
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    "https://muraldossonhos.netlify.app/conheca/capa.png",
+  );
+  await page.getByRole("link", { name: "Política de privacidade" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Política de privacidade", level: 1 }),
+  ).toBeVisible();
+  await expect(page.getByText("Em resumo:")).toBeVisible();
+  // The app links to it too, in Sobre o app.
+  await openApp(page);
+  await navigate(page, "/ajustes");
+  await page.getByText("Sobre o app", { exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Política de privacidade" }),
+  ).toHaveAttribute("href", "/privacidade/");
+});
+
+test("cancelling the opening of a copy says nothing was opened", async ({
+  page,
+}) => {
+  await openApp(page);
+  await navigate(page, "/ajustes");
+  await page.getByText("Guardar uma cópia", { exact: true }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Baixar cópia", exact: true }).click();
+  const contents = await fs.readFile((await (await download).path())!);
+  const file = {
+    name: "backup.json",
+    mimeType: "application/json",
+    buffer: contents,
+  };
+  // "Cancelar" in the question: no message that the copy was opened.
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.getByLabel("Arquivo da cópia").setInputFiles(file);
+  await expect(page.getByLabel("Arquivo da cópia")).toBeEnabled();
+  await expect(page.getByText("Cópia aberta")).toHaveCount(0);
+  // "OK": the copy opens and says so.
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByLabel("Arquivo da cópia").setInputFiles(file);
+  await expect(
+    page.getByRole("status").filter({ hasText: "Cópia aberta" }),
+  ).toBeVisible();
+});

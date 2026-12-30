@@ -220,6 +220,13 @@ export function AccountGate({
                   {buyUrl &&
                     " Se você comprou o acesso, use o mesmo e-mail da compra."}
                 </p>
+                <p className="small muted">
+                  Veja como cuidamos dos seus dados na{" "}
+                  <a href="/privacidade/" target="_blank" rel="noopener">
+                    política de privacidade
+                  </a>
+                  .
+                </p>
                 <label>
                   E-mail{" "}
                   <input
