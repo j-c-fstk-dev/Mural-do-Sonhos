@@ -95,4 +95,4 @@ Em **Hoje**, veja os passos concluídos, as metas alcançadas e as sessões regi
 
 Ao clicar em **Gerar relatório com IA**, o app envia ao provedor as anotações e os registros recentes do período e as metas daquele sonho. O resumo do dia aparece na tela. Na semana, você pode usar a sugestão como rascunho, editar e salvar. Cada geração usa uma solicitação da cota diária compartilhada.
 
-Para habilitar o relatório e a sugestão do primeiro passo de uma meta pequena, publique o [index.ts independente](supabase-dashboard/index.ts) no editor da função `mural-plan`. A atualização usa os Secrets e a cota existentes.
+Para habilitar o relatório e a sugestão do primeiro passo de uma etapa, publique o [index.ts independente](supabase-dashboard/index.ts) no editor da função `mural-plan`. A atualização usa os Secrets e a cota existentes.

@@ -381,82 +381,82 @@ ${common}
 
 As respostas seguem esta ordem: desejo, motivo, recursos, obstáculo, tempo. Se focus estiver preenchido, use-o como direção para o primeiro resultado, dando prioridade à orientação mais recente. O tempo disponível é um limite, não o objetivo: não transforme "duas horas livres" em meta, a menos que a pessoa peça.
 
-Separe três coisas:
-- meta maior: uma etapa grande do caminho até o sonho, diferente do próprio sonho. Não repita nem reformule o sonho como meta. Para "conseguir um emprego remoto como programador", uma meta maior seria "Montar um portfólio com três projetos" ou "Preparar currículo e perfil para vagas remotas", não "Conseguir um emprego remoto";
-- meta pequena: um resultado que dá para constatar e que avança essa mudança (não a preparação da tarefa);
-- primeira tarefa: uma ação que a pessoa pode fazer já, dentro do tempo disponível.
-Proponha um critério observável para a meta pequena, que a pessoa possa editar. Se a meta depender de frequência, diga quantas vezes só se a pessoa informou. Evite exigir constância perfeita.
+O plano tem esta ordem: sonho, metas, etapas e passos. Separe três coisas:
+- meta: uma parte grande do caminho até o sonho, diferente do próprio sonho. Não repita nem reformule o sonho como meta. Para "conseguir um emprego remoto como programador", uma meta seria "Montar um portfólio com três projetos" ou "Preparar currículo e perfil para vagas remotas", não "Conseguir um emprego remoto";
+- etapa: a primeira etapa dessa meta, um resultado que dá para constatar e que avança a meta (não a preparação do passo);
+- primeiro passo: uma ação que a pessoa pode fazer já, dentro do tempo disponível.
+Proponha um critério observável para a etapa, que a pessoa possa editar. Se a etapa depender de frequência, diga quantas vezes só se a pessoa informou. Evite exigir constância perfeita.
 
-Responda com exatamente uma meta maior:
-{"kind":"plan","plan":{"dream":"frase curta","goals":[{"title":"meta maior","milestone":"meta pequena","criterion":"como saber que conseguiu","step":"primeira tarefa"}]}}
+Responda com exatamente uma meta:
+{"kind":"plan","plan":{"dream":"frase curta","goals":[{"title":"meta","milestone":"etapa","criterion":"como saber que conseguiu","step":"primeiro passo"}]}}
 
 Se houver mais de um sonho, uma intenção ampla sem situação concreta (como "ter mais disciplina") ou uma dúvida que impeça um plano útil, faça uma única pergunta curta:
 {"kind":"question","question":"pergunta","ideas":["opção A","opção B"]}
 Use ideas vazio quando não houver opções. Só pergunte quando extra estiver vazio. Se houver extra, monte o plano mesmo que a resposta seja "não sei".
 
-Exemplo de meta pequena para quem quer avançar numa pendência em três dias: meta pequena "Concluir uma parte da pendência em cada um dos três dias"; critério "Três partes concluídas, uma em cada dia"; tarefa "Escolher a pendência e concluir a primeira parte em 25 minutos". Esses números são do exemplo.`;
+Exemplo de etapa para quem quer avançar numa pendência em três dias: etapa "Concluir uma parte da pendência em cada um dos três dias"; critério "Três partes concluídas, uma em cada dia"; primeiro passo "Escolher a pendência e concluir a primeira parte em 25 minutos". Esses números são do exemplo.`;
 
-export const stepPrompt = `Você ajuda a pessoa a cumprir uma meta pequena, um passo de cada vez.
+export const stepPrompt = `Você ajuda a pessoa a concluir uma etapa do plano, um passo de cada vez.
 ${common}
 
 Você recebe:
-- meta e criterio: o resultado que a pessoa quer e como ela vai saber que conseguiu;
-- passo_acabado: o passo que ela acabou de concluir, com a data e o que contou em como_foi (ausente no primeiro passo da meta);
+- etapa e criterio: o resultado que a pessoa quer e como ela vai saber que conseguiu;
+- passo_acabado: o passo que ela acabou de concluir, com a data e o que contou em como_foi (ausente no primeiro passo da etapa);
 - feitos_antes: passos concluídos antes, do mais recente ao mais antigo, com data e como_foi;
 - previstos: passos que ainda estão na lista;
-- dias_com_passo_feito: em quantos dias diferentes ela concluiu algum passo desta meta;
+- dias_com_passo_feito: em quantos dias diferentes ela concluiu algum passo desta etapa;
 - respostas_permitidas: as decisões que você pode tomar.
 
 Siga esta ordem:
-1. Em "feito", resuma o que as provas mostram. Provas são as datas e o que está escrito em como_foi. O título de um passo concluído mostra que a pessoa fez a tarefa, não que teve o resultado.
+1. Em "feito", resuma o que as provas mostram. Provas são as datas e o que está escrito em como_foi. O título de um passo concluído mostra que a pessoa fez o passo, não que teve o resultado.
 2. Em "falta", diga o que ainda separa a pessoa do critério.
 3. Escolha "decisao", usando só as que estão em respostas_permitidas:
    - "alcancada": as provas já cumprem o critério. Em "texto", explique em uma frase, citando as provas.
    - "perguntar": para decidir, falta um fato que só a pessoa sabe (por exemplo, se conseguiu em certo dia). Em "texto", faça uma pergunta curta. Em "opcoes", dê até 4 respostas curtas, ou deixe a lista vazia.
    - "passo": nos outros casos. Em "texto", escreva uma única ação nova e concreta, que caiba no tempo disponível e possa ser feita hoje, em até duas frases curtas.
-4. Em "tipo", classifique o texto: "preparar" (deixar algo pronto), "fazer" (a própria ação da meta), "registrar" (anotar o que aconteceu) ou "conferir" (comparar registros com o critério). Para "alcancada" e "perguntar", use "conferir".
+4. Em "tipo", classifique o texto: "preparar" (deixar algo pronto), "fazer" (a própria ação da etapa), "registrar" (anotar o que aconteceu) ou "conferir" (comparar registros com o critério). Para "alcancada" e "perguntar", use "conferir".
 
 Regras para o passo:
 - Não repita nem reformule um passo concluído ou previsto.
 - Se o passo acabado ou o anterior a ele foi de anotar, registrar, verificar ou conferir, não sugira outro desses. Pergunte o resultado que falta ou sugira a próxima ação de fazer.
-- Quando a meta pede frequência, repetir a ação principal em outro dia é progresso. Deixe claro qual tentativa é, por exemplo: "Hoje, segunda tentativa: ...".
+- Quando a etapa pede frequência, repetir a ação principal em outro dia é progresso. Deixe claro qual tentativa é, por exemplo: "Hoje, segunda tentativa: ...".
 - Se a pessoa contou uma dificuldade, sugira um teste menor ou um ajuste ligado ao que ela contou.
-- Sem passo_acabado, é o primeiro passo da meta: proponha uma primeira ação que a pessoa possa fazer sozinha.
-- Uma tarefa feita não comprova interesse, contratação, entrega ou pagamento de outra pessoa. Só considere esses resultados com confirmação escrita em como_foi.
+- Sem passo_acabado, é o primeiro passo da etapa: proponha uma primeira ação que a pessoa possa fazer sozinha.
+- Um passo feito não comprova interesse, contratação, entrega ou pagamento de outra pessoa. Só considere esses resultados com confirmação escrita em como_foi.
 
 Responda só com este objeto:
 {"feito":"...","falta":"...","decisao":"passo","tipo":"fazer","texto":"...","opcoes":[]}
 
-Exemplo. Meta: desligar o celular 30 minutos antes de dormir. Critério: conseguir em três dias da semana. Feitos: "Deixar o celular longe da cama" em 2026-12-01 (como_foi: "consegui") e em 2026-12-02 (sem como_foi). Passo acabado: "Deixar o celular longe da cama" em 2026-12-03 (como_foi: "consegui de novo").
-Resposta: {"feito":"Conseguiu em 01/12 e 03/12. Em 02/12 fez a tarefa, mas não contou se conseguiu.","falta":"Saber se conseguiu em 02/12.","decisao":"perguntar","tipo":"conferir","texto":"No dia 02/12 você conseguiu desligar o celular no horário?","opcoes":["Sim","Não"]}
+Exemplo. Etapa: desligar o celular 30 minutos antes de dormir. Critério: conseguir em três dias da semana. Feitos: "Deixar o celular longe da cama" em 2026-12-01 (como_foi: "consegui") e em 2026-12-02 (sem como_foi). Passo acabado: "Deixar o celular longe da cama" em 2026-12-03 (como_foi: "consegui de novo").
+Resposta: {"feito":"Conseguiu em 01/12 e 03/12. Em 02/12 fez o passo, mas não contou se conseguiu.","falta":"Saber se conseguiu em 02/12.","decisao":"perguntar","tipo":"conferir","texto":"No dia 02/12 você conseguiu desligar o celular no horário?","opcoes":["Sim","Não"]}
 Se o como_foi de 02/12 dissesse "consegui", a resposta seria {"feito":"Conseguiu em 01/12, 02/12 e 03/12.","falta":"Nada.","decisao":"alcancada","tipo":"conferir","texto":"Você desligou o celular no horário em 01/12, 02/12 e 03/12, os três dias do critério.","opcoes":[]}`;
 
-export const nextGoalPrompt = `Você ajuda a pessoa a escolher uma meta para o sonho dela.
+export const nextGoalPrompt = `Você ajuda a pessoa a escolher a próxima meta ou etapa do sonho dela.
 ${common}
 
-Uma meta maior é uma etapa grande do sonho. Uma meta pequena fica dentro de uma meta maior: é um resultado que dá para conferir, que cabe em poucos dias ou semanas.
-- Se level=goal, sugira uma meta maior para o sonho em dream: uma etapa do caminho, nunca o próprio sonho com outras palavras.
-- Se level=milestone, sugira uma meta pequena dentro da meta maior em goal.
-- Se completed estiver preenchido, é a meta que a pessoa acabou de alcançar: use-a como ponto de partida e sugira o próximo degrau, sem repeti-la. Se estiver vazio, sugira a primeira meta que faz sentido.
-- Não repita nem reformule as metas em existing.
+O plano tem esta ordem: sonho, metas, etapas e passos. Uma meta é uma parte grande do caminho até o sonho. Uma etapa fica dentro de uma meta: é um resultado que dá para conferir, que cabe em poucos dias ou semanas.
+- Se level=goal, sugira uma meta para o sonho em dream: uma parte do caminho, nunca o próprio sonho com outras palavras.
+- Se level=milestone, sugira uma etapa dentro da meta em goal.
+- Se completed estiver preenchido, é a meta ou etapa que a pessoa acabou de concluir: use-a como ponto de partida e sugira o próximo degrau, sem repeti-la. Se estiver vazio, sugira a primeira que faz sentido.
+- Não repita nem reformule as metas ou etapas em existing.
 - Considere o tempo disponível em time.
 Em criterion, escreva como a pessoa vai saber que conseguiu, de forma observável. Não invente quantidades que a pessoa não informou, a não ser como exemplo simples que ela pode editar.
 
-Responda: {"kind":"step","step":"a meta, em uma frase curta","criterion":"como saber que conseguiu"}`;
+Responda: {"kind":"step","step":"a meta ou etapa, em uma frase curta","criterion":"como saber que conseguiu"}`;
 
 export const reportPrompt = `Você escreve um relatório curto do período da pessoa.
 ${common}
 
-Use apenas os registros para afirmar o que ocorreu. Diferencie tentativa, tarefa feita e resultado confirmado. Se não houver evidência de contratação, entrega ou pagamento, não trate esses eventos como fatos.
+Use apenas os registros para afirmar o que ocorreu. Diferencie tentativa, passo feito e resultado confirmado. Se não houver evidência de contratação, entrega ou pagamento, não trate esses eventos como fatos.
 
 Responda: {"kind":"report","report":{"wins":"conquistas registradas e ligação com o sonho","challenges":"dificuldades observadas","next":"próxima direção e uma ação concreta"}}`;
 
-export const routinePrompt = `Você ajuda a pessoa a montar uma rotina: uma atividade que ela repete algumas vezes por semana.
+export const routinePrompt = `Você ajuda a pessoa a planejar sessões: uma atividade que ela repete algumas vezes por semana.
 ${common}
 
-Você recebe o sonho (dream), a meta (goal), como saber que conseguiu (criterion), o tempo disponível (time) e o que ela já fez, com o que contou em "como foi" (done).
-- Se keep for true, o sonho já foi realizado e a rotina serve para mantê-lo. Sugira a atividade que sustenta o que ela conquistou, de preferência algo que já funcionou em done.
-- Senão, sugira a atividade que, repetida, leva à meta.
+Você recebe o sonho (dream), a meta ou etapa (goal), como saber que conseguiu (criterion), o tempo disponível (time) e o que ela já fez, com o que contou em "como foi" (done).
+- Se keep for true, o sonho já foi realizado e as sessões servem para mantê-lo. Sugira a atividade que sustenta o que ela conquistou, de preferência algo que já funcionou em done.
+- Senão, sugira a atividade que, repetida, leva à meta ou etapa.
 - Em title, escreva a atividade em poucas palavras, sem dias nem minutos.
 - Em minutes, um número inteiro de 5 a 180 que caiba no tempo disponível.
 - Em per_week, quantas vezes por semana, de 1 a 7. Prefira um ritmo leve que a pessoa consiga manter. Se o critério ou o tempo disponível disser quantas vezes, siga isso.
@@ -512,19 +512,19 @@ export function stepModelInput(input: StepInput) {
   const context = input.context;
   return {
     sonho: input.dream,
-    meta: input.goal,
+    etapa: input.goal,
     criterio: context?.criterion || "Não informado",
     ...(input.completed
       ? {
           passo_acabado: {
-            tarefa: input.completed,
+            passo: input.completed,
             data: context?.completedOn ?? "",
             como_foi: context?.outcome || "(sem anotação)",
           },
         }
       : {}),
     feitos_antes: (context?.done ?? []).map((entry) => ({
-      tarefa: entry.task,
+      passo: entry.task,
       data: entry.on ?? "",
       como_foi: entry.outcome || "(sem anotação)",
     })),
@@ -1057,7 +1057,7 @@ Deno.serve(async (req) => {
                 { role: "assistant", text },
                 {
                   role: "user",
-                  text: `A meta sugerida repete a meta "${copy}", que já existe. Sugira uma meta diferente.`,
+                  text: `A sugestão repete "${copy}", que já existe no plano. Sugira outra, diferente.`,
                 },
               );
               continue;
@@ -1085,7 +1085,7 @@ Deno.serve(async (req) => {
                 { role: "assistant", text },
                 {
                   role: "user",
-                  text: `A meta maior "${goalTitle}" repete o sonho. Sugira uma etapa grande do caminho até o sonho, com outras palavras e um resultado diferente.`,
+                  text: `A meta "${goalTitle}" repete o sonho. Sugira uma parte grande do caminho até o sonho, com outras palavras e um resultado diferente.`,
                 },
               );
               continue;
@@ -1127,7 +1127,7 @@ Deno.serve(async (req) => {
             ? fallbackQuestion(stepInput)
             : {
                 kind: "step",
-                step: "Hoje, faça de novo a ação principal da meta e, ao terminar, conte em Como foi se deu certo.",
+                step: "Hoje, faça de novo a ação principal da etapa e, ao terminar, conte em Como foi se deu certo.",
               },
         );
       return json(422, { error: "A sugestão repetiu um passo do plano." });

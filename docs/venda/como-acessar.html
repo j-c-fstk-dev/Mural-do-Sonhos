@@ -30,6 +30,7 @@ ol li::before { content: counter(s); position: absolute; left: 0; top: -.5mm; wi
 .box p { margin: 0; }
 footer { position: absolute; left: 20mm; right: 20mm; bottom: 12mm; font-size: 10pt; color: #6c6273; border-top: 1px solid #e6dcea; padding-top: 3mm; display: flex; justify-content: space-between; }
 b { color: #43314f; }
+a.inline { color: #61506e; font-weight: 700; text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -39,11 +40,11 @@ b { color: #43314f; }
   <h1>Bem-vinda(o)! Seu acesso já está liberado.</h1>
   <p class="lead">Obrigado pela compra. Em poucos minutos você entra no app, monta seu mural e planta a primeira semente do seu jardim.</p>
 
-  <a class="link" href="https://muraldossonhos.netlify.app/">muraldossonhos.netlify.app<small>Toque ou copie o endereço no navegador</small></a>
+  <a class="link" href="https://muraldossonhos.netlify.app/">Abrir o Mural dos Sonhos ›<small>Toque aqui ou digite no navegador: <u>muraldossonhos.netlify.app</u></small></a>
 
   <h2>Como entrar</h2>
   <ol>
-    <li>Abra <b>muraldossonhos.netlify.app</b> no celular ou no computador.</li>
+    <li>Abra <a class="inline" href="https://muraldossonhos.netlify.app/">muraldossonhos.netlify.app</a> no celular ou no computador.</li>
     <li>Digite <b>o mesmo e-mail que você usou na compra</b> e toque em <b>Enviar código</b>.</li>
     <li>Abra o e-mail do Mural dos Sonhos e digite o <b>código de entrada</b> no app. Pronto!</li>
   </ol>
@@ -64,7 +65,7 @@ b { color: #43314f; }
     Para levá-los a outro celular ou computador, ligue a <b>Cópia na nuvem</b> em <b>Cópias e ajustes</b>.
   </div>
 
-  <footer><span>Dúvidas? Escreva para <b>natejorgek@gmail.com</b></span><span>Sonhe · Planeje · Floresça</span></footer>
+  <footer><span>Dúvidas? Escreva para <a class="inline" href="mailto:natejorgek@gmail.com">natejorgek@gmail.com</a></span><span>Sonhe · Planeje · Floresça</span></footer>
 </div>
 </body>
 </html>

@@ -171,7 +171,7 @@ test("AI suggestions accept structured plans and reject empty or oversized propo
   );
 });
 
-test("a tarefa feita não conclui a meta pequena nem a meta maior", async () => {
+test("o passo feito não conclui a etapa nem a meta", async () => {
   const { addPlan, setGoalReached } = await import("../src/data/dreams");
   const { parseSuggestion } =
     await import("../supabase/functions/_shared/plan");
@@ -208,7 +208,7 @@ test("a tarefa feita não conclui a meta pequena nem a meta maior", async () => 
   assert.equal(workspaceSchema.safeParse(data).success, false);
 });
 
-test("a meta maior não pode só repetir o sonho", async () => {
+test("a meta não pode só repetir o sonho", async () => {
   const { restatesDream } =
     await import("../supabase/functions/_shared/progress");
   const dream = "conseguir um emprego remoto como programador";

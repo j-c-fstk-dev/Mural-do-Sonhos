@@ -434,7 +434,7 @@ Deno.serve(async (req) => {
                 { role: "assistant", text },
                 {
                   role: "user",
-                  text: `A meta sugerida repete a meta "${copy}", que já existe. Sugira uma meta diferente.`,
+                  text: `A sugestão repete "${copy}", que já existe no plano. Sugira outra, diferente.`,
                 },
               );
               continue;
@@ -462,7 +462,7 @@ Deno.serve(async (req) => {
                 { role: "assistant", text },
                 {
                   role: "user",
-                  text: `A meta maior "${goalTitle}" repete o sonho. Sugira uma etapa grande do caminho até o sonho, com outras palavras e um resultado diferente.`,
+                  text: `A meta "${goalTitle}" repete o sonho. Sugira uma parte grande do caminho até o sonho, com outras palavras e um resultado diferente.`,
                 },
               );
               continue;
@@ -504,7 +504,7 @@ Deno.serve(async (req) => {
             ? fallbackQuestion(stepInput)
             : {
                 kind: "step",
-                step: "Hoje, faça de novo a ação principal da meta e, ao terminar, conte em Como foi se deu certo.",
+                step: "Hoje, faça de novo a ação principal da etapa e, ao terminar, conte em Como foi se deu certo.",
               },
         );
       return json(422, { error: "A sugestão repetiu um passo do plano." });
