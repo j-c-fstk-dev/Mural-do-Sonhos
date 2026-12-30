@@ -101,10 +101,27 @@ Para receber um e-mail a cada mensagem nova, pelo Resend:
 3. Execute o arquivo [202612300002_mural_feedback_email.sql](../supabase/migrations/202612300002_mural_feedback_email.sql). Ele pode ser executado de novo sem problema.
 4. Envie uma mensagem pelo app. **Responder** no e-mail escreve direto para a pessoa.
 
-Se o e-mail não chegar, veja a resposta do Resend (200 é enviado):
+Se o e-mail não chegar, execute esta consulta. Ela mostra onde o caminho parou, sem expor a chave. As respostas do Resend ficam guardadas por poucas horas, então envie uma mensagem de teste antes (200 é enviado):
 
 ```sql
-select status_code, content, error_msg from net._http_response order by created desc limit 5;
+select '1. mensagens salvas' as item, count(*) || ', última em ' || coalesce(max(created_at)::text, 'nunca') as resultado
+from mural_private.feedback
+union all
+select '2. aviso instalado', case when exists (
+  select 1 from pg_trigger where tgname = 'feedback_email' and tgenabled <> 'D') then 'sim' else 'NÃO' end
+union all
+select '3. ' || n.name, case
+    when s.decrypted_secret is null then 'FALTANDO'
+    when s.decrypted_secret ~ 'SUA_CHAVE|SEU-' then 'ainda com o texto de exemplo'
+    when n.name = 'mural_resend_key' then case when btrim(s.decrypted_secret) like 're\_%' then 'ok' else 'não começa com re_' end
+    when btrim(s.decrypted_secret) ~ '^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$' then 'ok, domínio ' || split_part(btrim(s.decrypted_secret), '@', 2)
+    else 'não parece um e-mail' end
+from (values ('mural_resend_key'), ('mural_feedback_from'), ('mural_feedback_to')) as n(name)
+left join vault.decrypted_secrets as s on s.name = n.name
+union all
+(select '4. resposta do Resend, ' || created::text, coalesce(status_code::text, 'sem resposta') || ' ' || coalesce(content, error_msg, '')
+ from net._http_response where content is null or content not like '{"sent"%' order by created desc limit 5)
+order by item;
 ```
 
 Para trocar um valor guardado: `select vault.update_secret((select id from vault.secrets where name = 'mural_feedback_to'), 'NOVO-EMAIL');`. Uma falha no aviso não impede a mensagem de ser salva na tabela.

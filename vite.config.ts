@@ -35,11 +35,11 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       includeAssets: [
-        "icons/icon-192.png",
-        "icons/icon-512.png",
-        "icons/maskable-512.png",
-        "icons/apple-touch-icon.png",
-        "icons/icon.svg",
+        "icons/flor-192.png",
+        "icons/flor-512.png",
+        "icons/flor-maskable-512.png",
+        "icons/flor-apple-180.png",
+        "icons/flor.svg",
       ],
       manifest: {
         id: "/",
@@ -54,11 +54,13 @@ export default defineConfig({
         prefer_related_applications: false,
         background_color: "#faf8f4",
         theme_color: "#61506e",
+        // Installed apps only notice a new icon when its address changes:
+        // give the files new names whenever the drawing changes.
         icons: [
-          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+          { src: "/icons/flor-192.png", sizes: "192x192", type: "image/png" },
+          { src: "/icons/flor-512.png", sizes: "512x512", type: "image/png" },
           {
-            src: "/icons/maskable-512.png",
+            src: "/icons/flor-maskable-512.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "maskable",

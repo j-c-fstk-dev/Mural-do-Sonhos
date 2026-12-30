@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs/promises";
-const photo = "public/icons/icon-512.png";
+const photo = "tests/e2e/fixtures/icon-512.png";
 async function confirmAge(page: Page) {
   await page.getByRole("button", { name: "Pular apresentação" }).click();
   await page.getByLabel("Tenho 16 anos ou mais.").check();
@@ -1135,7 +1135,7 @@ test("installation settings offer device guides, a native prompt and a valid man
   );
   for (const icon of manifest.icons)
     expect((await page.request.get(icon.src)).ok()).toBe(true);
-  expect((await page.request.get("/icons/icon-192.png")).ok()).toBe(true);
+  expect((await page.request.get("/icons/flor-192.png")).ok()).toBe(true);
 });
 
 test("guided first page adds photos, stickers and editable text to a template", async ({
