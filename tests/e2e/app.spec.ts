@@ -2093,3 +2093,125 @@ test("a finished stage offers the next one, and a reload does not reopen it", as
     sheet.getByRole("region", { name: "Etapa: Guardar R$ 200" }),
   ).toHaveCount(0);
 });
+
+test("reaching a goal from its sheet never leaves the screen stuck", async ({
+  page,
+}) => {
+  await openApp(page);
+  await navigate(page, "/plano");
+  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
+  await page.getByLabel("O que você quer fazer um dia?").fill("Viajar");
+  await page.getByRole("button", { name: "Salvar sonho" }).click();
+  await page.getByRole("button", { name: "Criar primeira meta" }).click();
+  await page.getByLabel("O que você quer conseguir?").fill("Juntar dinheiro");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  await page.getByRole("button", { name: "Ver tudo" }).click();
+  await page.getByRole("button", { name: "Adicionar etapa" }).click();
+  await page.getByLabel("O que você quer conseguir?").fill("Guardar R$ 100");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  const stage = page.getByRole("region", { name: "Etapa: Guardar R$ 100" });
+  await stage.getByRole("button", { name: "Adicionar passo" }).click();
+  await page.getByLabel("O que você vai fazer?").fill("Abrir uma poupança");
+  await page.getByRole("button", { name: "Salvar passo" }).click();
+  await stage
+    .getByRole("button", { name: "Concluir: Abrir uma poupança" })
+    .click();
+  const done = page.getByRole("dialog", { name: "Passo feito!" });
+  await done.getByRole("button", { name: "Sim, concluí esta etapa" }).click();
+  const finished = page.getByRole("dialog", { name: "Etapa concluída!" });
+  await finished.getByRole("button", { name: "Sim, alcancei a meta" }).click();
+  await expect(finished.getByText("Meta alcançada.")).toBeVisible();
+  // The sheet closed with the goal; the celebration closes as asked.
+  await expect(page.locator("dialog.goal-sheet")).toHaveCount(0);
+  await finished.getByRole("button", { name: "Fechar janela" }).click();
+  for (const name of ["Primeira meta", "Primeiro broto"]) {
+    const more = page.getByRole("dialog", { name });
+    if (await more.isVisible()) await more.getByRole("button").last().click();
+  }
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Nova meta", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Nova meta" })).toBeVisible();
+});
+
+test("with the bed full, a seed swaps a plant chosen by the person", async ({
+  page,
+}) => {
+  await openApp(page);
+  await navigate(page, "/plano");
+  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
+  await page.getByLabel("O que você quer fazer um dia?").fill("Viajar");
+  await page.getByRole("button", { name: "Salvar sonho" }).click();
+  await page.getByRole("button", { name: "Criar primeira meta" }).click();
+  await page.getByLabel("O que você quer conseguir?").fill("Juntar dinheiro");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  // A copy with 3 goals reached (6 seeds) and the bed's 4 places taken.
+  page.on("dialog", (dialog) => dialog.accept());
+  await navigate(page, "/ajustes");
+  await page.getByText("Guardar uma cópia", { exact: true }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Baixar cópia", exact: true }).click();
+  const payload = JSON.parse(
+    await fs.readFile((await (await download).path())!, "utf8"),
+  );
+  const today = new Date().toLocaleDateString("sv-SE");
+  const goal = payload.workspace.goals[0];
+  goal.reached_at = new Date().toISOString();
+  for (let i = 0; i < 2; i++)
+    payload.workspace.goals.push({
+      ...goal,
+      id: crypto.randomUUID(),
+      title: `Meta ${i + 2}`,
+    });
+  payload.workspace.garden = {
+    ...payload.workspace.garden,
+    plant: "lavanda",
+    pot: "azul",
+    planted_on: today,
+    beds: [6, 7, 8, 4].map((slot) => ({
+      plant: "rosa",
+      pot: "azul",
+      planted_on: today,
+      slot,
+    })),
+    seeds_used: 4,
+  };
+  await page.getByLabel("Arquivo da cópia").setInputFiles({
+    name: "backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(payload)),
+  });
+  await expect(
+    page.getByRole("status").filter({ hasText: "Cópia aberta" }),
+  ).toBeVisible();
+
+  await navigate(page, "/jardim");
+  // Conquests reached in the copy are celebrated first.
+  const party = page.locator("dialog.garden-party[open]");
+  for (let i = 0; i < 8 && (await party.count()); i++) {
+    await party
+      .getByRole("button")
+      .last()
+      .click({ timeout: 2000 })
+      .catch(() => undefined);
+    await page.waitForTimeout(300);
+  }
+  await expect(party).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Você tem 2 sementes para plantar" }),
+  ).toBeVisible();
+  await expect(page.getByText("O canteiro está cheio.")).toBeVisible();
+  await page.getByRole("button", { name: "Trocar uma planta" }).click();
+  const picker = page.getByRole("dialog", { name: "Trocar uma planta" });
+  await picker.getByRole("radio", { name: /Tulipa/ }).click();
+  await picker.getByRole("button", { name: "Escolher o lugar" }).click();
+  await picker.getByRole("radio", { name: "Canteiro, lugar 3: Rosa" }).click();
+  await expect(
+    picker.getByRole("radio", { name: "Canteiro, lugar 3: Rosa" }),
+  ).toContainText("Tulipa");
+  await picker.getByRole("button", { name: "Trocar por esta" }).click();
+  await expect(picker).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Você tem 1 semente para plantar" }),
+  ).toBeVisible();
+  await expect(page.locator(".garden-plants-list")).toContainText("Tulipa");
+});

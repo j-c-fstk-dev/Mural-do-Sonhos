@@ -305,10 +305,16 @@ export function gardenState(data: Workspace, today = localDate()) {
       ? "canteiro"
       : "vaso";
   const next = unlocks.find((unlock) => !reachedIds.has(unlock.id));
-  const seeds = Math.max(0, seedsEarned(counts) - data.garden.beds.length);
+  const used = data.garden.seeds_used ?? data.garden.beds.length;
+  const seeds = Math.max(0, seedsEarned(counts) - used);
   const taken = new Set(beds.map((bed) => bed.slot));
   const openPlaces = levelPlaces(level).filter((slot) => !taken.has(slot));
   const freeSlots = openPlaces.length;
+  // A full ground: a seed can take the place of a plant there.
+  const swapPlaces =
+    seeds > 0 && !freeSlots
+      ? levelPlaces(level).filter((slot) => taken.has(slot))
+      : [];
   return {
     counts,
     reached,
@@ -331,6 +337,8 @@ export function gardenState(data: Workspace, today = localDate()) {
     openPlaces,
     /** Seeds that can be planted now: there is a free place. */
     plantsToChoose: Math.min(seeds, freeSlots),
+    /** With the ground full, the places whose plant a seed can replace. */
+    swapPlaces,
     pots: (Object.keys(pots) as GardenPot[]).filter(
       (pot) => !pots[pot].unlock || reachedIds.has(pots[pot].unlock!),
     ),
@@ -387,8 +395,9 @@ export function plantGarden(
 }
 
 /**
- * Plants a seed, if one was earned and there is a place: the place chosen,
- * or the next free one.
+ * Plants a seed, if one was earned: in the place chosen, or the next free
+ * one. With the ground full, the seed takes the place of the plant in the
+ * place chosen, which leaves the garden.
  */
 export function plantSeed(
   data: Workspace,
@@ -397,25 +406,31 @@ export function plantSeed(
   slot?: number,
 ) {
   const state = gardenState(data, today);
-  if (!state.plantsToChoose) return false;
-  const place =
-    slot !== undefined && state.openPlaces.includes(slot)
+  const swap = !state.plantsToChoose;
+  if (swap && (slot === undefined || !state.swapPlaces.includes(slot)))
+    return false;
+  const place = swap
+    ? slot!
+    : slot !== undefined && state.openPlaces.includes(slot)
       ? slot
       : state.openPlaces[0];
+  const used = data.garden.seeds_used ?? data.garden.beds.length;
+  const seed = {
+    plant,
+    pot: data.garden.pot ?? "terracota",
+    planted_on: today,
+    slot: place,
+  };
   // Older plants get their place written down, so none of them moves.
-  data.garden.beds = [
-    ...state.beds.map((bed) => ({
-      plant: bed.plant,
-      pot: bed.pot,
-      planted_on: bed.planted_on,
-      slot: bed.slot,
-    })),
-    {
-      plant,
-      pot: data.garden.pot ?? "terracota",
-      planted_on: today,
-      slot: place,
-    },
-  ].slice(0, 9);
+  const beds = state.beds.map((bed) => ({
+    plant: bed.plant,
+    pot: bed.pot,
+    planted_on: bed.planted_on,
+    slot: bed.slot,
+  }));
+  data.garden.beds = swap
+    ? beds.map((bed) => (bed.slot === place ? seed : bed))
+    : [...beds, seed].slice(0, 9);
+  data.garden.seeds_used = used + 1;
   return true;
 }

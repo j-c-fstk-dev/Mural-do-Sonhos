@@ -496,6 +496,24 @@ export function Plan({
     .sort((a, b) => (b.reached_at ?? "").localeCompare(a.reached_at ?? ""));
   const keepGoal = maintenanceGoal(store.data, shown);
   const isOpen = (goal: Goal) => opened[goal.id] ?? false;
+  // A goal just reached closes its sheet: the card moves to "Metas
+  // alcançadas" and the celebration comes next.
+  const reachedKey = goals
+    .filter((goal) => goal.reached_at)
+    .map((goal) => goal.id)
+    .join();
+  const [seenReached, setSeenReached] = useState(reachedKey);
+  if (reachedKey !== seenReached) {
+    setSeenReached(reachedKey);
+    const before = new Set(seenReached.split(","));
+    const fresh = reachedKey.split(",").filter((id) => id && !before.has(id));
+    if (fresh.some((id) => opened[id]))
+      setOpened((state) => {
+        const next = { ...state };
+        for (const id of fresh) delete next[id];
+        return next;
+      });
+  }
   // The parts below the dream are titles until the person opens one; opening
   // one closes the others. A dream without goals shows its goals open.
   const [openPart, setOpenPart] = useState<PlanPart | null>(null);
