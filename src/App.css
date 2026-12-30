@@ -2269,36 +2269,94 @@ dialog.goal-sheet .modal-heading h2 {
   flex: 1;
   width: auto;
 }
-.goal-stage {
-  padding: 10px 0 4px;
-  border-top: 1px solid #ece5e9;
+/* One button per stage; the chosen stage shows below. */
+.stage-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 16px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.stage-tab {
+  display: flex;
+  flex: 1 0 72px;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 8px 6px;
+  border: 1px solid #dccfe3 !important;
+  border-radius: 12px;
+  background: transparent !important;
+  color: #6e5e76 !important;
+  font-size: 12px;
+  font-weight: 500;
+}
+.stage-tab strong {
+  display: flex;
+  align-items: center;
+  min-height: 20px;
+  font-size: 16px;
+  color: #3f2f4b;
+}
+.stage-tab[aria-pressed="true"] {
+  border-color: #61506e !important;
+  background: #61506e !important;
+  color: #fffaf6 !important;
+}
+.stage-tab[aria-pressed="true"] strong {
+  color: #fffaf6;
+}
+.stage-tab:has(svg.lucide-check) strong {
+  color: #4f7a46;
+}
+.stage-tab[aria-pressed="true"]:has(svg.lucide-check) strong {
+  color: #fffaf6;
+}
+.stage-tab-new {
+  flex: 0.6 0 56px;
+  border-style: dashed !important;
+}
+.goal-stage-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7d5f93;
 }
 .goal-stage-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
 }
-.goal-stage-head p {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: 14px;
-  color: #675a69;
+.goal-stage-head h3 {
+  margin: 2px 0 8px;
+  font-size: 18px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
-.goal-stage-head strong {
-  color: #443b4e;
-  font-size: 15px;
+/* A stage without steps: one clear way to add the first one. */
+.stage-empty {
+  margin: 6px 0 4px;
+  padding: 18px 16px;
+  border: 1.5px dashed #d6c8de;
+  border-radius: 14px;
+  text-align: center;
 }
-.goal-stage .inline-actions {
-  margin-top: 4px;
+.stage-empty > p:first-child {
+  margin: 0 0 12px;
+  color: #5d4d66;
 }
-.goal-stage .routine-panel {
-  display: contents;
+.stage-empty .small {
+  margin: 10px 0 0;
 }
-.goal-sheet-actions {
-  margin-top: 8px;
+.goal-own-steps {
+  margin-bottom: 14px;
+}
+.goal-confirm {
+  margin-top: 12px;
 }
 @media (max-width: 640px) {
   dialog.goal-sheet {

@@ -1992,6 +1992,9 @@ test("a goal card is short and its sessions have a card of their own", async ({
   await stage.getByRole("button", { name: "Adicionar passo" }).click();
   await page.getByLabel("O que você vai fazer?").fill("Enviar para a vaga 1");
   await page.getByRole("button", { name: "Salvar passo" }).click();
+  await stage
+    .getByRole("button", { name: "Opções da etapa: Aplicar para vagas" })
+    .click();
   await stage.getByRole("button", { name: "Planejar sessões" }).click();
   await page
     .getByLabel("Qual atividade você quer repetir?")
@@ -2068,4 +2071,25 @@ test("a finished stage offers the next one, and a reload does not reopen it", as
     page.getByRole("heading", { name: "Meus sonhos" }),
   ).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Nova etapa" })).toHaveCount(0);
+
+  // One stage at a time: a button for each, any of them can be opened.
+  await page.getByRole("button", { name: "Minhas metas" }).click();
+  await page.getByRole("button", { name: "Ver tudo" }).click();
+  await page.getByRole("button", { name: "Adicionar etapa" }).click();
+  await page.getByLabel("O que você quer conseguir?").fill("Guardar R$ 200");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  const sheet = page.locator("dialog.goal-sheet");
+  await expect(sheet).toContainText("1 de 2 etapas");
+  await expect(
+    sheet.getByRole("region", { name: "Etapa: Guardar R$ 200" }),
+  ).toBeVisible();
+  await sheet
+    .getByRole("button", { name: "Etapa 1: Guardar R$ 100 (concluída)" })
+    .click();
+  await expect(
+    sheet.getByRole("region", { name: "Etapa: Guardar R$ 100" }),
+  ).toContainText("Etapa 1 · concluída");
+  await expect(
+    sheet.getByRole("region", { name: "Etapa: Guardar R$ 200" }),
+  ).toHaveCount(0);
 });
