@@ -123,7 +123,20 @@ function App({ account }: { account?: Account }) {
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
-  } = useRegisterSW();
+  } = useRegisterSW({
+    // An app left open in the background looks for a new version every half
+    // hour and whenever it comes back to the screen, so "Atualizar" shows up.
+    onRegisteredSW(_url, registration) {
+      if (!registration) return;
+      const check = () => {
+        if (navigator.onLine) void registration.update().catch(() => undefined);
+      };
+      window.setInterval(check, 30 * 60 * 1000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") check();
+      });
+    },
+  });
   useEffect(() => {
     const navigate = () => {
       const next = currentRoute();

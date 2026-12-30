@@ -2032,3 +2032,40 @@ test("a goal card is short and its sessions have a card of their own", async ({
     sessions.getByRole("button", { name: "Revisar período" }),
   ).toBeVisible();
 });
+
+test("a finished stage offers the next one, and a reload does not reopen it", async ({
+  page,
+}) => {
+  await openApp(page);
+  await navigate(page, "/plano");
+  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
+  await page.getByLabel("O que você quer fazer um dia?").fill("Viajar");
+  await page.getByRole("button", { name: "Salvar sonho" }).click();
+  await page.getByRole("button", { name: "Criar primeira meta" }).click();
+  await page.getByLabel("O que você quer conseguir?").fill("Juntar dinheiro");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  await page.getByRole("button", { name: "Ver tudo" }).click();
+  await page.getByRole("button", { name: "Adicionar etapa" }).click();
+  await page.getByLabel("O que você quer conseguir?").fill("Guardar R$ 100");
+  await page.getByRole("button", { name: "Salvar meta" }).click();
+  const stage = page.getByRole("region", { name: "Etapa: Guardar R$ 100" });
+  await stage.getByRole("button", { name: "Adicionar passo" }).click();
+  await page.getByLabel("O que você vai fazer?").fill("Abrir uma poupança");
+  await page.getByRole("button", { name: "Salvar passo" }).click();
+  await stage
+    .getByRole("button", { name: "Concluir: Abrir uma poupança" })
+    .click();
+  // A stage ends as a stage, not as the whole goal.
+  const done = page.getByRole("dialog", { name: "Passo feito!" });
+  await done.getByRole("button", { name: "Sim, concluí esta etapa" }).click();
+  const finished = page.getByRole("dialog", { name: "Etapa concluída!" });
+  await finished.getByRole("link", { name: "Criar próxima etapa" }).click();
+  await expect(page.getByRole("dialog", { name: "Nova etapa" })).toBeVisible();
+  // The address goes back to the dream: a reload shows the plan only.
+  await expect(page).toHaveURL(/#\/plano\/sonho\//);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Meus sonhos" }),
+  ).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Nova etapa" })).toHaveCount(0);
+});

@@ -27,7 +27,7 @@ import { GoalCard, type GoalCardProps } from "./GoalCard";
 import { NextStep } from "./NextStep";
 import { formatDate } from "../data/dates";
 import { useAction } from "../data/useAction";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ChevronDown, Images, Plus, Pencil } from "lucide-react";
 import type { ReactNode } from "react";
 import {
@@ -395,6 +395,12 @@ export function Plan({
       ? "new"
       : null,
   );
+  // The link that opens the new-goal editor is used once: the address goes
+  // back to the dream, so a reload does not open the editor again.
+  useEffect(() => {
+    if (newGoalDream)
+      history.replaceState(history.state, "", `#/plano/sonho/${newGoalDream}`);
+  }, [newGoalDream]);
   const [taskEditor, setTaskEditor] = useState<Task | "new" | null>(null);
   const [parentId, setParentId] = useState(newGoalParent);
   const [previousId, setPreviousId] = useState(previousGoalId);
