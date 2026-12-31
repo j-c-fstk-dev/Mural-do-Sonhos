@@ -1,3 +1,4 @@
+import { Celebrate } from "../components/Celebrate";
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -317,10 +318,10 @@ export function NewDream({
   return (
     <section className="journey journey-ask">
       <div className="journey-top">
-        <p className="eyebrow">
+        <p className="journey-count">
           {question
-            ? "UMA ÚLTIMA PERGUNTA"
-            : `PERGUNTA ${index + 1} DE ${questions.length}`}
+            ? "Uma última pergunta"
+            : `Pergunta ${index + 1} de ${questions.length}`}
         </p>
         <button
           type="button"
@@ -515,7 +516,6 @@ function DraftTrail({
   };
   return (
     <section className="journey plan-draft">
-      <p className="eyebrow">SEU CAMINHO</p>
       <h1 tabIndex={-1}>
         {written ? "Seu caminho está pronto" : "Monte o seu caminho"}
       </h1>
@@ -584,7 +584,7 @@ function DraftTrail({
                         })
                       }
                     >
-                      <Trash2 size={16} />
+                      <Trash2 size={20} />
                     </button>
                   </div>
                 ))}
@@ -596,7 +596,7 @@ function DraftTrail({
                       setStage(index, { steps: [...stage.steps, emptyStep()] })
                     }
                   >
-                    <Plus size={16} /> Passo
+                    <Plus size={20} /> Passo
                   </button>
                 )}
                 <div className="draft-stage-tools">
@@ -614,7 +614,7 @@ function DraftTrail({
                     disabled={index === 0}
                     onClick={() => move(index, -1)}
                   >
-                    <ArrowUp size={17} />
+                    <ArrowUp size={20} />
                   </button>
                   <button
                     type="button"
@@ -623,7 +623,7 @@ function DraftTrail({
                     disabled={index === draft.stages.length - 1}
                     onClick={() => move(index, 1)}
                   >
-                    <ArrowDown size={17} />
+                    <ArrowDown size={20} />
                   </button>
                   <button
                     type="button"
@@ -637,7 +637,7 @@ function DraftTrail({
                       });
                     }}
                   >
-                    <Trash2 size={17} />
+                    <Trash2 size={20} />
                   </button>
                 </div>
               </fieldset>
@@ -679,7 +679,7 @@ function DraftTrail({
             setEditing(draft.stages.length);
           }}
         >
-          <Plus size={17} /> Adicionar etapa
+          <Plus size={20} /> Adicionar etapa
         </button>
       )}
       {canAsk && (
@@ -742,11 +742,7 @@ function Sealed({ store, dreamId }: ScreenProps & { dreamId: string }) {
   const first = dream && dreamTrail(store.data, dream).step;
   return (
     <section className="journey sealed">
-      <div className="garden-confetti" aria-hidden="true">
-        {Array.from({ length: 18 }, (_, i) => (
-          <i key={i} style={{ "--i": i } as React.CSSProperties} />
-        ))}
-      </div>
+      <Celebrate sound="seal" />
       <svg viewBox="40 40 120 150" aria-hidden="true">
         <Pot pot={store.data.garden.pot ?? "terracota"} x={100} y={130} />
         <Plant plant={planted ?? "girassol"} stage={1} x={100} y={130} />

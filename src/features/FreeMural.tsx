@@ -1458,7 +1458,7 @@ export function FreeMural({
                   shareImage(
                     await renderFreeMural(store.data, store.repository),
                     "meu-mural-dos-sonhos.png",
-                    "Esse é o meu mural dos sonhos ✨",
+                    "Esse é o meu mural dos sonhos",
                   ),
                 shareMessage,
               )

@@ -1,12 +1,56 @@
+/* Colors with a function. The mural sheet keeps the light ones at night, so
+   they are declared again there and in the windows opened from it. */
+:root,
+:is(.free-paper, .template-paper, .book-page-title),
+:is(.free-paper, .template-paper, .book-page-title) dialog {
+  /* Buttons, links and what is selected. Nothing else. */
+  --plum: #6b2d5c;
+  --plum-deep: #562249;
+  --on-plum: #fffffe;
+  --ink: #2f2130;
+  --ink-soft: #67566a;
+  /* Done and progress. Nothing else. */
+  --leaf: #3f7038;
+  --danger: #96392f;
+  --card: #ffffff;
+  --ground: #fbfaf8;
+  --line: #e6dfe6;
+  --field: #8f7c91;
+  /* One color for each area of the app. */
+  --sun: #fdf0c8;
+  --lilac: #ece6fb;
+  --garden: #e6efd9;
+  --rose: #fde6e1;
+  --linen: #f3ebdf;
+  --shadow-card: 0 1px 2px #2f213012, 0 4px 14px #2f213014;
+  --shadow-window: 0 12px 40px #2f213040;
+}
+:root,
+:is(.free-paper, .template-paper, .book-page-title) {
+  --area: var(--lilac);
+}
+:root[data-area="inicio"] {
+  --area: var(--sun);
+}
+:root[data-area="jardim"] {
+  --area: var(--garden);
+}
+:root[data-area="diario"] {
+  --area: var(--rose);
+}
+:root:is([data-area="semana"], [data-area="ajustes"]) {
+  --area: var(--linen);
+}
+
 :root {
-  font-family: "Trebuchet MS", ui-sans-serif, system-ui, sans-serif;
-  color: #443b4e;
-  background: #faf8f4;
+  font-family: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--ground);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   font-weight: 400;
-  font-size: 15px;
+  font-size: 16px;
 }
 * {
   box-sizing: border-box;
@@ -32,11 +76,13 @@ button {
   cursor: pointer;
 }
 a {
-  color: #625075;
+  color: var(--plum);
   text-underline-offset: 4px;
 }
-a:hover {
-  color: #43314f;
+@media (hover: hover) {
+  a:hover {
+    color: var(--plum-deep);
+  }
 }
 button:disabled {
   opacity: 0.45;
@@ -47,8 +93,8 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 3px solid #85749a;
-  outline-offset: 4px;
+  outline: 3px solid var(--plum);
+  outline-offset: 3px;
 }
 h1:focus,
 main:focus {
@@ -57,50 +103,69 @@ main:focus {
 button,
 .button {
   border: 0;
-  border-radius: 11px;
-  padding: 13px 19px;
-  background: #61506e;
-  color: white;
+  border-radius: 12px;
+  min-height: 48px;
+  padding: 12px 20px;
+  background: var(--plum);
+  color: var(--on-plum);
   font-weight: 600;
   line-height: 1.4;
   display: inline-flex;
-  gap: 9px;
+  gap: 8px;
   align-items: center;
   justify-content: center;
   text-decoration: none;
+  transition: scale 140ms ease-out;
 }
-button:hover:not(:disabled),
-.button:hover {
-  background: #51415f;
-  color: white;
+:is(button, .button):active:not(:disabled) {
+  scale: 0.97;
+}
+@media (hover: hover) {
+  button:hover:not(:disabled),
+  .button:hover {
+    background: var(--plum-deep);
+    color: var(--on-plum);
+  }
 }
 h1,
 h2,
 h3 {
-  font-weight: 500;
-}
-h1,
-h2 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 h1 {
-  font-size: clamp(32px, 4vw, 46px);
-  line-height: 1.15;
-  margin: 12px 0 15px;
-  letter-spacing: -1.3px;
+  font-size: 28px;
+  margin: 12px 0 16px;
 }
 h2 {
-  font-size: 25px;
-  line-height: 1.3;
-  margin: 8px 0 16px;
-  letter-spacing: -0.5px;
+  font-size: 22px;
+  margin: 8px 0 12px;
 }
 h3 {
-  font-size: 17px;
+  font-size: 16px;
   margin: 8px 0;
 }
+/* Cut-out letters: only the brand, the names of the areas and conquests. */
+.brand-name,
+.cutout {
+  font-family: "Barriecito", "DM Sans Variable", sans-serif;
+  font-weight: 400;
+}
+.brand-name {
+  margin: 0;
+  color: var(--ink);
+  font-size: 37px;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.sticker {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+}
 p {
-  line-height: 1.65;
+  line-height: 1.55;
 }
 img {
   max-width: 100%;
@@ -108,23 +173,25 @@ img {
 }
 label {
   display: block;
-  margin: 0 0 20px;
-  font-size: 14px;
+  margin: 0 0 16px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 input:not([type="checkbox"], [type="radio"]),
 textarea,
 select {
   display: block;
   width: 100%;
-  border: 1px solid #d5cdda;
-  border-radius: 10px;
-  padding: 12px 13px;
-  background: #fffefa;
-  color: #443b4e;
+  border: 1px solid var(--field);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 400;
   margin-top: 8px;
-  min-height: 45px;
+  min-height: 48px;
 }
 textarea {
   resize: vertical;
@@ -132,9 +199,9 @@ textarea {
 }
 input[type="checkbox"],
 input[type="radio"] {
-  accent-color: #705881;
-  width: 18px;
-  height: 18px;
+  accent-color: var(--plum);
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
 }
 fieldset {
@@ -156,72 +223,62 @@ fieldset {
   border: 0 !important;
 }
 .small {
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.5;
 }
 .muted {
-  color: #6a606e;
+  color: var(--ink-soft);
   font-weight: 400;
 }
-.eyebrow {
-  font-size: 11px;
-  letter-spacing: 1.7px;
-  font-weight: 700;
-  color: #6d5d79;
-  text-transform: uppercase;
-}
 .secondary {
-  background: #fffaf5;
-  color: #625075;
-  border: 1px solid #d6cddd;
-}
-.secondary:hover:not(:disabled) {
-  background: #ede5f1;
-  color: #443b4e;
+  background: var(--card);
+  color: var(--plum);
+  box-shadow: inset 0 0 0 1px var(--field);
 }
 .text-button {
   background: transparent;
-  color: #625075;
-  padding: 10px 0;
+  color: var(--plum);
+  padding: 12px 0;
   text-align: left;
-  font-size: 13px;
-}
-.text-button:hover:not(:disabled) {
-  background: transparent;
-  color: #43314f;
+  font-size: 14px;
 }
 .icon-button {
   background: transparent;
-  color: #6d5f74;
-  border-radius: 7px;
+  color: var(--ink-soft);
   padding: 8px;
-  min-height: 34px;
-  min-width: 34px;
-}
-.icon-button:hover:not(:disabled) {
-  background: #ebe2ed;
-  color: #443b4e;
+  min-height: 44px;
+  min-width: 44px;
 }
 .danger {
-  background: #945953;
+  background: var(--danger);
 }
-.danger:hover:not(:disabled) {
-  background: #7a4642;
+@media (hover: hover) {
+  .secondary:hover:not(:disabled),
+  .icon-button:hover:not(:disabled) {
+    background: var(--area);
+    color: var(--ink);
+  }
+  .text-button:hover:not(:disabled) {
+    background: transparent;
+    color: var(--plum-deep);
+  }
+  .danger:hover:not(:disabled) {
+    background: var(--danger);
+  }
 }
 .notice {
-  padding: 14px 17px;
-  border-radius: 10px;
-  font-size: 13px;
-  line-height: 1.6;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.5;
 }
 .notice.error {
-  background: #f7e2dd;
-  color: #773a34;
-  border: 1px solid #e9c8c2;
+  background: var(--rose);
+  color: var(--danger);
 }
 .notice.success {
-  background: #e6eddf;
-  color: #415f3b;
+  background: var(--garden);
+  color: var(--leaf);
 }
 .spin {
   animation: spin 1.2s linear infinite;
@@ -231,20 +288,40 @@ fieldset {
     transform: rotate(360deg);
   }
 }
+/* Less movement: nothing slides, grows or repeats, and what appears still
+   comes in with a short fade. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
     scroll-behavior: auto !important;
     animation: none !important;
     transition: none !important;
+  }
+  :is(button, .button):active:not(:disabled) {
+    scale: none;
+  }
+  dialog[open],
+  dialog[open]::backdrop,
+  .menu-list,
+  .notice,
+  .intro,
+  .pwa-toast {
+    animation: fade-in 140ms ease-out !important;
   }
 }
 .notice.ai-working {
   display: flex;
   gap: 10px;
   align-items: center;
-  background: #f1eaf5;
-  color: #4d3d5e;
-  border: 1px solid #ddd0e6;
+  background: var(--lilac);
+  color: var(--ink);
 }
 .notice.ai-working svg {
   flex: none;

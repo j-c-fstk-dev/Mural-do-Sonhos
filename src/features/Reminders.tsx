@@ -58,7 +58,7 @@ export function Reminders() {
                 await savePush({ times, sessions, garden });
                 setSettings(readPushSettings());
               },
-              settings.enabled ? "Lembretes salvos." : "Lembretes ativados. ✦",
+              settings.enabled ? "Lembretes salvos." : "Lembretes ativados.",
             );
           }}
         >
@@ -131,7 +131,7 @@ export function Reminders() {
                     }, "Lembretes desativados neste aparelho.")
                   }
                 >
-                  <BellOff size={16} aria-hidden="true" /> Desativar
+                  <BellOff size={20} aria-hidden="true" /> Desativar
                 </button>
               </>
             )}

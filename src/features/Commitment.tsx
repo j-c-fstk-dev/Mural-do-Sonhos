@@ -131,7 +131,6 @@ export function Commitment({
     );
   return (
     <section className="journey commitment">
-      <p className="eyebrow">SEU COMPROMISSO</p>
       <h1 tabIndex={-1}>Um combinado com você</h1>
       <p className="commitment-dream">{dream}</p>
       <dl className="commitment-list">

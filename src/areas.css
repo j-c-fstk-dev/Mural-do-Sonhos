@@ -1,0 +1,725 @@
+/* The look of each area: its paper in the title band, the opening collages,
+   the step of the day and the windows. Papers and cut-out letters stay only
+   where there is no long text to read. */
+
+/* The band goes from edge to edge of the screen, whatever the width of the
+   text below it; main clips what passes the edge. */
+.page-title {
+  margin: 0 0 24px;
+}
+.page-band {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 128px;
+  padding: 24px 0;
+}
+.page-band::before {
+  position: absolute;
+  inset: 0 -100vw;
+  z-index: -1;
+  background: var(--area) var(--paper, none) center / 420px auto;
+  content: "";
+}
+:root[data-area="inicio"] {
+  --paper: url("/brand/paper/xadrez-amarelo.webp");
+}
+:root[data-area="sonhos"] {
+  --paper: url("/brand/paper/poa-lilas.webp");
+}
+:root[data-area="jardim"] {
+  --paper: url("/brand/paper/listras-verdes.webp");
+}
+:root[data-area="diario"] {
+  --paper: url("/brand/paper/xadrez-rosa.webp");
+}
+:root[data-area="semana"] {
+  --paper: url("/brand/paper/quadriculado-riscado.webp");
+}
+:root[data-area="ajustes"] {
+  --paper: url("/brand/paper/kraft.webp");
+}
+/* A wide band repeats the paper: this one is mirrored, with no seam. */
+@media (min-width: 420px) {
+  .page-band::before {
+    background-size: 840px auto;
+  }
+  :root[data-area="inicio"] {
+    --paper: url("/brand/paper/faixa/xadrez-amarelo.webp");
+  }
+  :root[data-area="sonhos"] {
+    --paper: url("/brand/paper/faixa/poa-lilas.webp");
+  }
+  :root[data-area="jardim"] {
+    --paper: url("/brand/paper/faixa/listras-verdes.webp");
+  }
+  :root[data-area="diario"] {
+    --paper: url("/brand/paper/faixa/xadrez-rosa.webp");
+  }
+  :root[data-area="semana"] {
+    --paper: url("/brand/paper/faixa/quadriculado-riscado.webp");
+  }
+  :root[data-area="ajustes"] {
+    --paper: url("/brand/paper/faixa/kraft.webp");
+  }
+}
+:root[data-theme="dark"] .page-band::before,
+:root[data-theme="dark"] .intro-paper {
+  filter: brightness(0.5) saturate(0.9);
+}
+/* A darker yellow turns olive: pull it back to honey. */
+:root[data-theme="dark"][data-area="inicio"] .page-band::before,
+:root[data-theme="dark"] [data-scene="welcome"] .intro-paper {
+  filter: hue-rotate(-14deg) brightness(0.5);
+}
+.page-band h1 {
+  max-width: 100%;
+  margin: 0;
+  padding: 12px 20px;
+  background: var(--card);
+  border-radius: 3px;
+  box-shadow: var(--shadow-card);
+  font-family: "Barriecito", "DM Sans Variable", sans-serif;
+  font-size: 37px;
+  font-weight: 400;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  rotate: -1.2deg;
+}
+.page-band h1.is-phrase {
+  max-width: 24em;
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  rotate: none;
+}
+.page-subtitle {
+  max-width: 640px;
+  margin: 16px 0 0;
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+
+/* The opening: a sheet of paper, a piece of tape and a drawing. */
+.intro-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: max(24px, env(safe-area-inset-top)) 24px
+    max(24px, env(safe-area-inset-bottom));
+}
+.intro {
+  width: min(460px, 100%);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.intro-art {
+  position: relative;
+  width: min(300px, 78vw);
+  height: 240px;
+  margin: 12px 0 32px;
+}
+dialog .intro-art {
+  height: 200px;
+}
+.intro-paper {
+  position: absolute;
+  inset: 0;
+  background-size: 300px auto;
+  border-radius: 3px;
+  box-shadow: var(--shadow-card);
+  rotate: -2deg;
+}
+.intro-tape {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  width: 116px;
+  translate: -50% 0;
+  rotate: -4deg;
+}
+.intro-plant {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  height: 92%;
+  translate: -50% 0;
+}
+.intro-fly {
+  position: absolute;
+  top: 34px;
+  right: 20px;
+  width: 58px;
+  rotate: 12deg;
+}
+.intro-gate {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 180px;
+  translate: -50% 0;
+}
+.intro-stone {
+  position: absolute;
+  bottom: 0;
+  left: 14%;
+  width: 84px;
+}
+.intro-stone:last-child {
+  right: 14%;
+  bottom: 6px;
+  left: auto;
+}
+.intro-photo {
+  position: absolute;
+  top: 40px;
+  left: 9%;
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 140px;
+  background-size: 200px auto;
+  border: solid #fffdf8;
+  border-width: 8px 8px 26px;
+  border-radius: 3px;
+  box-shadow: var(--shadow-card);
+  rotate: -6deg;
+}
+.intro-photo + .intro-photo {
+  top: 58px;
+  right: 9%;
+  left: auto;
+  rotate: 5deg;
+}
+.intro-photo img {
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+}
+.intro-heart {
+  position: absolute;
+  right: 42%;
+  bottom: 4px;
+  width: 58px;
+}
+.intro-check {
+  position: absolute;
+  right: 14%;
+  bottom: 24px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: var(--leaf);
+  border-radius: 50%;
+  color: var(--on-plum);
+}
+.intro-count {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.intro-title {
+  margin: 4px 0 8px;
+  font-size: 28px;
+}
+.intro-body {
+  min-height: 6.2em;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+.intro-dots {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+.intro-dots span {
+  width: 8px;
+  height: 8px;
+  background: var(--line);
+  border-radius: 999px;
+  transition: width 0.2s;
+}
+.intro-dots span[data-on="true"] {
+  width: 24px;
+  background: var(--plum);
+}
+.intro-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.age-screen {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  align-items: center;
+  gap: 48px;
+  max-width: 1000px;
+  min-height: 100dvh;
+  padding: max(32px, env(safe-area-inset-top)) 24px
+    max(32px, env(safe-area-inset-bottom));
+}
+.age-art {
+  display: grid;
+  justify-items: center;
+}
+.age-art p {
+  max-width: 17em;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+}
+.age-screen form {
+  margin-top: 24px;
+}
+@media (max-width: 760px) {
+  .age-screen {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 24px;
+  }
+  .age-screen form > button {
+    width: 100%;
+  }
+}
+.loading-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100dvh;
+  text-align: center;
+}
+.loading-screen > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+/* The door: a sheet of paper held by tape. */
+.account-screen {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: max(48px, env(safe-area-inset-top)) 16px
+    max(24px, env(safe-area-inset-bottom));
+}
+.account-screen::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("/brand/paper/poa-lilas.webp") center / 420px auto;
+  content: "";
+}
+:root[data-theme="dark"] .account-screen::before {
+  filter: brightness(0.45) saturate(0.9);
+}
+.account-card {
+  position: relative;
+  width: min(100%, 440px);
+  padding: 48px clamp(20px, 6vw, 32px) 24px;
+  background: var(--card);
+  border-radius: 3px;
+  box-shadow: var(--shadow-window);
+  overflow-wrap: anywhere;
+}
+.account-card h1 {
+  font-size: 22px;
+}
+.account-tape {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  width: 150px;
+  translate: -50% 0;
+  rotate: -3deg;
+}
+
+/* Nothing here yet: one drawing, one sentence and the next step. */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  text-align: center;
+}
+.empty-state h2 {
+  max-width: 20em;
+  margin: 0;
+  font-size: 18px;
+}
+
+/* Home. */
+.today-focus {
+  padding: 24px;
+  background: var(--area);
+  border-radius: 18px;
+}
+.today-focus h2 {
+  margin: 12px 0 8px;
+  font-size: 28px;
+  overflow-wrap: anywhere;
+}
+.today-focus > p {
+  margin: 8px 0 16px;
+  color: var(--ink-soft);
+}
+.today-step-name {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.today-step .inline-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.today-step .inline-actions button,
+.today-focus > :is(button:not(.today-step-open), .button) {
+  width: 100%;
+}
+.start-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  align-items: start;
+  margin: 0 0 24px;
+  padding: 24px;
+  background: var(--card);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+}
+.start-card > svg {
+  margin-top: 2px;
+  color: var(--plum);
+}
+.start-card h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.start-card p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+.start-card :is(.home-mural, .home-sheet),
+.start-button {
+  grid-column: 1 / -1;
+}
+.start-button {
+  justify-self: start;
+  margin-top: 12px;
+}
+.start-plan {
+  background: var(--area);
+  box-shadow: none;
+}
+.start-plan h2 {
+  font-size: 28px;
+}
+@media (max-width: 560px) {
+  .start-button {
+    width: 100%;
+  }
+}
+
+/* The person's name for the dream, the question and the promise are read in
+   strong plain letters; a conquest is celebrated in cut-out ones. */
+.step-party .modal-heading h2,
+.garden-party-card h2,
+.sealed h1,
+.home-reveal h2 {
+  font-family: "Barriecito", "DM Sans Variable", sans-serif;
+  font-size: 37px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+/* Windows rise and slow down. */
+dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(
+    100dvh - 32px - env(safe-area-inset-top, 0px) -
+      env(safe-area-inset-bottom, 0px)
+  );
+  padding: 24px;
+  overflow-y: auto;
+  background: var(--card);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: var(--shadow-window);
+  color: var(--ink);
+}
+dialog[open] {
+  animation: window-rise 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+dialog::backdrop {
+  background: #1d141f99;
+}
+dialog[open]::backdrop {
+  animation: fade-in 200ms ease-out;
+}
+@keyframes window-rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+.modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.modal-heading h2 {
+  margin: 0;
+}
+.modal-heading .icon-button {
+  flex: none;
+  margin: -8px -8px -8px 0;
+}
+
+/* Copies and settings: the quietest screen, only lines. */
+.settings-grid {
+  display: block;
+  max-width: 760px;
+  margin-bottom: 0;
+}
+:root[data-area="ajustes"] .surface.fold {
+  max-width: 760px;
+  margin: 0;
+  padding: 12px 0;
+  background: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+.surface.fold > summary h2 {
+  font-size: 18px;
+}
+.timeline .timeline-kind {
+  margin: 0;
+}
+.garden-level,
+.journey-count,
+.routine-name {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+.progress-label,
+.trail-card p,
+.today-trail,
+.first-steps-count,
+.diary-days,
+.diary-summary,
+.routine-panel {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Header and menu. */
+.book-header .brand {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-family: "Barriecito", "DM Sans Variable", sans-serif;
+  font-size: 22px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.book-sidebar nav a,
+.book-sidebar .book-tour-link {
+  min-height: 48px;
+  gap: 12px;
+  padding: 4px 12px;
+  font-size: 16px;
+  font-weight: 400;
+}
+.book-sidebar nav a svg,
+.book-sidebar .book-tour-link svg {
+  flex: none;
+}
+.book-sidebar nav a[aria-current="page"] {
+  font-weight: 700;
+}
+.book-nav-heading {
+  padding: 12px 12px 0;
+  font-size: 14px;
+}
+@media (max-width: 360px) {
+  .book-header {
+    gap: 4px;
+  }
+  .page-band h1 {
+    padding-inline: 16px;
+  }
+}
+
+/* The calendar: numbers, not boxes. Only today is filled. */
+.diary-day-number {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 400;
+}
+.diary-day[data-today] .diary-day-number {
+  font-weight: 700;
+}
+.diary-day:has(.diary-day-photo) .diary-day-number {
+  inset: auto auto 4px 4px;
+  padding: 0 4px;
+  color: var(--ink);
+}
+::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+.first-steps-count {
+  flex: none;
+  white-space: nowrap;
+}
+.surface > :first-child {
+  margin-top: 0;
+}
+.surface > :last-child {
+  margin-bottom: 0;
+}
+
+.surface.prompt-result,
+.surface.home-diary {
+  box-shadow: none;
+}
+.prompt-result textarea {
+  margin-bottom: 16px;
+}
+/* More room for the plant. */
+.garden-hero > .garden-view {
+  border-radius: 12px;
+}
+@media (max-width: 640px) {
+  .garden-hero > .garden-view {
+    width: calc(100% + 24px);
+    max-width: none;
+    margin: -12px -12px 0;
+  }
+}
+.diary-legend {
+  gap: 4px 16px;
+}
+.diary-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  height: auto;
+}
+.diary-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+/* Care that shows: drops and sparkles over the garden, for a moment. */
+.garden-view,
+.garden-card-art {
+  position: relative;
+}
+.garden-shine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.shine-star {
+  position: absolute;
+  top: calc(10% + var(--y) * 1%);
+  left: calc(10% + var(--x) * 1%);
+  width: 28px;
+  height: 28px;
+  fill: rgb(255 214 92);
+  stroke: rgb(255 255 255);
+  stroke-width: 1.5;
+  opacity: 0;
+  animation: shine-star 900ms ease-in-out calc(var(--i) * 110ms) both;
+}
+.shine-star:nth-of-type(3n) {
+  width: 14px;
+  height: 14px;
+}
+@keyframes shine-star {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-30deg);
+  }
+  45% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.shine-drop {
+  position: absolute;
+  top: 6%;
+  left: calc(20% + var(--x) * 1%);
+  width: 8px;
+  height: 12px;
+  background: rgb(96 165 214);
+  border-radius: 50% 50% 50% 50% / 68% 68% 34% 34%;
+  opacity: 0;
+  animation: shine-drop 620ms ease-in calc(var(--i) * 70ms) both;
+}
+@keyframes shine-drop {
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    top: 74%;
+  }
+}
+/* The check that was just made. */
+.party-check svg path {
+  stroke-dasharray: 24;
+  animation: check-draw 360ms 220ms ease-out both;
+}
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+.garden-done {
+  animation: done-pop 360ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes done-pop {
+  from {
+    scale: 0.85;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-shine {
+    display: none;
+  }
+}
+.settings-sounds {
+  margin: 16px 0 8px;
+}

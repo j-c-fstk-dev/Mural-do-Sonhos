@@ -18,6 +18,24 @@ export default defineConfig({
           darkAgain: ["dialog"],
           // The step of now shines on the path at night, too.
           overrides: {
+            // Colors with a function: cards lighter than the screen, buttons
+            // and links in a light plum, and a golden (not olive) yellow.
+            "#6b2d5c": "#e6b3d8",
+            "#562249": "#f1cde7",
+            "#fffffe": "#331129",
+            "#2f2130": "#f5edf4",
+            "#67566a": "#cbbccd",
+            "#3f7038": "#a5cf97",
+            "#96392f": "#f0ab9f",
+            "#ffffff": "#32273a",
+            "#fbfaf8": "#211a26",
+            "#e6dfe6": "#4b3d52",
+            "#8f7c91": "#a08ba5",
+            "#fdf0c8": "#493424",
+            "#ece6fb": "#403558",
+            "#e6efd9": "#2f3b2e",
+            "#fde6e1": "#533538",
+            "#f3ebdf": "#43382f",
             "#ffc93f": "#dba62c",
             "#d09a17": "#94690a",
             "#5c4300": "#2e2100",
@@ -58,8 +76,8 @@ export default defineConfig({
         scope: "/",
         display: "standalone",
         prefer_related_applications: false,
-        background_color: "#faf8f4",
-        theme_color: "#61506e",
+        background_color: "#fbfaf8",
+        theme_color: "#ffffff",
         // Installed apps only notice a new icon when its address changes:
         // give the files new names whenever the drawing changes.
         icons: [

@@ -127,26 +127,25 @@
 .garden-card {
   display: grid;
   grid-template-columns: minmax(150px, 230px) 1fr;
-  gap: 18px;
+  gap: 16px;
   align-items: center;
-  padding: 20px;
-  margin: 0 0 18px;
-  border-radius: 20px;
-  border: 1px solid #dfe8d8;
-  background: #f7fbf2;
+  padding: 24px;
+  margin: 0 0 16px;
+  border-radius: 18px;
+  background: var(--garden);
 }
 .garden-card h2 {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-size: 22px;
 }
 .garden-card p {
   margin: 0 0 12px;
-  color: #4f5b4a;
+  color: var(--ink-soft);
   line-height: 1.5;
 }
 .garden-card-art {
   display: block;
-  border-radius: 16px;
+  border-radius: 18px;
   overflow: hidden;
 }
 .garden-card-empty > svg {
@@ -156,23 +155,22 @@
 }
 .garden-card[data-health="seca"],
 .garden-card[data-health="murcha"] {
-  background: #fbf6ee;
-  border-color: #eadcc6;
+  background: var(--ground);
 }
 .garden-done {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
+  gap: 8px;
+  padding: 8px 16px;
   border-radius: 999px;
-  background: #e3efdc;
-  color: #3f6b34;
+  background: var(--garden);
+  color: var(--leaf);
   font-weight: 700;
 }
 .garden-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 22px;
+  gap: 24px;
   align-items: center;
 }
 .garden-status h2 {
@@ -181,14 +179,14 @@
 .garden-pots {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
 }
 .garden-unlocks {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 .garden-unlocks li {
   display: grid;
@@ -196,25 +194,25 @@
   gap: 12px;
   align-items: start;
   padding: 12px;
-  border-radius: 14px;
-  background: #f6f2f8;
-  color: #6c6273;
+  border-radius: 18px;
+  background: var(--ground);
+  color: var(--ink-soft);
 }
 .garden-unlocks li[data-reached] {
-  background: #eef6e8;
-  color: #36452f;
+  background: var(--garden);
+  color: var(--ink);
 }
 .garden-unlocks h3 {
   margin: 0 0 4px;
-  font-size: 17px;
+  font-size: 18px;
 }
 .garden-unlocks p {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
 }
 .garden-unlocks progress {
   width: 100%;
   max-width: 260px;
-  accent-color: #6f9a5b;
+  accent-color: var(--leaf);
 }
 .garden-unlock-icon {
   display: grid;
@@ -222,9 +220,9 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #fff;
-  font-size: 20px;
-  color: #6f9a5b;
+  background: var(--card);
+  font-size: 22px;
+  color: var(--leaf);
 }
 
 /* Choosing a plant and a pot. */
@@ -234,28 +232,30 @@
 .garden-choices {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 10px;
+  gap: 12px;
   margin: 0 0 16px;
 }
 .garden-choice {
   display: grid;
   justify-items: center;
   gap: 4px;
-  padding: 10px;
-  border-radius: 16px;
-  border: 2px solid #e6dcea;
-  background: #fffdf9;
-  color: #443b4e;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--ground);
+  color: var(--ink);
   text-align: center;
   font-weight: 400;
+  border: 2px solid transparent;
 }
-.garden-choice:hover:not(:disabled) {
-  background: #f7f1fa;
-  color: #443b4e;
+@media (hover: hover) {
+  .garden-choice:hover:not(:disabled) {
+    background: var(--area);
+    color: var(--ink);
+  }
 }
 .garden-choice[aria-checked="true"] {
-  border-color: #6f9a5b;
-  background: #eef6e8;
+  border-color: var(--leaf);
+  background: var(--garden);
   box-shadow: 0 0 0 3px #6f9a5b33;
 }
 .garden-choice:disabled {
@@ -276,8 +276,8 @@
   object-position: 50% 72%;
 }
 .garden-decor-choice[aria-pressed="true"] {
-  border-color: #6f9a5b;
-  background: #eef6e8;
+  border-color: var(--leaf);
+  background: var(--garden);
 }
 .garden-decor-choice:disabled img {
   filter: grayscale(1);
@@ -293,8 +293,8 @@
   gap: 4px;
 }
 .garden-choice span {
-  font-size: 13px;
-  color: #6c6273;
+  font-size: 14px;
+  color: var(--ink-soft);
 }
 
 /* Where to plant: the ground's places, as they are seen. The garden's back
@@ -332,9 +332,11 @@
   color: #fff7ec;
   font-weight: 400;
 }
-.garden-place:hover:not(:disabled) {
-  background: #7b5a40;
-  color: #fff7ec;
+@media (hover: hover) {
+  .garden-place:hover:not(:disabled) {
+    background: #7b5a40;
+    color: #fff7ec;
+  }
 }
 .garden-place[aria-checked="true"] {
   border: 2px solid #d8f0c4;
@@ -366,7 +368,7 @@
 
 /* The word on the little sign. */
 .garden-sign-picker {
-  margin-top: 18px;
+  margin-top: 16px;
 }
 .garden-sign-picker h3 {
   margin: 0 0 8px;
@@ -378,8 +380,8 @@
   gap: 8px;
 }
 .garden-sign-words .chip[aria-checked="true"] {
-  border-color: #6f9a5b;
-  background: #eef6e8;
+  border-color: var(--leaf);
+  background: var(--garden);
 }
 .garden-sign-own {
   display: flex;
@@ -413,11 +415,11 @@ dialog.garden-party::backdrop {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 24px;
   border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 20px 60px #6b4f7a33;
+  background: var(--card);
+  box-shadow: var(--shadow-window);
   text-align: center;
   animation: garden-pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
@@ -425,8 +427,8 @@ dialog.garden-party::backdrop {
   max-width: 300px;
 }
 .garden-party-card h2 {
-  margin: 6px 0 0;
-  font-size: 26px;
+  margin: 8px 0 0;
+  font-size: 28px;
 }
 .garden-party-card p {
   margin: 0 0 8px;
@@ -492,7 +494,7 @@ dialog.garden-party::backdrop {
 }
 .diary-form label {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   font-weight: 700;
 }
 .diary-form textarea {
@@ -507,30 +509,31 @@ dialog.garden-party::backdrop {
 .diary-photo .image-placeholder {
   max-width: min(100%, 360px);
   max-height: 320px;
-  border-radius: 14px;
+  border-radius: 18px;
   object-fit: cover;
 }
 .diary-photo-empty {
   display: grid;
   justify-items: center;
-  gap: 6px;
+  gap: 8px;
   width: min(100%, 360px);
-  padding: 26px 16px;
-  border: 2px dashed #d9cde0;
-  border-radius: 16px;
-  background: #fbf8fc;
-  color: #6b5a78;
+  padding: 24px 16px;
+  border-radius: 18px;
+  background: var(--area);
+  color: var(--ink-soft);
 }
-.diary-photo-empty:hover {
-  background: #f4eef7;
-  color: #6b5a78;
+@media (hover: hover) {
+  .diary-photo-empty:hover {
+    background: var(--area);
+    color: var(--ink-soft);
+  }
 }
 .diary-week-heading {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 .diary-week-heading h2 {
   margin: 0;
@@ -541,22 +544,22 @@ dialog.garden-party::backdrop {
   margin: 12px 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 .diary-summary li {
   display: grid;
   gap: 2px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: #f6f2f8;
-  color: #5d4d66;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--ground);
+  color: var(--ink-soft);
 }
 .diary-summary strong {
-  font-size: 24px;
-  color: #443b4e;
+  font-size: 22px;
+  color: var(--ink);
 }
 .diary-list {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   padding-left: 0;
   list-style: none;
   display: grid;
@@ -572,12 +575,11 @@ dialog.garden-party::backdrop {
 .diary-entry {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 14px;
+  gap: 16px;
   align-items: start;
   padding: 12px;
-  border-radius: 14px;
-  background: #fffaf6;
-  border: 1px solid #efe4ea;
+  border-radius: 18px;
+  background: var(--card);
 }
 .diary-entry:not(:has(.diary-entry-photo, .image-placeholder)) {
   grid-template-columns: 1fr;
@@ -596,7 +598,7 @@ dialog.garden-party::backdrop {
 }
 .diary-entry time {
   font-weight: 700;
-  color: #7d5f93;
+  color: var(--plum);
 }
 
 @media (max-width: 640px) {
@@ -617,6 +619,9 @@ dialog.garden-party::backdrop {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .garden-confetti {
+    display: none;
+  }
   .garden-scene .garden-zoom {
     transition: none;
   }
@@ -646,15 +651,14 @@ dialog.garden-party::backdrop {
 .diary-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
   margin-top: 12px;
 }
 .diary-weekday {
   text-align: center;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #8a7f94;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
 }
 .diary-day {
   position: relative;
@@ -662,26 +666,26 @@ dialog.garden-party::backdrop {
   min-height: 0;
   padding: 0;
   border-radius: 12px;
-  border: 1px solid #e5dce9;
-  background: #fffdf9;
-  color: #463c53;
+  background: transparent;
+  color: var(--ink);
   overflow: hidden;
   font: inherit;
 }
-.diary-day:hover:not(:disabled) {
-  border-color: #7d5f93;
+@media (hover: hover) {
+  .diary-day:hover:not(:disabled) {
+    border-color: var(--plum);
+  }
 }
 .diary-day:disabled {
-  opacity: 0.4;
   cursor: default;
+  color: var(--ink-soft);
 }
 .diary-day[data-cared] {
-  background: #eef6e6;
-  border-color: #c4dcb2;
+  background: var(--garden);
 }
 .diary-day[data-today] {
-  outline: 2px solid #7d5f93;
-  outline-offset: 1px;
+  background: var(--plum);
+  color: var(--on-plum);
 }
 .diary-day-photo,
 .diary-day .image-placeholder {
@@ -695,12 +699,12 @@ dialog.garden-party::backdrop {
   position: absolute;
   top: 4px;
   left: 6px;
-  font-size: 0.85rem;
+  font-size: 14px;
   font-weight: 700;
 }
 .diary-day:has(.diary-day-photo) .diary-day-number {
-  padding: 0 5px;
-  border-radius: 8px;
+  padding: 0 4px;
+  border-radius: 12px;
   background: #fffdf9e6;
 }
 .diary-day[data-written]::after {
@@ -711,32 +715,25 @@ dialog.garden-party::backdrop {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #7d5f93;
+  background: var(--plum);
 }
 .diary-legend {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin: 10px 0 0;
-}
-.diary-legend span {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 4px;
+  gap: 8px;
+  margin: 12px 0 0;
 }
 .diary-legend-care {
-  background: #eef6e6;
-  border: 1px solid #c4dcb2;
+  background: var(--garden);
+  border: 1px solid var(--garden);
 }
 .diary-legend-note {
-  margin-left: 10px;
   border-radius: 50% !important;
-  background: #7d5f93;
+  background: var(--plum);
 }
 .diary-calendar {
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 dialog .diary-form {
   padding: 0;
@@ -748,10 +745,10 @@ dialog .diary-form {
     gap: 4px;
   }
   .diary-day {
-    border-radius: 8px;
+    border-radius: 12px;
   }
   .diary-day-number {
-    font-size: 0.75rem;
+    font-size: 13px;
     left: 4px;
     top: 2px;
   }
@@ -773,7 +770,7 @@ dialog .diary-form {
 }
 .garden-preview-controls label {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   font-weight: 700;
 }
 .garden-preview-controls .garden-preview-check {
@@ -796,9 +793,9 @@ dialog .diary-form {
   grid-template-columns: 64px 1fr;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
-  border-radius: 16px;
-  background: #fbf6ef;
+  padding: 12px 12px;
+  border-radius: 18px;
+  background: var(--ground);
 }
 .garden-plants-list svg {
   width: 64px;
@@ -809,7 +806,7 @@ dialog .diary-form {
   font-size: 16px;
 }
 .garden-plants-list p {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
 }
 .garden-plants-list progress {
   display: block;
@@ -817,25 +814,25 @@ dialog .diary-form {
   height: 8px;
   border: 0;
   border-radius: 999px;
-  background: #ece3d6;
+  background: var(--ground);
   appearance: none;
   overflow: hidden;
 }
 .garden-plants-list progress::-webkit-progress-bar {
-  background: #ece3d6;
+  background: var(--ground);
 }
 .garden-plants-list progress::-webkit-progress-value {
   border-radius: 999px;
-  background: #6f9a5b;
+  background: var(--leaf);
 }
 .garden-plants-list progress::-moz-progress-bar {
   border-radius: 999px;
-  background: #6f9a5b;
+  background: var(--leaf);
 }
 
 .garden-how {
-  margin: 0 0 14px;
-  padding-left: 20px;
+  margin: 0 0 16px;
+  padding-left: 24px;
   display: grid;
   gap: 8px;
 }

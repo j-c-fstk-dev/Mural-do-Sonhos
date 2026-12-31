@@ -1,12 +1,19 @@
-/* The sales page: light, warm and quick to read on a phone. */
+/* The sales page: the same letter, papers and colors of the app. */
+@import "@fontsource/barriecito/latin-400.css";
+@import "@fontsource-variable/dm-sans";
 :root {
-  --ink: #3f3348;
-  --plum: #61506e;
-  --lilac: #7d5f93;
-  --soft: #6c6273;
-  --line: #e6dcea;
-  --paper: #fdf8f3;
-  --card: #fffdf9;
+  --plum: #6b2d5c;
+  --plum-deep: #562249;
+  --ink: #2f2130;
+  --ink-soft: #67566a;
+  --leaf: #3f7038;
+  --card: #ffffff;
+  --ground: #fbfaf8;
+  --line: #e6dfe6;
+  --lilac: #ece6fb;
+  --garden: #e6efd9;
+  --shadow-card: 0 1px 2px #2f213012, 0 4px 14px #2f213014;
+  --side: max(24px, calc((100% - 1100px) / 2));
   color-scheme: light;
 }
 * {
@@ -17,10 +24,10 @@ html {
 }
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--ground);
   color: var(--ink);
-  font-family: "Trebuchet MS", ui-sans-serif, system-ui, sans-serif;
-  font-size: 17px;
+  font-family: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  font-size: 18px;
   line-height: 1.55;
 }
 img {
@@ -31,27 +38,27 @@ img {
 h1,
 h2,
 h3 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 400;
-  color: #43314f;
-  line-height: 1.15;
-  margin: 0 0 14px;
+  margin: 0 0 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 h1 {
-  font-size: clamp(36px, 6vw, 58px);
-  letter-spacing: -0.5px;
+  font-size: clamp(34px, 5.4vw, 54px);
 }
 h2 {
-  font-size: clamp(28px, 4vw, 40px);
-  text-align: center;
-}
-h3 {
-  font-size: 24px;
+  max-width: 24em;
+  font-size: clamp(28px, 3.6vw, 36px);
 }
 a {
   color: var(--plum);
+  text-underline-offset: 4px;
 }
-
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--plum);
+  outline-offset: 3px;
+}
 .lp-top {
   position: sticky;
   top: 0;
@@ -59,250 +66,264 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px clamp(16px, 4vw, 40px);
-  background: #fdf8f3ee;
-  backdrop-filter: blur(6px);
+  gap: 12px;
+  padding: 8px var(--side);
+  background: var(--card);
   border-bottom: 1px solid var(--line);
 }
 .lp-brand {
-  font-weight: 700;
+  color: var(--ink);
+  font-family: "Barriecito", "DM Sans Variable", sans-serif;
+  font-size: 22px;
   text-decoration: none;
-  color: var(--plum);
+  white-space: nowrap;
 }
 .lp-button {
-  display: inline-block;
-  padding: 15px 28px;
-  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 12px 28px;
   background: var(--plum);
+  border-radius: 12px;
   color: #fff;
   font-weight: 700;
-  font-size: 18px;
+  text-align: center;
   text-decoration: none;
-  box-shadow: 0 8px 20px #61506e40;
-  transition:
-    transform 0.15s,
-    background 0.15s;
+  transition: scale 140ms ease-out;
 }
-.lp-button:hover {
-  background: #4f3f5c;
-  transform: translateY(-1px);
+.lp-button:active {
+  scale: 0.97;
+}
+@media (hover: hover) {
+  .lp-button:hover {
+    background: var(--plum-deep);
+  }
 }
 .lp-button-small {
+  min-height: 44px;
   padding: 8px 16px;
-  font-size: 15px;
-  box-shadow: none;
-}
-.lp-eyebrow {
-  margin: 0 0 10px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: var(--lilac);
+  font-size: 16px;
+  white-space: nowrap;
 }
 .lp-small {
+  color: var(--ink-soft);
   font-size: 14px;
-  color: var(--soft);
 }
 .lp-lead {
+  margin: 0 0 24px;
   font-size: 20px;
-  margin: 0 0 26px;
 }
 .lp-center {
   max-width: 640px;
-  margin: 0 auto 34px;
-  text-align: center;
+  margin: 0 0 32px;
 }
-
 .lp-hero {
   display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: clamp(24px, 5vw, 64px);
+  grid-template-columns: 1fr 1.05fr;
+  gap: 48px;
   align-items: center;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: clamp(32px, 6vw, 80px) clamp(16px, 4vw, 40px);
+  padding: clamp(32px, 6vw, 72px) var(--side);
 }
 .lp-hero-art {
   margin: 0;
 }
 .lp-hero-art img {
-  border-radius: 18px;
-  box-shadow: 0 24px 50px #43314f2e;
-  transform: rotate(1.5deg);
+  border-radius: 3px;
+  box-shadow: 0 12px 40px #2f213030;
+  rotate: 1.5deg;
+}
+.lp-section {
+  padding: clamp(48px, 7vw, 80px) var(--side);
 }
 
-.lp-section {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: clamp(40px, 7vw, 84px) clamp(16px, 4vw, 40px);
-}
+/* Sonhe, planeje, floresça: a strip of paper for each one, with its name on
+   a white label, as in the app. */
 .lp-steps {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .lp-steps li {
+  overflow: hidden;
   background: var(--card);
-  border: 1px solid var(--line);
   border-radius: 18px;
-  padding: 26px;
+  box-shadow: var(--shadow-card);
 }
-.lp-steps span {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 14px;
-  border-radius: 50%;
-  background: #eef6e8;
-  color: #4d7a3c;
-  font-weight: 700;
+.lp-steps h3 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 24px;
+  background: center / 340px auto;
+  font-family: "Barriecito", "DM Sans Variable", sans-serif;
+  font-size: 37px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.lp-steps h3 span {
+  padding: 8px 16px;
+  background: var(--card);
+  border-radius: 3px;
+  box-shadow: var(--shadow-card);
+  rotate: -1.2deg;
+}
+.lp-steps [data-step="sonhe"] h3 {
+  background-image: url("/brand/paper/xadrez-rosa.webp");
+}
+.lp-steps [data-step="planeje"] h3 {
+  background-image: url("/brand/paper/poa-lilas.webp");
+}
+.lp-steps [data-step="floresca"] h3 {
+  background-image: url("/brand/paper/listras-verdes.webp");
 }
 .lp-steps p {
   margin: 0;
+  padding: 20px 24px 24px;
 }
-
 .lp-screens {
-  background: linear-gradient(#f4ecf6, var(--paper));
-  max-width: none;
+  background: var(--lilac);
 }
 .lp-phones {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 260px));
-  justify-content: center;
-  gap: 22px;
-  margin-top: 30px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 32px;
 }
 .lp-phones figure {
   margin: 0;
-  text-align: center;
 }
 .lp-phones img {
-  border-radius: 26px;
-  border: 8px solid #2f2636;
-  box-shadow: 0 18px 36px #43314f30;
+  width: 100%;
   background: #fff;
+  border-radius: 24px;
+  box-shadow: var(--shadow-card);
 }
 .lp-phones figcaption {
   margin-top: 12px;
-  font-size: 15px;
-  color: var(--soft);
+  font-size: 16px;
 }
-
 .lp-garden {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
-  gap: clamp(24px, 5vw, 56px);
+  gap: 48px;
   align-items: center;
 }
-.lp-garden h2 {
-  text-align: left;
-}
 .lp-garden img {
-  border-radius: 22px;
-  box-shadow: 0 18px 40px #43314f26;
+  border-radius: 18px;
 }
-
+#preco {
+  background: url("/brand/paper/xadrez-amarelo.webp") center / 420px auto;
+}
 .lp-offer {
   max-width: 520px;
   margin: 0 auto;
-  padding: clamp(26px, 5vw, 40px);
-  text-align: center;
+  padding: clamp(24px, 5vw, 40px);
   background: var(--card);
-  border: 2px solid #d8c8e2;
-  border-radius: 26px;
-  box-shadow: 0 24px 50px #61506e22;
+  border-radius: 3px;
+  box-shadow: 0 12px 40px #2f213040;
 }
 .lp-offer h2 {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+}
+.lp-cutout {
+  font-family: "Barriecito", "DM Sans Variable", sans-serif;
+  font-size: 37px;
+  font-weight: 400;
 }
 .lp-price {
-  margin: 6px 0 0;
-  font-family: Georgia, serif;
+  margin: 8px 0 0;
   font-size: 72px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
-  color: #43314f;
 }
 .lp-price small {
-  font-size: 24px;
-  color: var(--soft);
+  color: var(--ink-soft);
+  font-size: 22px;
 }
 .lp-offer ul {
-  text-align: left;
-  margin: 22px 0 26px;
+  margin: 24px 0;
   padding: 0;
   list-style: none;
 }
 .lp-offer li {
   position: relative;
-  padding: 5px 0 5px 30px;
+  padding: 4px 0 4px 32px;
 }
 .lp-offer li::before {
-  content: "✓";
   position: absolute;
   left: 4px;
-  color: #4d7a3c;
+  color: var(--leaf);
   font-weight: 700;
+  content: "✓";
 }
-
-.lp-faq {
-  max-width: 760px;
+.lp-offer .lp-button {
+  width: 100%;
 }
 .lp-faq details {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 16px 20px;
-  margin-bottom: 12px;
+  max-width: 760px;
+  border-bottom: 1px solid var(--line);
 }
 .lp-faq summary {
+  padding: 16px 0;
   cursor: pointer;
   font-weight: 700;
 }
 .lp-faq details p {
-  margin: 10px 0 0;
+  margin: 0 0 16px;
 }
-
 .lp-last {
-  text-align: center;
+  background: var(--garden);
 }
 .lp-footer {
-  padding: 30px 16px 40px;
-  text-align: center;
-  font-size: 15px;
-  color: var(--soft);
-  border-top: 1px solid var(--line);
+  padding: 32px var(--side) max(40px, env(safe-area-inset-bottom));
+  color: var(--ink-soft);
+  font-size: 16px;
 }
 .lp-footer p {
   margin: 4px 0;
 }
-
+.lp-footer a {
+  display: inline-block;
+  padding: 8px 0;
+}
 @media (max-width: 860px) {
   .lp-hero,
-  .lp-garden {
-    grid-template-columns: 1fr;
-  }
-  .lp-hero {
-    text-align: center;
-  }
-  .lp-garden h2 {
-    text-align: center;
-  }
+  .lp-garden,
   .lp-steps {
     grid-template-columns: 1fr;
   }
+  .lp-hero,
+  .lp-garden {
+    gap: 32px;
+  }
+  .lp-hero .lp-button,
+  .lp-last .lp-button {
+    width: 100%;
+  }
   .lp-phones {
-    grid-template-columns: repeat(4, 70vw);
-    justify-content: start;
+    grid-template-columns: repeat(4, 66vw);
+    gap: 16px;
+    margin-inline: -24px;
+    padding: 0 24px 16px;
     overflow-x: auto;
+    scroll-padding: 24px;
     scroll-snap-type: x mandatory;
-    padding: 0 8px 16px;
   }
   .lp-phones figure {
-    scroll-snap-align: center;
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 360px) {
+  .lp-top {
+    padding-inline: 16px;
+  }
+  .lp-brand {
+    font-size: 18px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,3 +1,4 @@
+import { Celebrate } from "../components/Celebrate";
 import { Check, ChevronDown, Plus } from "lucide-react";
 import { useState } from "react";
 import { Menu } from "../components/Menu";
@@ -240,7 +241,7 @@ export function Plan({
               })}
           </ul>
           <a className="button secondary" href="#/novo-sonho">
-            <Plus size={17} /> Novo sonho
+            <Plus size={20} /> Novo sonho
           </a>
         </Modal>
       )}
@@ -278,11 +279,7 @@ export function Plan({
       )}
       {extra === "party" && (
         <Modal title="Sonho realizado!" className="step-party" onClose={close}>
-          <div className="garden-confetti" aria-hidden="true">
-            {Array.from({ length: 18 }, (_, i) => (
-              <i key={i} style={{ "--i": i } as React.CSSProperties} />
-            ))}
-          </div>
+          <Celebrate sound="dream" />
           <TrailArt piece="portal-sonho" className="party-gate" />
           <p>
             Parabéns! Você realizou “{shown.description}”. Cada passo contou.
@@ -312,7 +309,7 @@ export function Plan({
   if (!trail.stages.length)
     return (
       <>
-        <PageTitle eyebrow="MEU PLANO" title="Meus sonhos" />
+        <PageTitle title="Meus sonhos" />
         <section className="surface trail-empty">
           {(shown.description || dreams.length > 1) && (
             <div className="trail-empty-menu">
@@ -322,7 +319,7 @@ export function Plan({
                   className="text-button"
                   onClick={() => setExtra("dreams")}
                 >
-                  Meus sonhos <ChevronDown size={16} />
+                  Meus sonhos <ChevronDown size={20} />
                 </button>
               )}
               {menu}
@@ -388,7 +385,7 @@ export function Plan({
             {dreams.length > 1 ? (
               <button type="button" onClick={() => setExtra("dreams")}>
                 <span>{shown.description}</span>
-                <ChevronDown size={18} aria-label="Trocar de sonho" />
+                <ChevronDown size={20} aria-label="Trocar de sonho" />
               </button>
             ) : (
               <span>{shown.description}</span>
@@ -504,7 +501,7 @@ export function Plan({
                   disabled={action.pending}
                   onClick={() => finish(step.id)}
                 >
-                  <Check size={18} /> Já fiz
+                  <Check size={20} /> Já fiz
                 </button>
                 <button
                   type="button"
@@ -540,7 +537,7 @@ export function Plan({
                   disabled={action.pending}
                   onClick={achieve}
                 >
-                  <Check size={18} /> Sim, realizei!
+                  <Check size={20} /> Sim, realizei!
                 </button>
                 <button
                   type="button"

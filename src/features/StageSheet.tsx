@@ -1,4 +1,5 @@
-import { Check, Plus, Sparkles } from "lucide-react";
+import { Celebrate } from "../components/Celebrate";
+import { Check, Lightbulb, Plus } from "lucide-react";
 import { useState } from "react";
 import type { TrailStep } from "../../supabase/functions/_shared/trail";
 import { AiWorking } from "../components/AiWorking";
@@ -139,7 +140,7 @@ export function StageSheet({
               onClick={() => open({ kind: "step", id: step.id })}
             >
               <span aria-hidden="true">
-                {step.status === "done" ? <Check size={16} /> : index + 1}
+                {step.status === "done" ? <Check size={20} /> : index + 1}
               </span>
               {step.title}
               {step.status === "done" && (
@@ -172,7 +173,7 @@ export function StageSheet({
             className="text-button"
             onClick={() => open({ kind: "newStep", goalId: goal.id })}
           >
-            <Plus size={17} /> Novo passo
+            <Plus size={20} /> Novo passo
           </button>
         </div>
       )}
@@ -236,11 +237,7 @@ export function StageCheck({
         className="stage-sheet step-party"
         onClose={onClose}
       >
-        <div className="garden-confetti" aria-hidden="true">
-          {Array.from({ length: 18 }, (_, i) => (
-            <i key={i} style={{ "--i": i } as React.CSSProperties} />
-          ))}
-        </div>
+        <Celebrate sound="stage" />
         <div className="party-gift">
           <StagePlant store={store} number={stage.number} stage={5} />
           <span>
@@ -310,7 +307,7 @@ export function StageCheck({
       {yes && (
         <div className="sheet-actions">
           <button type="button" disabled={action.pending} onClick={conquer}>
-            <Check size={18} /> Conquistei esta etapa
+            <Check size={20} /> Conquistei esta etapa
           </button>
         </div>
       )}
@@ -357,7 +354,7 @@ export function StageCheck({
                   })
                 }
               >
-                <Sparkles size={17} /> Sugerir próximos passos
+                <Lightbulb size={20} /> Sugerir próximos passos
               </button>
             </>
           )}
@@ -496,7 +493,7 @@ export function StageEditor({
                 })
             }
           >
-            <Sparkles size={17} /> Criar a etapa com a IA
+            <Lightbulb size={20} /> Criar a etapa com a IA
           </button>
           <p className="small muted">Ou escreva a etapa:</p>
         </div>

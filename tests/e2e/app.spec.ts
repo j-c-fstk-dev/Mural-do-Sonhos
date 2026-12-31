@@ -90,7 +90,7 @@ async function makeTrail(
   await page.getByLabel("Qual é o seu sonho?").fill(dream);
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
   for (let i = 2; i <= 6; i++) {
-    await expect(page.getByText(`PERGUNTA ${i} DE 6`)).toBeVisible();
+    await expect(page.getByText(`Pergunta ${i} de 6`)).toBeVisible();
     await page.getByRole("button", { name: "Ainda não sei" }).click();
   }
   for (const [index, stage] of stages.entries()) {
@@ -348,9 +348,9 @@ test("the interview, the promise and the trail, stage by stage", async ({
     .fill("Quero inventar coisas");
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
   // Coming back later continues from the same question.
-  await expect(page.getByText("PERGUNTA 3 DE 6")).toBeVisible();
+  await expect(page.getByText("Pergunta 3 de 6")).toBeVisible();
   await page.reload();
-  await expect(page.getByText("PERGUNTA 3 DE 6")).toBeVisible();
+  await expect(page.getByText("Pergunta 3 de 6")).toBeVisible();
   await page.getByRole("button", { name: "Ainda não sei" }).click();
   await page.getByLabel("O que mais atrapalha hoje?").fill("Esquecer");
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
@@ -1936,7 +1936,7 @@ test("the garden preview shows every look without changing the garden", async ({
   await expect(scene.locator(".butterfly")).toHaveCount(0);
   await page.getByRole("link", { name: /Voltar para o meu jardim/ }).click();
   await expect(
-    page.getByRole("link", { name: "Ver como o jardim cresce →" }),
+    page.getByRole("link", { name: "Ver como o jardim cresce" }),
   ).toBeVisible();
 });
 
@@ -2089,7 +2089,7 @@ test("a dream planned again keeps what was done, and dreams switch", async ({
   await expect(page.getByLabel("Qual é o seu sonho?")).toHaveValue("Viajar");
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
   for (let i = 2; i <= 6; i++) {
-    await expect(page.getByText(`PERGUNTA ${i} DE 6`)).toBeVisible();
+    await expect(page.getByText(`Pergunta ${i} de 6`)).toBeVisible();
     await page.getByRole("button", { name: "Ainda não sei" }).click();
   }
   await page
@@ -2359,4 +2359,36 @@ test("someone who just arrived can start by the garden", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: /Montar meu mural/ }),
   ).toBeVisible();
+});
+
+test("care makes the garden shine, and the sounds can be turned off", async ({
+  page,
+}) => {
+  await openApp(page);
+  await page.goto("/#/ajustes");
+  await page.getByText("Aparência e sons").click();
+  const sounds = page.getByRole("checkbox", { name: /Tocar sons/ });
+  await expect(sounds).toBeChecked();
+  await sounds.uncheck();
+  await page.reload();
+  await page.getByText("Aparência e sons").click();
+  await expect(sounds).not.toBeChecked();
+
+  await page.goto("/#/jardim");
+  await page.getByRole("button", { name: "Escolher minha planta" }).click();
+  await page.getByRole("radio", { name: /Girassol/ }).click();
+  await page.getByRole("button", { name: "Escolher o vaso" }).click();
+  await page.getByRole("button", { name: "Plantar meu sonho" }).click();
+  await expect(page.getByText("Regado hoje")).toBeVisible();
+  await expect(page.locator(".shine-star")).toHaveCount(0);
+
+  await page.clock.setFixedTime(new Date(Date.now() + 24 * 60 * 60 * 1000));
+  await page.reload();
+  await page.getByRole("button", { name: "Regar meu jardim" }).click();
+  // On a small phone the page goes up to the plant by itself.
+  await expect(page.locator(".shine-star").first()).toBeAttached();
+  await expect(page.locator(".shine-drop").first()).toBeAttached();
+  await expect(page.locator(".garden-hero .garden-scene")).toBeInViewport({
+    ratio: 0.6,
+  });
 });
