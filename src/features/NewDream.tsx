@@ -11,6 +11,7 @@ import { Plant, Pot } from "../components/GardenArt";
 import { PaceField } from "../components/StepDays";
 import { Feedback, type ScreenProps } from "../components/ui";
 import { aiEnabled, suggest } from "../data/dreamAi";
+import { count } from "../data/metrics";
 import { allDreams, setBoardDream } from "../data/dreams";
 import { gardenState, plantGarden } from "../data/garden";
 import {
@@ -148,6 +149,8 @@ export function NewDream({
   const [replace, setReplace] = useState(true);
   const [screen, setScreen] = useState<"plan" | "promise">("plan");
   const [sealed, setSealed] = useState<string | null>(null);
+  // Who made the path on the screen, to count which kind people accept.
+  const [origin, setOrigin] = useState("retomado");
   const [preparing, setPreparing] = useState(false);
   // The ready path closest to the dream, for when the AI does not answer.
   const [ready, setReady] = useState<Path | null>(null);
@@ -193,6 +196,7 @@ export function NewDream({
 
   function ask(values: string[], clarification: string, change = "") {
     setPreparing(true);
+    if (change.trim()) count("ia_refez");
     void action
       .run(async () => {
         await keep({ answers: values, extra: clarification });
@@ -225,6 +229,7 @@ export function NewDream({
           });
         } else if (answer.kind === "trail") {
           setDraft(answer.trail);
+          setOrigin(answer.trail.base ? "ia-com-banco" : "ia-livre");
           await keep({
             answers: values,
             extra: clarification,
@@ -243,6 +248,7 @@ export function NewDream({
     };
     setAnswers(values);
     setDraft(next);
+    setOrigin("a-mao");
     void action.run(() => keep({ answers: values, trail: next }));
     void pathsFor(next.dream, "", false).then((paths) =>
       setReady(paths[0] ?? null),
@@ -255,6 +261,7 @@ export function NewDream({
       answers[0]?.trim() || target?.description || "",
     );
     setDraft(next);
+    setOrigin("banco");
     void action.run(() => keep({ trail: next }));
   }
 
@@ -286,6 +293,7 @@ export function NewDream({
               // The interview is over: its address goes to the dream, so a
               // reload doesn't start it again and the menu can open a new one.
               history.replaceState(history.state, "", `#/plano/sonho/${id}`);
+              count("caminho_aceito", origin);
               setSealed(id);
             });
         }}

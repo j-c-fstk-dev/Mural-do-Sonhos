@@ -29,18 +29,22 @@ import {
 import type { Account } from "./features/AccountGate";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { useWorkspace } from "./data/useWorkspace";
-import type { Workspace } from "./data/model";
+import { localDate, type Workspace } from "./data/model";
+import { countOnce, firstDay, metricsAvailable } from "./data/metrics";
+import { milestones, returns } from "./data/milestones";
 import { backupIsDue, useBackupInfo } from "./data/backupInfo";
 import { useTheme } from "./data/theme";
 import {
   markPushSeen,
   pushChanged,
+  readPushSettings,
   syncPushGarden,
   syncPushNote,
   syncPushSessions,
 } from "./data/push";
 import {
   checkCloudCopy,
+  cloudOn,
   cloudPhotosOn,
   cloudTick,
   useCloudStatus,
@@ -201,6 +205,29 @@ function App({ account }: { account?: Account }) {
       window.removeEventListener("offline", online);
     };
   }, [compact]);
+  // Anonymous counts: what was done here for the first time, and the returns.
+  const counted = store.data;
+  useEffect(() => {
+    if (!metricsAvailable || !counted?.profile.age_confirmed) return;
+    const tell = () => {
+      if (document.hidden) return;
+      const today = localDate();
+      countOnce("app_abriu", "", today);
+      for (const name of [
+        ...milestones(counted),
+        ...returns(firstDay(today), today),
+        ...(readPushSettings().enabled ? ["app_lembretes"] : []),
+        ...(cloudOn() ? ["app_nuvem"] : []),
+      ])
+        countOnce(name);
+    };
+    const timer = setTimeout(tell, 3000);
+    document.addEventListener("visibilitychange", tell);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", tell);
+    };
+  }, [counted]);
   // Reminders: the app was opened today, and the session times are current.
   useEffect(() => {
     if (!account) return;

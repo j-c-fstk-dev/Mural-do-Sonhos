@@ -34,6 +34,7 @@ import { Reminders } from "./Reminders";
 import { CloudCopy } from "./CloudCopy";
 import { cloudAvailable } from "../data/cloud";
 import { pushConfigured } from "../data/push";
+import { metricsAvailable, metricsOn, setMetricsOn } from "../data/metrics";
 
 const themeOptions: { value: ThemeChoice; label: string }[] = [
   { value: "auto", label: "Automático" },
@@ -61,6 +62,7 @@ export function Settings({
       .catch(() => {});
   }, [store.data]);
   const backup = useBackupInfo();
+  const [counting, setCounting] = useState(metricsOn);
   const [canShare] = useState(canShareBackup);
   return (
     <>
@@ -284,6 +286,20 @@ export function Settings({
           app não tem anúncios. O serviço que mantém o site no ar pode registrar
           visitas.
         </p>
+        {metricsAvailable && (
+          <label className="check-label">
+            <input
+              type="checkbox"
+              checked={counting}
+              onChange={(event) => {
+                setMetricsOn(event.target.checked);
+                setCounting(event.target.checked);
+              }}
+            />{" "}
+            Ajudar a melhorar o app com contagens anônimas. Conta só o uso, como
+            “montou um mural”, sem dizer quem foi nem o que você escreveu.
+          </label>
+        )}
         <p>
           <a href="/privacidade/" target="_blank" rel="noopener">
             Política de privacidade

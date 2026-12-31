@@ -65,6 +65,11 @@ function writeSettings(settings: Settings) {
   }
 }
 
+/** Whether the cloud copy is on in this device. */
+export function cloudOn() {
+  return readSettings().enabled;
+}
+
 /** Whether the mural and its photos go to the cloud from this device. */
 export function cloudPhotosOn() {
   const settings = readSettings();

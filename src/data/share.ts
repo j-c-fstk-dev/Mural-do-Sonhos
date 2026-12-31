@@ -1,4 +1,5 @@
 import { download } from "./download";
+import { countOnce } from "./metrics";
 
 /** The app's address, to go along with what is shared. */
 export function appLink() {
@@ -19,6 +20,7 @@ export async function shareImage(
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], text: `${text}\n${appLink()}` });
+      countOnce("app_compartilhou");
       return "shared";
     } catch (error) {
       if ((error as Error).name === "AbortError") return null;
@@ -26,6 +28,7 @@ export async function shareImage(
     }
   }
   download(blob, filename);
+  countOnce("app_compartilhou");
   return "downloaded";
 }
 
