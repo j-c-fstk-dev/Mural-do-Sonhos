@@ -9,6 +9,7 @@ import {
   type StepInput,
   stepModelInput,
 } from "../_shared/decision.ts";
+import { waitToRetry } from "../_shared/patience.ts";
 import {
   parseSuggestion,
   type Suggestion,
@@ -162,6 +163,54 @@ async function callModel(
   if (typeof text !== "string" || !text.trim() || text.length > 60_000)
     throw new Error("empty");
   return text;
+}
+
+/** Asks a provider, and asks again after a moment when it is only busy. */
+async function callPatiently(
+  attempt: Attempt,
+  system: string,
+  turns: Turn[],
+  schema: object | null,
+  deadline: number,
+  longest: number,
+  maxTokens: number,
+  hasReserve: boolean,
+) {
+  for (let tried = 0; ; tried++) {
+    try {
+      return await callModel(
+        attempt,
+        system,
+        turns,
+        schema,
+        Math.min(deadline - Date.now(), longest),
+        maxTokens,
+      );
+    } catch (error) {
+      console.warn(
+        "mural-plan upstream",
+        attempt.provider,
+        error instanceof Error ? error.message : "error",
+      );
+      const wait = waitToRetry(error, tried, deadline - Date.now(), hasReserve);
+      if (wait === null) throw error;
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+}
+
+/** A request with no answer goes back to the person's limit of the day. */
+async function giveBack(url: string, userId: string) {
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")?.trim();
+  if (!serviceKey) return;
+  try {
+    const { error } = await createClient(url, serviceKey, {
+      auth: { persistSession: false },
+    }).rpc("mural_refund_ai_request", { target_user: userId });
+    if (error) console.warn("mural-plan refund", error.message);
+  } catch {
+    console.warn("mural-plan refund");
+  }
 }
 
 function readJson(text: string): unknown {
@@ -327,6 +376,8 @@ Deno.serve(async (req) => {
     return json(400, { error: "Respostas inválidas." });
   }
 
+  // Set once the request counts in the day's limit.
+  let claimedBy = "";
   try {
     const client = createClient(url, key, {
       global: { headers: { Authorization: authorization } },
@@ -345,6 +396,7 @@ Deno.serve(async (req) => {
     if (quota === "limited") return json(429, { error: "Limite diário." });
     if (quota !== "allowed")
       return json(403, { error: "Acesso à IA inativo." });
+    claimedBy = user.id;
 
     const fallbackKey = Deno.env.get("MURAL_AI_ZAI_FALLBACK_API_KEY")?.trim();
     const attempts: Attempt[] = [
@@ -416,20 +468,17 @@ Deno.serve(async (req) => {
         }
         let text: string;
         try {
-          text = await callModel(
+          text = await callPatiently(
             attempt,
             system,
             turns,
             step && attempt.provider === "gemini" ? stepAnswerSchema : null,
-            Math.min(left, long ? 80_000 : 20_000),
+            attemptDeadline,
+            long ? 80_000 : 20_000,
             long ? longAnswer : shortAnswer,
+            index < attempts.length - 1,
           );
-        } catch (error) {
-          console.warn(
-            "mural-plan upstream",
-            attempt.provider,
-            error instanceof Error ? error.message : "error",
-          );
+        } catch {
           break;
         }
         let suggestion: Suggestion;
@@ -572,10 +621,13 @@ Deno.serve(async (req) => {
                 step: "Hoje, faça de novo a ação principal da etapa e, ao terminar, conte em Como foi se deu certo.",
               },
         );
+      await giveBack(url, claimedBy);
       return json(422, { error: "A sugestão repetiu um passo do plano." });
     }
+    await giveBack(url, claimedBy);
     return json(502, { error: "A IA não respondeu com uma sugestão válida." });
   } catch {
+    if (claimedBy) await giveBack(url, claimedBy);
     return json(502, { error: "A IA não respondeu com uma sugestão válida." });
   }
 });

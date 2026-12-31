@@ -13,7 +13,7 @@ Os pedidos antigos (`plan` e `step`) continuam funcionando para quem ainda não 
 
 ## Supabase
 
-1. No **SQL Editor**, execute a migration [202612010001_mural_ai_quota.sql](../supabase/migrations/202612010001_mural_ai_quota.sql). Ela usa a tabela de acesso manual já instalada no projeto e permite até 12 pedidos por conta por dia UTC.
+1. No **SQL Editor**, execute a migration [202612010001_mural_ai_quota.sql](../supabase/migrations/202612010001_mural_ai_quota.sql). Ela usa a tabela de acesso manual já instalada no projeto e permite até 12 pedidos por conta por dia UTC. Depois, execute a [202612310001_mural_ai_refund.sql](../supabase/migrations/202612310001_mural_ai_refund.sql): com ela, um pedido que a IA não respondeu volta para o limite do dia (até 12 vezes por dia).
 2. Em **Edge Functions → Secrets**, cadastre as três variáveis da tabela abaixo. Use as credenciais de um provedor por vez.
 3. Pelo navegador, abra **Edge Functions → mural-plan → Code**, substitua o `index.ts` inteiro pelo [arquivo pronto para colar](supabase-dashboard/index.ts) e publique. Para o primeiro deploy, use **Deploy a new function → Via Editor** e o nome `mural-plan`. Em **Details**, desative a verificação legada de JWT dessa função. O código valida a sessão antes de chamar a IA.
 
@@ -38,7 +38,9 @@ A Z.AI usa a API padrão em `api.z.ai/api/paas/v4`. Confirme que o Flash está d
 
 **Reserva gratuita (opcional).** Com outro provedor principal, cadastre `MURAL_AI_ZAI_FALLBACK_API_KEY` com uma chave da Z.AI. Se o provedor principal falhar ou responder fora do formato, a função tenta o `glm-4.7-flash`. Para outro modelo da Z.AI, use `MURAL_AI_ZAI_FALLBACK_MODEL`. As tentativas dividem cerca de 55 segundos, com pelo menos 20 segundos guardados para a reserva (no caminho inteiro, 135 e 55 segundos), e contam como um único pedido da cota. Nos logs da função (**Edge Functions → mural-plan → Logs**), `mural-plan upstream` mostra o erro de cada provedor e `mural-plan no fallback` avisa que a chave da reserva não está cadastrada.
 
-Enquanto a IA escreve o caminho, o app mostra **Preparando o seu caminho**. Nos outros pedidos, mostra “A IA está preparando a sugestão”. Depois de 12 segundos, avisa que pode tentar outra IA e levar até um minuto.
+Enquanto a IA escreve o caminho, o app mostra **Preparando o seu caminho**. Nos outros pedidos, mostra “A IA está preparando a sugestão”. Depois de 12 segundos, avisa que a IA pode estar sobrecarregada e levar até um minuto.
+
+**Serviço sobrecarregado.** Se o provedor responde 429 ou 5xx, não conecta ou demora demais, a função espera um pouco e tenta de novo, dentro do mesmo tempo: uma vez quando há reserva, até duas quando não há. Se nada funcionar, o pedido não conta no limite do dia.
 
 **Raciocínio (thinking).** O pensamento do modelo conta no limite da resposta: 9000 tokens no caminho inteiro e 2000 nos outros pedidos. A função usa um nível baixo nos modelos Gemini 3 ou mais novos e um orçamento pequeno no Gemini 2.5. Ela desliga o pensamento no GLM-4.7 e no Claude Haiku.
 
