@@ -237,24 +237,35 @@ export function MuralSheet({
 }) {
   const room = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 0, height: 0, scale: 1 });
+  const [size, setSize] = useState({
+    width: 0,
+    height: 0,
+    scale: 1,
+    // The page inside the sheet: one with a format can be narrower.
+    left: 0,
+    page: 0,
+  });
   const measure = useCallback(() => {
     const available = room.current?.clientWidth;
     if (!available || !sheet.current) return;
     const width = sheetWidth(available);
-    const height = usedHeight(
-      sheet.current.querySelector<HTMLElement>(".template-paper")!,
-    );
+    const paper = sheet.current.querySelector<HTMLElement>(".template-paper")!;
+    const height = usedHeight(paper);
+    const left = paper.offsetLeft;
+    const page = paper.offsetWidth;
+    const tallest = paper.dataset.orientation === "portrait" ? 0.62 : 0.8;
     const scale = Math.min(
-      available / width,
-      height ? (window.innerHeight * 0.8) / height : Infinity,
+      available / (page || width),
+      height ? (window.innerHeight * tallest) / height : Infinity,
     );
     setSize((old) =>
       old.width === width &&
+      old.left === left &&
+      old.page === page &&
       Math.abs(old.height - height) < 1 &&
       Math.abs(old.scale - scale) < 0.001
         ? old
-        : { width, height, scale },
+        : { width, height, scale, left, page },
     );
   }, []);
   // Laid out at a new width, the sheet has a new height: it is measured
@@ -281,7 +292,7 @@ export function MuralSheet({
       <div
         className="mural-sheet"
         style={{
-          width: size.width * size.scale || undefined,
+          width: size.page * size.scale || undefined,
           height: size.height * size.scale,
         }}
       >
@@ -291,7 +302,7 @@ export function MuralSheet({
           repository={repository}
           style={{
             width: size.width || "100%",
-            transform: `scale(${size.scale})`,
+            transform: `scale(${size.scale}) translateX(${-size.left}px)`,
           }}
         />
       </div>

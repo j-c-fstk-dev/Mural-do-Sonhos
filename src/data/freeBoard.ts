@@ -304,8 +304,7 @@ export async function drawBoardItems(
             image.width * scale,
             image.height * scale,
           );
-        } else if (item.height || round)
-          ctx.drawImage(image, 0, 0, item.width, height);
+        } else if (item.height) ctx.drawImage(image, 0, 0, item.width, height);
         else {
           const scale = Math.min(
             item.width / image.width,
@@ -313,8 +312,10 @@ export async function drawBoardItems(
           );
           const w = image.width * scale;
           const h = image.height * scale;
-          ctx.fillStyle = "#fffcf6";
-          ctx.fillRect(0, 0, item.width, height);
+          if (!round) {
+            ctx.fillStyle = "#fffcf6";
+            ctx.fillRect(0, 0, item.width, height);
+          }
           ctx.drawImage(image, (item.width - w) / 2, (height - h) / 2, w, h);
         }
       } finally {
