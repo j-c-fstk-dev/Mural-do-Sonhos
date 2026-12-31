@@ -1764,3 +1764,62 @@ test("a step done for good becomes a session and leaves the count", async () => 
   assert.equal(trailOf(data, data.dream).total, 2);
   assert.equal(session.time, undefined);
 });
+
+test("a reminder asks about the step of today, written on the device", async () => {
+  const { pushNote } = await import("../src/data/pushNote");
+  const { runInNewContext } = await import("node:vm");
+  const data = newData();
+  const goal = newStage(data, data.dream.id, { title: "Etapa" });
+  newSteps(data, goal.id, [
+    { title: "Anotar os gastos" },
+    { title: "Meditar", weekdays: [0, 1, 2, 3, 4, 5, 6] },
+  ]);
+  const [step, session] = data.tasks;
+  session.time = "19:30";
+  data.garden.plant = null;
+  const note = pushNote(data);
+  assert.deepEqual(note.step, { id: step.id, title: step.title });
+  assert.equal(note.sessions[0].title, "Meditar");
+  // Nothing else of the plan goes into the note.
+  assert.doesNotMatch(JSON.stringify(note), /Etapa/);
+
+  type Message = {
+    tag: string;
+    title: string;
+    body: string;
+    url: string;
+    actions?: unknown[];
+  };
+  const personal = runInNewContext(
+    `${readFileSync(new URL("../public/push-sw.js", import.meta.url), "utf8")};personal`,
+    { self: { addEventListener() {} } },
+  ) as (sent: Message, note: unknown, now: Date) => Message;
+  const sent = { tag: "mural-daily", title: "T", body: "Frase", url: "/#/" };
+  const at = (day: number, hour = 12, minute = 0) =>
+    new Date(2026, 5, day, hour, minute);
+  const none = { cared: null, plant: false, step: null, sessions: [] };
+  assert.equal(personal(sent, null, at(1)).body, "Frase");
+  assert.equal(personal(sent, none, at(1)).body, "Frase");
+  // The questions take turns.
+  const turns = [1, 2, 3].map((day) =>
+    personal(sent, { ...note, cared: null, plant: true }, at(day)),
+  );
+  assert.equal(new Set(turns.map((item) => item.url)).size, 3);
+  const asked = turns.find((item) => item.body === step.title)!;
+  assert.equal(asked.url, `/#/passo/${step.id}`);
+  assert.equal(asked.actions?.length, 2);
+  // Cared for today: the diary. Days away: the gentle words of the server.
+  assert.match(
+    personal(sent, { ...note, cared: "2026-06-10" }, at(10)).url,
+    /diario/,
+  );
+  assert.equal(
+    personal(sent, { ...note, cared: "2026-06-01" }, at(10)).body,
+    "Frase",
+  );
+  const soon = { ...sent, tag: "mural-session" };
+  assert.equal(personal(soon, note, at(1, 19, 16)).title, "Meditar");
+  assert.equal(personal(soon, note, at(1, 9)).title, "T");
+  doStep(data, session.id);
+  assert.equal(pushNote(data).cared, dayOf());
+});

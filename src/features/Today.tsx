@@ -3,15 +3,16 @@ import { ProgressReport } from "./ProgressReport";
 import { Routine } from "./Routine";
 import { currentRoutine } from "../data/routines";
 import { focusDream } from "../data/dreams";
-import { dreamTrail, doLabel, stepTime } from "../data/trail";
+import { dreamTrail, doLabel, stepTime, todaySteps } from "../data/trail";
 import { TrailProgress } from "../components/TrailProgress";
 import { TrailSheets, type Sheet } from "./TrailSheets";
 import { shareImage, shareMessage } from "../data/share";
 import { FirstSteps } from "./FirstSteps";
+import { ReminderInvite } from "./ReminderInvite";
 import { firstStepsHidden } from "../data/firstSteps";
 import { formatDate } from "../data/dates";
 import { useAction } from "../data/useAction";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -32,7 +33,12 @@ import { gardenState, plantGarden } from "../data/garden";
 export function Today({
   store,
   showIntro,
-}: ScreenProps & { showIntro?: () => void }) {
+  link,
+}: ScreenProps & {
+  showIntro?: () => void;
+  /** The step a reminder asked about; done when "Já fiz" was tapped on it. */
+  link?: { id: string; done: boolean };
+}) {
   const [date, setDate] = useState(localDate);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const action = useAction();
@@ -46,6 +52,23 @@ export function Today({
       document.removeEventListener("visibilitychange", wake);
     };
   }, []);
+  const opened = useRef<typeof link>(undefined);
+  useEffect(() => {
+    if (!link || opened.current === link) return;
+    opened.current = link;
+    // Reloading the page must not mark the step again.
+    history.replaceState(null, "", "#/");
+    const task = store.data.tasks.find((item) => item.id === link.id);
+    if (!task) return;
+    const mark = link.done && task.status === "pending" && !markedToday(task);
+    void action
+      .run(async () => {
+        if (mark) await store.mutate((data) => doStep(data, task.id));
+      })
+      .then((ok) => {
+        if (ok) setSheet({ kind: "step", id: task.id, done: mark });
+      });
+  }, [link, store, action]);
   const dream = focusDream(store.data);
   const trail = dreamTrail(store.data, dream);
   const focusGoals = new Set(
@@ -53,23 +76,9 @@ export function Today({
       .filter((goal) => goal.dream_id === dream.id && !dream.archived)
       .map((goal) => goal.id),
   );
-  // Steps the person marked for a day come first, from any open stage. Then,
-  // the step of now on the path, unless it was left for another day.
-  const due = trail.stages
-    .filter((stage) => !dream.archived && stage.state !== "done")
-    .flatMap((stage) => stage.steps)
-    .filter(
-      (task) =>
-        task.status === "pending" &&
-        task.scheduled_on &&
-        task.scheduled_on <= date,
-    )
-    .sort((a, b) => (a.scheduled_on || "").localeCompare(b.scheduled_on || ""));
-  const later =
-    !due.length && trail.step?.scheduled_on && trail.step.scheduled_on > date
-      ? trail.step
-      : undefined;
-  const next = due[0] ?? (later ? undefined : trail.step);
+  const steps = todaySteps(trail, date);
+  const { later, next } = steps;
+  const due = dream.archived ? [] : steps.due;
   const nextStage = trail.stages.find(
     (stage) => stage.goal.id === next?.goal_id,
   );
@@ -329,6 +338,7 @@ export function Today({
           </a>
         )}
       </section>
+      <ReminderInvite />
       {!stepsHidden && (
         <FirstSteps
           data={store.data}

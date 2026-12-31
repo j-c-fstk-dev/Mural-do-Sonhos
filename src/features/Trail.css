@@ -1497,3 +1497,30 @@
   flex-basis: 100%;
   padding-left: 37px;
 }
+
+/* The offer to turn reminders on, at home and after the commitment. */
+.reminder-invite {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  text-align: left;
+}
+.reminder-invite > svg {
+  flex: none;
+  margin-top: 4px;
+  color: #4f8f5d;
+}
+.reminder-invite > div {
+  flex: 1;
+  min-width: 0;
+}
+.reminder-invite h2 {
+  margin: 0 0 4px;
+}
+.reminder-invite p {
+  margin: 0;
+}
+.reminder-invite .inline-actions {
+  margin-top: 14px;
+  justify-content: flex-start;
+}

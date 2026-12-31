@@ -17,6 +17,7 @@ export function Reminders() {
   const [second, setSecond] = useState(settings.times[1] ?? "");
   const [sessions, setSessions] = useState(settings.sessions);
   const [garden, setGarden] = useState(settings.garden !== false);
+  const [steps, setSteps] = useState(settings.steps !== false);
   const action = useAction();
   const support = pushSupport();
   const blocked =
@@ -32,9 +33,8 @@ export function Reminders() {
         <h2 id="reminders-title">Lembretes</h2>
       </summary>
       <p>
-        Um lembrete por dia para você voltar ao seu plano. Ele só chega nos dias
-        em que você ainda não abriu o app e fica mais espaçado se você der uma
-        pausa.
+        Um lembrete por dia: o passo de hoje, uma sessão ou o seu jardim. Se
+        você ficar mais de uma semana sem abrir o app, ele fica mais espaçado.
       </p>
       {support === "ios-install" ? (
         <p className="notice">
@@ -55,7 +55,7 @@ export function Reminders() {
             event.preventDefault();
             void action.run(
               async () => {
-                await savePush({ times, sessions, garden });
+                await savePush({ times, sessions, garden, steps });
                 setSettings(readPushSettings());
               },
               settings.enabled ? "Lembretes salvos." : "Lembretes ativados. ✦",
@@ -72,7 +72,7 @@ export function Reminders() {
             />
           </label>
           <label>
-            Segundo lembrete (opcional)
+            Segundo lembrete, se o dia ainda estiver sem nada feito (opcional)
             <input
               type="time"
               value={second}
@@ -95,10 +95,19 @@ export function Reminders() {
             />{" "}
             Avisar quando minha planta estiver com sede
           </label>
+          <label className="check-label">
+            <input
+              type="checkbox"
+              checked={steps}
+              onChange={(event) => setSteps(event.target.checked)}
+            />{" "}
+            Mostrar o nome do passo no aviso
+          </label>
           <p className="small muted">
-            O servidor guarda só os horários, o dia em que você abriu o app e o
-            último dia em que cuidou da planta. Seus passos e anotações não são
-            enviados para os lembretes.
+            O nome do passo pode aparecer na tela bloqueada. Quem escreve o
+            aviso é este aparelho: o servidor guarda só os horários, o dia em
+            que você abriu o app e o último dia em que cuidou da planta. Seus
+            passos e anotações não são enviados para os lembretes.
           </p>
           <Feedback action={action} />
           <div className="inline-actions">

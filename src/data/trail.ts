@@ -105,6 +105,28 @@ export function dreamTrail(data: Workspace, dream: Dream): Trail {
 }
 
 /**
+ * What to do today. Steps the person marked for a day come first, from any
+ * open stage. Then the step of now, unless it was left for another day.
+ */
+export function todaySteps(trail: Trail, date: string) {
+  const due = trail.stages
+    .filter((stage) => stage.state !== "done")
+    .flatMap((stage) => stage.steps)
+    .filter(
+      (task) =>
+        task.status === "pending" &&
+        task.scheduled_on &&
+        task.scheduled_on <= date,
+    )
+    .sort((a, b) => (a.scheduled_on || "").localeCompare(b.scheduled_on || ""));
+  const later =
+    !due.length && trail.step?.scheduled_on && trail.step.scheduled_on > date
+      ? trail.step
+      : undefined;
+  return { due, later, next: due[0] ?? (later ? undefined : trail.step) };
+}
+
+/**
  * Marks a stage as conquered. In older plans, the bigger goal follows when
  * all of its stages are conquered and it has no step of its own left.
  */

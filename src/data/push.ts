@@ -2,10 +2,12 @@ import { accessClient } from "./access";
 import { localDate, type Workspace } from "./model";
 import { upcomingSessions } from "./routines";
 import { careDays } from "./garden";
+import { pushNote, writePushNote } from "./pushNote";
 
 // Reminders by Web Push. The server gets this browser's subscription, the
 // chosen times, the time zone, when the app was opened and when sessions
-// start. Never titles or notes.
+// start. Never titles or notes: the step of today is written in the reminder by
+// this device, from a note that stays on it (pushNote.ts).
 
 const publicKey = (
   import.meta.env.VITE_MURAL_PUSH_PUBLIC_KEY as string | undefined
@@ -20,16 +22,24 @@ export type PushSettings = {
   sessions: boolean;
   /** Tell when the plant is thirsty. Older settings have no value: on. */
   garden?: boolean;
+  /** Ask about the step of today by its name. Older settings: on. */
+  steps?: boolean;
+  /** Turned off by the person (true), or only by signing out (false). */
+  off?: boolean;
 };
 const settingsKey = "mural:push:v1";
 const seenKey = "mural:push:seen";
 const sessionsKey = "mural:push:sessions";
 const gardenKey = "mural:push:garden";
+const inviteKey = "mural:push:invite";
+/** The settings changed: the app sends what the server needs again. */
+export const pushChanged = "mural:push-changed";
 export const defaultPushSettings: PushSettings = {
   enabled: false,
   times: ["19:00"],
   sessions: true,
   garden: true,
+  steps: true,
 };
 
 export function readPushSettings(): PushSettings {
@@ -56,6 +66,7 @@ function writePushSettings(settings: PushSettings) {
   } catch {
     // The server keeps the settings that matter.
   }
+  window.dispatchEvent(new Event(pushChanged));
 }
 
 function isIos() {
@@ -111,7 +122,9 @@ async function subscription() {
 }
 
 /** Asks for permission if needed, subscribes and saves the settings. */
-export async function savePush(settings: Omit<PushSettings, "enabled">) {
+export async function savePush(
+  settings: Omit<PushSettings, "enabled" | "off">,
+) {
   if (!accessClient || !publicKey) throw new Error("Lembretes indisponíveis.");
   if (pushSupport() !== "ok")
     throw new Error("Este navegador não recebe notificações.");
@@ -173,18 +186,73 @@ export async function savePush(settings: Omit<PushSettings, "enabled">) {
     times,
     sessions: settings.sessions,
     garden: settings.garden !== false,
+    steps: settings.steps !== false,
   });
 }
 
-/** Stops reminders on this browser. Best effort on the server. */
-export async function stopPush() {
+/**
+ * Stops reminders on this browser. Best effort on the server. After signing
+ * out they come back with the next sign-in; turned off, they stay off.
+ */
+export async function stopPush(signingOut = false) {
+  await writePushNote(null).catch(() => {});
   const current = await subscription().catch(() => null);
   if (current && accessClient)
     await accessClient.rpc("mural_push_remove", {
       p_endpoint: current.endpoint,
     });
   await current?.unsubscribe().catch(() => false);
-  writePushSettings({ ...readPushSettings(), enabled: false });
+  writePushSettings({
+    ...readPushSettings(),
+    enabled: false,
+    off: !signingOut,
+  });
+}
+
+/**
+ * Browsers renew or drop a subscription by themselves, and then reminders
+ * stop without a word. Once a day, makes sure this one is still saved.
+ */
+async function keepPush() {
+  const settings = readPushSettings();
+  if (!settings.enabled && settings.off !== false) return;
+  if (pushSupport() !== "ok" || Notification.permission !== "granted") return;
+  await savePush(settings);
+}
+
+/** Whether to offer reminders at home: twice at most, a week apart. */
+export function wantsPushInvite(now = Date.now()) {
+  const settings = readPushSettings();
+  if (!pushConfigured || settings.enabled || settings.off) return false;
+  const support = pushSupport();
+  if (support === "unsupported") return false;
+  if (support === "ok" && Notification.permission === "denied") return false;
+  try {
+    const said = JSON.parse(localStorage.getItem(inviteKey) ?? "[]");
+    return (
+      Array.isArray(said) &&
+      said.length < 2 &&
+      (!said.length || now - said.at(-1) > 7 * 86_400_000)
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function dismissPushInvite(now = Date.now()) {
+  try {
+    const said = JSON.parse(localStorage.getItem(inviteKey) ?? "[]");
+    localStorage.setItem(inviteKey, JSON.stringify([...said, now]));
+  } catch {
+    // It may be offered again.
+  }
+}
+
+/** The note with the step of today, only on this device. */
+export async function syncPushNote(data: Workspace) {
+  const settings = readPushSettings();
+  if (!settings.enabled) return;
+  await writePushNote(settings.steps === false ? null : pushNote(data));
 }
 
 export async function sendTestPush() {
@@ -232,8 +300,9 @@ export async function sendTestPush() {
 
 /** Tells the server the app was opened today, once a day. */
 export async function markPushSeen(today = localDate()) {
-  if (!accessClient || !readPushSettings().enabled) return;
-  if (localStorage.getItem(seenKey) === today) return;
+  if (!accessClient || localStorage.getItem(seenKey) === today) return;
+  await keepPush().catch(() => {});
+  if (!readPushSettings().enabled) return;
   const { error } = await accessClient.rpc("mural_push_seen");
   if (!error) localStorage.setItem(seenKey, today);
 }

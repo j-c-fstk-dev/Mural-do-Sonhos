@@ -397,6 +397,35 @@ test("the interview, the promise and the trail, stage by stage", async ({
   await expect(page.locator(".trail-card")).toContainText("Etapa 1 de 2");
   await expect(page.locator(".trail-card")).toContainText("0 de 3 passos");
 
+  // A reminder opens the step it asked about, once.
+  const stepId = await page.evaluate(async () => {
+    const [{ name }] = await indexedDB.databases();
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open(name!);
+      request.onsuccess = () => resolve(request.result);
+    });
+    for (const store of db.objectStoreNames) {
+      const rows = await new Promise<unknown[]>((resolve) => {
+        const request = db.transaction(store).objectStore(store).getAll();
+        request.onsuccess = () => resolve(request.result);
+      });
+      for (const row of rows as { tasks?: []; data?: { tasks?: [] } }[]) {
+        const tasks: { id: string; title: string }[] =
+          row?.tasks ?? row?.data?.tasks ?? [];
+        const task = tasks.find((item) => item.title === "Separar lápis");
+        if (task) return task.id;
+      }
+    }
+    return "";
+  });
+  await page.evaluate((id) => (location.hash = `/passo/${id}`), stepId);
+  await expect(page.getByRole("dialog")).toContainText("Separar lápis");
+  await expect(page).toHaveURL(/#\/$/);
+  await page.reload();
+  await expect(page.getByText("MEU PASSO DE HOJE")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.goto("/#/plano");
+
   // The step opens with how to do it and the plan for a hard day.
   await current.click();
   const sheet = page.getByRole("dialog");
