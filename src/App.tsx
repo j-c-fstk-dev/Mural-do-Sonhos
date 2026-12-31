@@ -1,11 +1,13 @@
+import { listenForTaps } from "./data/sounds";
 import { gardenPreviewEnabled } from "./data/gardenPreview";
 import { allDreams, focusDream } from "./data/dreams";
 import { useCompactEditor } from "./features/useCompactEditor";
 import { useAction } from "./data/useAction";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  CalendarCheck,
-  ChevronRight,
+  CalendarDays,
+  CircleHelp,
+  House,
   ArrowLeft,
   Cloud,
   CloudAlert,
@@ -19,7 +21,6 @@ import {
   Lightbulb,
   MessageCircle,
   Settings as SettingsIcon,
-  Sparkles,
   Sprout,
   NotebookPen,
   UserRound,
@@ -38,9 +39,9 @@ import {
   cloudTick,
   useCloudStatus,
 } from "./data/cloud";
-import { Feedback } from "./components/ui";
+import { Feedback, Sticker } from "./components/ui";
 import { Book } from "./features/Book";
-import { IntroModal, IntroScreen } from "./features/Intro";
+import { IntroArt, IntroModal, IntroScreen } from "./features/Intro";
 import "./Book.css";
 import { NewDream } from "./features/NewDream";
 import { Plan } from "./features/Plan";
@@ -55,8 +56,9 @@ import { Settings } from "./features/Settings";
 import { applyUpdate, useAppInstall } from "./pwa";
 import "./App.css";
 import "./features/Garden.css";
+import "./areas.css";
 const routes = [
-  { path: "/", name: "Início", icon: CalendarCheck },
+  { path: "/", name: "Início", icon: House },
   { path: "/plano", name: "Meus sonhos", icon: Compass, group: "Realizar" },
   {
     path: "/jornada",
@@ -78,7 +80,7 @@ const routes = [
     icon: NotebookPen,
     group: "Acompanhar",
   },
-  { path: "/revisao", name: "Minha semana", icon: Sparkles, menu: false },
+  { path: "/revisao", name: "Minha semana", icon: CalendarDays, menu: false },
   {
     path: "/historico",
     name: "O que já fiz",
@@ -90,6 +92,17 @@ const routes = [
 ];
 // The menu, in the order of the app: realize the dream, see it, follow it.
 const menuGroups = ["Realizar", "Visualizar", "Acompanhar"] as const;
+/** The area of the app a screen belongs to: it gives the paper and the color. */
+function areaOf(route: string) {
+  if (route === "/") return "inicio";
+  if (/^\/(plano|jornada|novo-sonho|montar-plano|prompts)(\/|$)/.test(route))
+    return "sonhos";
+  if (route.startsWith("/jardim")) return "jardim";
+  if (route === "/diario") return "diario";
+  if (route === "/revisao" || route === "/historico") return "semana";
+  if (route === "/ajustes" || route === "/contato") return "ajustes";
+  return "mural";
+}
 function currentRoute() {
   const route = location.hash.slice(1) || "/";
   // "Hoje" became the home of the app.
@@ -231,18 +244,23 @@ function App({ account }: { account?: Account }) {
     );
     return () => clearTimeout(timer);
   }, [route, store.data?.profile.age_confirmed]);
+  useEffect(listenForTaps, []);
+  // On the page itself, so the windows also know the color of the area.
+  useEffect(() => {
+    document.documentElement.dataset.area = areaOf(route);
+  }, [route]);
   if (!store.data)
     return (
       <main className="loading-screen">
-        <Sparkles size={38} />
-        <h1>Mural dos Sonhos</h1>
+        <Sticker name="sol-espiral" />
+        <h1 className="brand-name">Mural dos Sonhos</h1>
         {store.error ? (
           <p className="notice error" role="alert">
             {store.error}
           </p>
         ) : (
           <p>
-            <LoaderCircle size={18} className="spin" /> Abrindo seu espaço…
+            <LoaderCircle size={20} className="spin" /> Abrindo seu espaço…
           </p>
         )}
       </main>
@@ -315,14 +333,11 @@ function App({ account }: { account?: Account }) {
     return (
       <main className="age-screen">
         <div className="age-art" aria-hidden="true">
-          <span>✳︎</span>
-          <div>
-            Um lugar para os seus <em>sonhos</em> saírem do papel.
-          </div>
-          <small>recorte, imagine, construa ♡</small>
+          <IntroArt scene="welcome" />
+          <p>Um lugar para os seus sonhos saírem do papel.</p>
         </div>
         <section>
-          <span className="eyebrow">MURAL DOS SONHOS</span>
+          <p className="brand-name">Mural dos Sonhos</p>
           <h1 tabIndex={-1}>Seus sonhos, um passo por dia</h1>
           <p>
             Escreva seus sonhos, monte um mural que te inspira e dê um passo
@@ -356,9 +371,7 @@ function App({ account }: { account?: Account }) {
               />{" "}
               Tenho 16 anos ou mais.
             </label>
-            <button disabled={!age || action.pending}>
-              Começar <ChevronRight size={18} />
-            </button>
+            <button disabled={!age || action.pending}>Começar</button>
             <Feedback action={action} />
           </form>
         </section>
@@ -379,7 +392,7 @@ function App({ account }: { account?: Account }) {
         onClick={closeMobileSidebar}
         aria-current={current ? "page" : undefined}
       >
-        <item.icon size={17} /> {name}
+        <item.icon size={20} /> {name}
       </a>
     );
   };
@@ -409,12 +422,9 @@ function App({ account }: { account?: Account }) {
             setMenu(!menu);
           }}
         >
-          <PanelLeft size={20} /> {compact && "Menu"}
+          <PanelLeft size={24} /> {compact && "Menu"}
         </button>
         <a href="#/" className="brand">
-          <span className="brand-symbol" aria-hidden="true">
-            ✳︎
-          </span>{" "}
           Mural dos Sonhos
         </a>
         <a
@@ -453,7 +463,7 @@ function App({ account }: { account?: Account }) {
             className="book-sidebar-back text-button"
             onClick={() => setMenuLevel("navigation")}
           >
-            <ArrowLeft size={17} /> Voltar à navegação
+            <ArrowLeft size={20} /> Voltar à navegação
           </button>
           <details
             className="book-nav-group"
@@ -484,7 +494,7 @@ function App({ account }: { account?: Account }) {
             className="text-button book-tour-link"
             onClick={() => setReplayTour(true)}
           >
-            <Sparkles size={16} /> Como funciona o Mural dos Sonhos
+            <CircleHelp size={20} /> Como funciona o Mural dos Sonhos
           </button>
           {account && (
             <button
@@ -492,7 +502,7 @@ function App({ account }: { account?: Account }) {
               onClick={account.open}
               title={account.email}
             >
-              <UserRound size={16} /> Minha conta
+              <UserRound size={20} /> Minha conta
             </button>
           )}
           <div ref={setSidebar} className="book-library" />
@@ -576,7 +586,7 @@ function App({ account }: { account?: Account }) {
             aria-label="Fechar aviso"
             onClick={() => setNeedRefresh(false)}
           >
-            <X size={17} />
+            <X size={24} />
           </button>
         </aside>
       )}

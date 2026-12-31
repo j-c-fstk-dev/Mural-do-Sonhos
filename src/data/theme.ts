@@ -4,7 +4,7 @@ export type ThemeChoice = "auto" | "light" | "dark";
 const key = "mural:theme";
 const media = "(prefers-color-scheme: dark)";
 // Status bar color for each theme; matches the header background.
-const barColor = { light: "#fffaf6", dark: "#2b222d" };
+const barColor = { light: "#ffffff", dark: "#32273a" };
 
 export function readThemeChoice(): ThemeChoice {
   try {

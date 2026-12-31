@@ -1,4 +1,5 @@
-import { CalendarDays, Check, Clock, Lightbulb, Sparkles } from "lucide-react";
+import { Celebrate } from "../components/Celebrate";
+import { CalendarDays, Check, Clock, Lightbulb } from "lucide-react";
 import { useState } from "react";
 import { progressLimits } from "../../supabase/functions/_shared/progress";
 import type { TrailStep } from "../../supabase/functions/_shared/trail";
@@ -97,11 +98,7 @@ export function StepSheet({
         className="step-sheet step-party"
         onClose={() => close()}
       >
-        <div className="garden-confetti" aria-hidden="true">
-          {Array.from({ length: 14 }, (_, i) => (
-            <i key={i} style={{ "--i": i } as React.CSSProperties} />
-          ))}
-        </div>
+        <Celebrate sound="step" pieces={14} />
         <span className="party-check" aria-hidden="true">
           <Check size={38} />
         </span>
@@ -267,7 +264,7 @@ export function StepSheet({
       </div>
       {done && (
         <p className="step-done">
-          <Check size={17} aria-hidden="true" /> Feito
+          <Check size={20} aria-hidden="true" /> Feito
           {task.completed_at &&
             ` em ${formatDate(localDate(new Date(task.completed_at)))}`}
           {task.outcome && <span>Como foi: {task.outcome}</span>}
@@ -281,7 +278,7 @@ export function StepSheet({
       </ol>
       {task.tip && (
         <p className="step-tip">
-          <Lightbulb size={18} aria-hidden="true" /> {task.tip}
+          <Lightbulb size={20} aria-hidden="true" /> {task.tip}
         </p>
       )}
       {!done && !task.how?.length && aiEnabled && (
@@ -293,7 +290,7 @@ export function StepSheet({
             void action.run(async () => write(parts(await explain(""))))
           }
         >
-          <Sparkles size={16} /> Me explica este passo
+          <Lightbulb size={20} /> Me explica este passo
         </button>
       )}
       {!done && !dream.archived && (
@@ -374,7 +371,7 @@ export function StepSheet({
             )}
           </details>
           <div className="step-day">
-            <CalendarDays size={17} aria-hidden="true" />
+            <CalendarDays size={20} aria-hidden="true" />
             <label>
               Dia
               <input
@@ -426,7 +423,7 @@ export function StepSheet({
                 })
             }
           >
-            <Check size={19} /> Já fiz
+            <Check size={20} /> Já fiz
           </button>
         )}
       </div>

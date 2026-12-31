@@ -11,18 +11,11 @@ import { firstStepsHidden } from "../data/firstSteps";
 import { formatDate } from "../data/dates";
 import { useAction } from "../data/useAction";
 import { useEffect, useState } from "react";
-import {
-  ArrowRight,
-  Check,
-  Compass,
-  Images,
-  Share2,
-  Sparkles,
-} from "lucide-react";
+import { Check, Compass, Images, Share2, CircleHelp } from "lucide-react";
 import { dailyQuestion } from "../data/dailyQuestion";
 import { useMuralPreview } from "../data/muralPreview";
 import { changeTask, localDate } from "../data/model";
-import { Feedback, PageTitle, type ScreenProps } from "../components/ui";
+import { Empty, Feedback, PageTitle, type ScreenProps } from "../components/ui";
 import { MuralSheet } from "../components/MuralSheet";
 import { GardenCard, PlantPicker } from "./Garden";
 import { Plant, Pot } from "../components/GardenArt";
@@ -93,6 +86,7 @@ export function Today({
     day: "numeric",
     month: "long",
   });
+  const today = weekday[0].toUpperCase() + weekday.slice(1);
   const muralPicture = mural.sheet ? (
     <div className="home-sheet">
       <MuralSheet data={mural.sheet} repository={store.repository} />
@@ -108,7 +102,9 @@ export function Today({
   if (!store.data.goals.length)
     return (
       <>
-        <PageTitle eyebrow={weekday} title="Vamos começar?" />
+        <PageTitle title="Vamos começar?" phrase>
+          {today}
+        </PageTitle>
         <section className="start-card start-plan">
           <Compass size={30} aria-hidden="true" />
           <div>
@@ -122,8 +118,7 @@ export function Today({
             </p>
           </div>
           <a href="#/jornada" className="button start-button">
-            {dream.description ? "Continuar meu plano" : "Começar meu plano"}{" "}
-            <ArrowRight size={19} />
+            {dream.description ? "Continuar meu plano" : "Começar meu plano"}
           </a>
         </section>
         {/* One main action: the plan. The mural is a quieter choice. */}
@@ -143,8 +138,7 @@ export function Today({
           </div>
           {muralPicture}
           <a href="#/mural" className="button secondary start-button">
-            {mural.hasMural ? "Continuar meu mural" : "Montar meu mural"}{" "}
-            <ArrowRight size={19} />
+            {mural.hasMural ? "Continuar meu mural" : "Montar meu mural"}
           </a>
         </section>
         <GardenCard store={store} today={date} quiet />
@@ -154,7 +148,7 @@ export function Today({
             className="text-button home-how"
             onClick={showIntro}
           >
-            <Sparkles size={16} /> Como funciona o Mural dos Sonhos?
+            <CircleHelp size={20} /> Como funciona o Mural dos Sonhos?
           </button>
         )}
       </>
@@ -204,11 +198,13 @@ export function Today({
           }
         />
       )}
-      <PageTitle eyebrow={weekday} title={dailyQuestion(date)} />
+      <PageTitle title={dailyQuestion(date)} phrase>
+        {today}
+      </PageTitle>
       <section className="today-focus today-step" id="first-step">
         <div className="today-step-top">
-          <span className="eyebrow">MEU PASSO DE HOJE</span>
-          <a href="#/plano">Ver a trilha →</a>
+          <span className="today-step-name">Meu passo de hoje</span>
+          <a href="#/plano">Ver a trilha</a>
         </div>
         {dream.archived || dream.achieved_at || !trail.stages.length ? (
           <>
@@ -272,7 +268,7 @@ export function Today({
                     })
                 }
               >
-                <Check size={18} /> Já fiz
+                <Check size={20} /> Já fiz
               </button>
               <button
                 type="button"
@@ -388,15 +384,15 @@ export function Today({
                       shareImage(
                         await mural.picture(),
                         "meu-mural-dos-sonhos.png",
-                        "Esse é o meu mural dos sonhos ✨",
+                        "Esse é o meu mural dos sonhos",
                       ),
                     shareMessage,
                   )
                 }
               >
-                <Share2 size={16} /> Compartilhar
+                <Share2 size={20} /> Compartilhar
               </button>
-              <a href="#/mural">Abrir meu mural →</a>
+              <a href="#/mural">Abrir meu mural</a>
             </div>
             <Feedback action={share} />
           </div>
@@ -411,7 +407,7 @@ export function Today({
               <p>Fotos que lembram o seu sonho, todo dia aqui.</p>
             </div>
             <a href="#/mural" className="button secondary start-button">
-              Montar meu mural <ArrowRight size={19} />
+              Montar meu mural
             </a>
           </section>
         )
@@ -427,7 +423,6 @@ export function Today({
       />
       <section className="home-diary sage">
         <div>
-          <p className="eyebrow">MEU DIÁRIO</p>
           <h2>
             {wroteToday ? "Você já escreveu sobre hoje" : "Como foi o seu dia?"}
           </h2>
@@ -463,20 +458,24 @@ export function History({ store }: ScreenProps) {
   };
   return (
     <>
-      <PageTitle eyebrow="HISTÓRICO" title="O que já fiz">
+      <PageTitle title="O que já fiz">
         Veja os passos que você fez, mudou ou deixou para outro dia.
       </PageTitle>
-      <div className="surface">
-        {!store.data.events.length ? (
-          <p>Seus passos vão aparecer aqui quando você fizer ou mudar algum.</p>
-        ) : (
+      {!store.data.events.length ? (
+        <Empty title="Seus passos feitos aparecem aqui" sticker="joaninha">
+          <a className="button" href="#/">
+            Ver o passo de hoje
+          </a>
+        </Empty>
+      ) : (
+        <div className="surface">
           <ol className="timeline">
             {store.data.events.map((event) => (
               <li key={event.id}>
                 <span className="timeline-dot" />
                 <div>
-                  <span className="eyebrow">{labels[event.kind]}</span>
                   <h3>{event.title}</h3>
+                  <p className="timeline-kind">{labels[event.kind]}</p>
                   {event.detail && <p>{event.detail}</p>}
                   <time dateTime={event.created_at}>
                     {formatDate(localDate(new Date(event.created_at)))} ·{" "}
@@ -489,8 +488,8 @@ export function History({ store }: ScreenProps) {
               </li>
             ))}
           </ol>
-        )}
-      </div>
+        </div>
+      )}
     </>
   );
 }

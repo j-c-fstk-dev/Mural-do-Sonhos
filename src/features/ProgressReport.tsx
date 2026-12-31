@@ -61,8 +61,8 @@ export function ProgressReport({
             <li key={i}>
               <span className="timeline-dot" />
               <div>
-                <span className="eyebrow">{entry.label}</span>
                 <h3>{entry.title}</h3>
+                <p className="timeline-kind">{entry.label}</p>
                 {entry.goal && <p>Etapa: {entry.goal}</p>}
                 {entry.detail && (
                   <p className="timeline-note">
@@ -110,7 +110,7 @@ export function ProgressReport({
       )}
       {period === "day" && !summaryOnly && (
         <p>
-          <a href="#/historico">Ver tudo o que já fiz →</a>
+          <a href="#/historico">Ver tudo o que já fiz</a>
         </p>
       )}
       <Feedback action={action} />

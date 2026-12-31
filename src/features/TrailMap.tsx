@@ -330,7 +330,7 @@ export function TrailMap({
         </button>
         {!achieved && !paused && (
           <button type="button" className="trail-new" onClick={onNewStage}>
-            <Plus size={16} /> Nova etapa
+            <Plus size={20} /> Nova etapa
           </button>
         )}
       </div>
@@ -340,7 +340,7 @@ export function TrailMap({
           className="trail-back"
           onClick={() => showNow("smooth")}
         >
-          {away === "up" ? <ArrowUp size={17} /> : <ArrowDown size={17} />}
+          {away === "up" ? <ArrowUp size={20} /> : <ArrowDown size={17} />}
           Onde estou
         </button>
       )}

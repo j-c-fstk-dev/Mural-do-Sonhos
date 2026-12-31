@@ -43,7 +43,7 @@ function DreamReview({ store, dreamId }: ScreenProps & { dreamId: string }) {
   const end = [nextRoutineDay(start, 6), localDate()].sort()[0];
   return (
     <>
-      <PageTitle eyebrow="COMO FOI?" title="Minha semana">
+      <PageTitle title="Minha semana">
         Aqui você vê o que avançou e o que precisa de atenção.
       </PageTitle>
       <div className="review-layout">
@@ -79,10 +79,10 @@ function DreamReview({ store, dreamId }: ScreenProps & { dreamId: string }) {
             }}
           />
           <section className="surface" id="review-form">
-            <p className="eyebrow">
-              SEMANA DE {formatDate(start)} A {formatDate(end)}
-            </p>
             <h2>Como foi sua semana?</h2>
+            <p className="small muted">
+              Semana de {formatDate(start)} a {formatDate(end)}
+            </p>
             <form
               onSubmit={(event) => {
                 event.preventDefault();
@@ -151,7 +151,7 @@ function DreamReview({ store, dreamId }: ScreenProps & { dreamId: string }) {
               <Feedback action={action} />
               <div className="inline-actions">
                 <Submit pending={action.pending}>Salvar minha semana</Submit>
-                <a href="#/plano">Ver a minha trilha →</a>
+                <a href="#/plano">Ver a minha trilha</a>
               </div>
             </form>
           </section>

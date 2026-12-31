@@ -14,6 +14,7 @@ import { download, exportBackup } from "../data/media";
 import { localRepository } from "../data/repository";
 import { readPushSettings, stopPush } from "../data/push";
 import { turnOffCloud } from "../data/cloud";
+import { Sticker } from "../components/ui";
 import "./AccountGate.css";
 
 /** The signed-in account, for the app's menu and settings. */
@@ -189,7 +190,8 @@ export function AccountGate({
   return (
     <main className="account-screen">
       <section className="account-card" aria-labelledby="account-title">
-        <p className="eyebrow">Mural dos Sonhos</p>
+        <Sticker name="fita-poa-laranja" className="account-tape" />
+        <p className="brand-name">Mural dos Sonhos</p>
         <h1 id="account-title">
           {session ? "Minha conta" : "Entrar no Mural"}
         </h1>

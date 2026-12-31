@@ -1,33 +1,87 @@
 import { useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarCheck,
-  Compass,
-  Images,
-  Sparkles,
-} from "lucide-react";
-import { Modal } from "../components/ui";
+import { Check } from "lucide-react";
+import { Plant, Pot } from "../components/GardenArt";
+import { TrailArt } from "../components/TrailArt";
+import { Modal, Sticker } from "../components/ui";
+
+type Scene = "welcome" | "dream" | "mural" | "step";
+const paperOf: Record<Scene, string> = {
+  welcome: "xadrez-amarelo",
+  dream: "poa-lilas",
+  mural: "xadrez-rosa",
+  step: "listras-verdes",
+};
+
+/** A little collage of paper, tape and a drawing of what the text tells. */
+export function IntroArt({ scene }: { scene: Scene }) {
+  const paper = (name: string) => ({
+    backgroundImage: `url(${import.meta.env.BASE_URL}brand/paper/${name}.webp)`,
+  });
+  return (
+    <div className="intro-art" data-scene={scene} aria-hidden="true">
+      <div className="intro-paper" style={paper(paperOf[scene])} />
+      <Sticker name="fita-poa-laranja" className="intro-tape" />
+      {scene === "welcome" ? (
+        <>
+          <IntroPlant stage={5} />
+          <Sticker name="borboleta-azul" className="intro-fly" />
+        </>
+      ) : scene === "dream" ? (
+        <>
+          <TrailArt piece="portal-sonho" className="intro-gate" />
+          <TrailArt piece="pedra-agora" className="intro-stone" />
+          <TrailArt piece="pedra-feita" className="intro-stone" />
+        </>
+      ) : scene === "mural" ? (
+        <>
+          <div className="intro-photo" style={paper("listras-amarelas")}>
+            <Sticker name="sol-espiral" />
+          </div>
+          <div className="intro-photo" style={paper("listras-finas")}>
+            <Sticker name="xicara" />
+          </div>
+          <Sticker name="coracao-radiante" className="intro-heart" />
+        </>
+      ) : (
+        <>
+          <IntroPlant stage={2} />
+          <span className="intro-check">
+            <Check size={28} strokeWidth={3} />
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
+function IntroPlant({ stage }: { stage: 2 | 5 }) {
+  return (
+    <svg viewBox="35 -5 130 162" className="intro-plant">
+      <Pot pot="terracota" x={100} y={130} />
+      <Plant plant="girassol" stage={stage} x={100} y={130} />
+    </svg>
+  );
+}
 
 /** What the app is, in a few simple screens. */
 const introSlides = [
   {
-    icon: Sparkles,
+    scene: "welcome" as Scene,
     title: "Bem-vindo ao Mural dos Sonhos",
     body: "Um lugar para os seus sonhos saírem do papel. Aqui você escolhe o que quer viver e dá um passo pequeno por dia para chegar lá.",
   },
   {
-    icon: Compass,
+    scene: "dream" as Scene,
     title: "Escreva seus sonhos",
     body: "Conte o que você quer para a sua vida. Com as suas respostas, o app monta uma trilha até o sonho, com etapas e passos pequenos.",
   },
   {
-    icon: Images,
+    scene: "mural" as Scene,
     title: "Monte seu mural",
     body: "Junte fotos, frases e figurinhas que lembram o seu sonho. Ligue cada página a um sonho: a do seu sonho atual aparece no Início todo dia, para te inspirar.",
   },
   {
-    icon: CalendarCheck,
+    scene: "step" as Scene,
     title: "Um passo por dia",
     body: "Todo dia o app mostra o seu passo de hoje, com o jeito de fazer. Cada passo faz o seu jardim crescer, e no diário você guarda como foi o dia. Tudo fica guardado neste aparelho.",
   },
@@ -45,9 +99,7 @@ function Slides({
   const last = index === introSlides.length - 1;
   return (
     <div className="intro" aria-live="polite">
-      <div className="intro-art" aria-hidden="true">
-        <slide.icon size={44} strokeWidth={1.6} />
-      </div>
+      <IntroArt scene={slide.scene} />
       <p className="intro-count">
         {index + 1} de {introSlides.length}
       </p>
@@ -65,7 +117,7 @@ function Slides({
             className="text-button"
             onClick={() => setIndex(index - 1)}
           >
-            <ArrowLeft size={17} /> Voltar
+            Voltar
           </button>
         ) : (
           <button type="button" className="text-button" onClick={onFinish}>
@@ -76,7 +128,7 @@ function Slides({
           type="button"
           onClick={last ? onFinish : () => setIndex(index + 1)}
         >
-          {last ? finishLabel : "Próximo"} <ArrowRight size={17} />
+          {last ? finishLabel : "Próximo"}
         </button>
       </div>
     </div>
