@@ -14,6 +14,7 @@ import {
   dreamTrail as trailOf,
   untouchedStages as untouched,
 } from "../src/data/trail";
+import { milestones, returns, visitSource } from "../src/data/milestones";
 import { carePoints as pointsOf } from "../src/data/garden";
 import { findPaths, isSure, readPaths, readSources } from "../src/data/paths";
 import { parseSuggestion } from "../supabase/functions/_shared/plan";
@@ -1822,4 +1823,49 @@ test("a reminder asks about the step of today, written on the device", async () 
   assert.equal(personal(soon, note, at(1, 9)).title, "T");
   doStep(data, session.id);
   assert.equal(pushNote(data).cared, dayOf());
+});
+
+test("the anonymous counts only carry the names of what was done", () => {
+  const data = newData();
+  assert.deepEqual(milestones(data), []);
+  data.profile.age_confirmed = true;
+  assert.deepEqual(milestones(data), ["app_entrou"]);
+  data.dream.description = "Abrir uma loja de bolos";
+  assert.deepEqual(milestones(data), ["app_entrou", "app_sonho"]);
+
+  assert.deepEqual(returns("2026-12-31", "2026-12-31"), []);
+  assert.deepEqual(returns("2026-12-31", "2027-01-01"), ["app_voltou_1"]);
+  assert.deepEqual(returns("2026-12-01", "2026-12-31"), [
+    "app_voltou_1",
+    "app_voltou_7",
+    "app_voltou_30",
+  ]);
+
+  assert.equal(visitSource("?src=Bio Instagram", ""), "bio-instagram");
+  assert.equal(visitSource("?utm_source=ig", "https://l.instagram.com/"), "ig");
+  assert.equal(visitSource("", "https://l.instagram.com/"), "instagram");
+  assert.equal(visitSource("", "https://www.exemplo.com/pessoa"), "outro-site");
+  assert.equal(visitSource("", ""), "");
+
+  // Every name the app and the page can send exists in the database.
+  const sql = readFileSync(
+    "supabase/migrations/202612310003_mural_metrics.sql",
+    "utf8",
+  );
+  const code = [
+    "src/data/milestones.ts",
+    "src/data/dreamAi.ts",
+    "src/data/share.ts",
+    "src/features/NewDream.tsx",
+    "src/landing/main.ts",
+    "src/App.tsx",
+  ]
+    .map((file) => readFileSync(file, "utf8"))
+    .join("\n");
+  const names = new Set(
+    code.match(/\b(?:app|site|ia|caminho)_[a-z]+(?:_[a-z]+)*\b/g),
+  );
+  assert.ok(names.size > 20);
+  for (const name of names)
+    if (name !== "app_voltou_") assert.ok(sql.includes(`'${name}'`), name);
 });
