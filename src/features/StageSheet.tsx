@@ -4,11 +4,12 @@ import { useState } from "react";
 import type { TrailStep } from "../../supabase/functions/_shared/trail";
 import { AiWorking } from "../components/AiWorking";
 import { Menu } from "../components/Menu";
+import { DaysSelect } from "../components/StepDays";
 import { Feedback, Modal, Submit, type ScreenProps } from "../components/ui";
 import { formatDate } from "../data/dates";
 import { aiEnabled, suggest } from "../data/dreamAi";
 import { allDreams, setGoalReached } from "../data/dreams";
-import { changeTask, localDate, now } from "../data/model";
+import { changeTask, localDate, now, setStepDays } from "../data/model";
 import {
   addStage,
   addSteps,
@@ -155,6 +156,11 @@ export function StageSheet({
               {step.title}
               {step.status === "done" && (
                 <span className="sr-only"> (feito)</span>
+              )}
+              {step.days && step.status !== "done" && (
+                <small>
+                  {step.day_checks?.length ?? 0} de {step.days} dias
+                </small>
               )}
               {step.scheduled_on && step.status !== "done" && (
                 <small>{formatDate(step.scheduled_on)}</small>
@@ -593,6 +599,7 @@ export function StepEditor({
   const [how, setHow] = useState((task?.how ?? []).join("\n"));
   const [date, setDate] = useState(task?.scheduled_on ?? "");
   const [stageId, setStageId] = useState(first?.id ?? "");
+  const [days, setDays] = useState(task?.days);
   const action = useAction();
   if (!first || !dream) return null;
   const stages = dreamTrail(store.data, dream).stages.filter(
@@ -613,7 +620,7 @@ export function StepEditor({
               store.mutate((data) => {
                 if (!task) {
                   addSteps(data, stageId, [
-                    { title: title.trim(), how: lines },
+                    { title: title.trim(), how: lines, days },
                   ]);
                   data.tasks.at(-1)!.scheduled_on = date || null;
                   return;
@@ -631,6 +638,7 @@ export function StepEditor({
                 const found = data.tasks.find((item) => item.id === task.id)!;
                 found.goal_id = stageId;
                 found.how = lines;
+                if (days !== found.days) setStepDays(found, days);
               }),
             )
             .then((ok) => {
@@ -656,6 +664,17 @@ export function StepEditor({
             onChange={(event) => setHow(event.target.value)}
           />
         </label>
+        {task?.status !== "done" && (
+          <label>
+            Em quantos dias?{" "}
+            <span className="muted">(a bolinha enche a cada dia)</span>
+            <DaysSelect
+              value={days}
+              from={(task?.day_checks?.length ?? 0) + 1}
+              onChange={setDays}
+            />
+          </label>
+        )}
         {stages.length > 1 && (
           <label>
             Em qual etapa?

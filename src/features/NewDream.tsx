@@ -8,6 +8,7 @@ import {
   type TrailStep,
 } from "../../supabase/functions/_shared/trail";
 import { Plant, Pot } from "../components/GardenArt";
+import { DaysSelect } from "../components/StepDays";
 import { Feedback, type ScreenProps } from "../components/ui";
 import { aiEnabled, suggest } from "../data/dreamAi";
 import { allDreams, setBoardDream } from "../data/dreams";
@@ -621,7 +622,7 @@ function DraftTrail({
       <p>
         {written
           ? `${ready.stages.length} ${ready.stages.length === 1 ? "etapa" : "etapas"} e ${count} ${count === 1 ? "passo" : "passos"} até o seu sonho. Toque numa etapa para ver ou mudar.`
-          : "Uma etapa é uma parte do sonho. Dentro dela ficam os passos: ações pequenas, que você faz de uma vez."}
+          : "Uma etapa é uma parte do sonho. Dentro dela ficam os passos: ações pequenas. Se um passo leva mais de um dia, escolha quantos."}
       </p>
       {!written && offer && (
         <ReadyPath
@@ -695,6 +696,22 @@ function DraftTrail({
                     >
                       <Trash2 size={16} />
                     </button>
+                    <label className="draft-step-days">
+                      Dias para completar
+                      <DaysSelect
+                        aria-label={`Dias do passo ${at + 1}`}
+                        value={step.days}
+                        onChange={(days) =>
+                          setStage(index, {
+                            steps: stage.steps.map((item, i) => {
+                              if (i !== at) return item;
+                              const { days: _, ...rest } = item;
+                              return days ? { ...rest, days } : rest;
+                            }),
+                          })
+                        }
+                      />
+                    </label>
                   </div>
                 ))}
                 {stage.steps.length < 12 && (
@@ -764,7 +781,12 @@ function DraftTrail({
                 </summary>
                 <ul>
                   {stage.steps.map((step, at) => (
-                    <li key={at}>{step.title}</li>
+                    <li key={at}>
+                      {step.title}
+                      {step.days && (
+                        <span className="muted"> · {step.days} dias</span>
+                      )}
+                    </li>
                   ))}
                 </ul>
                 <button

@@ -33,7 +33,7 @@ cuidado: Regra de visto muda e só vale a do site oficial do país. Desconfie de
 - Conversar com quem foi | 40 | Ache 3 brasileiros que moram lá / Pergunte o pior mês, o custo e o que fariam diferente / Anote | Pergunte também a quem voltou.
 + Me preparar | Tenho língua, documentos e dinheiro para começar | Consigo me virar na língua? | Tenho dinheiro para os primeiros meses?
 - Tirar ou renovar o passaporte | 60 | Faça o pedido no site oficial, o gov.br / Pague a taxa e agende / Vá à Polícia Federal com os originais | Alguns países pedem validade de 6 meses ou mais.
-- Estudar a língua todo dia | 30 | Descubra o nível pedido / Marque um horário fixo / Treine conversa uma vez por semana | Comece já: é o que mais demora.
+- Estudar a língua todo dia | 30 x30 | Descubra o nível pedido / Marque um horário fixo / Treine conversa uma vez por semana | Comece já: é o que mais demora.
 - Calcular e juntar o dinheiro | 40 | Some passagem, visto, seguro, aluguel adiantado e 6 meses de vida / Divida pelos meses / Programe a transferência | Leve em conta que a moeda pode subir.
 - Organizar os papéis | 60 | Junte certidões, diplomas, histórico e carteira de vacina / Veja o que precisa de tradução e apostila / Digitalize | Peça as certidões cedo: algumas têm validade.
 + Conseguir a vaga e o visto | Tenho o visto aprovado | Fui aceito no curso, no trabalho ou no processo? | O visto saiu?
@@ -54,8 +54,8 @@ cuidado: As regras mudaram há pouco tempo e podem variar por estado. Confirme a
 - Somar os custos | 25 | Some taxas, exames e aulas / Compare instrutor autônomo e autoescola / Pergunte pela CNH Social, gratuita em alguns estados | Desconfie de quem promete aprovação.
 - Abrir o processo e fazer os exames | 90 | Inicie no Detran ou pelo aplicativo oficial / Faça a biometria e os exames pedidos / Guarde o número do processo | Leve os óculos, se usa.
 + Passar na prova teórica | Fui aprovado na teórica | Acertei mais que o mínimo em 3 simulados? | Passei?
-- Estudar um assunto por dia | 30 | Comece por placas e preferência / Feche o material e tente lembrar / Refaça o que errou | Testar-se fixa mais do que reler.
-- Fazer simulados | 30 | Faça um por dia / Anote os erros / Só marque a prova quando passar com folga 3 vezes seguidas | Leia a pergunta até o fim: muitas têm "exceto".
+- Estudar um assunto por dia | 30 x14 | Comece por placas e preferência / Feche o material e tente lembrar / Refaça o que errou | Testar-se fixa mais do que reler.
+- Fazer simulados | 30 x5 | Faça um por dia / Anote os erros / Só marque a prova quando passar com folga 3 vezes seguidas | Leia a pergunta até o fim: muitas têm "exceto".
 - Fazer a prova | 90 | Durma bem / Leve o documento / Responda primeiro as fáceis | Se não passar, refaça só o que errou e marque de novo.
 + Dirigir com segurança | Fui aprovado na prática e dirijo com calma | Estaciono e faço rampa com tranquilidade? | Passei no exame?
 - Ligar, sair e parar em lugar vazio | 50 | Com instrutor, ajuste banco e espelhos / Treine sair e parar 20 vezes / Só depois faça curvas | O carro morrer faz parte. Todo mundo passou por isso.
@@ -63,7 +63,7 @@ cuidado: As regras mudaram há pouco tempo e podem variar por estado. Confirme a
 - Treinar o trajeto da prova | 50 | Pergunte ao instrutor o que mais reprova / Simule a prova inteira / Fale em voz alta o que está fazendo | As aulas mínimas quase nunca bastam. Treine até sentir segurança.
 - Fazer o exame prático | 90 | Chegue antes / Respire, ajuste tudo com calma / Dê seta em tudo | Reprovar é comum. Anote o motivo e volte.
 + Virar motorista | Dirijo sozinho nos trajetos de que preciso | Fui sozinho pelo menos 5 vezes? | Estou mais calmo?
-- Fazer o mesmo trajeto 5 vezes | 30 | Escolha um curto e útil / Vá com alguém calmo e depois sozinho / Prefira horário tranquilo | Trajeto conhecido libera a cabeça.
+- Fazer o mesmo trajeto 5 vezes | 30 x5 | Escolha um curto e útil / Vá com alguém calmo e depois sozinho / Prefira horário tranquilo | Trajeto conhecido libera a cabeça.
 - Enfrentar uma situação nova por semana | 40 | Liste: chuva, noite, estrada, estacionamento cheio / Comece pela mais fácil / Anote como foi | Vá acompanhado na primeira vez.
 
 = organizar-casa | Organizar a casa
@@ -79,7 +79,7 @@ fontes: se-entao, habito, pratica
 - Criar uma entrada | 20 | Separe um lugar para chaves, bolsa e papéis / Ponha uma cesta para o que está fora do lugar / Esvazie toda noite | É na entrada que a bagunça começa.
 - Resolver a papelada | 45 | Separe: pagar, guardar, jogar / Digitalize o que der / Use uma pasta por assunto | Escolha um dia do mês para isso.
 + Manter sem sofrer | A casa fica em ordem com pouco esforço há dois meses | Faço os 10 minutos em 5 dias por semana? | Dividimos as tarefas?
-- Fazer 10 minutos por noite | 10 | Ponha uma música / Guarde o que está fora do lugar / Pare quando acabar | Todos juntos, 10 minutos rendem 40.
+- Fazer 10 minutos por noite | 10 x14 | Ponha uma música / Guarde o que está fora do lugar / Pare quando acabar | Todos juntos, 10 minutos rendem 40.
 - Dividir a semana | 20 | Liste as tarefas / Dê uma por dia e por pessoa / Ponha na geladeira | Tarefa sem nome não é de ninguém.
 - Criar a regra do entra e sai | 5 | Combine: entrou uma coisa, sai outra / Espere 2 dias para comprar / Reveja uma gaveta por mês | A casa se organiza na loja, antes de comprar.
 
@@ -150,7 +150,7 @@ fontes: pratica
 - Levar ao veterinário | 60 | Marque na primeira semana / Pergunte sobre vacinas, vermes e castração / Guarde a carteirinha | Não leve à rua antes das vacinas, se for filhote.
 + Adaptar e conviver | Temos uma rotina tranquila há dois meses | Ele sabe onde fazer as necessidades? | Passeamos ou brincamos todos os dias?
 - Criar os horários | 15 | Dê comida e passeio nas mesmas horas / Leve ao lugar certo depois de comer e dormir / Premie na hora | Rotina acalma. Os primeiros dias são de susto.
-- Ensinar com carinho | 10 | Treine sentar e vir, 5 minutos por dia / Premie o certo / Ignore ou redirecione o errado | Bater ensina medo, não obediência.
+- Ensinar com carinho | 10 x14 | Treine sentar e vir, 5 minutos por dia / Premie o certo / Ignore ou redirecione o errado | Bater ensina medo, não obediência.
 - Manter a saúde em dia | 15 | Marque vacinas e remédios no calendário / Pese a cada 3 meses / Tire uma foto por mês | Ponha plaquinha com telefone na coleira.
 
 = voluntariado | Ajudar outras pessoas
@@ -173,9 +173,9 @@ fontes: negocio, pratica
 busca: fé, me aproximar de deus, deus, espiritualidade, orar mais, rezar, oração, igreja, vida espiritual, batizado, me batizar, proposito de vida, meu proposito, sentido da vida
 fontes: habito, se-entao, amizade
 + Abrir um espaço no dia | Tive um momento em 5 dias por semana | Aconteceu em 5 dias? | Encontrei um jeito que é meu?
-- Fazer 5 minutos de silêncio ou oração | 5 | Escolha um canto calmo / Agradeça uma coisa e entregue uma preocupação / Fique um pouco em silêncio | Não precisa de palavras bonitas.
+- Fazer 5 minutos de silêncio ou oração | 5 x7 | Escolha um canto calmo / Agradeça uma coisa e entregue uma preocupação / Fique um pouco em silêncio | Não precisa de palavras bonitas.
 - Escolher horário e lugar | 5 | Prenda a algo fixo, como acordar ou deitar / Deixe ali o que ajuda: livro, vela, música / Comece amanhã | O mesmo lugar todo dia já prepara o coração.
-- Escolher uma leitura | 15 | Escolha um texto da sua tradição / Leia um trecho por dia / Escreva uma frase que tocou | Pouco e com calma. Não é corrida.
+- Escolher uma leitura | 15 x14 | Escolha um texto da sua tradição / Leia um trecho por dia / Escreva uma frase que tocou | Pouco e com calma. Não é corrida.
 + Viver com outras pessoas | Participo de uma comunidade há dois meses | Fui à maioria dos encontros? | Conheço pessoas lá?
 - Visitar uma comunidade | 90 | Escolha uma ou volte à sua / Vá a um encontro / Fale com alguém ao sair | Se não se sentir bem, visite outra. Fé não combina com medo.
 - Conversar com alguém que admiro | 40 | Escolha uma pessoa de fé tranquila / Pergunte como ela pratica / Anote uma ideia para testar | Dúvida também faz parte do caminho.
@@ -192,7 +192,7 @@ cuidado: Se nada mais dá prazer há semanas ou o cansaço não passa com descan
 + Ver para onde vai o meu tempo | Sei o que me cansa e o que me recarrega | Fiz a lista? | Escolhi o que cortar?
 - Fazer uma coisa boa hoje | 10 | Escolha algo de 10 minutos: banho com calma, música, sol / Avise que vai sumir por 10 minutos / Faça sem celular | Não precisa merecer. Descanso é necessidade.
 - Listar o que cansa e o que recarrega | 15 | Escreva em duas colunas / Marque o que dá para diminuir / Marque o que quer aumentar | Repare: rolar a tela costuma parecer descanso e não ser.
-- Anotar 3 dias de verdade | 10 | Anote o que fez por períodos / Pinte o que foi por obrigação dos outros / Ache 2 buracos de 30 minutos | Você vai achar tempo onde não esperava.
+- Anotar 3 dias de verdade | 10 x3 | Anote o que fez por períodos / Pinte o que foi por obrigação dos outros / Ache 2 buracos de 30 minutos | Você vai achar tempo onde não esperava.
 + Abrir espaço | Tenho 2 momentos meus por semana há um mês | Os momentos aconteceram? | Disse não a alguma coisa?
 - Marcar 2 compromissos comigo | 10 | Escolha dia, hora e o que vai fazer / Ponha na agenda / Avise a família | Se alguém marcar por cima, remarque, não cancele.
 - Passar uma tarefa adiante | 20 | Escolha algo que não precisa ser você / Combine com quem / Aceite que será feito de outro jeito | Feito diferente ainda é feito.

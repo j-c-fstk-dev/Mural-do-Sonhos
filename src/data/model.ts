@@ -319,6 +319,7 @@ export const workspaceSchema = z
                           how: z.array(z.string().max(500)).max(8),
                           tip: z.string().max(500),
                           minutes: z.number().int().min(1).max(600).nullable(),
+                          days: z.number().int().min(2).max(90).optional(),
                         }),
                       )
                       .max(20),
@@ -382,6 +383,9 @@ export const workspaceSchema = z
             .optional(),
           tip: z.string().max(trailLimits.text).optional(),
           minutes: z.number().int().min(1).max(600).optional(),
+          /** A step of several days, and the moment each day was marked. */
+          days: z.number().int().min(2).max(90).optional(),
+          day_checks: z.array(timestamp).max(90).optional(),
         }),
       )
       .max(2000),
@@ -712,3 +716,45 @@ export function changeTask(
       created_at: now(),
     });
 }
+
+/** Marks how many days of a step are done; with all of them, it is done. */
+export function markDays(data: Workspace, taskId: string, count: number) {
+  const task = data.tasks.find((row) => row.id === taskId);
+  if (!task?.days) throw new Error("Passo não encontrado.");
+  const checks = (task.day_checks ?? []).slice(0, Math.max(0, count));
+  while (checks.length < Math.min(count, task.days)) checks.push(now());
+  task.day_checks = checks;
+  task.updated_at = now();
+  const status = checks.length >= task.days ? "done" : "pending";
+  if (status !== task.status) changeTask(data, taskId, { status });
+}
+
+/** "Já fiz": finishes the step, or marks one more of its days. */
+export function doStep(data: Workspace, taskId: string) {
+  const task = data.tasks.find((row) => row.id === taskId);
+  if (task?.days) markDays(data, taskId, (task.day_checks?.length ?? 0) + 1);
+  else changeTask(data, taskId, { status: "done" });
+}
+
+/** Undoes "Já fiz": opens the step again, without its last day. */
+export function undoStep(data: Workspace, taskId: string) {
+  const task = data.tasks.find((row) => row.id === taskId);
+  if (task?.days) markDays(data, taskId, (task.day_checks?.length ?? 0) - 1);
+  else changeTask(data, taskId, { status: "pending" });
+}
+
+/** Sets how many days a pending step takes; what was marked stays. */
+export function setStepDays(task: Task, days?: number) {
+  if (task.status === "done") return;
+  if (!days) {
+    delete task.days;
+    delete task.day_checks;
+    return;
+  }
+  // At least one day is still ahead: only "Já fiz" finishes a step.
+  task.days = Math.max(days, (task.day_checks?.length ?? 0) + 1);
+}
+
+/** Whether a day of the step was marked today. */
+export const markedToday = (task: Task) =>
+  !!task.day_checks?.some((at) => localDate(new Date(at)) === localDate());

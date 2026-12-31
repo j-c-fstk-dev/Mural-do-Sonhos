@@ -1,4 +1,18 @@
 import { readFileSync } from "node:fs";
+import {
+  doStep,
+  freshWorkspace as newData,
+  markDays,
+  setStepDays,
+  undoStep,
+} from "../src/data/model";
+import {
+  addStage as newStage,
+  addSteps as newSteps,
+  dreamTrail as trailOf,
+  untouchedStages as untouched,
+} from "../src/data/trail";
+import { carePoints as pointsOf } from "../src/data/garden";
 import { findPaths, isSure, readPaths, readSources } from "../src/data/paths";
 import { parseSuggestion } from "../supabase/functions/_shared/plan";
 import {
@@ -1648,4 +1662,34 @@ test("a path request brings its ready paths, and a match only ids", () => {
     kind: "match",
     ids: [id],
   });
+});
+
+test("a step of several days is done after all of its days", () => {
+  const data = newData();
+  const goal = newStage(data, data.dream.id, { title: "Etapa" });
+  newSteps(data, goal.id, [{ title: "Anotar", days: 3 }, { title: "Outro" }]);
+  const [task, other] = data.tasks;
+  const trail = () => trailOf(data, data.dream);
+  assert.equal(trail().step?.id, task.id);
+  doStep(data, task.id);
+  assert.equal(task.status, "pending");
+  assert.equal(task.day_checks?.length, 1);
+  // Today is marked: the path goes on with the next step meanwhile.
+  assert.equal(trail().step?.id, other.id);
+  assert.equal(trail().done, 0);
+  assert.equal(untouched(data, data.dream.id).length, 0);
+  markDays(data, task.id, 3);
+  assert.equal(task.status, "done");
+  assert.ok(task.completed_at);
+  // Three marks on the same day are one day of care.
+  assert.equal(pointsOf(data, "2020-01-01"), 1);
+  undoStep(data, task.id);
+  assert.equal(task.status, "pending");
+  assert.equal(task.day_checks?.length, 2);
+  // Fewer days than the marked ones never finish the step on their own.
+  setStepDays(task, 2);
+  assert.equal(task.days, 3);
+  setStepDays(task, undefined);
+  assert.equal(task.day_checks, undefined);
+  assert.ok(workspaceSchema.safeParse(data).success);
 });

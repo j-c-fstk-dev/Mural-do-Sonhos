@@ -368,6 +368,7 @@ test("the interview, the promise and the trail, stage by stage", async ({
   await page.getByLabel("Passo 1", { exact: true }).fill("Separar lápis");
   await page.getByRole("button", { name: "Passo", exact: true }).click();
   await page.getByLabel("Passo 2", { exact: true }).fill("Desenhar uma árvore");
+  await page.getByLabel("Dias do passo 2").selectOption("2");
   await page.getByRole("button", { name: "Pronto", exact: true }).click();
   await page.getByRole("button", { name: "Adicionar etapa" }).click();
   await page
@@ -407,7 +408,13 @@ test("the interview, the promise and the trail, stage by stage", async ({
   await sheet.getByRole("button", { name: "Já fiz" }).click();
   await expect(sheet).toContainText("Próximo passo");
   await sheet.getByRole("button", { name: "Ver o próximo passo" }).click();
-  await sheet.getByRole("button", { name: "Já fiz" }).click();
+  // This one takes two days: each mark fills part of its circle.
+  await sheet.getByRole("button", { name: "Já fiz hoje: dia 1 de 2" }).click();
+  await expect(sheet).toContainText("1 de 2 dias");
+  await expect(
+    sheet.getByRole("button", { name: "Hoje já foi" }),
+  ).toBeDisabled();
+  await sheet.getByRole("button", { name: "Dia 2", exact: true }).click();
   await sheet.getByRole("button", { name: "Conferir a etapa" }).click();
 
   // Not there yet: a new step keeps the stage going.

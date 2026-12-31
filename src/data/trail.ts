@@ -10,6 +10,7 @@ import { progressLimits } from "../../supabase/functions/_shared/progress";
 import { addDream, allDreams, setGoalReached } from "./dreams";
 import {
   localDate,
+  markedToday,
   now,
   rowBase,
   type Goal,
@@ -86,7 +87,11 @@ export function dreamTrail(data: Workspace, dream: Dream): Trail {
   return {
     stages,
     stage,
-    step: stage?.steps.find((step) => step.status === "pending"),
+    // A step of several days gives way to the next once today is marked.
+    step:
+      stage?.steps.find(
+        (step) => step.status === "pending" && !markedToday(step),
+      ) ?? stage?.steps.find((step) => step.status === "pending"),
     done: stages.reduce((sum, item) => sum + item.done, 0),
     total: counted,
     finished: stages.length > 0 && !stage,
@@ -164,6 +169,7 @@ export function addSteps(
       ...(step.how?.length ? { how: step.how } : {}),
       ...(step.tip ? { tip: step.tip } : {}),
       ...(step.minutes ? { minutes: step.minutes } : {}),
+      ...(step.days ? { days: step.days } : {}),
     });
 }
 
@@ -172,8 +178,11 @@ export function untouchedStages(data: Workspace, dreamId: string) {
   const dream = allDreams(data).find((item) => item.id === dreamId);
   if (!dream) return [];
   return dreamTrail(data, dream).stages.filter(
-    ({ goal, done }) =>
-      !goal.reached_at && !done && !goal.routine_cycles?.length,
+    ({ goal, done, steps }) =>
+      !goal.reached_at &&
+      !done &&
+      !steps.some((step) => step.day_checks?.length) &&
+      !goal.routine_cycles?.length,
   );
 }
 
@@ -289,6 +298,22 @@ export function doneLines(steps: Task[]) {
         700,
       ),
     );
+}
+
+/** What the button that marks a step says. */
+export function doLabel(step: Task) {
+  if (!step.days) return "Já fiz";
+  const count = step.day_checks?.length ?? 0;
+  return markedToday(step)
+    ? `Hoje já foi: ${count} de ${step.days}`
+    : `Já fiz hoje: dia ${count + 1} de ${step.days}`;
+}
+
+/** "15 minutos", "15 minutos por dia, 7 dias". */
+export function stepTime({ minutes, days }: Pick<Task, "minutes" | "days">) {
+  const time = minutes ? timeText(minutes) : "";
+  if (!days) return time;
+  return time ? `${time} por dia, ${days} dias` : `${days} dias`;
 }
 
 /** "5 minutos", "1 h", "1 h 30 min". */

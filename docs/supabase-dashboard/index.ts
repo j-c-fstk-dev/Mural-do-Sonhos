@@ -268,6 +268,8 @@ export type TrailStep = {
   how: string[];
   tip: string;
   minutes: number | null;
+  /** On how many days it is done, when more than one. */
+  days?: number;
 };
 export type TrailStage = {
   title: string;
@@ -296,6 +298,12 @@ export const trailLimits = {
   text: 400,
 };
 
+/** The days of a step; undefined for the usual step, done in one go. */
+export function stepDays(value: unknown) {
+  const days = Math.round(Number(value));
+  return days >= 2 && days <= 90 ? days : undefined;
+}
+
 const text = (value: unknown, limit: number) =>
   typeof value === "string"
     ? value.trim().replace(/\s+/g, " ").slice(0, limit).trim()
@@ -316,11 +324,13 @@ export function readStep(value: unknown): TrailStep | null {
   const title = text(step.title, trailLimits.title);
   if (!title) return null;
   const minutes = Math.round(Number(step.minutes));
+  const days = stepDays(step.days);
   return {
     title,
     how: lines(step.how, trailLimits.how, trailLimits.line),
     tip: text(step.tip, trailLimits.text),
     minutes: minutes >= 1 && minutes <= 600 ? minutes : null,
+    ...(days ? { days } : {}),
   };
 }
 
@@ -806,6 +816,7 @@ const stepRules = `Como escrever cada passo:
 - how: de 2 a 4 instruções curtas, na ordem, para quem nunca fez aquilo. Cada uma é uma ação. Use só meios comuns e gratuitos quando existirem. Não invente nomes de sites, cursos, preços, leis ou telefones; se precisar de um dado, ensine como descobrir.
 - tip: uma dica curta que evita o erro mais comum ou deixa o passo mais fácil.
 - minutes: número inteiro de minutos, dentro do tempo que a pessoa disse ter. Se o passo não cabe, divida em dois.
+- days: em quantos dias diferentes o passo é feito. Quase sempre 1. Use mais (2 a 60) só quando o passo é para repetir ou juntar por vários dias, como "Anotar os gastos por uma semana" (7). Aí minutes é o tempo de cada dia.
 - Quando algo precisa de treino, crie passos de treino que avancem (mais difícil, mais longo, outra parte), nunca o mesmo passo repetido.
 - O passo depende só da pessoa. "Ser contratada" ou "ser aprovada" não são passos: enviar, praticar, perguntar e comparar são.`;
 
@@ -833,7 +844,7 @@ ${stepRules}
 - O primeiro passo de todos é tão pequeno que dá para fazer hoje, em até 10 minutos.
 
 Responda:
-{"kind":"trail","trail":{"dream":"o sonho em uma frase curta, com as palavras da pessoa","stages":[{"title":"resultado da etapa","criterion":"como saber que conseguiu","checks":["pergunta?","pergunta?"],"steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":10}]}]}}
+{"kind":"trail","trail":{"dream":"o sonho em uma frase curta, com as palavras da pessoa","stages":[{"title":"resultado da etapa","criterion":"como saber que conseguiu","checks":["pergunta?","pergunta?"],"steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":10,"days":1}]}]}}
 
 Só se extra e change estiverem vazios e for impossível montar um caminho útil (vários sonhos diferentes juntos, ou uma frase sem nenhuma situação concreta), faça uma única pergunta curta:
 {"kind":"question","question":"pergunta","ideas":["opção A","opção B"]}`;
@@ -849,6 +860,7 @@ Ao adaptar:
 - Ponha nos passos os detalhes que ela contou (o que quer, o lugar, a profissão, as pessoas, o que atrapalha), para o caminho ser dela e não genérico.
 - Ajuste os minutos ao tempo dela. Divida um passo comprido em dois quando não couber.
 - A última etapa termina do jeito que finish descreve.
+- Mantenha days dos passos da base, a não ser que a pessoa precise de mais ou menos dias.
 - Mantenha as instruções e dicas concretas da base. Não resuma nem troque por frases vagas.
 - care é um cuidado de segurança. Nenhum passo pode ir contra ele.
 - As quantidades de etapas e passos da base valem mais que as sugeridas acima.
@@ -875,7 +887,7 @@ Você recebe o sonho (dream), a etapa (stage), como saber que conseguiu (criteri
 
 ${stepRules}
 
-Responda: {"kind":"steps","steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":15}]}`;
+Responda: {"kind":"steps","steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":15,"days":1}]}`;
 
 export const stagePrompt = `A pessoa concluiu todas as etapas do caminho, mas o sonho ainda não aconteceu. Você cria a próxima etapa.
 ${common}
@@ -886,7 +898,7 @@ Você recebe o sonho (dream), como ela vai saber que conseguiu (finish), o tempo
 
 ${stepRules}
 
-Responda: {"kind":"stage","stage":{"title":"resultado","criterion":"como saber","checks":["pergunta?"],"steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":15}]}}`;
+Responda: {"kind":"stage","stage":{"title":"resultado","criterion":"como saber","checks":["pergunta?"],"steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":15,"days":1}]}}`;
 
 export const howPrompt = `Você explica a uma pessoa como fazer um passo do caminho até o sonho dela.
 ${common}
@@ -897,7 +909,7 @@ Você recebe o sonho (dream), a etapa (stage), o passo (step), o tempo dela (tim
 
 ${stepRules}
 
-Responda com exatamente um passo: {"kind":"steps","steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":10}]}`;
+Responda com exatamente um passo: {"kind":"steps","steps":[{"title":"ação","how":["instrução","instrução"],"tip":"dica","minutes":10,"days":1}]}`;
 
 // The next-step answer. The model first writes what the evidence shows and
 // what is missing, then decides: a new step, "goal reached" or one question.

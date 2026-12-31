@@ -160,7 +160,11 @@ export function carePoints(data: Workspace, from: string, today = localDate()) {
   const dayOf = (iso: string) => localDate(new Date(iso));
   let points = 0;
   for (const task of data.tasks)
-    if (task.status === "done" && task.completed_at)
+    if (task.days) {
+      // Each day a longer step was cared for is worth one step.
+      for (const day of new Set((task.day_checks ?? []).map(dayOf)))
+        if (counts(day)) points += pointsTable.step;
+    } else if (task.status === "done" && task.completed_at)
       if (counts(dayOf(task.completed_at))) points += pointsTable.step;
   for (const entry of data.diary)
     if (counts(entry.day)) points += pointsTable.diary;
@@ -240,9 +244,11 @@ export function gardenSign(data: Workspace) {
 /** Days the person cared for the garden: check-ins, steps and diary. */
 export function careDays(data: Workspace) {
   const days = new Set(data.garden.checkins);
-  for (const task of data.tasks)
+  for (const task of data.tasks) {
     if (task.status === "done" && task.completed_at)
       days.add(localDate(new Date(task.completed_at)));
+    for (const at of task.day_checks ?? []) days.add(localDate(new Date(at)));
+  }
   for (const entry of data.diary) days.add(entry.day);
   return days;
 }

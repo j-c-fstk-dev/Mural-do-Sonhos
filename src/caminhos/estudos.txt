@@ -9,14 +9,14 @@ fontes: ingles, estudar, habito
 - Escolher um material só | 25 | Compare um app, um curso gratuito e um livro / Teste cada um por 10 minutos / Fique com um por 2 meses | Trocar de método toda semana é o que mais atrasa.
 - Prender o estudo a um horário | 5 | Escolha 20 minutos por dia / Prenda a algo fixo, como o café / Deixe tudo aberto na véspera | Todo dia um pouco fixa mais que 2 horas no sábado.
 + Montar a base | Entendo e uso as frases do dia a dia | Sei umas 500 palavras comuns? | Entendo um áudio lento sobre assunto simples?
-- Aprender 10 palavras por dia em frases | 15 | Escreva a frase, não só a palavra / Ponha em cartões com a tradução atrás / Tente lembrar antes de virar | Lembrar é o que fixa. Só reler não.
-- Revisar em dias espaçados | 10 | Revise no dia seguinte, depois de 3 dias e de uma semana / Separe os que errou / Repita os errados mais vezes | Existem apps gratuitos de cartões que fazem essa conta.
-- Ouvir e repetir | 15 | Escolha um áudio curto para iniciantes / Ouça com o texto e depois sem / Repita imitando o som | Ouvir o mesmo áudio 5 vezes vale mais que 5 áudios.
-- Escrever 3 linhas por dia | 10 | Conte o seu dia / Corrija com um tradutor ou app / Guarde a versão certa | Seus erros mostram o que estudar.
+- Aprender 10 palavras por dia em frases | 15 x14 | Escreva a frase, não só a palavra / Ponha em cartões com a tradução atrás / Tente lembrar antes de virar | Lembrar é o que fixa. Só reler não.
+- Revisar em dias espaçados | 10 x3 | Revise no dia seguinte, depois de 3 dias e de uma semana / Separe os que errou / Repita os errados mais vezes | Existem apps gratuitos de cartões que fazem essa conta.
+- Ouvir e repetir | 15 x10 | Escolha um áudio curto para iniciantes / Ouça com o texto e depois sem / Repita imitando o som | Ouvir o mesmo áudio 5 vezes vale mais que 5 áudios.
+- Escrever 3 linhas por dia | 10 x14 | Conte o seu dia / Corrija com um tradutor ou app / Guarde a versão certa | Seus erros mostram o que estudar.
 + Conversar | Tive 8 conversas de pelo menos 15 minutos | Consigo manter uma conversa simples? | Falo mesmo errando?
-- Falar sozinho em voz alta | 10 | Descreva o que está fazendo / Grave 1 minuto / Anote as palavras que faltaram | Procure essas palavras: são as que você precisa.
+- Falar sozinho em voz alta | 10 x7 | Descreva o que está fazendo / Grave 1 minuto / Anote as palavras que faltaram | Procure essas palavras: são as que você precisa.
 - Achar alguém para praticar | 30 | Procure trocas de idioma, grupos ou um professor / Marque a primeira conversa / Prepare 5 perguntas | Quem ensina a própria língua em troca da sua não cobra.
-- Conversar uma vez por semana | 30 | Escolha um tema / Peça para corrigirem só no fim / Anote 5 frases novas | O objetivo é ser entendido, não ser perfeito.
+- Conversar uma vez por semana | 30 x8 | Escolha um tema / Peça para corrigirem só no fim / Anote 5 frases novas | O objetivo é ser entendido, não ser perfeito.
 + Usar de verdade | Uso a língua para o que eu queria | Fiz o que eu sonhava fazer com ela? | Continuo em contato toda semana?
 - Trocar algo do meu dia para a língua | 30 | Escolha uma série, um podcast ou o celular / Comece com legenda na língua / Anote só o que se repete | Entender 70% já é suficiente para seguir.
 - Treinar a situação do meu sonho | 30 | Escreva como seria: entrevista, viagem, reunião / Treine com alguém / Repita até sair sem ler | Prepare as 20 frases que com certeza vai usar.
@@ -33,10 +33,10 @@ fontes: estudar, se-entao, registrar
 + Montar a rotina de estudo | Segui o plano por 8 semanas | Estudei nos dias combinados? | Fiz questões toda semana?
 - Fazer o plano da semana | 25 | Veja quantas horas tem de verdade / Dê mais tempo ao que pesa mais e ao que é mais fraco / Alterne as matérias | Deixe um período livre para descansar.
 - Estudar, fechar e lembrar | 50 | Estude o assunto por 25 minutos / Feche e escreva o que lembra / Faça 10 questões | Testar a memória fixa mais que reler e grifar.
-- Revisar em dias espaçados | 30 | Volte ao assunto depois de 1 dia, 1 semana e 1 mês / Refaça as que errou / Marque no calendário | Um pouco várias vezes ganha de muito de uma vez.
-- Escrever uma redação por semana | 60 | Escolha um tema / Escreva no tempo da prova / Peça correção e reescreva | A redação é onde mais se ganha ponto em pouco tempo.
+- Revisar em dias espaçados | 30 x3 | Volte ao assunto depois de 1 dia, 1 semana e 1 mês / Refaça as que errou / Marque no calendário | Um pouco várias vezes ganha de muito de uma vez.
+- Escrever uma redação por semana | 60 x8 | Escolha um tema / Escreva no tempo da prova / Peça correção e reescreva | A redação é onde mais se ganha ponto em pouco tempo.
 + Chegar pronto | Fiz 4 simulados completos e estou perto da nota | Consegui terminar no tempo? | A nota subiu?
-- Fazer um simulado por mês | 300 | Faça no horário da prova / Leve só o que é permitido / Corrija no dia seguinte | Comece pelas questões fáceis.
+- Fazer um simulado por mês | 300 x4 | Faça no horário da prova / Leve só o que é permitido / Corrija no dia seguinte | Comece pelas questões fáceis.
 - Atacar os erros que se repetem | 50 | Separe os 5 assuntos que mais erra / Estude um por semana / Faça 20 questões de cada | Erro repetido é ponto fácil de ganhar.
 - Fazer a inscrição | 25 | Confira o prazo e peça isenção se tiver direito / Guarde a senha e o comprovante / Marque o dia no calendário | Ponha dois lembretes. Perder o prazo dói mais que a nota.
 - Preparar o dia | 20 | Veja o local e o caminho / Separe documento, caneta e lanche / Durma cedo | Na véspera, descanse.
@@ -54,7 +54,7 @@ fontes: encceja, estudar, se-entao
 - Comparar EJA e Encceja | 25 | A EJA tem aulas e professores / O Encceja é uma prova gratuita: para o ensino médio, a partir dos 18 anos / Escolha pelo seu tempo e jeito de aprender | Dá para fazer as duas coisas: aulas e prova.
 - Fazer a matrícula ou marcar a inscrição | 40 | Ligue para uma escola com EJA perto / Ou veja a data do Encceja no site do Inep / Separe os documentos | A inscrição do Encceja abre uma vez por ano. Ponha lembrete.
 + Voltar ao ritmo de estudo | Estudei em 4 dias por semana durante dois meses | Estudei em 4 dias? | Leio e faço contas com mais facilidade?
-- Estudar 20 minutos por dia | 20 | Escolha um canto e um horário / Comece pela matéria de que gosta / Marque o dia | No começo cansa. A cabeça pega o jeito em poucas semanas.
+- Estudar 20 minutos por dia | 20 x20 | Escolha um canto e um horário / Comece pela matéria de que gosta / Marque o dia | No começo cansa. A cabeça pega o jeito em poucas semanas.
 - Ler um texto e contar o que entendi | 20 | Leia uma notícia curta / Feche e conte com suas palavras / Procure 3 palavras novas | Entender texto ajuda em todas as provas.
 - Treinar as contas do dia a dia | 25 | Faça porcentagem e regra de três com preços de mercado / Confira na calculadora / Refaça as erradas | A matemática da prova é parecida com a da vida.
 - Achar um parceiro de estudo | 15 | Convide um colega, filho ou vizinho / Marquem um dia por semana / Expliquem um ao outro | Explicar é um ótimo jeito de aprender.
@@ -75,7 +75,7 @@ fontes: estudar, emprego, pratica
 - Escolher um rumo | 20 | Compare sites, dados, aplicativos e jogos / Veja um vídeo curto de cada / Escolha um para 3 meses | Na dúvida, comece por sites ou Python.
 - Escolher um curso gratuito | 25 | Compare 2 cursos com exercícios / Faça a primeira aula de cada / Fique com um | Termine um antes de começar outro.
 + Aprender a base fazendo | Terminei o curso básico e 3 programas pequenos | Consigo explicar cada linha? | Fiz algo sem copiar?
-- Estudar 40 minutos em 5 dias | 40 | Assista a 10 minutos / Escreva o código à mão / Mude algo e veja o que acontece | Só assistir dá ilusão de saber. Digite.
+- Estudar 40 minutos em 5 dias | 40 x5 | Assista a 10 minutos / Escreva o código à mão / Mude algo e veja o que acontece | Só assistir dá ilusão de saber. Digite.
 - Refazer sem olhar | 30 | Pegue o exercício de ontem / Refaça do zero / Olhe só onde travou | É o melhor teste do que você aprendeu.
 - Criar 3 programas pequenos | 60 | Faça uma calculadora, uma lista de tarefas e um jogo de adivinhar / Um por semana / Peça a alguém para usar | Coisa pequena terminada ensina mais que projeto gigante parado.
 - Aprender a pedir ajuda | 20 | Escreva o que tentou, o que esperava e o que aconteceu / Pergunte num fórum ou à IA / Anote a solução | Peça a explicação, não só a resposta.
@@ -96,10 +96,10 @@ fontes: estudar, habito, pratica
 - Escolher a música do meu sonho | 5 | Escolha uma música de que gosta muito / Veja se existe versão fácil para iniciantes / Guarde o link | Ela vai ser a sua motivação nos dias chatos.
 - Conseguir o instrumento | 30 | Peça emprestado ou veja um usado / Peça a alguém que toca para testar / Afine com um app gratuito | Instrumento desafinado desanima. Para cantar, só precisa de água.
 - Aprender os primeiros 3 acordes ou notas | 20 | Siga uma aula para iniciantes / Toque bem devagar / Repita 10 vezes cada | Nas cordas, os dedos doem por umas 2 semanas. Depois passa.
-- Praticar 15 minutos por dia | 15 | Deixe o instrumento à vista / Aqueça 3 minutos / Treine o trecho difícil, não a parte que já sabe | Pouco todo dia é muito melhor que muito no domingo.
+- Praticar 15 minutos por dia | 15 x14 | Deixe o instrumento à vista / Aqueça 3 minutos / Treine o trecho difícil, não a parte que já sabe | Pouco todo dia é muito melhor que muito no domingo.
 + Tocar a primeira música | Toco uma música inteira do começo ao fim | Toquei sem parar? | Toquei para alguém?
 - Dividir a música em partes | 20 | Separe em 4 pedaços / Aprenda um por semana / Junte com o anterior | Se errar 3 vezes, toque mais devagar.
-- Treinar as trocas | 15 | Escolha as 2 trocas mais difíceis / Repita por 1 minuto, contando quantas saem limpas / Anote | Ver o número subir anima.
+- Treinar as trocas | 15 x7 | Escolha as 2 trocas mais difíceis / Repita por 1 minuto, contando quantas saem limpas / Anote | Ver o número subir anima.
 - Tocar junto com a gravação | 20 | Diminua a velocidade no vídeo / Toque junto / Aumente aos poucos | Mesmo errando, siga até o fim.
 - Tocar para uma pessoa | 15 | Escolha alguém querido / Avise que está aprendendo / Toque ou cante | Grave: daqui a 6 meses você vai se surpreender.
 + Ter repertório | Toco 5 músicas e participo de algo com outras pessoas | Sei 5 músicas? | Toquei com alguém?
@@ -116,7 +116,7 @@ fontes: habito, registrar, pratica
 - Montar a lista de capítulos | 40 | Escreva cada acontecimento ou assunto num papel / Ponha em ordem / Dê um título provisório | É um mapa, não uma prisão.
 + Escrever o rascunho inteiro | Terminei a primeira versão | Cheguei ao fim? | Resisti a corrigir no meio?
 - Escolher minha meta diária | 10 | Escolha um número pequeno, como 200 palavras / Fixe o horário / Marque os dias | 200 palavras por dia dão mais de 70 mil em um ano.
-- Escrever sem corrigir | 25 | Deixe o celular longe / Escreva por 20 minutos / Pare no meio de uma ideia, para voltar fácil | O rascunho pode ser ruim. Só não pode ser vazio.
+- Escrever sem corrigir | 25 x30 | Deixe o celular longe / Escreva por 20 minutos / Pare no meio de uma ideia, para voltar fácil | O rascunho pode ser ruim. Só não pode ser vazio.
 - Acompanhar as palavras | 5 | Anote o total no fim do dia / Desenhe uma barra / Comemore a cada capítulo | Empacou? Pule para uma cena que dá vontade.
 - Combinar com um leitor | 10 | Escolha alguém de confiança / Diga a data do próximo capítulo / Mande mesmo imperfeito | Prazo com alguém esperando faz terminar.
 + Melhorar o texto | Revisei e ouvi a opinião de 3 leitores | Fiz pelo menos duas revisões? | Resolvi o que os leitores apontaram?
@@ -142,7 +142,7 @@ fontes: estudar, habito, pratica
 - Pedir opinião | 20 | Mostre a alguém que faz há mais tempo / Pergunte: o que melhorar primeiro? / Aplique na próxima | Grupos de bairro e da internet costumam ajudar.
 + Criar algo meu e mostrar | Fiz uma peça minha e mostrei para alguém | A ideia foi minha? | Dei, expus ou vendi?
 - Planejar uma peça especial | 30 | Escolha para quem ou para onde é / Rabisque 3 ideias / Liste o material | Um presente é um ótimo primeiro projeto.
-- Fazer com calma | 60 | Divida em partes / Faça um pouco por dia / Fotografe as fases | Parou de gostar no meio? É normal. Siga até o fim.
+- Fazer com calma | 60 x5 | Divida em partes / Faça um pouco por dia / Fotografe as fases | Parou de gostar no meio? É normal. Siga até o fim.
 - Mostrar ao mundo | 20 | Dê de presente, exponha em casa ou publique / Conte como fez / Escolha a próxima | Se o sonho é vender, crie depois um caminho só para isso.
 
 = fotografia | Aprender fotografia ou vídeo

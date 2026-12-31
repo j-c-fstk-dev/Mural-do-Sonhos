@@ -2,7 +2,7 @@ import { ProgressReport } from "./ProgressReport";
 import { Routine } from "./Routine";
 import { currentRoutine } from "../data/routines";
 import { focusDream } from "../data/dreams";
-import { dreamTrail, timeText } from "../data/trail";
+import { dreamTrail, doLabel, stepTime } from "../data/trail";
 import { TrailProgress } from "../components/TrailProgress";
 import { TrailSheets, type Sheet } from "./TrailSheets";
 import { shareImage, shareMessage } from "../data/share";
@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { dailyQuestion } from "../data/dailyQuestion";
 import { useMuralPreview } from "../data/muralPreview";
-import { changeTask, localDate } from "../data/model";
+import { doStep, markedToday, localDate } from "../data/model";
 import { Feedback, PageTitle, type ScreenProps } from "../components/ui";
 import { MuralSheet } from "../components/MuralSheet";
 import { GardenCard, PlantPicker } from "./Garden";
@@ -83,9 +83,10 @@ export function Today({
   }, [reveal]);
   const doneToday = store.data.tasks.filter(
     (task) =>
-      task.status === "done" &&
-      task.completed_at &&
-      localDate(new Date(task.completed_at)) === date,
+      markedToday(task) ||
+      (task.status === "done" &&
+        task.completed_at &&
+        localDate(new Date(task.completed_at)) === date),
   );
   const wroteToday = store.data.diary.some((entry) => entry.day === date);
   const weekday = new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR", {
@@ -248,7 +249,7 @@ export function Today({
               <span>
                 {nextStage &&
                   `Etapa ${nextStage.number}: ${nextStage.goal.title}`}
-                {next.minutes ? ` · ${timeText(next.minutes)}` : ""}
+                {stepTime(next) && ` · ${stepTime(next)}`}
               </span>
             </button>
             {next.scheduled_on && next.scheduled_on < date && (
@@ -258,21 +259,17 @@ export function Today({
               <button
                 type="button"
                 className="done-button"
-                disabled={action.pending}
+                disabled={action.pending || markedToday(next)}
                 onClick={() =>
                   void action
-                    .run(() =>
-                      store.mutate((data) =>
-                        changeTask(data, next.id, { status: "done" }),
-                      ),
-                    )
+                    .run(() => store.mutate((data) => doStep(data, next.id)))
                     .then((ok) => {
                       if (ok)
                         setSheet({ kind: "step", id: next.id, done: true });
                     })
                 }
               >
-                <Check size={18} /> Já fiz
+                <Check size={18} /> {doLabel(next)}
               </button>
               <button
                 type="button"

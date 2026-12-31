@@ -7,6 +7,8 @@ export type TrailStep = {
   how: string[];
   tip: string;
   minutes: number | null;
+  /** On how many days it is done, when more than one. */
+  days?: number;
 };
 export type TrailStage = {
   title: string;
@@ -35,6 +37,12 @@ export const trailLimits = {
   text: 400,
 };
 
+/** The days of a step; undefined for the usual step, done in one go. */
+export function stepDays(value: unknown) {
+  const days = Math.round(Number(value));
+  return days >= 2 && days <= 90 ? days : undefined;
+}
+
 const text = (value: unknown, limit: number) =>
   typeof value === "string"
     ? value.trim().replace(/\s+/g, " ").slice(0, limit).trim()
@@ -55,11 +63,13 @@ export function readStep(value: unknown): TrailStep | null {
   const title = text(step.title, trailLimits.title);
   if (!title) return null;
   const minutes = Math.round(Number(step.minutes));
+  const days = stepDays(step.days);
   return {
     title,
     how: lines(step.how, trailLimits.how, trailLimits.line),
     tip: text(step.tip, trailLimits.text),
     minutes: minutes >= 1 && minutes <= 600 ? minutes : null,
+    ...(days ? { days } : {}),
   };
 }
 

@@ -72,7 +72,10 @@ fontes: códigos de fontes.txt
 cuidado: aviso de segurança (opcional)
 + Etapa | como saber que conseguiu | pergunta? | pergunta?
 - Passo | minutos | instrução / instrução | dica
+- Passo de vários dias | minutos x7 | instrução / instrução | dica
 ```
+
+Em `10 x7`, o passo leva 10 minutos por dia e é marcado em 7 dias.
 
 1. O app procura, no sonho escrito, as frases de `busca` e separa até 3 caminhos.
 2. Se não tiver certeza, a IA escolhe na lista de títulos (conta um pedido do limite do dia).

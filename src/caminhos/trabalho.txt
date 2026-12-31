@@ -79,7 +79,7 @@ cuidado: Golpes com vaga remota são comuns. Não pague nada, não envie senha n
 - Montar 2 exemplos | 90 | Refaça algo real, sem dados de ninguém / Explique o problema e a solução / Ponha num link | Mostrar vence falar.
 - Ajustar currículo e perfil | 40 | Escreva "remoto" no objetivo / Conte situações em que trabalhou sozinho e cumpriu prazo / Peça revisão | Escrever bem conta muito a distância.
 + Procurar e começar | Estou trabalhando de casa | Recebi uma proposta? | Tenho uma rotina de horário?
-- Mandar 3 candidaturas por dia | 45 | Adapte cada uma / Anote num controle / Faça isso em 5 dias da semana | A concorrência é grande. A constância é o que muda o jogo.
+- Mandar 3 candidaturas por dia | 45 x5 | Adapte cada uma / Anote num controle / Faça isso em 5 dias da semana | A concorrência é grande. A constância é o que muda o jogo.
 - Pedir para trabalhar de casa onde já estou | 30 | Liste as tarefas que não exigem presença / Proponha um teste de 1 dia por semana / Combine como mostrar resultado | Às vezes o emprego remoto é o que você já tem.
 - Treinar a entrevista por vídeo | 30 | Ponha a luz na frente do rosto / Olhe para a câmera / Grave e assista | Teste o link 10 minutos antes.
 - Criar minha rotina em casa | 20 | Defina hora de começar e de parar / Separe um canto / Combine com a família | Troque de roupa e feche o computador no fim.
@@ -167,7 +167,7 @@ fontes: negocio, plano-negocio, pratica
 + Fazer as primeiras vendas | Vendi 10 peças | Vendi 10? | Entreguei no prazo?
 - Tirar fotos e escrever o anúncio | 60 | Use luz do dia e fundo liso / Mostre tamanho e detalhes / Escreva medidas, material e prazo | Responda no anúncio as 3 perguntas que todo mundo faz.
 - Escolher um lugar só para vender | 40 | Compare rede social, site de vendas e loja própria / Veja taxas e regras / Abra em um | Comece onde seus clientes já estão.
-- Divulgar por 2 semanas | 20 | Publique o produto em uso, como é feito e quem comprou / Responda rápido / Fale com 5 pessoas por dia | Mostre o processo. As pessoas adoram ver como se faz.
+- Divulgar por 2 semanas | 20 x14 | Publique o produto em uso, como é feito e quem comprou / Responda rápido / Fale com 5 pessoas por dia | Mostre o processo. As pessoas adoram ver como se faz.
 - Enviar com capricho | 40 | Teste a embalagem / Compare fretes / Ponha um bilhete à mão | Mande o código de rastreio no mesmo dia.
 + Virar negócio | Vendo toda semana há três meses | Tenho vendas toda semana? | Estou regular e com as contas separadas?
 - Regularizar | 40 | Veja no Portal do Empreendedor se cabe o MEI / Abra uma conta só do negócio / Leia as regras de troca da compra on-line | Quem compra pela internet pode desistir em até 7 dias.

@@ -24,7 +24,21 @@ export function reportContext(
   const entries: ReportEntry[] = [];
   for (const task of data.tasks) {
     const goal = byId.get(task.goal_id);
-    if (!goal || task.status !== "done" || !task.completed_at) continue;
+    if (!goal) continue;
+    // The days of a longer step; its last one is the step itself.
+    (task.day_checks ?? []).forEach((at, index) => {
+      const day = localDate(new Date(at));
+      if (index + 1 < task.days! && inPeriod(day))
+        entries.push({
+          day,
+          at,
+          label: `Dia ${index + 1} de ${task.days}`,
+          title: task.title,
+          goal: goal.title,
+          text: `Dia ${index + 1} de ${task.days} do passo em “${goal.title}”: ${task.title}`,
+        });
+    });
+    if (task.status !== "done" || !task.completed_at) continue;
     const day = localDate(new Date(task.completed_at));
     if (inPeriod(day))
       entries.push({

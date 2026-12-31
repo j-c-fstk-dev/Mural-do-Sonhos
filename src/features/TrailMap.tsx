@@ -185,10 +185,19 @@ export function TrailMap({
                         <TrailDot
                           state={done ? "done" : current ? "now" : "ahead"}
                           number={index + 1}
+                          part={
+                            step.days &&
+                            (step.day_checks?.length ?? 0) / step.days
+                          }
                         />
                         <span className="trail-label">
                           {current && <em>Agora</em>}
                           <span>{step.title}</span>
+                          {step.days && !done && (
+                            <small>
+                              {step.day_checks?.length ?? 0} de {step.days} dias
+                            </small>
+                          )}
                           {done && <span className="sr-only"> (feito)</span>}
                         </span>
                       </button>

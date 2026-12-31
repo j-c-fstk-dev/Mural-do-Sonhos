@@ -23,8 +23,8 @@ busca: melhorar meu casamento, salvar meu casamento, melhorar o relacionamento, 
 fontes: casal, se-entao, pratica
 cuidado: Se há medo, ameaça, agressão ou controle, este caminho não serve. Ligue 180 (Central de Atendimento à Mulher) ou 190 em emergência.
 + Voltar a se olhar | Tivemos um momento bom por dia durante duas semanas | Conversamos sem celular na maioria dos dias? | Agradeci algo todos os dias?
-- Agradecer uma coisa concreta | 5 | Pense em algo que a pessoa fez hoje / Diga o que foi e por que ajudou / Olhe nos olhos | "Obrigado por lavar a louça, consegui descansar" vale mais que "obrigado por tudo".
-- Criar 10 minutos sem tela por dia | 10 | Escolham o horário / Deixem os celulares em outro cômodo / Cada um conta o melhor e o pior do dia | Escute sem dar solução, a não ser que peçam.
+- Agradecer uma coisa concreta | 5 x7 | Pense em algo que a pessoa fez hoje / Diga o que foi e por que ajudou / Olhe nos olhos | "Obrigado por lavar a louça, consegui descansar" vale mais que "obrigado por tudo".
+- Criar 10 minutos sem tela por dia | 10 x14 | Escolham o horário / Deixem os celulares em outro cômodo / Cada um conta o melhor e o pior do dia | Escute sem dar solução, a não ser que peçam.
 - Vibrar com as boas notícias | 5 | Quando a pessoa contar algo bom, pare o que está fazendo / Pergunte detalhes / Comemore junto | Reagir com interesse às boas notícias está ligado a casais mais satisfeitos.
 + Conversar sobre o que pesa | Resolvemos ou combinamos um assunto que se repetia | Conseguimos falar sem gritar? | O combinado está sendo cumprido?
 - Escolher um assunto só | 10 | Liste o que gera briga / Escolha o menor / Marque um dia e hora para falar | Nunca com fome, sono ou na frente dos filhos.
@@ -32,7 +32,7 @@ cuidado: Se há medo, ameaça, agressão ou controle, este caminho não serve. L
 - Combinar uma pausa | 5 | Escolham uma palavra para parar / Parem por 20 minutos quando esquentar / Voltem na hora marcada | Pausa com hora de voltar não é fuga.
 - Testar um acordo por 2 semanas | 20 | Escrevam quem faz o quê / Escolham quando vão rever / Ajustem sem cobrança | Divisão da casa é o acordo que mais alivia.
 + Cuidar sempre | Temos um momento a dois toda semana há dois meses | Saímos ou ficamos a sós toda semana? | Nos sentimos mais próximos?
-- Marcar um encontro por semana | 90 | Escolham um dia fixo / Revezem quem planeja / Vale em casa, sem falar de contas | Façam algo novo de vez em quando.
+- Marcar um encontro por semana | 90 x4 | Escolham um dia fixo / Revezem quem planeja / Vale em casa, sem falar de contas | Façam algo novo de vez em quando.
 - Planejar algo juntos | 30 | Cada um diz 3 vontades / Escolham uma em comum / Criem o sonho no app | Um plano em comum une.
 - Fazer uma conversa por mês | 30 | O que foi bom? / O que pesou? / O que queremos mudar? | Se travar sempre no mesmo ponto, terapia de casal é cuidado, não derrota.
 
@@ -79,7 +79,7 @@ cuidado: Se a solidão pesa muito, fale com alguém: o CVV atende no 188, de gra
 busca: tempo com meus filhos, tempo com a familia, ficar mais com meus filhos, ser uma mae melhor, ser um pai melhor, ser uma boa mae, ser um bom pai, familia unida, unir a familia, paciencia com meus filhos, reconciliar com minha familia, fazer as pazes, perdoar, relação com minha mae, relação com meu pai, relação com meu filho, relação com minha filha, criar meus filhos, estar presente
 fontes: casal, se-entao, pratica
 + Criar um momento por dia | Tivemos um momento juntos em 5 dias por semana | Aconteceu em 5 dias? | Eu estava presente de verdade?
-- Dar 10 minutos de atenção inteira | 10 | Deixe o celular em outro cômodo / Pergunte: "o que você quer fazer?" / Siga a ideia da pessoa | Dez minutos inteiros valem mais que uma tarde dividida.
+- Dar 10 minutos de atenção inteira | 10 x7 | Deixe o celular em outro cômodo / Pergunte: "o que você quer fazer?" / Siga a ideia da pessoa | Dez minutos inteiros valem mais que uma tarde dividida.
 - Escolher o momento da casa | 10 | Veja quando todos estão: jantar, caminho da escola, hora de dormir / Combine que ali não tem tela / Comece hoje | Prenda a algo que já acontece todo dia.
 - Perguntar melhor | 10 | Troque "como foi?" por "qual foi a parte mais engraçada?" / Conte a sua também / Escute sem corrigir | Filhos falam mais de lado: no carro ou lavando louça.
 + Cuidar do clima da casa | Diminuímos uma briga que se repetia | Combinamos algo e cumprimos? | Peço desculpas quando erro?

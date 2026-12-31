@@ -9,7 +9,7 @@ cuidado: Se a ansiedade ou a tristeza atrapalha o seu dia há mais de duas seman
 - Respirar mais devagar por 3 minutos | 5 | Sente-se / Puxe o ar contando até 4 / Solte contando até 6 | Treine quando estiver calmo, para lembrar quando precisar.
 - Escolher minhas pessoas de apoio | 10 | Escreva o nome de 2 pessoas de confiança / Avise que pode ligar em dias difíceis / Anote também o 188, do CVV | Deixe na tela inicial do celular.
 + Entender o que me deixa assim | Sei quais situações disparam a ansiedade e o que dá para mudar | Reconheço meus 3 principais gatilhos? | Já mudei um deles?
-- Anotar por uma semana | 10 | Quando a ansiedade vier, escreva a situação / Escreva o pensamento que apareceu / Dê uma nota de 0 a 10 | Dar nome ao que sente já diminui um pouco o peso.
+- Anotar por uma semana | 10 x7 | Quando a ansiedade vier, escreva a situação / Escreva o pensamento que apareceu / Dê uma nota de 0 a 10 | Dar nome ao que sente já diminui um pouco o peso.
 - Separar o que dá para resolver | 15 | Releia as anotações / Faça duas colunas: "depende de mim" e "não depende" / Escolha uma da primeira | O que não depende de você pede cuidado, não solução.
 - Dar o menor passo em um problema | 20 | Pegue o que escolheu / Escreva a menor ação possível / Faça hoje | Agir um pouco costuma acalmar mais do que pensar muito.
 + Cuidar da base todos os dias | Mantive dois cuidados diários por um mês | Pratiquei em 5 dias por semana? | Os dias ruins passam mais rápido?
@@ -31,7 +31,7 @@ cuidado: Se meditar trouxer lembranças ruins ou aumentar a angústia, pare e pr
 - Testar 3 jeitos diferentes | 10 | Um dia, siga um áudio guiado / Outro dia, conte respirações / Outro, caminhe prestando atenção nos pés | Fique com o que deu vontade de repetir.
 - Escolher um canto e um horário | 5 | Escolha uma cadeira ou almofada / Prenda a um costume, como depois de escovar os dentes / Avise em casa | Logo de manhã há menos interrupções.
 + Virar costume | Meditei em 5 dias por semana durante um mês | Meditei em 5 dias da última semana? | Percebo quando a mente foge?
-- Meditar 5 minutos por dia | 5 | Use o mesmo lugar e horário / Comece com 3 respirações fundas / Marque o dia | Nos dias corridos, faça só 1 minuto. Conta.
+- Meditar 5 minutos por dia | 5 x14 | Use o mesmo lugar e horário / Comece com 3 respirações fundas / Marque o dia | Nos dias corridos, faça só 1 minuto. Conta.
 - Subir para 10 minutos | 10 | Aumente 1 minuto a cada poucos dias / Use um alarme suave / Observe o corpo todo, da cabeça aos pés | Desconforto leve é normal. Ajuste a postura quando precisar.
 - Trazer para uma atividade do dia | 10 | Escolha lavar a louça, tomar banho ou comer / Preste atenção em cheiro, som e toque / Faça sem celular | É treino do mesmo jeito.
 + Colher na vida | Medito há dois meses e uso isso nos momentos difíceis | Usei a respiração num momento tenso? | Quero continuar?
@@ -62,7 +62,7 @@ fontes: autocompaixao, obstaculo
 cuidado: Se você vive uma relação que machuca ou se sente sem saída, procure ajuda: CVV 188 e Central de Atendimento à Mulher 180, gratuitos.
 + Mudar a conversa comigo | Percebo a autocrítica e sei responder a ela | Notei quando me critiquei nesta semana? | Consegui responder com gentileza?
 - Escrever 3 coisas que fiz bem | 10 | Pense nos últimos 7 dias / Escreva 3 coisas, mesmo pequenas / Ao lado, escreva qual qualidade sua apareceu | "Fui paciente com meu filho" conta muito.
-- Anotar a voz crítica por 3 dias | 5 | Quando se criticar, escreva a frase exata / Anote a situação / Pergunte: eu diria isso a um amigo? | Quase sempre a resposta é não.
+- Anotar a voz crítica por 3 dias | 5 x3 | Quando se criticar, escreva a frase exata / Anote a situação / Pergunte: eu diria isso a um amigo? | Quase sempre a resposta é não.
 - Responder como um amigo responderia | 10 | Pegue a frase mais dura / Escreva a resposta de um bom amigo / Leia em voz alta | No começo parece estranho. É treino.
 + Juntar provas de que sou capaz | Cumpri 3 desafios pequenos que me davam receio | Fiz coisas que antes evitava? | Reconheço o mérito que foi meu?
 - Fazer a lista do que já superei | 15 | Liste 5 dificuldades que já passou / Escreva o que você fez em cada uma / Guarde à vista | É a sua história, não elogio dos outros.
@@ -88,7 +88,7 @@ cuidado: Acordar cedo não é dormir menos. Adultos costumam precisar de 7 horas
 - Adiantar mais 15 minutos | 15 | Repita com o alarme novo / Vá dormir 15 minutos antes também / Beba água ao levantar | A luz da manhã ajuda o corpo a entender a mudança.
 - Cortar a soneca | 5 | Combine: "Quando o alarme tocar, ponho os pés no chão" / Conte até 5 e levante / Marque os dias que conseguiu | Cada soneca deixa o sono mais picado.
 + Manter | Acordo no horário há dois meses, também na maioria dos fins de semana | Mantive no fim de semana, com até uma hora de diferença? | Aproveito a manhã como queria?
-- Montar minha manhã em 3 passos | 10 | Escolha 3 coisas simples em ordem / Escreva num papel perto da cama / Siga por uma semana | Curto e igual todo dia vira automático.
+- Montar minha manhã em 3 passos | 10 x7 | Escolha 3 coisas simples em ordem / Escreva num papel perto da cama / Siga por uma semana | Curto e igual todo dia vira automático.
 - Combinar os dias de exceção | 5 | Pense em festas e viagens / Decida até que hora pode dormir / Volte no dia seguinte ao normal | Uma exceção planejada não quebra o hábito.
 - Conferir se está valendo | 10 | Escreva o que fez com essas manhãs / Dê nota ao cansaço do dia / Ajuste a hora de dormir se precisar | Se vive com sono, durma mais cedo ou acorde mais tarde.
 
@@ -102,11 +102,11 @@ fontes: se-entao, registrar, habito
 + Montar uma semana possível | Segui o plano da semana em pelo menos 4 dias | Planejei a semana antes de ela começar? | Sobrou espaço para imprevistos?
 - Marcar o que já é fixo | 15 | Desenhe a semana / Ponha trabalho, estudo, refeições e sono / Veja os espaços que sobram | O tempo livre real costuma ser menor do que parece.
 - Encaixar as 3 coisas importantes | 15 | Dê dia e hora para cada uma / Escolha a hora em que você tem mais energia / Deixe um dia livre | "Na terça, às 19h, na mesa da sala" funciona melhor que "esta semana".
-- Escolher as 3 do dia toda noite | 5 | Olhe a semana / Escreva só 3 tarefas para amanhã / Deixe à vista | Terminou as 3? O resto é lucro.
+- Escolher as 3 do dia toda noite | 5 x7 | Olhe a semana / Escreva só 3 tarefas para amanhã / Deixe à vista | Terminou as 3? O resto é lucro.
 - Agrupar as tarefas pequenas | 30 | Junte ligações, contas e recados / Reserve um bloco de 30 minutos / Faça todas de uma vez | O que leva menos de 2 minutos, faça na hora.
 + Fazer durar | Planejo a semana há dois meses e me sinto menos no sufoco | Fiz a revisão nas últimas 4 semanas? | As coisas importantes estão andando?
 - Fazer uma revisão no domingo | 15 | Risque o que foi feito / Veja o que não andou e por quê / Monte a próxima semana | Se uma tarefa foi adiada 3 vezes, divida ou desista dela.
-- Criar um costume de manhã e outro de noite | 10 | Escolha 2 ações curtas para cada um / Prenda a algo que já faz / Siga por 2 semanas | Começo e fim do dia seguram o meio.
+- Criar um costume de manhã e outro de noite | 10 x14 | Escolha 2 ações curtas para cada um / Prenda a algo que já faz / Siga por 2 semanas | Começo e fim do dia seguram o meio.
 - Dividir o peso da casa | 20 | Liste as tarefas de todos / Combine quem cuida de quê / Reveja em uma semana | Rotina de uma pessoa só não resolve casa de várias.
 
 = parar-adiar | Parar de deixar para depois
@@ -134,7 +134,7 @@ fontes: se-entao, habito, registrar
 - Escolher 3 livros que combinam comigo | 20 | Pense em filmes e assuntos de que gosta / Peça indicação a alguém ou na biblioteca / Anote 3 títulos | Comece por um curto e fácil.
 - Prender a leitura a um momento | 5 | Escolha: depois do almoço, no ônibus ou antes de dormir / Deixe o livro nesse lugar / Combine 10 minutos | O livro à vista chama.
 + Criar o ritmo | Li em 5 dias por semana durante um mês e terminei um livro | Terminei um livro? | Leio sem precisar me obrigar?
-- Ler 10 minutos por dia | 10 | Use o mesmo horário / Deixe o celular em outro cômodo / Marque o dia | Dez minutos por dia dão mais ou menos um livro por mês.
+- Ler 10 minutos por dia | 10 x14 | Use o mesmo horário / Deixe o celular em outro cômodo / Marque o dia | Dez minutos por dia dão mais ou menos um livro por mês.
 - Levar um livro sempre comigo | 5 | Ponha na bolsa ou baixe um livro digital / Leia nas filas e esperas / Troque uma olhada no celular por uma página | Audiolivro também é leitura.
 - Terminar o primeiro livro | 20 | Veja quantas páginas faltam / Divida pelos dias / Escreva uma frase sobre o que ficou | Conte para alguém: fixa a história.
 + Ser uma pessoa que lê | Li a quantidade que escolhi e já tenho o próximo separado | Cheguei ao número que escolhi? | Tenho o próximo livro à mão?

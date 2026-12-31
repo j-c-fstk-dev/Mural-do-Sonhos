@@ -8,7 +8,7 @@ fontes: peso, manter-peso, alimentar, atividade
 cuidado: Antes de mudar muito a alimentação, converse com a equipe do posto de saúde ou com quem cuida da sua saúde, principalmente se você usa remédios, tem alguma doença, está grávida ou já teve transtorno alimentar. Perder aos poucos, de meio a um quilo por semana, costuma durar mais do que perder rápido.
 + Conhecer meu ponto de partida | Tenho uma semana de anotações e um objetivo pequeno e realista | Sei em que horas do dia eu como mais por impulso? | Escolhi um primeiro objetivo pequeno?
 - Anotar o que comi hoje | 10 | Abra as notas do celular ou pegue um caderno / Escreva tudo o que você comeu e bebeu hoje, com o horário / Ao lado, escreva se era fome, vontade ou companhia | Anote sem se julgar. É só para enxergar.
-- Anotar as refeições por mais 6 dias | 5 | Anote logo depois de comer, para não esquecer / Inclua bebidas e beliscos / No fim, marque os 2 momentos que mais se repetem | Uma foto do prato também vale como anotação.
+- Anotar as refeições por mais 6 dias | 5 x6 | Anote logo depois de comer, para não esquecer / Inclua bebidas e beliscos / No fim, marque os 2 momentos que mais se repetem | Uma foto do prato também vale como anotação.
 - Medir o ponto de partida | 10 | Pese-se de manhã, antes do café / Meça a cintura na altura do umbigo com uma fita / Anote os números e a data | O peso sobe e desce todo dia. O que conta é a tendência das semanas.
 - Escolher um primeiro objetivo pequeno | 15 | Calcule 5% do seu peso: já é um resultado que faz diferença para a saúde / Divida em partes de meio a um quilo por semana / Anote essa primeira parada | Se o número der desânimo, use um objetivo de hábito, como cozinhar 4 vezes na semana.
 + Arrumar a comida do dia a dia | Faço a maior parte das refeições com comida de verdade durante duas semanas | A maioria das minhas refeições foi feita com comida simples, como arroz, feijão, legumes e frutas? | Diminuí os ultraprocessados?
@@ -40,10 +40,10 @@ cuidado: Quem tem doença nos rins ou no coração pode ter um limite de líquid
 - Pôr um copo de água ao lado da cama | 5 | Encha o copo antes de dormir / Beba ao acordar / Encha de novo à noite | Prender a água a algo que você já faz dispensa lembrete.
 + Ligar a água à minha rotina | Bebi nos horários combinados em 5 dias da semana | Bebi nos horários que escolhi em 5 dias? | Senti menos sede ou menos cansaço?
 - Escolher 4 momentos fixos | 10 | Pense no que você já faz todo dia: acordar, almoçar, chegar do trabalho, escovar os dentes / Escreva: "Depois de ___, eu bebo um copo" / Cole num lugar visível | Quatro momentos bons valem mais que dez alarmes.
-- Seguir os 4 momentos por uma semana | 5 | Beba um copo em cada momento / Marque um X no calendário no fim do dia / Se esqueceu um, siga no próximo | Não tente compensar bebendo tudo de uma vez.
+- Seguir os 4 momentos por uma semana | 5 x7 | Beba um copo em cada momento / Marque um X no calendário no fim do dia / Se esqueceu um, siga no próximo | Não tente compensar bebendo tudo de uma vez.
 - Dar um gosto à água | 10 | Corte limão, laranja, pepino ou hortelã / Ponha numa jarra na geladeira / Leve um pouco na garrafa | Sem açúcar, para não virar suco.
 + Tornar automático | Bebo água sem precisar de lembrete há um mês | Passei uma semana bebendo sem lembrete? | Troquei pelo menos uma bebida doce por água?
-- Trocar uma bebida doce por dia | 5 | Escolha o horário do refrigerante ou suco de caixinha / Beba água antes / Se ainda quiser, tome metade | Muitas vezes a vontade era só sede.
+- Trocar uma bebida doce por dia | 5 x7 | Escolha o horário do refrigerante ou suco de caixinha / Beba água antes / Se ainda quiser, tome metade | Muitas vezes a vontade era só sede.
 - Montar o plano para os dias fora de casa | 10 | Pense onde você passa o dia / Veja onde dá para encher a garrafa / Deixe a garrafa junto das chaves | Viagem e dia corrido são quando mais se esquece.
 - Conferir depois de um mês | 10 | Conte os copos por um dia, como no começo / Compare / Ajuste um momento que não funcionou | Um hábito leva em média uns dois meses para ficar automático. Falhar um dia não estraga nada.
 
@@ -93,7 +93,7 @@ cuidado: Se sentir dor nas articulações ou no peito, pare e procure orientaç�
 + Preparar o corpo | Caminho 30 minutos sem sofrer, 3 vezes na semana | Consigo caminhar 30 minutos seguidos? | Tenho um tênis confortável?
 - Caminhar 10 minutos em ritmo firme | 10 | Ponha o tênis que você tem / Ande rápido, como quem está atrasado / Repare na respiração | Não corra ainda. Isso protege os joelhos.
 - Conferir o tênis e o trajeto | 15 | Veja se o tênis não aperta nem machuca / Escolha um trajeto plano e seguro / Conte os minutos dele | Tênis confortável vale mais que tênis caro.
-- Caminhar 30 minutos, 3 vezes | 30 | Escolha 3 dias com um de descanso no meio / Caminhe em ritmo firme / Marque cada um | Se já faz isso hoje, passe para a próxima etapa.
+- Caminhar 30 minutos, 3 vezes | 30 x3 | Escolha 3 dias com um de descanso no meio / Caminhe em ritmo firme / Marque cada um | Se já faz isso hoje, passe para a próxima etapa.
 + Alternar corrida e caminhada | Completei 9 treinos alternando corrida e caminhada | Corro alguns minutos seguidos sem parar? | Descanso um dia entre os treinos?
 - Correr 1 minuto e caminhar 2, oito vezes | 30 | Aqueça caminhando 5 minutos / Corra bem devagar por 1 minuto e caminhe 2 / Repita 8 vezes e termine caminhando | Devagar mesmo: se não dá para conversar, está rápido demais.
 - Correr 2 minutos e caminhar 2 | 30 | Aqueça 5 minutos / Alterne 2 e 2 por 20 minutos / Termine caminhando | Repita a semana se ainda estiver difícil. Não é atraso.
@@ -101,7 +101,7 @@ cuidado: Se sentir dor nas articulações ou no peito, pare e procure orientaç�
 + Correr sem parar | Corri 20 minutos seguidos | Corri 20 minutos sem caminhar? | Terminei sem dor?
 - Correr 10 minutos seguidos, duas vezes | 35 | Aqueça 5 minutos / Corra 10, caminhe 3 e corra mais 10 / Termine caminhando | Comece mais lento do que você acha que precisa.
 - Correr 20 minutos seguidos | 30 | Aqueça 5 minutos / Corra 20 no ritmo mais leve / Termine caminhando 5 | Dividir na cabeça em 4 partes de 5 ajuda.
-- Fortalecer as pernas | 15 | Faça 10 agachamentos / Suba na ponta dos pés 15 vezes / Repita 2 vezes, em 2 dias da semana | Pernas fortes evitam lesão.
+- Fortalecer as pernas | 15 x8 | Faça 10 agachamentos / Suba na ponta dos pés 15 vezes / Repita 2 vezes, em 2 dias da semana | Pernas fortes evitam lesão.
 + Chegar aos 5 km | Corri 5 km no meu ritmo | Completei 5 km? | Já escolhi o que vem depois?
 - Correr 25 a 30 minutos | 40 | Aqueça 5 minutos / Corra no ritmo confortável / Meça a distância com um app gratuito | Meia hora correndo é o objetivo. A distância vem depois.
 - Escolher o dia dos 5 km | 15 | Procure uma corrida de rua ou marque com alguém / Veja o trajeto antes / Planeje uma semana leve antes da data | Uma data marcada dá ânimo.
@@ -113,7 +113,7 @@ fontes: alimentar, se-entao
 cuidado: Se você tem diabetes, pressão alta ou outra condição, combine as mudanças com a sua equipe de saúde.
 + Ver como eu como hoje | Sei quais refeições quero mudar primeiro | Anotei alguns dias? | Escolhi uma refeição para começar?
 - Olhar a cozinha com calma | 10 | Abra o armário e a geladeira / Separe o que é comida simples e o que é pacote com muitos ingredientes / Anote 2 pacotes que você poderia trocar | Se a lista de ingredientes tem nomes que você não usaria em casa, é ultraprocessado.
-- Anotar 3 dias de refeições | 10 | Escreva o que comeu em cada refeição / Marque as que foram feitas em casa / Circule a que mais incomoda | Inclua um dia do fim de semana.
+- Anotar 3 dias de refeições | 10 x3 | Escreva o que comeu em cada refeição / Marque as que foram feitas em casa / Circule a que mais incomoda | Inclua um dia do fim de semana.
 - Escolher uma refeição para melhorar | 5 | Olhe as anotações / Escolha só uma: café, almoço, lanche ou jantar / Escreva como ela poderia ser | Começar pela mais fácil dá confiança.
 + Melhorar uma refeição por vez | Duas refeições do dia são feitas com comida de verdade em 5 dias da semana | Comi fruta ou verdura todos os dias? | Repeti as refeições novas em 5 dias?
 - Pôr uma fruta no dia | 5 | Escolha 3 frutas da estação / Lave e deixe à vista / Coma sempre no mesmo momento | Fruta pronta para comer ganha do biscoito.
@@ -132,7 +132,7 @@ fontes: sono, celular
 cuidado: Se a dificuldade para dormir acontece há mais de 3 meses, se você ronca muito ou sente sono demais de dia, procure atendimento. Não comece nem pare remédio para dormir por conta própria.
 + Entender meu sono | Tenho uma semana de anotações e um horário fixo para acordar | Sei a que horas costumo pegar no sono? | Escolhi um horário para acordar?
 - Anotar a noite de ontem | 5 | Escreva a hora em que deitou e a hora em que acordou / Anote quanto demorou para dormir, mais ou menos / Dê uma nota de 0 a 10 para o descanso | Não olhe o relógio durante a noite. Chute de manhã.
-- Anotar por 7 dias | 5 | Repita toda manhã / Escreva também café, cochilo e telas da noite / Procure o que se repete nas noites ruins | O padrão da semana diz mais que uma noite.
+- Anotar por 7 dias | 5 x7 | Repita toda manhã / Escreva também café, cochilo e telas da noite / Procure o que se repete nas noites ruins | O padrão da semana diz mais que uma noite.
 - Escolher um horário fixo para acordar | 5 | Pense no horário que serve para todos os dias / Programe o alarme / Mantenha também no fim de semana | Acordar na mesma hora ajuda mais do que se forçar a dormir cedo.
 + Ligar a cama ao sono | Usei a cama só para dormir por duas semanas | Levanto quando não consigo dormir? | O celular dorme fora do quarto?
 - Tirar o celular do quarto | 10 | Escolha um lugar para carregar fora do quarto / Use um despertador comum / Deixe um livro no lugar do celular | Se precisar dele por perto, deixe longe da mão.
@@ -141,8 +141,8 @@ cuidado: Se a dificuldade para dormir acontece há mais de 3 meses, se você ron
 - Deixar o quarto bom para dormir | 20 | Escureça a janela / Reduza o barulho / Deixe o quarto fresco e arrumado | Um pano na fresta da porta já ajuda.
 + Cuidar do dia para melhorar a noite | Durmo e acordo em horários parecidos e descanso melhor há um mês | Acordei no mesmo horário em 6 dias da semana? | Minha nota de descanso subiu?
 - Criar meia hora de calma | 30 | Escolha 2 ou 3 coisas: banho morno, música, leitura / Faça na mesma ordem / Baixe as luzes | A rotina avisa o corpo que o dia acabou.
-- Parar o café no começo da tarde | 5 | Escolha a hora do último café, como 14h / Troque o da tarde por algo sem cafeína / Observe por uma semana | Chá preto, mate e refrigerante de cola também têm cafeína.
-- Pegar luz e movimento de manhã | 15 | Abra a janela ou saia por alguns minutos / Se der, caminhe / Repita todos os dias | Claridade cedo ajuda a acertar o relógio do corpo.
+- Parar o café no começo da tarde | 5 x7 | Escolha a hora do último café, como 14h / Troque o da tarde por algo sem cafeína / Observe por uma semana | Chá preto, mate e refrigerante de cola também têm cafeína.
+- Pegar luz e movimento de manhã | 15 x7 | Abra a janela ou saia por alguns minutos / Se der, caminhe / Repita todos os dias | Claridade cedo ajuda a acertar o relógio do corpo.
 - Tirar as preocupações da cabeça antes de deitar | 10 | Escreva o que está preocupando / Ao lado, ponha o próximo passo de amanhã / Feche o caderno | Faça isso cedo na noite, fora da cama.
 
 = parar-fumar | Parar de fumar
@@ -151,7 +151,7 @@ fontes: fumo, obstaculo, se-entao
 cuidado: O SUS oferece tratamento gratuito para parar de fumar, com acompanhamento e, quando indicado, remédio. Não use remédio por conta própria.
 + Me preparar para parar | Tenho uma data para parar e já procurei apoio | Marquei a data? | Falei com o posto de saúde ou com alguém de confiança?
 - Escrever por que quero parar | 10 | Liste seus motivos / Escolha o mais forte / Deixe no lugar onde ficava o maço | Releia quando a vontade vier.
-- Anotar cada cigarro por 3 dias | 5 | Marque a hora e o que estava fazendo / Escreva se era vontade forte ou costume / Circule os 3 momentos mais difíceis | Conhecer os gatilhos é metade do caminho.
+- Anotar cada cigarro por 3 dias | 5 x3 | Marque a hora e o que estava fazendo / Escreva se era vontade forte ou costume / Circule os 3 momentos mais difíceis | Conhecer os gatilhos é metade do caminho.
 - Procurar o tratamento gratuito | 15 | Procure a unidade básica de saúde mais perto / Pergunte pelo grupo ou tratamento para parar de fumar / Leve documento e cartão do SUS | Com apoio, a chance de conseguir é maior do que sem ajuda.
 - Marcar o dia de parar | 10 | Escolha uma data nas próximas 2 semanas / Evite dias muito tensos / Conte para duas pessoas | Se o tratamento já começou, combine a data com a equipe.
 + Montar o plano para a vontade | Tenho uma resposta pronta para cada momento difícil | Sei o que fazer nos meus 3 piores momentos? | Tirei os cigarros de perto?
@@ -196,7 +196,7 @@ cuidado: Peça orientação a um profissional de educação física para aprende
 - Aprender os movimentos principais | 45 | Peça a um profissional para mostrar agachar, empurrar, puxar e levantar do chão / Use pouco peso / Grave um vídeo seu para conferir | Técnica antes de peso.
 - Marcar 2 ou 3 dias por semana | 5 | Escolha dias com descanso entre eles / Ponha no calendário / Prepare a roupa na véspera | Para quem começa, 2 a 3 dias por semana é o recomendado.
 + Treinar e aumentar aos poucos | Treinei por 8 semanas e uso mais peso do que no começo | Treinei em pelo menos 7 das 8 semanas? | Aumentei peso ou repetições?
-- Seguir o mesmo treino por 4 semanas | 45 | Faça 8 a 12 repetições de cada movimento / Faça 2 ou 3 séries / Anote o peso usado | Trocar de treino toda semana impede de ver evolução.
+- Seguir o mesmo treino por 4 semanas | 45 x12 | Faça 8 a 12 repetições de cada movimento / Faça 2 ou 3 séries / Anote o peso usado | Trocar de treino toda semana impede de ver evolução.
 - Aumentar a carga | 45 | Quando fizer 12 repetições com folga, suba um pouco o peso / Volte para 8 repetições / Anote | O músculo cresce quando o desafio cresce.
 - Proteger o descanso | 10 | Conte quantas horas você dorme / Deixe um dia livre entre treinos do mesmo músculo / Escolha uma hora para dormir | O músculo cresce no descanso.
 + Comer para crescer | Como proteína em todas as refeições principais há um mês | Tem proteína no café, almoço e jantar? | Meu peso ou minhas medidas mudaram?
@@ -210,14 +210,14 @@ fontes: atividade, se-entao, pratica
 cuidado: Procure atendimento se a dor for forte, durar mais de algumas semanas, descer pela perna ou vier com fraqueza, dormência ou febre.
 + Aliviar e observar | Sei o que piora e o que melhora minha dor | Percebi em que posição a dor aumenta? | Me movimentei um pouco todos os dias?
 - Fazer uma pausa de movimento | 5 | Levante e ande por 2 minutos / Gire os ombros 10 vezes / Estique os braços para cima e respire fundo 3 vezes | Movimento leve costuma ajudar mais que ficar parado.
-- Anotar a dor por 3 dias | 5 | Dê uma nota de 0 a 10 de manhã e à noite / Escreva o que fez antes de piorar / Procure o que se repete | Leve essas anotações se for à consulta.
+- Anotar a dor por 3 dias | 5 x3 | Dê uma nota de 0 a 10 de manhã e à noite / Escreva o que fez antes de piorar / Procure o que se repete | Leve essas anotações se for à consulta.
 - Ajustar o lugar onde passo mais tempo | 15 | Apoie os pés no chão / Suba a tela até a altura dos olhos / Ponha uma almofada nas costas | A melhor postura é a que muda. Levante a cada 40 minutos.
 + Criar uma rotina curta | Alonguei em 5 dias por semana durante três semanas | Fiz a rotina em 5 dias? | A nota da dor diminuiu ou estou mais solto?
 - Aprender 4 alongamentos | 15 | Sente e leve as mãos em direção aos pés / Deite e abrace um joelho de cada vez / De quatro, arqueie e arredonde as costas / Alongue o peito no batente da porta | Vá até sentir puxar, nunca até doer.
-- Repetir todos os dias depois de algo fixo | 10 | Escolha o momento, como depois do banho / Segure cada posição por 30 segundos / Marque no calendário | Corpo aquecido alonga melhor.
+- Repetir todos os dias depois de algo fixo | 10 x14 | Escolha o momento, como depois do banho / Segure cada posição por 30 segundos / Marque no calendário | Corpo aquecido alonga melhor.
 - Caminhar 3 vezes na semana | 20 | Escolha os dias / Caminhe em ritmo confortável / Observe se a dor alivia | Costas gostam de movimento.
 + Ficar mais forte e solto | Mantenho a rotina há dois meses e me movo com mais facilidade | Consigo fazer algo que antes era difícil? | A dor atrapalha menos o meu dia?
-- Fortalecer barriga e costas | 15 | Deite e levante o quadril 10 vezes / Faça a prancha com os joelhos no chão por 15 segundos / Repita 3 vezes, em 3 dias da semana | Força protege mais que alongamento sozinho.
+- Fortalecer barriga e costas | 15 x9 | Deite e levante o quadril 10 vezes / Faça a prancha com os joelhos no chão por 15 segundos / Repita 3 vezes, em 3 dias da semana | Força protege mais que alongamento sozinho.
 - Experimentar uma aula | 60 | Procure yoga, pilates ou alongamento perto ou em vídeo para iniciantes / Avise sobre a sua dor / Faça no seu limite | Muitos postos de saúde e parques têm turmas gratuitas.
 - Medir o progresso | 10 | Repita a posição que era difícil / Compare com a primeira semana / Anote o que mudou | Flexibilidade vem em semanas, não em dias.
 

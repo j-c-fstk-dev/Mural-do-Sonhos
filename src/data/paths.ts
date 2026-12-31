@@ -33,12 +33,15 @@ export function readSources(text: string): Source[] {
 }
 
 function readStep(line: string): TrailStep {
-  const [title, minutes, how = "", tip = ""] = split(line, "|");
+  const [title, time, how = "", tip = ""] = split(line, "|");
+  // "10" is a step done in one go; "10 x7", ten minutes on seven days.
+  const [minutes, days] = split(time, "x").map(Number);
   return {
     title,
-    minutes: Number(minutes),
+    minutes,
     how: split(how, " / ").filter(Boolean),
     tip,
+    ...(days ? { days } : {}),
   };
 }
 
