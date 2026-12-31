@@ -2501,3 +2501,58 @@ test("a page of the mural that is ready goes with a dream", async ({
   await window.getByRole("link", { name: "Ver o meu sonho" }).click();
   await expect(page.locator(".trail-card")).toContainText("Abrir uma loja");
 });
+
+test("the home opens with the mural, and its pages turn", async ({ page }) => {
+  await openApp(page);
+  await uploadPhoto(page);
+  await expect(page.locator(".mural-saved")).toContainText("Mural salvo");
+  if (await compactMural(page)) await page.keyboard.press("Escape");
+  await page
+    .getByRole("button", { name: "Adicionar página", exact: true })
+    .click();
+  await expect(page.locator(".free-paper")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Adicionar texto", exact: true })
+    .first()
+    .click();
+  await page.getByRole("button", { name: /Frase curta/ }).click();
+  await expect(page.locator(".free-item-text")).toBeVisible();
+  await makeTrail(page, "Aprender a desenhar", [
+    { title: "Começar", steps: ["Separar lápis"] },
+  ]);
+  await navigate(page, "/");
+
+  // The blocks, from top to bottom.
+  const blocks = [
+    page.locator(".home-date"),
+    page.locator(".mural-stage"),
+    page.locator(".home-diary"),
+    page.locator(".home-question"),
+    page.locator(".today-step"),
+    page.getByRole("heading", { name: "Comece a cultivar seu jardim" }),
+  ];
+  const tops: number[] = [];
+  for (const block of blocks) tops.push((await block.boundingBox())!.y);
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+
+  const name = page.locator(".mural-stage-name");
+  await expect(name).toContainText("1 de 2");
+  await page.getByRole("button", { name: "Próxima página do mural" }).click();
+  await expect(name).toContainText("2 de 2");
+  await expect(page.locator('[data-front="true"] img')).toBeVisible();
+  // Swiping turns the page and does not open it.
+  const stage = (await page.locator(".mural-stage").boundingBox())!;
+  const y = stage.y + stage.height / 2;
+  await page.mouse.move(stage.x + stage.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(stage.x + stage.width / 2 + 120, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(name).toContainText("1 de 2");
+  await expect(page).toHaveURL(/#\/$/);
+  // The page chosen stays in front, and the editor opens on it.
+  await page.getByRole("button", { name: "Próxima página do mural" }).click();
+  await page.reload();
+  await expect(name).toContainText("2 de 2");
+  await page.getByRole("button", { name: "Abrir meu mural →" }).click();
+  await expect(page.locator(".free-item-text")).toBeVisible();
+});

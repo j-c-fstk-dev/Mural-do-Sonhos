@@ -6,26 +6,18 @@ import { focusDream } from "../data/dreams";
 import { dreamTrail, doLabel, stepTime, todaySteps } from "../data/trail";
 import { TrailProgress } from "../components/TrailProgress";
 import { TrailSheets, type Sheet } from "./TrailSheets";
-import { shareImage, shareMessage } from "../data/share";
 import { FirstSteps } from "./FirstSteps";
 import { ReminderInvite } from "./ReminderInvite";
 import { firstStepsHidden } from "../data/firstSteps";
 import { formatDate } from "../data/dates";
 import { useAction } from "../data/useAction";
-import { useEffect, useRef, useState } from "react";
-import {
-  ArrowRight,
-  Check,
-  Compass,
-  Images,
-  Share2,
-  Sparkles,
-} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, Check, Compass, Images, Sparkles } from "lucide-react";
 import { dailyQuestion } from "../data/dailyQuestion";
-import { useMuralPreview } from "../data/muralPreview";
+import { homePageIndex, previewPages } from "../data/muralPreview";
 import { doStep, markedToday, localDate } from "../data/model";
 import { Feedback, PageTitle, type ScreenProps } from "../components/ui";
-import { MuralSheet } from "../components/MuralSheet";
+import { HomeMural, HomePage } from "./HomeMural";
 import { GardenCard, PlantPicker } from "./Garden";
 import { Plant, Pot } from "../components/GardenArt";
 import { gardenState, plantGarden } from "../data/garden";
@@ -42,7 +34,6 @@ export function Today({
   const [date, setDate] = useState(localDate);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const action = useAction();
-  const share = useAction();
   useEffect(() => {
     const timer = setInterval(() => setDate(localDate()), 30000);
     const wake = () => setDate(localDate());
@@ -82,7 +73,8 @@ export function Today({
   const nextStage = trail.stages.find(
     (stage) => stage.goal.id === next?.goal_id,
   );
-  const mural = useMuralPreview(store.data, store.repository, dream.id);
+  const murals = useMemo(() => previewPages(store.data), [store.data]);
+  const hasMural = murals.length > 0;
   const [reveal, setReveal] = useState(false);
   const [picking, setPicking] = useState(false);
   const [stepsHidden, setStepsHidden] = useState(firstStepsHidden);
@@ -104,17 +96,6 @@ export function Today({
     day: "numeric",
     month: "long",
   });
-  const muralPicture = mural.sheet ? (
-    <div className="home-sheet">
-      <MuralSheet data={mural.sheet} repository={store.repository} />
-      <a href="#/mural" aria-label="Abrir meu mural" />
-    </div>
-  ) : mural.url ? (
-    <a href="#/mural" className="home-mural" aria-label="Abrir meu mural">
-      <img src={mural.url} alt="Meu mural dos sonhos" />
-    </a>
-  ) : null;
-
   // Someone who just arrived: the plan, the mural and the garden.
   if (!store.data.goals.length)
     return (
@@ -142,19 +123,27 @@ export function Today({
           <Images size={22} aria-hidden="true" />
           <div>
             <h2>
-              {mural.hasMural
+              {hasMural
                 ? "Seu mural dos sonhos"
                 : "Prefere começar pelas fotos?"}
             </h2>
             <p>
-              {mural.hasMural
+              {hasMural
                 ? "Ele aparece aqui todo dia para te inspirar."
                 : "Monte um mural com imagens do que você quer viver."}
             </p>
           </div>
-          {muralPicture}
+          {hasMural && (
+            <div className="home-sheet">
+              <HomePage
+                page={murals[homePageIndex(store.data, murals, dream.id)]}
+                repository={store.repository}
+              />
+              <a href="#/mural" aria-label="Abrir meu mural" />
+            </div>
+          )}
           <a href="#/mural" className="button secondary start-button">
-            {mural.hasMural ? "Continuar meu mural" : "Montar meu mural"}{" "}
+            {hasMural ? "Continuar meu mural" : "Montar meu mural"}{" "}
             <ArrowRight size={19} />
           </a>
         </section>
@@ -215,7 +204,42 @@ export function Today({
           }
         />
       )}
-      <PageTitle eyebrow={weekday} title={dailyQuestion(date)} />
+      <div className="home-date">
+        <h1 tabIndex={-1}>{weekday}</h1>
+      </div>
+      {hasMural ? (
+        <HomeMural
+          key={dream.id}
+          store={store}
+          pages={murals}
+          dreamId={dream.id}
+        />
+      ) : (
+        stepsHidden && (
+          <section className="start-card start-mural">
+            <Images size={28} aria-hidden="true" />
+            <div>
+              <h2>Monte o seu mural dos sonhos</h2>
+              <p>Fotos que lembram o seu sonho, todo dia aqui.</p>
+            </div>
+            <a href="#/mural" className="button secondary start-button">
+              Montar meu mural <ArrowRight size={19} />
+            </a>
+          </section>
+        )
+      )}
+      <section className="home-diary sage">
+        <div>
+          <p className="eyebrow">MEU DIÁRIO</p>
+          <h2>
+            {wroteToday ? "Você já escreveu sobre hoje" : "Como foi o seu dia?"}
+          </h2>
+        </div>
+        <a href="#/diario" className="button secondary">
+          {wroteToday ? "Ler meu diário" : "Escrever no diário"}
+        </a>
+      </section>
+      <h2 className="home-question">{dailyQuestion(date)}</h2>
       <section className="today-focus today-step" id="first-step">
         <div className="today-step-top">
           <span className="eyebrow">MEU PASSO DE HOJE</span>
@@ -342,7 +366,7 @@ export function Today({
       {!stepsHidden && (
         <FirstSteps
           data={store.data}
-          hasMural={mural.hasMural}
+          hasMural={hasMural}
           onPlant={() => setPicking(true)}
           onHide={() => setStepsHidden(true)}
         />
@@ -388,49 +412,6 @@ export function Today({
         today={date}
         onPlanted={() => setReveal(true)}
       />
-      {muralPicture ? (
-        <section className="home-mural-card">
-          {muralPicture}
-          <div className="home-mural-caption">
-            <div className="home-mural-links">
-              <button
-                type="button"
-                className="text-button"
-                disabled={share.pending}
-                onClick={() =>
-                  void share.run(
-                    async () =>
-                      shareImage(
-                        await mural.picture(),
-                        "meu-mural-dos-sonhos.png",
-                        "Esse é o meu mural dos sonhos ✨",
-                      ),
-                    shareMessage,
-                  )
-                }
-              >
-                <Share2 size={16} /> Compartilhar
-              </button>
-              <a href="#/mural">Abrir meu mural →</a>
-            </div>
-            <Feedback action={share} />
-          </div>
-        </section>
-      ) : (
-        !mural.hasMural &&
-        stepsHidden && (
-          <section className="start-card start-mural">
-            <Images size={28} aria-hidden="true" />
-            <div>
-              <h2>Monte o seu mural dos sonhos</h2>
-              <p>Fotos que lembram o seu sonho, todo dia aqui.</p>
-            </div>
-            <a href="#/mural" className="button secondary start-button">
-              Montar meu mural <ArrowRight size={19} />
-            </a>
-          </section>
-        )
-      )}
       <ProgressReport
         key={dream.id + date}
         store={store}
@@ -440,17 +421,6 @@ export function Today({
         period="day"
         hideEmpty
       />
-      <section className="home-diary sage">
-        <div>
-          <p className="eyebrow">MEU DIÁRIO</p>
-          <h2>
-            {wroteToday ? "Você já escreveu sobre hoje" : "Como foi o seu dia?"}
-          </h2>
-        </div>
-        <a href="#/diario" className="button secondary">
-          {wroteToday ? "Ler meu diário" : "Escrever no diário"}
-        </a>
-      </section>
       <p className="footer-note">{store.data.profile.intention}</p>
       <nav className="home-redo" aria-label="Mudar o plano">
         <a href="#/plano">Mudar meu sonho ou meu caminho</a>

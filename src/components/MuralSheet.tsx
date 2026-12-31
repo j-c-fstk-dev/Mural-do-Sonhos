@@ -253,7 +253,7 @@ export function MuralSheet({
     const height = usedHeight(paper);
     const left = paper.offsetLeft;
     const page = paper.offsetWidth;
-    const tallest = paper.dataset.orientation === "portrait" ? 0.62 : 0.8;
+    const tallest = paper.dataset.orientation === "portrait" ? 0.46 : 0.6;
     const scale = Math.min(
       available / (page || width),
       height ? (window.innerHeight * tallest) / height : Infinity,

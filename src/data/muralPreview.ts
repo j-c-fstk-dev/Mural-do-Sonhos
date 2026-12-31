@@ -1,75 +1,86 @@
 import { useEffect, useState } from "react";
-import { dreamPages } from "./dreams";
+import { dreamPages, pageName } from "./dreams";
 import { renderFreeMural } from "./freeBoard";
 import { renderMural } from "../components/muralPicture";
 import type { Workspace } from "./model";
 import type { Repository } from "./repository";
 
-/** Set when a plan was just made: the home opens with a small reveal. */
+/** A page of the mural to look at; `id` is null for the first one. */
+export type PreviewPage = { id: string | null; name: string; data: Workspace };
 
-/** The page to show on the home: the dream's first page with something on it. */
-export function previewPage(data: Workspace, dreamId: string) {
-  const all = [
-    { id: null as string | null, paper: data.paper },
-    ...data.pages.map((page) => ({
-      id: page.id as string | null,
-      paper: page.paper,
+/** The pages of the mural with something on them, in order. */
+export function previewPages(data: Workspace): PreviewPage[] {
+  return [
+    { id: null, name: pageName(data.paper, 1), data },
+    ...data.pages.map((page, index) => ({
+      id: page.id,
+      name: pageName(page.paper, index + 2),
+      data: {
+        ...data,
+        ...page,
+        profile: { ...data.profile, template: page.template },
+      },
     })),
-  ];
-  const board = (id: string | null) => {
-    const page = id ? data.pages.find((entry) => entry.id === id) : null;
-    return page
-      ? {
-          ...data,
-          ...page,
-          profile: { ...data.profile, template: page.template },
-        }
-      : data;
-  };
-  const filled = (id: string | null) => {
-    const view = board(id);
-    return view.profile.template === "free"
+  ].filter(({ data: view }) =>
+    view.profile.template === "free"
       ? view.free_items.length > 0
-      : view.cards.length > 0;
-  };
-  const mine = dreamPages(data, dreamId).map((page) => page.id);
-  const id = mine.find(filled) ?? all.map((page) => page.id).find(filled);
-  return id === undefined ? null : { id, data: board(id) };
+      : view.cards.length > 0,
+  );
+}
+
+const KEY = "mural:home-page";
+
+/** The person chose this page to stay in front on the home, on this device. */
+export function rememberHomePage(dreamId: string, pageId: string | null) {
+  localStorage.setItem(KEY, JSON.stringify({ dreamId, pageId }));
+}
+
+/**
+ * The page that opens in front on the home: the one the person chose for
+ * this dream, or else the dream's first page. Returns its position.
+ */
+export function homePageIndex(
+  data: Workspace,
+  pages: PreviewPage[],
+  dreamId: string,
+) {
+  try {
+    const last = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    const chosen = pages.findIndex((page) => page.id === last?.pageId);
+    if (last?.dreamId === dreamId && chosen >= 0) return chosen;
+  } catch {
+    // Nothing saved that can be read.
+  }
+  const mine = new Set(dreamPages(data, dreamId).map((page) => page.id));
+  return Math.max(
+    0,
+    pages.findIndex((page) => mine.has(page.id)),
+  );
 }
 
 /** The page as a picture, to share or to show. */
-function pagePicture(data: Workspace, repository: Repository) {
+export function pagePicture(data: Workspace, repository: Repository) {
   return (data.profile.template === "free" ? renderFreeMural : renderMural)(
     data,
     repository,
   );
 }
 
-/**
- * The mural page for the home. A free page comes as a picture (`url`); a page
- * made with a layout comes as `sheet`, to show just as in the editor.
- */
-export function useMuralPreview(
-  data: Workspace,
+/** A free page as a picture; empty until it is painted. */
+export function usePagePicture(
+  { data }: PreviewPage,
   repository: Repository,
-  dreamId: string,
+  enabled: boolean,
 ) {
-  const page = previewPage(data, dreamId);
-  const sheet =
-    page && page.data.profile.template !== "free" ? page.data : null;
-  const key =
-    page && !sheet
-      ? JSON.stringify(page.data.free_items) +
-        JSON.stringify(page.data.cards) +
-        JSON.stringify(page.data.paper) +
-        page.data.profile.template
-      : "";
+  const key = enabled
+    ? JSON.stringify([data.free_items, data.cards, data.paper])
+    : "";
   const [state, setState] = useState<{ key: string; url: string } | null>(null);
   useEffect(() => {
-    if (!page || sheet) return;
+    if (!key) return;
     let live = true;
     let url = "";
-    pagePicture(page.data, repository)
+    pagePicture(data, repository)
       .then((blob) => {
         if (!live) return;
         url = URL.createObjectURL(blob);
@@ -83,11 +94,5 @@ export function useMuralPreview(
     // The key says when the page changed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, repository]);
-  return {
-    hasMural: !!page,
-    pageId: page?.id ?? null,
-    sheet,
-    url: key && state?.key === key ? state.url : "",
-    picture: () => pagePicture(page!.data, repository),
-  };
+  return key && state?.key === key ? state.url : "";
 }
