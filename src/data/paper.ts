@@ -76,7 +76,14 @@ export async function drawPageBackground(
     await image.decode().catch(() => {
       throw new Error("Não foi possível abrir o papel da coleção.");
     });
-    drawFit(ctx, image, image.naturalWidth, image.naturalHeight, width, height);
+    // The same size as on the screen: see data-brand-paper in Book.css.
+    const pattern = ctx.createPattern(image, "repeat");
+    if (!pattern) throw new Error("Não foi possível preparar o papel.");
+    pattern.setTransform(
+      new DOMMatrix().scale((width * 0.8) / image.naturalWidth),
+    );
+    ctx.fillStyle = pattern;
+    ctx.fillRect(0, 0, width, height);
     return;
   }
   if (!paper.patternId) {

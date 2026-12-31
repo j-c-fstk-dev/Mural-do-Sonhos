@@ -1,4 +1,4 @@
-import { Check, Lightbulb } from "lucide-react";
+import { Check, Sparkles } from "lucide-react";
 import { Menu } from "../components/Menu";
 import { useState } from "react";
 import { AiWorking } from "../components/AiWorking";
@@ -108,12 +108,12 @@ export function Routine({
         <>
           {/* The next session like an appointment: day, time and length. */}
           <div className="routine-head">
-            <p className="routine-name">
+            <p className="eyebrow">
               {next
                 ? compact
-                  ? "Minha próxima sessão"
-                  : "Próxima sessão"
-                : "Minhas sessões"}
+                  ? "MINHA PRÓXIMA SESSÃO"
+                  : "PRÓXIMA SESSÃO"
+                : "MINHAS SESSÕES"}
             </p>
             {!compact && (
               <Menu label={`Opções das sessões: ${active.title}`}>
@@ -189,7 +189,7 @@ export function Routine({
               className="routine-record"
               onClick={() => setScreen("record")}
             >
-              <Check size={20} aria-hidden="true" /> {label}
+              <Check size={17} aria-hidden="true" /> {label}
             </button>
           )}
           {!next && canReview && (
@@ -368,7 +368,7 @@ export function RoutinePlanner({
               })
             }
           >
-            <Lightbulb size={20} aria-hidden="true" /> Sugerir com IA
+            <Sparkles size={16} aria-hidden="true" /> Sugerir com IA
           </button>
           <Feedback action={ai} />
           <AiWorking />

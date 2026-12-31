@@ -44,7 +44,7 @@ export function DiaryCalendar({
             aria-label="Mês anterior"
             onClick={() => setMonth((value) => shiftMonth(value, -1))}
           >
-            <ChevronLeft size={20} />
+            <ChevronLeft size={18} />
           </button>
           <span className="diary-month-name">{title}</span>
           <button
@@ -54,7 +54,7 @@ export function DiaryCalendar({
             disabled={month >= today.slice(0, 7)}
             onClick={() => setMonth((value) => shiftMonth(value, 1))}
           >
-            <ChevronRight size={20} />
+            <ChevronRight size={18} />
           </button>
         </div>
       </div>
@@ -108,12 +108,8 @@ export function DiaryCalendar({
         })}
       </div>
       <p className="diary-legend small muted" aria-hidden="true">
-        <span>
-          <i className="diary-legend-care" /> cuidou do sonho
-        </span>
-        <span>
-          <i className="diary-legend-note" /> escreveu no diário
-        </span>
+        <span className="diary-legend-care" /> cuidou do sonho
+        <span className="diary-legend-note" /> escreveu no diário
       </p>
       {open && (
         <Modal

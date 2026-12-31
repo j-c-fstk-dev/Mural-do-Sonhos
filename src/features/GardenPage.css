@@ -1,0 +1,364 @@
+/* The page of the garden keeps its own look: a strip of paper with the name
+   of the page, plain letters and calm cards. Written with :where, so each
+   rule weighs the same as the general one it replaces. */
+:where(.garden-page) {
+  --plum: #6b2d5c;
+  --plum-deep: #562249;
+  --on-plum: #fffffe;
+  --ink: #2f2130;
+  --ink-soft: #67566a;
+  --leaf: #3f7038;
+  --danger: #96392f;
+  --card: #fffffd;
+  --ground: #fbfaf8;
+  --line: #e6dfe6;
+  --field: #8f7c91;
+  --garden: #e6efd9;
+  --rose: #fde6e1;
+  --area: var(--garden);
+  --shadow-card: 0 1px 2px #2f213012, 0 4px 14px #2f213014;
+  --paper: url("/brand/paper/faixa/listras-verdes.webp");
+  color: var(--ink);
+  font-size: 16px;
+  font-family: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  .eyebrow {
+    display: none;
+  }
+  button {
+    border-radius: 12px;
+    min-height: 48px;
+    padding: 12px 20px;
+    background: var(--plum);
+    color: var(--on-plum);
+    gap: 8px;
+    transition: scale 140ms ease-out;
+  }
+  a {
+    color: var(--plum);
+  }
+  @media (hover: hover) {
+    a:hover {
+      color: var(--plum-deep);
+    }
+  }
+  button:focus-visible {
+    outline: 3px solid var(--plum);
+    outline-offset: 3px;
+  }
+  a:focus-visible {
+    outline: 3px solid var(--plum);
+    outline-offset: 3px;
+  }
+  .button {
+    border-radius: 12px;
+    min-height: 48px;
+    padding: 12px 20px;
+    background: var(--plum);
+    color: var(--on-plum);
+    gap: 8px;
+    transition: scale 140ms ease-out;
+  }
+  :is(button, .button):active:not(:disabled) {
+    scale: 0.97;
+  }
+  @media (hover: hover) {
+    button:hover:not(:disabled) {
+      background: var(--plum-deep);
+      color: var(--on-plum);
+    }
+  }
+  @media (hover: hover) {
+    .button:hover {
+      background: var(--plum-deep);
+      color: var(--on-plum);
+    }
+  }
+  h1 {
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+    font-size: 28px;
+    margin: 12px 0 16px;
+    font-family: inherit;
+    letter-spacing: normal;
+  }
+  h2 {
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+    font-size: 22px;
+    margin: 8px 0 12px;
+    font-family: inherit;
+    letter-spacing: normal;
+  }
+  h3 {
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+    font-size: 16px;
+  }
+  p {
+    line-height: 1.55;
+  }
+  .small {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .muted {
+    color: var(--ink-soft);
+  }
+  .secondary {
+    background: var(--card);
+    color: var(--plum);
+    box-shadow: inset 0 0 0 1px var(--field);
+    border: 0;
+  }
+  .text-button {
+    color: var(--plum);
+    padding: 12px 0;
+    font-size: 14px;
+  }
+  @media (hover: hover) {
+    .secondary:hover:not(:disabled) {
+      background: var(--area);
+      color: var(--ink);
+    }
+  }
+  @media (hover: hover) {
+    .text-button:hover:not(:disabled) {
+      background: transparent;
+      color: var(--plum-deep);
+    }
+  }
+  .notice {
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .notice.error {
+    background: var(--rose);
+    color: var(--danger);
+    border: 0;
+  }
+  .notice.success {
+    background: var(--garden);
+    color: var(--leaf);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(button, .button):active:not(:disabled) {
+      scale: none;
+    }
+  }
+  .inline-actions a {
+    font-size: 14px;
+  }
+  .surface {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: var(--shadow-card);
+    border: 0;
+  }
+  @media (max-width: 760px) {
+    .surface {
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+  }
+  .chip {
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 2px solid var(--line);
+    background: var(--card);
+    color: var(--plum);
+  }
+  @media (hover: hover) {
+    .chip:hover:not(:disabled) {
+      background: var(--card);
+      color: var(--ink);
+    }
+  }
+  .chip[aria-pressed="true"] {
+    border-color: var(--plum);
+    background: var(--card);
+  }
+  details.fold-link > summary {
+    color: var(--ink-soft);
+  }
+  .garden-done {
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--garden);
+    color: var(--leaf);
+  }
+  .garden-hero {
+    gap: 24px;
+  }
+  .garden-pots {
+    gap: 12px;
+  }
+  .garden-unlocks {
+    gap: 12px;
+  }
+  .garden-unlocks li {
+    border-radius: 18px;
+    background: var(--ground);
+    color: var(--ink-soft);
+  }
+  .garden-unlocks li[data-reached] {
+    background: var(--garden);
+    color: var(--ink);
+  }
+  .garden-unlocks h3 {
+    font-size: 18px;
+  }
+  .garden-unlocks p {
+    margin: 0 0 8px;
+  }
+  .garden-unlocks progress {
+    accent-color: var(--leaf);
+  }
+  .garden-unlock-icon {
+    background: var(--card);
+    font-size: 22px;
+    color: var(--leaf);
+  }
+  .garden-choice {
+    padding: 12px;
+    border-radius: 18px;
+    background: var(--ground);
+    color: var(--ink);
+    border: 2px solid transparent;
+  }
+  @media (hover: hover) {
+    .garden-choice:hover:not(:disabled) {
+      background: var(--area);
+      color: var(--ink);
+    }
+  }
+  .garden-choice[aria-checked="true"] {
+    border-color: var(--leaf);
+    background: var(--garden);
+  }
+  .garden-decor-choice[aria-pressed="true"] {
+    border-color: var(--leaf);
+    background: var(--garden);
+  }
+  .garden-choice span {
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  @media (hover: hover) {
+    .garden-place:hover:not(:disabled) {
+      background: #7b5a40;
+      color: #fff7ec;
+    }
+  }
+  .garden-sign-words .chip[aria-checked="true"] {
+    border-color: var(--leaf);
+    background: var(--garden);
+  }
+  .garden-plants-list li {
+    padding: 12px 12px;
+    border-radius: 18px;
+    background: var(--ground);
+  }
+  .garden-plants-list p {
+    margin: 0 0 8px;
+  }
+  .garden-plants-list progress {
+    background: var(--ground);
+  }
+  .garden-plants-list progress::-webkit-progress-bar {
+    background: var(--ground);
+  }
+  .garden-plants-list progress::-webkit-progress-value {
+    background: var(--leaf);
+  }
+  .garden-plants-list progress::-moz-progress-bar {
+    background: var(--leaf);
+  }
+  .garden-how {
+    margin: 0 0 16px;
+    padding-left: 24px;
+  }
+  .page-title {
+    margin: 0 0 24px;
+  }
+  .page-band {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: 128px;
+    padding: 24px 0;
+  }
+  .page-band::before {
+    position: absolute;
+    inset: 0 -100vw;
+    z-index: -1;
+    background: var(--area) var(--paper, none) center / 840px auto;
+    content: "";
+  }
+  .page-band h1 {
+    max-width: 100%;
+    margin: 0;
+    padding: 12px 20px;
+    background: var(--card);
+    border-radius: 3px;
+    box-shadow: var(--shadow-card);
+    font-family: "Barriecito", "DM Sans Variable", sans-serif;
+    font-size: 37px;
+    font-weight: 400;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    rotate: -1.2deg;
+  }
+  .page-subtitle {
+    max-width: 640px;
+    margin: 16px 0 0;
+    color: var(--ink-soft);
+    font-size: 16px;
+  }
+  .surface.fold > summary h2 {
+    font-size: 18px;
+  }
+  .garden-level {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  @media (max-width: 360px) {
+    .page-band h1 {
+      padding-inline: 16px;
+    }
+  }
+  .surface > :first-child {
+    margin-top: 0;
+  }
+  .surface > :last-child {
+    margin-bottom: 0;
+  }
+  .garden-hero > .garden-view {
+    border-radius: 12px;
+  }
+  @media (max-width: 640px) {
+    .garden-hero > .garden-view {
+      width: calc(100% + 24px);
+      max-width: none;
+      margin: -12px -12px 0;
+    }
+  }
+}
+:root[data-theme="dark"] .garden-page .page-band::before {
+  filter: brightness(0.5) saturate(0.9);
+}
+/* The strip goes from edge to edge of the screen. */
+main:has(.garden-page) {
+  max-width: none;
+  padding: 0 max(32px, calc((100% - 1256px) / 2)) 48px;
+  overflow-x: clip;
+}

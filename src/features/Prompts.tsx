@@ -1,6 +1,6 @@
 import { useAction } from "../data/useAction";
 import { useState } from "react";
-import { Copy } from "lucide-react";
+import { Copy, WandSparkles } from "lucide-react";
 import { Feedback, PageTitle, type ScreenProps } from "../components/ui";
 export function Prompts({ store }: ScreenProps) {
   const [scene, setScene] = useState(store.data.dream.answers.scene || "");
@@ -16,7 +16,10 @@ export function Prompts({ store }: ScreenProps) {
   const prompt = `Crie uma imagem para um mural pessoal de sonhos.\nCena e ambiente: ${scene.trim() || "[descreva um lugar ou uma situação que deseja viver]"}.\nAtividade ou experiência: ${activity.trim() || "[descreva o que acontece nessa cena]"}.\nAtmosfera: ${feeling.trim() || "esperança, tranquilidade e possibilidades reais"}.\nEstilo visual: ${style.trim() || "fotografia natural"}.\n${withPerson ? "Se eu fornecer uma foto de referência e tiver autorização para usá-la, represente essa pessoa na cena, respeitando suas características." : "Não é necessário representar uma pessoa identificável."}\nComposição sem textos, logotipos ou marcas-d’água. A imagem representa uma possibilidade imaginada, não uma previsão.`;
   return (
     <>
-      <PageTitle title="Crie uma imagem com IA">
+      <PageTitle
+        eyebrow="IDEIAS PARA O SEU MURAL"
+        title="Crie uma imagem com IA"
+      >
         Descreva uma imagem. Depois copie o pedido e cole em um app que crie
         imagens com IA.
       </PageTitle>
@@ -81,6 +84,7 @@ export function Prompts({ store }: ScreenProps) {
           </p>
         </section>
         <section className="surface prompt-result">
+          <WandSparkles size={25} />
           <h2>Seu pedido de imagem</h2>
           <textarea
             aria-label="Pedido pronto para copiar"
@@ -98,9 +102,9 @@ export function Prompts({ store }: ScreenProps) {
                 )
               }
             >
-              <Copy size={20} /> Copiar pedido
+              <Copy size={17} /> Copiar pedido
             </button>
-            <a href="#/mural">Voltar ao mural</a>
+            <a href="#/mural">Voltar ao mural →</a>
           </div>
         </section>
       </div>

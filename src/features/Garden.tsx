@@ -1,10 +1,10 @@
 import { Celebrate, GardenShine } from "../components/Celebrate";
 import { useEffect, useRef, useState } from "react";
-import { Droplets, Lock, Share2, Sprout } from "lucide-react";
+import { Droplets, Lock, Share2, Sparkles, Sprout } from "lucide-react";
 import { renderGardenPicture } from "../data/gardenPicture";
 import { shareImage, shareMessage } from "../data/share";
 import { GardenScene, Plant, Pot } from "../components/GardenArt";
-import { Feedback, Modal, PageTitle, type ScreenProps } from "../components/ui";
+import { Feedback, Modal, type ScreenProps } from "../components/ui";
 import {
   bedPlaces,
   careStreak,
@@ -310,7 +310,7 @@ export function PlantPicker({
                 disabled={place === undefined || action.pending}
                 onClick={() => finish(plant!, pot, place)}
               >
-                <Sprout size={20} />{" "}
+                <Sprout size={17} />{" "}
                 {ground.swap ? "Trocar por esta" : "Plantar aqui"}
               </button>
               <button
@@ -362,7 +362,7 @@ export function PlantPicker({
                 disabled={action.pending}
                 onClick={() => finish(plant!, pot)}
               >
-                <Sprout size={20} /> Plantar meu sonho
+                <Sprout size={17} /> Plantar meu sonho
               </button>
               <button
                 type="button"
@@ -415,6 +415,7 @@ export function GardenCelebration({ store }: ScreenProps) {
     <PartyDialog key={unlock.id} onCancel={() => void seen()}>
       <Celebrate sound="stage" />
       <div className="garden-party-card">
+        <p className="eyebrow">NOVA CONQUISTA</p>
         <GardenScene
           plant={garden.plant}
           pot={garden.pot ?? "terracota"}
@@ -432,11 +433,11 @@ export function GardenCelebration({ store }: ScreenProps) {
         <div className="inline-actions">
           {choose ? (
             <button type="button" onClick={() => setChoosing(true)}>
-              <Sprout size={20} /> Escolher a planta nova
+              <Sprout size={17} /> Escolher a planta nova
             </button>
           ) : (
             <button type="button" onClick={() => void seen()}>
-              Que lindo!
+              <Sparkles size={17} /> Que lindo!
             </button>
           )}
         </div>
@@ -499,6 +500,7 @@ export function GardenCard({
           <Plant plant="girassol" stage={0} x={100} y={110} />
         </svg>
         <div>
+          <p className="eyebrow">MEU JARDIM DOS SONHOS</p>
           <h2>Comece a cultivar seu jardim</h2>
           <p>Escolha uma planta. Ela cresce com cada passo que você dá.</p>
           <div className="inline-actions">
@@ -507,10 +509,10 @@ export function GardenCard({
               className={quiet ? "secondary" : undefined}
               onClick={() => setPicking(true)}
             >
-              <Sprout size={20} /> Escolher minha planta
+              <Sprout size={17} /> Escolher minha planta
             </button>
             {gardenPreviewEnabled && (
-              <a href="#/jardim/previa">Ver como o jardim cresce</a>
+              <a href="#/jardim/previa">Ver como o jardim cresce →</a>
             )}
           </div>
         </div>
@@ -552,6 +554,7 @@ export function GardenCard({
         <GardenShine points={state.points} rain={rain} />
       </a>
       <div>
+        <p className="eyebrow">MEU JARDIM DOS SONHOS</p>
         <h2>{healthText[state.health]}</h2>
         {!state.caredToday && (
           <p>{healthMessage(state.health, state.away, false)}</p>
@@ -559,7 +562,7 @@ export function GardenCard({
         <div className="inline-actions">
           {state.caredToday ? (
             <span className="garden-done">
-              <Droplets size={20} /> Regado hoje
+              <Droplets size={17} /> Regado hoje
             </span>
           ) : (
             <button
@@ -572,7 +575,7 @@ export function GardenCard({
                 }, "Seu jardim foi regado. Até amanhã!")
               }
             >
-              <Droplets size={20} /> Regar meu jardim
+              <Droplets size={17} /> Regar meu jardim
             </button>
           )}
           <a href="#/jardim" className="button secondary">
@@ -619,10 +622,15 @@ export function Garden({ store }: ScreenProps) {
     );
   };
   return (
-    <>
-      <PageTitle title="Meu jardim">
-        Aqui você vê o seu cuidado virar planta.
-      </PageTitle>
+    <div className="garden-page">
+      <div className="page-title">
+        <div className="page-band">
+          <h1 tabIndex={-1}>Meu jardim</h1>
+        </div>
+        <p className="page-subtitle">
+          Aqui você vê o seu cuidado virar planta.
+        </p>
+      </div>
       {!garden.plant ? (
         <GardenCard store={store} today={today} />
       ) : (
@@ -968,6 +976,6 @@ export function Garden({ store }: ScreenProps) {
           }
         />
       )}
-    </>
+    </div>
   );
 }
