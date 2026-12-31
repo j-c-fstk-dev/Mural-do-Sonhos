@@ -1,3 +1,10 @@
+import { readFileSync } from "node:fs";
+import { findPaths, isSure, readPaths, readSources } from "../src/data/paths";
+import { parseSuggestion } from "../supabase/functions/_shared/plan";
+import {
+  parseTrailInput,
+  readTrail,
+} from "../supabase/functions/_shared/trail";
 import { waitToRetry } from "../supabase/functions/_shared/patience";
 import "fake-indexeddb/auto";
 import assert from "node:assert/strict";
@@ -1518,4 +1525,127 @@ test("a busy AI is asked again, and other errors are not", () => {
   // After a time-out, only with enough time for a whole new answer.
   assert.equal(waitToRetry(slow, 0, 55_000, false), 1_500);
   assert.equal(waitToRetry(slow, 0, 15_000, true), null);
+});
+
+const bankFolder = new URL("../src/caminhos/", import.meta.url);
+const bankFile = (name: string) =>
+  readFileSync(new URL(name, bankFolder), "utf8");
+const bankPaths = [
+  "saude",
+  "mente",
+  "dinheiro",
+  "trabalho",
+  "estudos",
+  "relacoes",
+  "vida",
+].flatMap((name) => readPaths(bankFile(`${name}.txt`)));
+
+test("every ready path is whole and fits the limits of a path", () => {
+  const sources = readSources(bankFile("fontes.txt"));
+  assert.ok(bankPaths.length >= 60);
+  assert.equal(
+    new Set(bankPaths.map((path) => path.id)).size,
+    bankPaths.length,
+  );
+  for (const path of bankPaths) {
+    const where = (text: string) => `${path.id}: ${text}`;
+    assert.match(path.id, /^[a-z0-9-]{1,40}$/);
+    assert.ok(path.search.length && path.sources.length, where("search"));
+    for (const id of path.sources)
+      assert.ok(
+        sources.some((source) => source.id === id),
+        where(id),
+      );
+    assert.ok(path.care.length <= 600, where("care"));
+    assert.ok(
+      path.stages.length >= 3 && path.stages.length <= 7,
+      where("stages"),
+    );
+    assert.ok(path.stages[0].steps[0].minutes! <= 10, where("first step"));
+    for (const stage of path.stages) {
+      assert.ok(stage.criterion, where(stage.title));
+      assert.ok(stage.checks.length >= 2, where(stage.title));
+      assert.ok(
+        stage.checks.every((check) => check.endsWith("?")),
+        where(stage.title),
+      );
+      assert.ok(stage.steps.length >= 2, where(stage.title));
+    }
+    // Reading it as an answer cuts nothing.
+    const trail = { dream: path.title, base: path.id, stages: path.stages };
+    assert.deepEqual(readTrail(trail), trail, where("limits"));
+    assert.ok(
+      path.stages.every((stage) =>
+        stage.steps.every((step) => step.how.length >= 2 && step.tip),
+      ),
+      where("steps"),
+    );
+    assert.equal(findPaths(bankPaths, path.title)[0]?.id, path.id);
+  }
+});
+
+test("a dream in the person's own words finds its ready path", () => {
+  const cases: [string, string | undefined][] = [
+    ["Quero emagrecer 10 quilos até o verão", "emagrecer"],
+    ["tomar mais água todo dia", "agua"],
+    ["Abrir uma loja de bolos na minha cidade", "vender-comida"],
+    ["Conseguir um emprego remoto como programador", "trabalho-remoto"],
+    ["quitar minhas dívidas e limpar o nome", "sair-dividas"],
+    ["comprar minha casa própria", "casa-propria"],
+    ["Comprar um carro", "juntar-objetivo"],
+    ["conhecer a Itália com minha mãe", "viajar"],
+    ["morar em Portugal", "morar-fora"],
+    ["passar no concurso da polícia", "concurso"],
+    ["quero ser médica", "enem"],
+    ["parar de fumar", "parar-fumar"],
+    ["correr uma maratona", "correr"],
+    ["aprender a tocar violão", "instrumento"],
+    ["me casar na praia", "casar"],
+    ["Salvar meu casamento", "relacionamento"],
+    ["perder o medo de dirigir", "cnh"],
+    ["ter mais tempo com meus filhos", "familia"],
+    ["Ter mais disciplina", "rotina"],
+    ["guardar dinheiro", "reserva"],
+    ["escrever um livro", "escrever-livro"],
+    ["ver a aurora boreal", undefined],
+  ];
+  for (const [dream, id] of cases)
+    assert.equal(findPaths(bankPaths, dream)[0]?.id, id, dream);
+  // One loose word is not enough: then the AI looks at the list.
+  const vague = "Conhecer meu ídolo e tirar uma foto com ele";
+  assert.equal(isSure(findPaths(bankPaths, vague)[0], vague), false);
+  assert.equal(isSure(bankPaths[0], "Quero emagrecer"), true);
+});
+
+test("a path request brings its ready paths, and a match only ids", () => {
+  const interview = Object.fromEntries(
+    ["dream", "why", "have", "obstacle", "time", "finish"].map((key) => [
+      key,
+      "algo",
+    ]),
+  );
+  const { id, title, stages, care } = bankPaths[0];
+  const asked = parseTrailInput({
+    mode: "trail",
+    interview,
+    extra: "",
+    change: "",
+    done: [],
+    bases: [{ base: id, dream: title, stages, care }, { base: "x" }, 3],
+  });
+  assert.ok(asked?.mode === "trail");
+  assert.deepEqual(asked.bases, [{ base: id, dream: title, stages, care }]);
+  assert.deepEqual(
+    parseTrailInput({
+      mode: "match",
+      dream: "algo",
+      finish: "",
+      options: [{ id, title }, { id: "Não vale", title }, null],
+    }),
+    { mode: "match", dream: "algo", finish: "", options: [{ id, title }] },
+  );
+  assert.deepEqual(parseSuggestion({ kind: "match", ids: [id, 3] }), {
+    kind: "match",
+    ids: [id],
+  });
 });

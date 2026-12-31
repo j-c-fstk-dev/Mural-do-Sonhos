@@ -61,6 +61,28 @@ No fim de uma etapa, a pessoa responde às perguntas. Se ainda não conquistou, 
 
 O arquivo [index.ts independente](supabase-dashboard/index.ts) é gerado a partir de `supabase/functions`. Depois de mudar a função, rode `npm run build:dashboard`. O teste `npm test` falha se a cópia estiver desatualizada.
 
+## Banco de caminhos prontos
+
+Os caminhos prontos ficam em `src/caminhos`, em arquivos de texto, um por grupo (saúde, mente, dinheiro, trabalho, estudos, relações e vida). Qualquer pessoa pode ler e corrigir. As fontes ficam em `fontes.txt`.
+
+```
+= agua | Beber mais água
+busca: frases que as pessoas escrevem, separadas por vírgula
+fontes: códigos de fontes.txt
+cuidado: aviso de segurança (opcional)
++ Etapa | como saber que conseguiu | pergunta? | pergunta?
+- Passo | minutos | instrução / instrução | dica
+```
+
+1. O app procura, no sonho escrito, as frases de `busca` e separa até 3 caminhos.
+2. Se não tiver certeza, a IA escolhe na lista de títulos (conta um pedido do limite do dia).
+3. A IA recebe esses caminhos com as respostas e adapta: mantém, ajusta ou ignora se nenhum servir.
+4. Se a IA falhar, a pessoa pode usar o caminho pronto. Ele também aparece para quem monta sem a IA.
+
+O aviso `cuidado` e as fontes são mostrados como estão no arquivo, nunca escritos pela IA. `npm test` confere o formato, os limites e se cada caminho é encontrado.
+
+Mudar ou acrescentar caminhos só pede uma nova publicação do app; a função `mural-plan` não muda.
+
 ## Netlify
 
 Adicione `VITE_MURAL_AI=on` no escopo **Builds**, inicialmente em **Deploy Previews**. As variáveis de acesso ao Supabase já usadas pelo login devem estar no mesmo contexto, com `VITE_MURAL_ACCESS=on`. Gere um novo build da prévia. A jornada assistida fica desativada nos builds sem essa variável.

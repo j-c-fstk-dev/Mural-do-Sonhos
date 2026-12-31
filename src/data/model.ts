@@ -304,6 +304,8 @@ export const workspaceSchema = z
           trail: z
             .object({
               dream: z.string().max(4000),
+              /** The ready path it came from. */
+              base: z.string().max(40).optional(),
               stages: z
                 .array(
                   z.object({

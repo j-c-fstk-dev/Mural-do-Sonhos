@@ -1208,3 +1208,33 @@
     animation: none !important;
   }
 }
+
+/* The ready paths of the bank. */
+.ready-path,
+.path-basis {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--line, #ddd3e3);
+  border-radius: 14px;
+  text-align: left;
+}
+.ready-path button {
+  justify-self: start;
+}
+.ready-path p,
+.path-basis p {
+  margin: 0;
+}
+.path-basis {
+  font-size: 0.9rem;
+}
+.path-basis summary {
+  cursor: pointer;
+  min-height: 32px;
+}
+.path-basis ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}

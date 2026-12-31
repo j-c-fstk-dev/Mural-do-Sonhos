@@ -16,7 +16,14 @@ export type TrailStage = {
   checks: string[];
   steps: TrailStep[];
 };
-export type TrailDraft = { dream: string; stages: TrailStage[] };
+export type TrailDraft = {
+  dream: string;
+  /** The ready path of the bank it came from, if any. */
+  base?: string;
+  stages: TrailStage[];
+};
+/** A ready path sent along with the request, for the AI to adapt. */
+export type BasePath = TrailDraft & { base: string; care: string };
 
 export const trailLimits = {
   stages: 8,
@@ -37,6 +44,9 @@ const lines = (value: unknown, count: number, limit: number) =>
     .map((item) => text(item, limit))
     .filter(Boolean)
     .slice(0, count);
+
+const pathId = (value: unknown) =>
+  typeof value === "string" && /^[a-z0-9-]{1,40}$/.test(value) ? value : "";
 
 /** Reads one step. Small slips of the model are fixed; no title, no step. */
 export function readStep(value: unknown): TrailStep | null {
@@ -89,7 +99,20 @@ export function readTrail(value: unknown): TrailDraft | null {
     .map(readStage)
     .filter((stage): stage is TrailStage => !!stage)
     .slice(0, trailLimits.stages);
-  return dream && stages.length ? { dream, stages } : null;
+  const base = pathId(trail.base);
+  return dream && stages.length
+    ? { dream, ...(base ? { base } : {}), stages }
+    : null;
+}
+
+/** Reads the ready paths of a request; one that is not right is left out. */
+function readBases(value: unknown): BasePath[] {
+  return (Array.isArray(value) ? value.slice(0, 3) : []).flatMap((item) => {
+    const trail = readTrail(item);
+    return trail?.base
+      ? [{ ...trail, base: trail.base, care: text(item.care, 600) }]
+      : [];
+  });
 }
 
 /** What the person told in the interview, in the order it is asked. */
@@ -120,6 +143,15 @@ export type TrailInput =
       change: string;
       /** Steps already done for this dream, not to be repeated. */
       done: string[];
+      /** Ready paths close to the dream. */
+      bases: BasePath[];
+    }
+  | {
+      /** Which ready paths fit the dream, by their titles. */
+      mode: "match";
+      dream: string;
+      finish: string;
+      options: { id: string; title: string }[];
     }
   | {
       mode: "more";
@@ -192,7 +224,28 @@ export function parseTrailInput(value: unknown): TrailInput | null {
       change: str("change", 800),
       done: list("done", 30, 200),
     });
-    return rest && { mode: "trail", interview, ...rest };
+    return (
+      rest && {
+        mode: "trail",
+        interview,
+        ...rest,
+        bases: readBases(input.bases),
+      }
+    );
+  }
+  if (input.mode === "match") {
+    const parts = whole({
+      dream: str("dream", 800, true),
+      finish: str("finish", 800),
+    });
+    const options = (
+      Array.isArray(input.options) ? input.options.slice(0, 200) : []
+    )
+      .map((item) => ({ id: pathId(item?.id), title: text(item?.title, 100) }))
+      .filter((item) => item.id && item.title);
+    return parts && options.length
+      ? { mode: "match", ...parts, options }
+      : null;
   }
   if (input.mode === "more") {
     const parts = whole({

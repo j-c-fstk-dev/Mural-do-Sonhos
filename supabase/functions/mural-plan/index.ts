@@ -22,7 +22,9 @@ import {
 } from "../_shared/progress.ts";
 import { parseTrailInput, type TrailInput } from "../_shared/trail.ts";
 import {
+  basePrompt,
   howPrompt,
+  matchPrompt,
   morePrompt,
   nextGoalPrompt,
   planPrompt,
@@ -415,7 +417,11 @@ Deno.serve(async (req) => {
     ];
     const step = input.mode === "step" && !input.level?.match(/milestone|goal/);
     const prompts: Record<TrailInput["mode"], string> = {
-      trail: trailPrompt,
+      trail:
+        input.mode === "trail" && input.bases.length
+          ? `${trailPrompt}\n\n${basePrompt}`
+          : trailPrompt,
+      match: matchPrompt,
       more: morePrompt,
       stage: stagePrompt,
       how: howPrompt,
@@ -423,6 +429,7 @@ Deno.serve(async (req) => {
     // The answer each of these requests must have.
     const wanted: Record<TrailInput["mode"], Suggestion["kind"]> = {
       trail: "trail",
+      match: "match",
       more: "steps",
       stage: "stage",
       how: "steps",
@@ -508,6 +515,18 @@ Deno.serve(async (req) => {
                 !input.extra &&
                 !input.change;
               if (suggestion.kind !== wanted[mode] && !asked) throw new Error();
+              // Only what was sent can be the base or the choice.
+              if (input.mode === "trail" && suggestion.kind === "trail") {
+                const { base } = suggestion.trail;
+                if (!input.bases.some((item) => item.base === base))
+                  delete suggestion.trail.base;
+              }
+              if (input.mode === "match" && suggestion.kind === "match") {
+                const { options } = input;
+                suggestion.ids = suggestion.ids.filter((id) =>
+                  options.some((item) => item.id === id),
+                );
+              }
               const known =
                 input.mode === "more" ? [...input.done, ...input.pending] : [];
               if (suggestion.kind === "steps" && known.length) {

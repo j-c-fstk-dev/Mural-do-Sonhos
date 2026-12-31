@@ -19,6 +19,8 @@ import {
   UNKNOWN,
   untouchedStages,
 } from "../data/trail";
+import { pathsFor, usePath } from "../data/pathBank";
+import { pathDraft, type Path } from "../data/paths";
 import { useAction } from "../data/useAction";
 import { Commitment } from "./Commitment";
 import { PlantPicker } from "./Garden";
@@ -145,6 +147,8 @@ export function NewDream({
   const [screen, setScreen] = useState<"plan" | "promise">("plan");
   const [sealed, setSealed] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
+  // The ready path closest to the dream, for when the AI does not answer.
+  const [ready, setReady] = useState<Path | null>(null);
   const action = useAction();
 
   const reviewing = !!draft;
@@ -191,9 +195,16 @@ export function NewDream({
       .run(async () => {
         await keep({ answers: values, extra: clarification });
         const trail = target && dreamTrail(store.data, target);
+        const interview = readInterview(values);
+        const bases = await pathsFor(interview.dream, interview.finish, true);
+        setReady(bases[0] ?? null);
         const answer = await suggest({
           mode: "trail",
-          interview: readInterview(values),
+          interview,
+          bases: bases.map((path) => ({
+            ...pathDraft(path, path.title),
+            care: path.care,
+          })),
           extra: clarification,
           change: change.trim(),
           done: (trail?.stages ?? [])
@@ -231,6 +242,18 @@ export function NewDream({
     setAnswers(values);
     setDraft(next);
     void action.run(() => keep({ answers: values, trail: next }));
+    void pathsFor(next.dream, "", false).then((paths) =>
+      setReady(paths[0] ?? null),
+    );
+  }
+
+  function takeReady(path: Path) {
+    const next = pathDraft(
+      path,
+      answers[0]?.trim() || target?.description || "",
+    );
+    setDraft(next);
+    void action.run(() => keep({ trail: next }));
   }
 
   if (preparing) return <Preparing />;
@@ -291,6 +314,8 @@ export function NewDream({
             });
         }}
         action={action}
+        ready={ready}
+        onReady={takeReady}
       />
     );
 
@@ -437,6 +462,9 @@ export function NewDream({
           </button>
         </div>
         <Feedback action={action} />
+        {action.error && withAi && ready && (
+          <ReadyPath path={ready} onUse={() => takeReady(ready)} />
+        )}
         {action.error && withAi && (
           <button
             type="button"
@@ -467,6 +495,61 @@ export function NewDream({
   );
 }
 
+/** Offers a path of the bank, as it is. */
+function ReadyPath({ path, onUse }: { path: Path; onUse: () => void }) {
+  const steps = path.stages.reduce((sum, stage) => sum + stage.steps.length, 0);
+  return (
+    <div className="ready-path">
+      <p>
+        <strong>Temos um caminho pronto: {path.title}</strong>
+        <br />
+        <small>
+          {path.stages.length} etapas e {steps} passos. Você pode mudar tudo
+          depois.
+        </small>
+      </p>
+      <button type="button" className="secondary" onClick={onUse}>
+        Usar este caminho
+      </button>
+    </div>
+  );
+}
+
+/** What the path is based on, and its warning, as written in the bank. */
+function PathBasis({ id }: { id?: string }) {
+  const found = usePath(id);
+  if (!found) return null;
+  return (
+    <aside className="path-basis">
+      {found.path.care && (
+        <p>
+          <strong>Cuidado:</strong> {found.path.care}
+        </p>
+      )}
+      <details>
+        <summary>De onde vem este caminho</summary>
+        <p>
+          Ele parte de um caminho pronto do Mural, “{found.path.title}”, feito
+          com base em:
+        </p>
+        <ul>
+          {found.sources.map((source) => (
+            <li key={source.id}>
+              {source.url ? (
+                <a href={source.url} target="_blank" rel="noreferrer">
+                  {source.name}
+                </a>
+              ) : (
+                source.name
+              )}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </aside>
+  );
+}
+
 /** The whole path, to read, change and approve before the promise. */
 function DraftTrail({
   draft,
@@ -479,6 +562,8 @@ function DraftTrail({
   onBack,
   onDone,
   action,
+  ready: offer,
+  onReady,
 }: {
   draft: TrailDraft;
   onChange: (draft: TrailDraft) => void;
@@ -490,6 +575,8 @@ function DraftTrail({
   onBack: () => void;
   onDone: (draft: TrailDraft) => void;
   action: ReturnType<typeof useAction>;
+  ready: Path | null;
+  onReady: (path: Path) => void;
 }) {
   const written = draft.stages.some((stage) => stage.title.trim());
   const [editing, setEditing] = useState<number | null>(written ? null : 0);
@@ -513,6 +600,7 @@ function DraftTrail({
     setEditing(index + by);
   };
   const ready = {
+    ...draft,
     dream: draft.dream.trim(),
     stages: draft.stages
       .map((stage) => ({
@@ -535,6 +623,16 @@ function DraftTrail({
           ? `${ready.stages.length} ${ready.stages.length === 1 ? "etapa" : "etapas"} e ${count} ${count === 1 ? "passo" : "passos"} até o seu sonho. Toque numa etapa para ver ou mudar.`
           : "Uma etapa é uma parte do sonho. Dentro dela ficam os passos: ações pequenas, que você faz de uma vez."}
       </p>
+      {!written && offer && (
+        <ReadyPath
+          path={offer}
+          onUse={() => {
+            onReady(offer);
+            setEditing(null);
+          }}
+        />
+      )}
+      <PathBasis id={draft.base} />
       <label className="draft-card draft-dream-field">
         Meu sonho
         <textarea
