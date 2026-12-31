@@ -171,11 +171,11 @@ export type TrailInput =
       bases: BasePath[];
     }
   | {
-      /** Which ready paths fit the dream, by their titles. */
+      /** Which ready paths fit the dream, by title and by who they are for. */
       mode: "match";
       dream: string;
       finish: string;
-      options: { id: string; title: string }[];
+      options: { id: string; title: string; about?: string }[];
     }
   | {
       mode: "more";
@@ -265,7 +265,14 @@ export function parseTrailInput(value: unknown): TrailInput | null {
     const options = (
       Array.isArray(input.options) ? input.options.slice(0, 200) : []
     )
-      .map((item) => ({ id: pathId(item?.id), title: text(item?.title, 100) }))
+      .map((item) => {
+        const about = text(item?.about, 200);
+        return {
+          id: pathId(item?.id),
+          title: text(item?.title, 100),
+          ...(about ? { about } : {}),
+        };
+      })
       .filter((item) => item.id && item.title);
     return parts && options.length
       ? { mode: "match", ...parts, options }

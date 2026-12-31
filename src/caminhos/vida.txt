@@ -1,6 +1,7 @@
 # Casa, viagens e vida
 
 = viajar | Fazer a viagem dos sonhos
+serve: quem quer planejar e pagar uma viagem, perto ou longe
 busca: viajar, viagem, conhecer a praia, conhecer o mar, viagem dos sonhos, conhecer o nordeste, ferias, disney, paris, europa, italia, portugal, conhecer outro pais, conhecer o mundo, viajar para o exterior, mochilão, cruzeiro, conhecer outro lugar, conhecer uma cidade
 fontes: financas, passaporte, pratica
 + Dar forma à viagem | Tenho destino, época, dias e o custo total | Sei quanto custa tudo? | Escolhi a época?
@@ -23,6 +24,7 @@ fontes: financas, passaporte, pratica
 - Guardar e agradecer | 45 | Escolha 20 fotos / Ponha a melhor no mural / Mande para quem foi junto | E qual é a próxima?
 
 = morar-fora | Morar em outro país
+serve: quem quer viver, trabalhar ou estudar em outro país
 busca: morar fora, morar em outro pais, morar no exterior, morar em portugal, morar nos estados unidos, morar na europa, intercambio, estudar fora, estudar no exterior, imigrar, sair do brasil, trabalhar fora do brasil, cidadania italiana, cidadania portuguesa, morar no canada
 fontes: passaporte, ingles, financas, pratica
 cuidado: Regra de visto muda e só vale a do site oficial do país. Desconfie de promessa de emprego com passagem paga e nunca entregue seu passaporte a outra pessoa.
@@ -46,6 +48,7 @@ cuidado: Regra de visto muda e só vale a do site oficial do país. Desconfie de
 - Rever o plano depois de 3 meses | 30 | Compare gastos e plano / Escreva o que está bom e o que não está / Decida o próximo passo | Voltar também é uma escolha válida.
 
 = cnh | Tirar a carteira de motorista
+serve: quem quer habilitação ou perder o medo de dirigir
 busca: tirar a carteira, carteira de motorista, habilitação, cnh, aprender a dirigir, dirigir, perder o medo de dirigir, medo de dirigir, carta de motorista, tirar carta
 fontes: cnh, falar, pratica
 cuidado: As regras mudaram há pouco tempo e podem variar por estado. Confirme aulas, exames e valores no Detran do seu estado antes de pagar.
@@ -67,6 +70,7 @@ cuidado: As regras mudaram há pouco tempo e podem variar por estado. Confirme a
 - Enfrentar uma situação nova por semana | 40 | Liste: chuva, noite, estrada, estacionamento cheio / Comece pela mais fácil / Anote como foi | Vá acompanhado na primeira vez.
 
 = organizar-casa | Organizar a casa
+serve: quem quer arrumar, desapegar e manter a casa em ordem
 busca: organizar a casa, casa organizada, arrumar a casa, casa limpa, desapegar, minimalismo, destralhar, organizar meu quarto, organizar o guarda roupa, bagunça
 fontes: se-entao, habito, pratica
 + Desapegar | Tirei de casa o que não uso em 3 lugares | Doei ou joguei fora? | Os 3 lugares continuam arrumados?
@@ -84,6 +88,7 @@ fontes: se-entao, habito, pratica
 - Criar a regra do entra e sai | 5 | Combine: entrou uma coisa, sai outra / Espere 2 dias para comprar / Reveja uma gaveta por mês | A casa se organiza na loja, antes de comprar.
 
 = reformar | Reformar ou decorar a casa
+serve: quem quer reformar, decorar ou montar um cômodo da própria casa
 busca: reformar, reforma, decorar, decoração, minha cozinha, cozinha planejada, meu quarto dos sonhos, quarto novo, reformar a casa, pintar a casa, piscina, area gourmet, moveis novos, mobiliar
 fontes: financas, pratica
 cuidado: Para derrubar parede, mexer em estrutura, gás ou parte elétrica, chame um profissional habilitado. Em prédio, avise o condomínio antes.
@@ -103,6 +108,7 @@ cuidado: Para derrubar parede, mexer em estrutura, gás ou parte elétrica, cham
 - Finalizar e aproveitar | 60 | Teste torneiras, tomadas e portas / Ponha uma planta e uma boa luz / Tire a foto do depois | Mostre o antes e o depois no mural.
 
 = morar-sozinho | Sair da casa dos pais ou mudar de cidade
+serve: quem quer sair da casa dos pais, alugar o primeiro lugar ou mudar de cidade
 busca: morar sozinho, morar sozinha, sair da casa dos meus pais, ter meu canto, meu cantinho, mudar de cidade, mudar de casa, morar na praia, morar no interior, morar no campo, independencia, ser independente, sitio, chacara
 fontes: financas, reserva, pratica
 + Fazer as contas | Sei quanto custa viver lá e quanto preciso juntar | O aluguel cabe com folga? | Tenho o valor da mudança?
@@ -121,6 +127,7 @@ fontes: financas, reserva, pratica
 - Criar minha rotina nova | 30 | Escolha dia de mercado, faxina e contas / Apresente-se a um vizinho / Marque uma visita da família | Os primeiros fins de semana pedem companhia. Planeje.
 
 = horta | Ter uma horta ou um jardim
+serve: quem quer cultivar temperos, flores ou comida em casa
 busca: horta, jardim, plantar, plantas, cultivar, jardinagem, minha propria comida, pomar, temperos em casa
 fontes: pratica
 + Preparar | Escolhi o lugar e as primeiras plantas | Sei quantas horas de sol bate? | Tenho vaso, terra e mudas?
@@ -138,6 +145,7 @@ fontes: pratica
 - Fazer minha compostagem | 40 | Use dois baldes com tampa / Alterne restos de vegetais e folhas secas / Mexa toda semana | Sem carne nem gordura não cheira mal.
 
 = ter-pet | Adotar um cachorro ou gato
+serve: quem quer adotar e cuidar de um bicho. Não serve para abrir pet shop
 busca: adotar um cachorro, ter um cachorro, ter um gato, adotar um gato, pet, animal de estimação, cachorro, gatinho, abrigo de animais
 fontes: pratica
 + Ver se cabe na vida | Sei o custo, o tempo e todos em casa concordam | Todos concordam? | Cabe no orçamento e no lugar?
@@ -154,6 +162,7 @@ fontes: pratica
 - Manter a saúde em dia | 15 | Marque vacinas e remédios no calendário / Pese a cada 3 meses / Tire uma foto por mês | Ponha plaquinha com telefone na coleira.
 
 = voluntariado | Ajudar outras pessoas
+serve: quem quer doar tempo, criar um projeto social ou ajudar uma causa
 busca: voluntariado, ser voluntario, ser voluntaria, ajudar pessoas, ajudar os outros, projeto social, ong, fazer o bem, caridade, ajudar animais, ajudar crianças, criar uma ong, impacto social, mudar o mundo, ajudar minha comunidade
 fontes: negocio, pratica
 + Escolher a causa | Escolhi uma causa e visitei um lugar | Sei quanto tempo posso dar? | Conheci o trabalho de perto?
@@ -170,6 +179,7 @@ fontes: negocio, pratica
 - Decidir a continuação | 40 | Conte o resultado / Veja se é melhor somar forças com quem já existe / Se for criar algo, procure orientação para formalizar | Juntar-se a um projeto pronto costuma ajudar mais rápido.
 
 = espiritualidade | Fortalecer a fé e a espiritualidade
+serve: quem quer rezar, estudar a fé, participar de uma comunidade ou achar propósito
 busca: fé, me aproximar de deus, deus, espiritualidade, orar mais, rezar, oração, igreja, vida espiritual, batizado, me batizar, proposito de vida, meu proposito, sentido da vida
 fontes: habito, se-entao, amizade
 + Abrir um espaço no dia | Tive um momento em 5 dias por semana | Aconteceu em 5 dias? | Encontrei um jeito que é meu?
@@ -186,6 +196,7 @@ fontes: habito, se-entao, amizade
 - Fazer um balanço | 20 | Releia as anotações / Escreva o que mudou em você / Escolha o próximo passo | Fases secas acontecem com todo mundo. Mantenha o pequeno costume.
 
 = tempo-para-mim | Ter tempo para mim e uma vida mais leve
+serve: quem está sobrecarregado e quer descanso, lazer e uma vida mais leve
 busca: tempo para mim, cuidar de mim, cuidar mais de mim, vida equilibrada, equilibrio, qualidade de vida, vida mais leve, ser feliz, felicidade, trabalhar menos, descansar, relaxar, vida tranquila, desacelerar, autocuidado
 fontes: autocompaixao, se-entao, obstaculo
 cuidado: Se nada mais dá prazer há semanas ou o cansaço não passa com descanso, procure o posto de saúde.
@@ -204,6 +215,7 @@ cuidado: Se nada mais dá prazer há semanas ou o cansaço não passa com descan
 - Montar a semana ideal possível | 25 | Desenhe a semana com descanso, pessoas e algo seu / Compare com a real / Mude uma coisa por mês | Leveza se constrói tirando, não só pondo.
 
 = esporte | Aprender um esporte, dança ou atividade nova
+serve: quem quer aprender natação, dança, luta, bicicleta ou outra atividade nova
 busca: nadar, natação, aprender a nadar, dançar, dança, balé, bale, andar de bicicleta, bicicleta, pedalar, surf, surfar, skate, luta, judo, jiu jitsu, capoeira, futebol, volei, tenis, escalar, trilha, trilhas, fazer trilha, patins, ser atleta, jogador de futebol
 fontes: atividade, amizade, pratica
 cuidado: Na água, aprenda sempre com professor e nunca treine sozinho. Use o equipamento de proteção da atividade.

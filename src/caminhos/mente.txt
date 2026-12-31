@@ -1,6 +1,7 @@
 # Mente e hábitos
 
 = ansiedade | Lidar melhor com a ansiedade e o estresse
+serve: quem quer lidar com estresse, preocupação ou nervosismo do dia a dia
 busca: ansiedade, ansioso, ansiosa, estresse, estressado, estressada, ficar mais calmo, ficar mais calma, paz interior, ter paz, saude mental, equilibrio emocional, controlar emoções, depressão, burnout, esgotamento, raiva, nervoso, ter mais paciencia, ser mais paciente, ser mais calma, ser mais calmo
 fontes: estresse, meditacao, autocompaixao
 cuidado: Se a ansiedade ou a tristeza atrapalha o seu dia há mais de duas semanas, procure o posto de saúde, um CAPS ou um psicólogo. Se pensar em se machucar, ligue para o CVV no 188, de graça, a qualquer hora.
@@ -23,6 +24,7 @@ cuidado: Se a ansiedade ou a tristeza atrapalha o seu dia há mais de duas seman
 - Montar meu plano para dias difíceis | 15 | Escreva os sinais de que está piorando / Escreva o que ajuda / Mostre para alguém de confiança | Num dia ruim, você só precisa seguir o papel.
 
 = meditar | Criar o hábito de meditar
+serve: quem quer começar a meditar ou respirar com calma
 busca: meditar, meditação, mindfulness, atenção plena, presença
 fontes: meditacao, se-entao, habito
 cuidado: Se meditar trouxer lembranças ruins ou aumentar a angústia, pare e procure um profissional.
@@ -40,6 +42,7 @@ cuidado: Se meditar trouxer lembranças ruins ou aumentar a angústia, pare e pr
 - Escrever o que mudou | 10 | Compare com antes: sono, paciência, foco / Escreva no diário / Decida seu ritmo daqui para a frente | O efeito costuma ser pequeno e constante, não mágico.
 
 = menos-celular | Usar menos o celular
+serve: quem quer largar telas, redes sociais ou jogos
 busca: usar menos o celular, menos celular, vicio em celular, largar o celular, redes sociais demais, menos tela, tempo de tela, sair das redes, parar de usar instagram, parar de usar tiktok
 fontes: celular, se-entao
 + Ver o tamanho do uso | Sei meu tempo de tela e os apps que mais me prendem | Sei minha média por dia? | Escolhi o que quero fazer com o tempo livre?
@@ -57,6 +60,7 @@ fontes: celular, se-entao
 - Comparar com o começo | 5 | Veja a média nova de tempo de tela / Calcule quantas horas ganhou na semana / Escreva o que fez com elas | Uma hora por dia são 15 dias inteiros em um ano.
 
 = autoestima | Fortalecer a autoestima
+serve: quem quer gostar mais de si, ter confiança ou parar de se comparar
 busca: autoestima, auto estima, gostar de mim, me amar, amor proprio, autoconfiança, confiança em mim, mais confiante, insegurança, insegura, inseguro, me aceitar, timidez, vergonha
 fontes: autocompaixao, obstaculo
 cuidado: Se você vive uma relação que machuca ou se sente sem saída, procure ajuda: CVV 188 e Central de Atendimento à Mulher 180, gratuitos.
@@ -76,6 +80,7 @@ cuidado: Se você vive uma relação que machuca ou se sente sem saída, procure
 - Reler o começo | 10 | Leia as primeiras anotações / Escreva o que mudou / Escolha uma foto sua para o mural | Se ainda dói muito, a terapia ajuda. Clínicas-escola costumam cobrar pouco ou nada.
 
 = acordar-cedo | Acordar cedo
+serve: quem quer levantar mais cedo e ter manhãs melhores
 busca: acordar cedo, levantar cedo, acordar mais cedo, 5 da manha, madrugar, parar de apertar soneca, manhã produtiva
 fontes: sono, se-entao, habito
 cuidado: Acordar cedo não é dormir menos. Adultos costumam precisar de 7 horas ou mais.
@@ -93,6 +98,7 @@ cuidado: Acordar cedo não é dormir menos. Adultos costumam precisar de 7 horas
 - Conferir se está valendo | 10 | Escreva o que fez com essas manhãs / Dê nota ao cansaço do dia / Ajuste a hora de dormir se precisar | Se vive com sono, durma mais cedo ou acorde mais tarde.
 
 = rotina | Ter uma rotina organizada
+serve: quem quer disciplina, constância e organizar o dia ou a semana
 busca: rotina, me organizar, organização pessoal, ser mais organizado, ser mais organizada, organizar minha vida, organizar meu tempo, gestão do tempo, disciplina, ter foco, ser produtivo, produtividade, criar habito, constancia, sobrecarregada, sobrecarregado
 fontes: se-entao, registrar, habito
 + Tirar tudo da cabeça | Tenho uma lista única com tudo o que preciso fazer | Está tudo num lugar só? | Sei quais são as 3 coisas mais importantes?
@@ -110,6 +116,7 @@ fontes: se-entao, registrar, habito
 - Dividir o peso da casa | 20 | Liste as tarefas de todos / Combine quem cuida de quê / Reveja em uma semana | Rotina de uma pessoa só não resolve casa de várias.
 
 = parar-adiar | Parar de deixar para depois
+serve: quem deixa tarefas ou projetos para depois e quer terminar o que começa
 busca: procrastinar, procrastinação, deixar para depois, parar de adiar, preguiça, terminar o que começo, não termino nada, falta de motivação
 fontes: adiar, se-entao, autocompaixao
 + Dar a partida | Comecei uma tarefa que estava parada | Trabalhei nela em 3 dias? | Sei o que me faz adiar?
@@ -127,6 +134,7 @@ fontes: adiar, se-entao, autocompaixao
 - Escolher a próxima e deixar outras irem | 15 | Olhe sua lista de coisas começadas / Escolha uma para seguir / Desista de propósito de outra | Ter poucas coisas abertas é o segredo.
 
 = ler-mais | Ler mais livros
+serve: quem quer criar o hábito de ler
 busca: ler mais, ler livros, habito de leitura, leitura, livros por ano, ler um livro, ler a biblia
 fontes: se-entao, habito, registrar
 + Voltar a gostar de ler | Li em 4 dias desta semana | Li em 4 dias? | O livro me dá vontade de continuar?
@@ -143,6 +151,7 @@ fontes: se-entao, habito, registrar
 - Guardar o que gostei | 10 | Anote título, data e uma frase preferida / Dê uma nota / Escolha o próximo antes de fechar a página | O melhor momento de escolher o próximo é ao terminar um.
 
 = diario | Escrever um diário e praticar a gratidão
+serve: quem quer escrever sobre os dias ou praticar gratidão
 busca: escrever um diario, diario, journaling, gratidao, ser mais grato, ser mais grata, autoconhecimento, me conhecer melhor
 fontes: habito, se-entao, pratica
 + Começar com pouco | Escrevi em 4 dias desta semana | Escrevi em 4 dias? | Achei o melhor horário?

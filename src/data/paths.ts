@@ -11,6 +11,8 @@ export type Path = {
   id: string;
   group: string;
   title: string;
+  /** Who it is for, in one line: the AI picks a path by it. */
+  about: string;
   /** What people write when they want this. */
   search: string[];
   sources: string[];
@@ -59,12 +61,14 @@ export function readPaths(text: string): Path[] {
         id,
         group,
         title,
+        about: "",
         search: [],
         sources: [],
         care: "",
         stages: [],
       });
     } else if (!path) continue;
+    else if (line.startsWith("serve:")) path.about = line.slice(6).trim();
     else if (line.startsWith("busca:"))
       path.search = split(line.slice(6), ",").filter(Boolean);
     else if (line.startsWith("fontes:"))
@@ -144,15 +148,42 @@ export function findPaths(paths: Path[], dream: string): Path[] {
     .map((item) => item.path);
 }
 
-/** Whether the path is about most of what the person wrote. */
-export function isSure(path: Path | undefined, dream: string) {
+// Words that say little about what the dream is: "abrir" fits a hundred.
+const loose = new Set(
+  wordsOf(
+    "abrir aprender começar comecei conseguir criar fazer ganhar montar trabalhar vender viver dia ano mes casa novo nova bem melhor",
+  ),
+);
+
+/**
+ * Whether the path is clearly the one for the dream. Only phrases that fit
+ * whole count, and they must cover more than half of what the person wrote:
+ * one word they share ("festa") does not decide. Neither does a path when a
+ * word of the dream is the very subject of another one.
+ */
+export function isSure(
+  path: Path | undefined,
+  dream: string,
+  paths: Path[] = [],
+) {
   if (!path) return false;
-  const known = [...path.search, path.title].flatMap(wordsOf);
+  const has = (words: string[], word: string) =>
+    words.some((other) => alike(word, other));
   const told = wordsOf(dream).filter((word) => !/^[0-9]+$/.test(word));
-  const covered = told.filter((word) =>
-    known.some((other) => alike(word, other)),
+  const telling = told.filter((word) => !loose.has(word));
+  const words = telling.length ? telling : told;
+  const phrases = (item: Path) =>
+    [...item.search, item.title]
+      .map(wordsOf)
+      .filter((list) => list.length && list.every((word) => has(told, word)));
+  const known = phrases(path).flat();
+  const left = words.filter((word) => !has(known, word));
+  const elsewhere = paths.some(
+    (item) =>
+      item !== path &&
+      phrases(item).some((list) => list.length === 1 && has(left, list[0])),
   );
-  return covered.length > 0 && covered.length * 2 >= told.length;
+  return left.length * 2 < words.length && !elsewhere;
 }
 
 /** A ready path as the person's draft, exactly as it is in the bank. */

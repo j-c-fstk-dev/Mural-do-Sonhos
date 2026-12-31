@@ -1,6 +1,7 @@
 # Estudos e aprendizado
 
 = ingles | Aprender inglês ou outra língua
+serve: quem quer aprender qualquer idioma, para trabalho, viagem ou prova
 busca: ingles, aprender ingles, falar ingles, fluente, espanhol, frances, italiano, alemao, japones, coreano, libras, outra lingua, novo idioma, idioma, idiomas, segunda lingua
 fontes: ingles, estudar, habito
 + Criar o contato diário | Tive contato com a língua em 5 dias por semana durante um mês | Estudei em 5 dias por semana? | Consigo me apresentar em voz alta?
@@ -23,6 +24,7 @@ fontes: ingles, estudar, habito
 - Medir de novo | 30 | Refaça o teste de nível / Ouça a sua primeira gravação / Defina a próxima meta | Até a conversa independente são umas 350 a 600 horas de estudo. Cada dia conta.
 
 = enem | Entrar na faculdade
+serve: quem quer entrar na faculdade ou seguir uma profissão que pede diploma
 busca: enem, vestibular, entrar na faculdade, passar no vestibular, fazer faculdade, cursar, universidade, universidade publica, faculdade de medicina, medicina, direito, ser medica, ser medico, ser advogada, ser advogado, ser enfermeira, psicologia, engenharia, bolsa de estudos, prouni, sisu, me formar, graduação, ensino superior, enfermagem, nutrição, fisioterapia, arquitetura, veterinaria, odontologia, pedagogia, ser professora, ser professor
 fontes: estudar, se-entao, registrar
 + Saber aonde quero chegar | Escolhi curso, faculdades e sei a nota de corte | Sei a nota de que preciso? | Sei as formas de entrar?
@@ -46,6 +48,7 @@ fontes: estudar, se-entao, registrar
 - Decidir se tento de novo | 20 | Se não deu, compare com o ano anterior / Mantenha o que funcionou / Monte o novo plano | Muita gente entra na segunda ou terceira vez.
 
 = terminar-estudos | Terminar os estudos
+serve: quem parou a escola e quer concluir o fundamental ou o médio
 busca: terminar os estudos, voltar a estudar, terminar o ensino medio, concluir o ensino medio, ensino fundamental, supletivo, eja, encceja, terminar a escola, diploma, segundo grau, aprender a ler e escrever
 fontes: encceja, estudar, se-entao
 + Escolher o caminho | Sei se vou de aulas ou de prova e o que preciso levar | Escolhi entre EJA e Encceja? | Tenho os documentos?
@@ -68,6 +71,7 @@ fontes: encceja, estudar, se-entao
 - Escolher o que vem depois | 20 | Pense em curso técnico, faculdade ou emprego melhor / Pesquise um / Crie esse novo sonho no app | Você já provou que consegue.
 
 = programar | Aprender programação ou tecnologia
+serve: quem quer aprender programação, dados, design digital ou outra área de tecnologia
 busca: programar, programação, programador, programadora, desenvolvedor, desenvolvedora, area de tecnologia, trabalhar com tecnologia, ti, fazer um aplicativo, criar um app, criar um site, inteligencia artificial, analise de dados, ciencia de dados, criar um jogo
 fontes: estudar, emprego, pratica
 + Experimentar | Fiz meu primeiro programa funcionar | Fiz algo funcionar na tela? | Escolhi uma linguagem?
@@ -90,6 +94,7 @@ fontes: estudar, emprego, pratica
 - Treinar para a entrevista | 40 | Resolva um desafio em voz alta / Explique um projeto em 2 minutos / Repita com um colega | Querem ver como você pensa, não se decorou.
 
 = instrumento | Tocar um instrumento ou cantar
+serve: quem quer tocar, cantar, compor ou se apresentar com música
 busca: tocar violão, tocar guitarra, tocar piano, tocar teclado, tocar bateria, tocar um instrumento, aprender violão, violino, ukulele, flauta, saxofone, cantar, aula de canto, aprender a cantar, musica, ter uma banda, ser cantor, ser cantora, compor
 fontes: estudar, habito, pratica
 + Começar a tirar som | Toco ou canto um trecho de uma música | Pratiquei em 4 dias por semana? | Reconheceram a música?
@@ -108,6 +113,7 @@ fontes: estudar, habito, pratica
 - Tocar em grupo | 60 | Chame alguém que toca ou canta / Escolham 2 músicas / Marquem um dia | Tocar junto ensina ritmo como nada mais.
 
 = escrever-livro | Escrever um livro
+serve: quem quer escrever e publicar livro, contos, poesia ou roteiro
 busca: escrever um livro, escrever meu livro, publicar um livro, meu livro, ser escritor, ser escritora, romance, poesia, historia da minha vida, biografia
 fontes: habito, registrar, pratica
 + Dar forma à ideia | Tenho a ideia em uma frase e a lista de capítulos | Sei para quem escrevo? | Tenho a lista?
@@ -129,6 +135,7 @@ fontes: habito, registrar, pratica
 - Lançar | 120 | Escolha a data / Convide as pessoas / Peça que os leitores deixem opinião | Tire a foto com o livro na mão para o mural.
 
 = arte | Desenhar, pintar ou fazer trabalhos manuais
+serve: quem quer aprender desenho, pintura, crochê, cerâmica ou outro trabalho manual
 busca: desenhar, desenho, pintar, pintura, ceramica, aquarela, trabalhos manuais, costurar, costura, croche como hobby, trico, bordado, bordar, marcenaria, hobby, criatividade, ser artista
 fontes: estudar, habito, pratica
 + Começar com o que tenho | Terminei 3 peças simples | Terminei 3? | Me diverti?
@@ -146,6 +153,7 @@ fontes: estudar, habito, pratica
 - Mostrar ao mundo | 20 | Dê de presente, exponha em casa ou publique / Conte como fez / Escolha a próxima | Se o sonho é vender, crie depois um caminho só para isso.
 
 = fotografia | Aprender fotografia ou vídeo
+serve: quem quer aprender a fotografar, filmar ou editar
 busca: fotografia, fotografar, tirar fotos melhores, fotografo, fazer videos, editar videos, cinema, filmagem
 fontes: estudar, pratica
 + Ver a luz | Fiz 30 fotos pensando na luz | Sei de onde vem a luz nas minhas fotos? | Escolhi as 5 melhores?
@@ -163,6 +171,7 @@ fontes: estudar, pratica
 - Mostrar ou oferecer | 40 | Publique, imprima ou participe de um concurso / Ofereça um ensaio de teste / Combine por escrito o uso das fotos | Peça autorização antes de publicar rostos.
 
 = cozinhar | Aprender a cozinhar
+serve: quem quer aprender a cozinhar em casa
 busca: cozinhar, aprender a cozinhar, culinaria, gastronomia, ser chef, cozinheiro, cozinheira, fazer pão
 fontes: alimentar, pratica
 + Perder o medo | Fiz 5 pratos básicos | Sei fazer arroz, feijão, ovo, um legume e uma carne ou massa? | Consigo temperar provando?
