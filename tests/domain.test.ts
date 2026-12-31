@@ -1551,6 +1551,7 @@ const bankPaths = [
   "mente",
   "dinheiro",
   "trabalho",
+  "negocios",
   "estudos",
   "relacoes",
   "vida",
@@ -1567,6 +1568,7 @@ test("every ready path is whole and fits the limits of a path", () => {
     const where = (text: string) => `${path.id}: ${text}`;
     assert.match(path.id, /^[a-z0-9-]{1,40}$/);
     assert.ok(path.search.length && path.sources.length, where("search"));
+    assert.ok(path.about && path.about.length <= 200, where("about"));
     for (const id of path.sources)
       assert.ok(
         sources.some((source) => source.id === id),
@@ -1624,6 +1626,16 @@ test("a dream in the person's own words finds its ready path", () => {
     ["guardar dinheiro", "reserva"],
     ["escrever um livro", "escrever-livro"],
     ["ver a aurora boreal", undefined],
+    ["Fazer balões para festas de aniversário", "por-encomenda"],
+    ["Minha festa de aniversário de 40 anos", "casar"],
+    ["Abrir um brechó", "revenda"],
+    ["Alugar brinquedos para festas", "alugar"],
+    ["Trabalhar com tráfego pago", "servico-empresas"],
+    ["Criar um curso online", "produto-digital"],
+    ["Vender meus aplicativos", "aplicativo"],
+    ["Ser afiliado", "afiliado"],
+    ["Abrir um pet shop", "ponto-fisico"],
+    ["Ser manicure", "autonomo"],
   ];
   for (const [dream, id] of cases)
     assert.equal(findPaths(bankPaths, dream)[0]?.id, id, dream);
@@ -1631,6 +1643,13 @@ test("a dream in the person's own words finds its ready path", () => {
   const vague = "Conhecer meu ídolo e tirar uma foto com ele";
   assert.equal(isSure(findPaths(bankPaths, vague)[0], vague), false);
   assert.equal(isSure(bankPaths[0], "Quero emagrecer"), true);
+  const sure = (dream: string) =>
+    isSure(findPaths(bankPaths, dream)[0], dream, bankPaths);
+  assert.equal(sure("Quero emagrecer 8 quilos"), true);
+  assert.equal(sure("Vender bolos em casa"), true);
+  assert.equal(sure("Conhecer meu pai"), false);
+  // Two subjects in one dream: the AI decides which one leads.
+  assert.equal(sure("Aprender inglês para viajar"), false);
 });
 
 test("a path request brings its ready paths, and a match only ids", () => {
@@ -1656,9 +1675,28 @@ test("a path request brings its ready paths, and a match only ids", () => {
       mode: "match",
       dream: "algo",
       finish: "",
-      options: [{ id, title }, { id: "Não vale", title }, null],
+      options: [
+        { id, title },
+        { id, title, about: "quem quer" },
+        { id: "Não vale", title },
+        null,
+      ],
     }),
-    { mode: "match", dream: "algo", finish: "", options: [{ id, title }] },
+    {
+      mode: "match",
+      dream: "algo",
+      finish: "",
+      options: [
+        { id, title },
+        { id, title, about: "quem quer" },
+      ],
+    },
+  );
+  // The analysis helps the AI think; only the path itself is kept.
+  const trail = { dream: title, stages };
+  assert.deepEqual(
+    parseSuggestion({ kind: "trail", analysis: { type: "habito" }, trail }),
+    { kind: "trail", trail },
   );
   assert.deepEqual(parseSuggestion({ kind: "match", ids: [id, 3] }), {
     kind: "match",

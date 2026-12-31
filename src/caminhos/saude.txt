@@ -3,7 +3,8 @@
 # Passo: título | minutos | instruções separadas por " / " | dica
 
 = emagrecer | Emagrecer com saúde
-busca: emagrecer, perder peso, perder quilos, perder kg, eliminar quilos, secar barriga, perder barriga, baixar o peso, voltar ao meu peso, entrar na calça
+serve: quem quer perder peso ou medidas
+busca: emagrecer, emagrecer quilos, perder quilos, perder peso, perder kg, eliminar quilos, secar barriga, perder barriga, baixar o peso, voltar ao meu peso, entrar na calça
 fontes: peso, manter-peso, alimentar, atividade
 cuidado: Antes de mudar muito a alimentação, converse com a equipe do posto de saúde ou com quem cuida da sua saúde, principalmente se você usa remédios, tem alguma doença, está grávida ou já teve transtorno alimentar. Perder aos poucos, de meio a um quilo por semana, costuma durar mais do que perder rápido.
 + Conhecer meu ponto de partida | Tenho uma semana de anotações e um objetivo pequeno e realista | Sei em que horas do dia eu como mais por impulso? | Escolhi um primeiro objetivo pequeno?
@@ -31,6 +32,7 @@ cuidado: Antes de mudar muito a alimentação, converse com a equipe do posto de
 - Comemorar sem ser com comida | 15 | Pense em algo que você queria viver com esse resultado / Marque uma data / Tire uma foto para o seu mural | Repare também no fôlego, no sono e na disposição.
 
 = agua | Beber mais água
+serve: quem quer lembrar de beber água
 busca: beber agua, tomar agua, beber mais agua, me hidratar, hidratação, litros de agua
 fontes: agua, se-entao, habito
 cuidado: Quem tem doença nos rins ou no coração pode ter um limite de líquidos. Nesse caso, pergunte à sua equipe de saúde quanto beber.
@@ -48,6 +50,7 @@ cuidado: Quem tem doença nos rins ou no coração pode ter um limite de líquid
 - Conferir depois de um mês | 10 | Conte os copos por um dia, como no começo / Compare / Ajuste um momento que não funcionou | Um hábito leva em média uns dois meses para ficar automático. Falhar um dia não estraga nada.
 
 = exercicio | Fazer exercício com regularidade
+serve: quem quer sair do sedentarismo ou manter a academia
 busca: fazer exercicio, exercicio fisico, me exercitar, atividade fisica, academia, treinar, sair do sedentarismo, sedentario, malhar, ficar em forma, condicionamento, praticar esporte
 fontes: atividade, forca, se-entao, habito
 cuidado: Se você tem doença no coração, dor no peito, tontura ou está há muito tempo sem se exercitar, passe antes por uma consulta no posto de saúde.
@@ -70,6 +73,7 @@ cuidado: Se você tem doença no coração, dor no peito, tontura ou está há m
 - Escolher um desafio para daqui a 2 meses | 15 | Pense em algo divertido: uma trilha, uma aula, uma caminhada longa / Marque a data / Anote o que precisa treinar | Um motivo à frente evita a monotonia.
 
 = caminhar | Caminhar todos os dias
+serve: quem quer começar leve, andando
 busca: caminhar, caminhada, andar todo dia, andar a pe, passos por dia
 fontes: atividade, se-entao, habito
 cuidado: Se sentir dor no peito, falta de ar forte ou tontura, pare e procure atendimento.
@@ -87,6 +91,7 @@ cuidado: Se sentir dor no peito, falta de ar forte ou tontura, pare e procure at
 - Fazer um passeio especial a pé | 60 | Escolha um parque, praia ou bairro novo / Convide alguém / Tire uma foto para o diário | Comemore quantos dias você já caminhou.
 
 = correr | Correr 5 km
+serve: quem quer correr, dos primeiros minutos a uma prova
 busca: correr, corrida, 5 km, 5km, 10 km, maratona, meia maratona, prova de rua, sao silvestre
 fontes: corrida, atividade
 cuidado: Se sentir dor nas articulações ou no peito, pare e procure orientação. Quem tem problema de saúde deve conversar com a equipe de saúde antes de começar.
@@ -108,6 +113,7 @@ cuidado: Se sentir dor nas articulações ou no peito, pare e procure orientaç�
 - Correr os 5 km | 50 | Aqueça caminhando / Comece devagar / Caminhe um pouco se precisar e termine | Tire uma foto na chegada. Se o sonho é uma distância maior, aumente aos poucos a partir daqui.
 
 = comer-melhor | Comer melhor
+serve: quem quer trocar ultraprocessados por comida de verdade, sem foco em peso
 busca: comer melhor, alimentação saudavel, comer saudavel, me alimentar melhor, reeducação alimentar, parar de comer besteira, menos açucar, parar de comer doce, comer fruta, comer verdura, cozinhar em casa
 fontes: alimentar, se-entao
 cuidado: Se você tem diabetes, pressão alta ou outra condição, combine as mudanças com a sua equipe de saúde.
@@ -127,6 +133,7 @@ cuidado: Se você tem diabetes, pressão alta ou outra condição, combine as mu
 - Dividir as tarefas da cozinha | 15 | Liste comprar, cozinhar, lavar / Combine quem faz o quê / Testem por uma semana | Comer com companhia também faz parte de comer bem.
 
 = dormir | Dormir melhor
+serve: quem demora a dormir, acorda cansado ou quer regular o sono
 busca: dormir melhor, dormir bem, dormir mais, insonia, sono, dormir cedo, descansar melhor
 fontes: sono, celular
 cuidado: Se a dificuldade para dormir acontece há mais de 3 meses, se você ronca muito ou sente sono demais de dia, procure atendimento. Não comece nem pare remédio para dormir por conta própria.
@@ -146,6 +153,7 @@ cuidado: Se a dificuldade para dormir acontece há mais de 3 meses, se você ron
 - Tirar as preocupações da cabeça antes de deitar | 10 | Escreva o que está preocupando / Ao lado, ponha o próximo passo de amanhã / Feche o caderno | Faça isso cedo na noite, fora da cama.
 
 = parar-fumar | Parar de fumar
+serve: quem quer largar cigarro ou vape
 busca: parar de fumar, largar o cigarro, deixar de fumar, cigarro, tabagismo, vape, cigarro eletronico
 fontes: fumo, obstaculo, se-entao
 cuidado: O SUS oferece tratamento gratuito para parar de fumar, com acompanhamento e, quando indicado, remédio. Não use remédio por conta própria.
@@ -169,6 +177,7 @@ cuidado: O SUS oferece tratamento gratuito para parar de fumar, com acompanhamen
 - Usar o dinheiro guardado | 20 | Veja quanto juntou / Compre ou faça o que escolheu / Tire uma foto | É a prova de que você conseguiu.
 
 = beber-menos | Beber menos álcool
+serve: quem quer reduzir ou parar o álcool
 busca: beber menos, parar de beber, alcool, bebida alcoolica, largar a bebida, cerveja, alcoolismo
 fontes: alcool, se-entao
 cuidado: Se você bebe todos os dias ou sente tremor, suor ou ansiedade antes do primeiro copo, não pare de uma vez por conta própria: pode ser perigoso. Procure o posto de saúde ou um CAPS AD, que atendem de graça pelo SUS.
@@ -187,6 +196,7 @@ cuidado: Se você bebe todos os dias ou sente tremor, suor ou ansiedade antes do
 - Olhar o que melhorou | 10 | Compare sono, dinheiro e disposição com o começo / Escreva no diário / Decida o que mantém | Guarde essa lista para um dia difícil.
 
 = ganhar-massa | Ganhar massa muscular
+serve: quem quer ficar mais forte ou ganhar peso com músculo
 busca: ganhar massa, massa muscular, musculos, hipertrofia, ganhar peso, engordar com saude, ficar forte, musculação, corpo definido, definir o corpo
 fontes: forca, alimentar
 cuidado: Peça orientação a um profissional de educação física para aprender os movimentos. Não use hormônios nem suplementos sem orientação de saúde.
@@ -205,6 +215,7 @@ cuidado: Peça orientação a um profissional de educação física para aprende
 - Medir a cada 4 semanas | 10 | Pese-se e meça braço, coxa e cintura / Tire uma foto na mesma luz / Compare com o mês anterior | Mudança visível costuma levar meses. As anotações mostram antes do espelho.
 
 = flexibilidade | Alongar e aliviar dores nas costas
+serve: quem quer alongar, melhorar a postura ou aliviar tensão
 busca: alongar, flexibilidade, dor nas costas, dor na coluna, postura, yoga, ioga, pilates, espacate
 fontes: atividade, se-entao, pratica
 cuidado: Procure atendimento se a dor for forte, durar mais de algumas semanas, descer pela perna ou vier com fraqueza, dormência ou febre.
@@ -222,6 +233,7 @@ cuidado: Procure atendimento se a dor for forte, durar mais de algumas semanas, 
 - Medir o progresso | 10 | Repita a posição que era difícil / Compare com a primeira semana / Anote o que mudou | Flexibilidade vem em semanas, não em dias.
 
 = checkup | Cuidar da saúde e colocar os exames em dia
+serve: quem quer marcar consultas, fazer exames ou cuidar de uma condição com o médico
 busca: cuidar da saude, check up, checkup, exames, consulta medica, ir ao medico, ter mais saude, ser saudavel, vida saudavel, pressão alta, diabetes, colesterol, dentista
 fontes: atividade, alimentar, pratica
 cuidado: Este caminho ajuda a se organizar e não substitui a consulta. Dor no peito, falta de ar ou outro sintoma forte pedem atendimento na hora.

@@ -1,6 +1,7 @@
 # Trabalho e negócio
 
 = emprego | Conseguir um emprego
+serve: quem quer o primeiro emprego, uma vaga nova ou voltar ao mercado
 busca: conseguir um emprego, arrumar emprego, arranjar emprego, encontrar um emprego, emprego novo, novo emprego, trocar de emprego, mudar de emprego, primeiro emprego, trabalho novo, vaga, carteira assinada, recolocação, estagio, emprego dos sonhos, emprego melhor, desempregado, desempregada
 fontes: emprego, se-entao, obstaculo
 cuidado: Vaga séria não cobra taxa, curso nem exame adiantado.
@@ -28,6 +29,7 @@ cuidado: Vaga séria não cobra taxa, curso nem exame adiantado.
 - Avaliar a proposta | 20 | Compare salário, benefícios, distância e horário / Tire as dúvidas antes de aceitar / Confirme por escrito | Continue procurando até assinar.
 
 = mudar-carreira | Mudar de profissão
+serve: quem tem uma profissão e quer ir para outra
 busca: mudar de carreira, mudar de profissão, mudar de area, transição de carreira, trabalhar com o que amo, trabalhar com o que gosto, nova profissão, nova carreira, largar meu emprego, sair do meu emprego
 fontes: emprego, obstaculo, reserva
 cuidado: Antes de sair do emprego, tenha uma reserva que cubra alguns meses.
@@ -49,6 +51,7 @@ cuidado: Antes de sair do emprego, tenha uma reserva que cubra alguns meses.
 - Planejar a saída | 30 | Escolha a data / Combine a passagem do trabalho / Saia agradecendo | O mundo é pequeno. Deixe a porta aberta.
 
 = promocao | Crescer no trabalho
+serve: quem quer cargo, salário ou liderança onde já trabalha
 busca: promoção, ser promovido, ser promovida, crescer na empresa, crescer profissionalmente, aumento de salario, ganhar aumento, aumento, liderança, ser lider, cargo, gerente, reconhecimento no trabalho, sucesso profissional, carreira
 fontes: emprego, registrar, pratica
 + Descobrir o que falta | Sei o que a empresa espera do próximo cargo | Conversei com quem decide? | Sei quais são os 2 pontos a melhorar?
@@ -67,7 +70,8 @@ fontes: emprego, registrar, pratica
 - Decidir o próximo passo | 20 | Veja se cumpriram o prazo / Compare com vagas de fora / Escolha ficar ou procurar | Ter outra opção dá tranquilidade.
 
 = trabalho-remoto | Trabalhar de casa
-busca: trabalho remoto, trabalhar remoto, emprego remoto, home office, trabalhar de casa, trabalhar viajando, nomade digital
+serve: quem quer um emprego para fazer de casa ou viajando
+busca: conseguir um emprego remoto, trabalho remoto, trabalhar remoto, emprego remoto, home office, trabalhar de casa, trabalhar viajando, nomade digital
 fontes: emprego, pratica
 cuidado: Golpes com vaga remota são comuns. Não pague nada, não envie senha nem código e confira a empresa no site oficial.
 + Escolher o que posso fazer a distância | Sei qual função procuro e o que ela exige | Escolhi a função? | Li pelo menos 10 vagas?
@@ -85,6 +89,7 @@ cuidado: Golpes com vaga remota são comuns. Não pague nada, não envie senha n
 - Criar minha rotina em casa | 20 | Defina hora de começar e de parar / Separe um canto / Combine com a família | Troque de roupa e feche o computador no fim.
 
 = concurso | Passar em um concurso público
+serve: quem quer passar em prova para cargo público
 busca: concurso, concurso publico, concurseiro, servidor publico, passar na prova, oab, prova da ordem, residencia
 fontes: estudar, se-entao, registrar
 + Escolher o alvo | Escolhi uma área e li um edital inteiro | Sei quais matérias mais pesam? | Sei quanto tempo tenho por semana?
@@ -107,7 +112,8 @@ fontes: estudar, se-entao, registrar
 - Avaliar e decidir | 40 | Compare a nota com o corte / Atualize os pontos fracos / Escolha a próxima prova | A maioria passa depois de várias tentativas. O estudo se acumula.
 
 = abrir-negocio | Abrir meu próprio negócio
-busca: abrir um negocio, meu proprio negocio, abrir uma empresa, minha empresa, abrir uma loja, minha loja, empreender, empreendedor, empreendedora, ser meu proprio chefe, abrir um salao, abrir um restaurante, abrir uma cafeteria, franquia, abrir meu consultorio, abrir meu estudio, viver do meu negocio, abrir minha clinica, montar um salao, salao de beleza, montar uma loja, montar um negocio, meu atelie, ter um atelie, ter uma loja, ter meu negocio, ter uma empresa
+serve: quem quer empreender e ainda não tem o modelo claro, ou um negócio que não cabe nos outros caminhos
+busca: abrir um negocio, meu proprio negocio, abrir uma empresa, minha empresa, abrir uma loja, minha loja, empreender, empreendedor, empreendedora, ser meu proprio chefe, abrir meu consultorio, abrir meu estudio, viver do meu negocio, abrir minha clinica, montar uma loja, montar um negocio, meu atelie, ter um atelie, ter uma loja, ter meu negocio, ter uma empresa
 fontes: negocio, plano-negocio, mei
 cuidado: Comece testando pequeno, com um dinheiro que você pode perder. O Sebrae orienta de graça.
 + Entender o problema que vou resolver | Conversei com 10 possíveis clientes e sei o que eles querem | Ouvi pelo menos 10 pessoas? | O problema apareceu em várias conversas?
@@ -135,7 +141,8 @@ cuidado: Comece testando pequeno, com um dinheiro que você pode perder. O Sebra
 - Melhorar um ponto por mês | 30 | Pergunte a 5 clientes o que mudariam / Escolha o mais repetido / Mude e avise | Pequenas melhoras constantes ganham de uma grande reforma.
 
 = vender-comida | Viver de bolos, doces ou comida
-busca: vender bolo, vender doces, loja de bolos, confeitaria, confeiteira, confeiteiro, vender comida, marmita, salgados, doceria, bolos, brigadeiro, buffet, padaria, food truck, delivery de comida, hamburgueria, loja de bolos, loja de doces, loja de salgados, confeitaria, padaria, restaurante, lanchonete, hamburgueria
+serve: quem quer vender bolos, doces, salgados, marmitas ou refeições
+busca: abrir uma loja de bolos, abrir uma loja de doces, abrir uma confeitaria, vender bolo, vender doces, loja de bolos, confeitaria, confeiteira, confeiteiro, vender comida, marmita, salgados, doceria, bolos, brigadeiro, buffet, padaria, food truck, delivery de comida, hamburgueria, loja de doces, loja de salgados, restaurante, lanchonete
 fontes: negocio, mei, pratica
 cuidado: Comida para vender segue regras de higiene. Pergunte na Vigilância Sanitária da sua cidade o que é preciso.
 + Acertar poucas receitas | Tenho 3 produtos aprovados e com preço certo | Pessoas de fora aprovaram? | Sei o custo de cada um?
@@ -158,7 +165,8 @@ cuidado: Comida para vender segue regras de higiene. Pergunte na Vigilância San
 - Decidir sobre ponto próprio | 40 | Veja se a cozinha de casa ficou pequena / Some aluguel, luz e ajudante / Veja quantas vendas seriam precisas | Só mude quando as vendas atuais já pagarem o ponto.
 
 = loja-online | Vender pela internet
-busca: loja online, loja virtual, vender online, vender pela internet, e commerce, ecommerce, vender artesanato, artesanato, vender roupas, brecho, marketplace, vender produtos, croche, minha marca
+serve: quem já tem o produto e quer vender e enviar pela internet, com loja ou site de vendas
+busca: loja online, loja virtual, vender online, vender pela internet, e commerce, ecommerce, vender artesanato, artesanato, marketplace, vender produtos, croche, minha marca
 fontes: negocio, plano-negocio, pratica
 + Escolher o que vender e para quem | Escolhi um produto com lucro e sei quem compra | Sei quem é meu cliente? | Sobra dinheiro em cada venda?
 - Escolher um produto para começar | 10 | Liste 5 que você faz ou consegue comprar bem / Pense em peso e fragilidade no envio / Escolha um | Um produto bem feito vende mais que vinte confusos.
@@ -176,7 +184,8 @@ fontes: negocio, plano-negocio, pratica
 - Testar um anúncio pago pequeno | 30 | Escolha a publicação que mais rendeu / Defina um valor que pode perder / Compare gasto e venda | Só aumente se der lucro.
 
 = autonomo | Trabalhar por conta própria
-busca: autonomo, freelancer, freela, prestar serviço, trabalhar por conta propria, viver da minha arte, ser fotografo, ser fotografa, manicure, cabeleireira, cabeleireiro, designer, personal, terapeuta, consultoria, dar aulas, professor particular, mais clientes, conseguir clientes, agenda cheia
+serve: quem vende o próprio trabalho com hora marcada: manicure, aulas, fotografia, terapia, personal, mentoria, consertos
+busca: autonomo, freelancer, freela, prestar serviço, trabalhar por conta propria, viver da minha arte, ser fotografo, ser fotografa, manicure, cabeleireira, cabeleireiro, designer, personal, terapeuta, consultoria, dar aulas, aulas particulares, professor particular, mentoria, mentor, fazer mentoria, personal trainer, mais clientes, conseguir clientes, agenda cheia
 fontes: negocio, mei, pratica
 + Definir minha oferta | Sei dizer o que faço, para quem e por quanto | Uma pessoa de fora entendeu? | Tenho preço definido?
 - Escrever minha oferta | 10 | Complete: "Eu faço ___ para ___, e a pessoa fica com ___" / Escolha um serviço principal / Leia em voz alta | Quem faz tudo é lembrado por nada.
@@ -194,6 +203,7 @@ fontes: negocio, mei, pratica
 - Rever o preço | 20 | Veja se a agenda encheu / Aumente para clientes novos primeiro / Avise os antigos com antecedência | Se ninguém reclama do preço, pode estar baixo.
 
 = redes-sociais | Crescer nas redes e criar conteúdo
+serve: quem quer público e renda com conteúdo: vídeos, podcast, blog, perfil
 busca: criar conteudo, influenciador, influenciadora, influencer, youtuber, canal no youtube, ter seguidores, crescer no instagram, tiktok, podcast, blog, viralizar, criador de conteudo
 fontes: registrar, habito, pratica
 + Escolher tema e formato | Tenho tema, público e uma lista de 20 ideias | Sei para quem falo? | Tenho 20 ideias?
@@ -212,6 +222,7 @@ fontes: registrar, habito, pratica
 - Cuidar de mim | 10 | Defina horário para comentários / Bloqueie quem agride / Tire um dia livre | Seu valor não é o número de curtidas.
 
 = falar-em-publico | Falar bem em público
+serve: quem quer perder o medo e apresentar, palestrar ou se comunicar melhor
 busca: falar em publico, medo de falar, oratoria, apresentar, me comunicar melhor, comunicação, palestra, ser palestrante, falar melhor
 fontes: falar, estresse, obstaculo
 + Falar sozinho, sem plateia | Gravei 3 falas curtas e assisti | Consigo falar 2 minutos sem ler? | Escolhi um ponto para melhorar?

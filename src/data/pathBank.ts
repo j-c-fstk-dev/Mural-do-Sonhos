@@ -32,7 +32,7 @@ let last: { dream: string; paths: Path[] } | undefined;
 
 /**
  * The ready paths for a dream. When the words are not clear, the AI picks from the
- * list of titles. Never fails: without a match, the AI writes on its own.
+ * list of titles and of who each one is for. Never fails: without a match, the AI writes on its own.
  */
 export async function pathsFor(dream: string, finish: string, askAi: boolean) {
   const key = `${dream}\n${finish}`;
@@ -40,14 +40,14 @@ export async function pathsFor(dream: string, finish: string, askAi: boolean) {
   try {
     const { paths } = await pathBank();
     let found = findPaths(paths, dream);
-    if (askAi && !isSure(found[0], dream)) {
+    if (askAi && !isSure(found[0], dream, paths)) {
       // A short wait: the path itself matters more than this choice.
       const late = new Promise<null>((done) => setTimeout(done, 20_000, null));
       const asked = suggest({
         mode: "match",
         dream,
         finish,
-        options: paths.map(({ id, title }) => ({ id, title })),
+        options: paths.map(({ id, title, about }) => ({ id, title, about })),
       }).catch(() => null);
       const answer = await Promise.race([asked, late]);
       if (!answer) return found;

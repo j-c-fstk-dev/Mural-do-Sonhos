@@ -63,10 +63,11 @@ O arquivo [index.ts independente](supabase-dashboard/index.ts) é gerado a parti
 
 ## Banco de caminhos prontos
 
-Os caminhos prontos ficam em `src/caminhos`, em arquivos de texto, um por grupo (saúde, mente, dinheiro, trabalho, estudos, relações e vida). Qualquer pessoa pode ler e corrigir. As fontes ficam em `fontes.txt`.
+Os caminhos prontos ficam em `src/caminhos`, em arquivos de texto, um por grupo (saúde, mente, dinheiro, trabalho, negócios, estudos, relações e vida). Qualquer pessoa pode ler e corrigir. As fontes ficam em `fontes.txt`.
 
 ```
 = agua | Beber mais água
+serve: para quem o caminho serve, em uma linha (a IA escolhe por ela)
 busca: frases que as pessoas escrevem, separadas por vírgula
 fontes: códigos de fontes.txt
 cuidado: aviso de segurança (opcional)
@@ -78,11 +79,35 @@ cuidado: aviso de segurança (opcional)
 Em `10 x7`, o passo leva 10 minutos por dia e é marcado em 7 dias.
 
 1. O app procura, no sonho escrito, as frases de `busca` e separa até 3 caminhos.
-2. Se não tiver certeza, a IA escolhe na lista de títulos (conta um pedido do limite do dia).
+2. Se não tiver certeza, a IA escolhe na lista, pelo título e pela linha `serve` (conta um pedido do limite do dia).
 3. A IA recebe esses caminhos com as respostas e adapta: mantém, ajusta ou ignora se nenhum servir.
 4. Se a IA falhar, a pessoa pode usar o caminho pronto. Ele também aparece para quem monta sem a IA.
 
 O aviso `cuidado` e as fontes são mostrados como estão no arquivo, nunca escritos pela IA. `npm test` confere o formato, os limites e se cada caminho é encontrado.
+
+O app só tem certeza quando as frases de `busca` cobrem mais da metade do que a pessoa escreveu e nenhuma outra palavra é assunto de outro caminho. Uma palavra solta, como “festa”, não decide.
+
+### Mapa dos modelos de negócio
+
+Nichos diferentes podem seguir o mesmo modelo. A IA parte do modelo e troca o que é do nicho.
+
+| Modelo                   | Caminho                          | Exemplos                             | O que muda                |
+| ------------------------ | -------------------------------- | ------------------------------------ | ------------------------- |
+| Por encomenda            | `por-encomenda`, `vender-comida` | balões, bolos, costura, móveis       | agenda, sinal e prazo     |
+| Revenda                  | `revenda`, `loja-online`         | brechó, cosméticos, importados       | fornecedor e estoque      |
+| Aluguel                  | `alugar`                         | kits de festa, brinquedos, temporada | contrato e conservação    |
+| Serviço para pessoas     | `autonomo`                       | manicure, aulas, mentoria            | horários e indicação      |
+| Serviço para empresas    | `servico-empresas`               | agência, tráfego, sites              | proposta e contrato       |
+| Produto digital          | `produto-digital`                | curso, e-book, planilha              | pré-venda e página        |
+| Aplicativo ou assinatura | `aplicativo`                     | app, jogo, clube                     | teste simples e quem fica |
+| Indicação e conteúdo     | `afiliado`, `redes-sociais`      | links, vídeos, podcast               | confiança e público       |
+| Ponto físico             | `ponto-fisico`                   | pet shop, salão, cafeteria           | contas, licenças e lugar  |
+
+Em todos se repetem: ouvir clientes, testar pequeno, pôr preço, vender para poucos, organizar as contas e vender com constância. `abrir-negocio` guarda essa parte comum para quando o modelo não está claro.
+
+### Sonhos que não estão no banco
+
+Antes de escrever, a IA analisa o sonho: o tipo (negócio, habilidade, hábito, conquista, evento, obra, seleção, relação ou mudança), o que ele tem em comum com os outros do tipo e o que é só dele. Cada tipo tem uma sequência de base em `prompts.ts`. A análise vem na resposta em `analysis`, mas o app não mostra nem guarda.
 
 Mudar ou acrescentar caminhos só pede uma nova publicação do app; a função `mural-plan` não muda.
 

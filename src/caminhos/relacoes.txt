@@ -1,6 +1,7 @@
 # Amor, família e amigos
 
 = encontrar-amor | Encontrar um amor
+serve: quem está só e quer conhecer alguém para namorar
 busca: encontrar um amor, achar um amor, namorado, namorada, namorar, relacionamento serio, alma gemea, marido, esposa, amor da minha vida, grande amor, conhecer alguem, encontrar alguem, parceiro, parceira, casamento feliz com alguem, relacionamento saudavel, uma relação saudavel
 fontes: amizade, autocompaixao, pratica
 cuidado: Em encontros com quem conheceu pela internet, marque em lugar público, avise um amigo e nunca mande dinheiro.
@@ -19,6 +20,7 @@ cuidado: Em encontros com quem conheceu pela internet, marque em lugar público,
 - Conversar sobre o que cada um quer | 40 | Escolha um momento tranquilo / Diga o que você procura / Pergunte e escute sem convencer | Clareza cedo evita dor depois.
 
 = relacionamento | Melhorar o relacionamento
+serve: quem já tem um par e quer conversar melhor, reconquistar ou viver mais momentos juntos
 busca: melhorar meu casamento, salvar meu casamento, melhorar o relacionamento, relação com meu marido, relação com minha esposa, reconquistar, reconciliar com meu marido, vida a dois, mais tempo com meu marido, mais tempo com minha esposa, casamento feliz, meu casamento, nosso relacionamento
 fontes: casal, se-entao, pratica
 cuidado: Se há medo, ameaça, agressão ou controle, este caminho não serve. Ligue 180 (Central de Atendimento à Mulher) ou 190 em emergência.
@@ -37,6 +39,7 @@ cuidado: Se há medo, ameaça, agressão ou controle, este caminho não serve. L
 - Fazer uma conversa por mês | 30 | O que foi bom? / O que pesou? / O que queremos mudar? | Se travar sempre no mesmo ponto, terapia de casal é cuidado, não derrota.
 
 = casar | Fazer minha festa de casamento
+serve: quem quer organizar a própria festa: casamento, noivado, 15 anos, aniversário. Não serve para vender festas
 busca: me casar, casar, festa de casamento, casamento na igreja, casamento dos sonhos, meu casamento dos sonhos, noivar, noivado, vestido de noiva, casamento na praia, renovar os votos, festa de 15 anos, festa de aniversario, lua de mel, minha festa, festa surpresa, organizar uma festa
 fontes: financas, pratica
 + Decidir o essencial | Temos orçamento, tamanho e data aproximada | Os dois concordam com o valor? | Sabemos quantos convidados?
@@ -59,6 +62,7 @@ fontes: financas, pratica
 - Agradecer e guardar | 60 | Mande mensagens de agradecimento / Escolha as fotos preferidas / Ponha uma no mural | Escrevam juntos a parte preferida.
 
 = fazer-amigos | Fazer amigos e sair da solidão
+serve: quem quer conhecer gente, vencer a timidez ou sair da solidão
 busca: fazer amigos, ter amigos, novas amizades, amizade, amizades, solidão, sozinho, sozinha, vida social, ser mais sociavel, socializar
 fontes: amizade, estresse
 cuidado: Se a solidão pesa muito, fale com alguém: o CVV atende no 188, de graça, a qualquer hora.
@@ -76,6 +80,7 @@ cuidado: Se a solidão pesa muito, fale com alguém: o CVV atende no 188, de gra
 - Pedir e oferecer ajuda | 15 | Ofereça algo pequeno / Aceite quando oferecerem / Conte algo que está vivendo | Confiança cresce dos dois lados, aos poucos.
 
 = familia | Ter mais tempo e união com a família
+serve: quem quer mais tempo com filhos, pais ou irmãos, ou fazer as pazes
 busca: tempo com meus filhos, tempo com a familia, ficar mais com meus filhos, ser uma mae melhor, ser um pai melhor, ser uma boa mae, ser um bom pai, familia unida, unir a familia, paciencia com meus filhos, reconciliar com minha familia, fazer as pazes, perdoar, relação com minha mae, relação com meu pai, relação com meu filho, relação com minha filha, criar meus filhos, estar presente
 fontes: casal, se-entao, pratica
 + Criar um momento por dia | Tivemos um momento juntos em 5 dias por semana | Aconteceu em 5 dias? | Eu estava presente de verdade?
@@ -93,6 +98,7 @@ fontes: casal, se-entao, pratica
 - Guardar as lembranças | 15 | Tire uma foto por semana / Escreva uma frase que alguém disse / Vejam juntos no fim do mês | Daqui a anos, isso vale mais que presente.
 
 = ter-filho | Ter um filho
+serve: quem quer engravidar, adotar ou se preparar para um bebê
 busca: ter um filho, ter filhos, ser mae, ser pai, engravidar, gravidez, ter um bebe, adotar uma criança, adoção, adotar um filho, aumentar a familia
 fontes: gravidez, financas, pratica
 cuidado: Remédios e vitaminas só com orientação de saúde. Se tenta engravidar há um ano sem conseguir, ou há seis meses com 35 anos ou mais, procure avaliação. Para adotar, o caminho é sempre pela Vara da Infância.

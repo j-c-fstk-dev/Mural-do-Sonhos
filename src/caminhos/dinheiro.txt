@@ -1,6 +1,7 @@
 # Dinheiro
 
 = sair-dividas | Sair das dívidas
+serve: quem tem conta atrasada, nome sujo, cartão ou empréstimo que não consegue pagar
 busca: sair das dividas, pagar dividas, quitar dividas, divida, endividado, endividada, limpar meu nome, limpar o nome, nome sujo, nome limpo, cartão de credito atrasado, serasa, cheque especial, no vermelho
 fontes: dividas, financas
 cuidado: Desconfie de quem cobra adiantado para limpar o nome. Se a dívida não deixa sobrar para o básico, procure o Procon ou a Defensoria Pública: o atendimento é gratuito.
@@ -28,6 +29,7 @@ cuidado: Desconfie de quem cobra adiantado para limpar o nome. Se a dívida não
 - Criar a regra das compras parceladas | 10 | Escolha um limite, como uma compra por vez / Espere 2 dias antes de comprar algo caro / Escreva a regra na capa do cartão | Dois dias derrubam boa parte dos impulsos.
 
 = organizar-gastos | Organizar as finanças
+serve: quem não sabe para onde vai o dinheiro ou quer fechar o mês no azul
 busca: organizar as finanças, organizar meu dinheiro, controlar gastos, controle financeiro, educação financeira, gastar menos, economizar, orçamento, planejamento financeiro, vida financeira, compras por impulso, liberdade financeira, independencia financeira, vida financeira tranquila, tranquilidade financeira
 fontes: financas, registrar
 + Ver para onde o dinheiro vai | Sei quanto entrou e quanto saiu no último mês | Tenho os números de um mês inteiro? | Sei meus 3 maiores gastos?
@@ -45,6 +47,7 @@ fontes: financas, registrar
 - Fazer a revisão do mês | 20 | Compare o plano com o que aconteceu / Mude um limite que não funcionou / Marque a próxima | Convide quem divide as contas com você.
 
 = reserva | Montar uma reserva de emergência
+serve: quem quer guardar dinheiro para imprevistos ou começar a poupar
 busca: reserva de emergencia, guardar dinheiro, juntar dinheiro, poupar, poupança, ter dinheiro guardado, reserva financeira, segurança financeira, estabilidade financeira, estabilidade
 fontes: reserva, financas
 cuidado: Se você tem dívida no cartão ou no cheque especial, em geral compensa pagá-la antes de juntar muito.
@@ -63,6 +66,7 @@ cuidado: Se você tem dívida no cartão ou no cheque especial, em geral compens
 - Planejar o depois | 15 | Quando completar, comemore / Escolha o próximo objetivo / Mude o destino da transferência | Usou a reserva? Volte a encher antes do próximo plano.
 
 = juntar-objetivo | Juntar dinheiro para um objetivo
+serve: quem quer comprar algo com preço certo: carro, moto, celular, móveis, instrumento, cirurgia, presente
 busca: juntar para, comprar um carro, comprar carro, trocar de carro, comprar uma moto, comprar moto, comprar um celular, comprar um computador, comprar, dar entrada, ter um carro, carro novo, meu carro, minha moto, ter uma moto
 fontes: financas, registrar
 + Pôr preço e data no sonho | Sei quanto custa de verdade e quanto guardar por mês | Tenho o valor total, com os extras? | O valor mensal cabe?
@@ -80,6 +84,7 @@ fontes: financas, registrar
 - Fechar e comemorar | 60 | Peça desconto à vista / Confira o contrato / Tire a foto para o mural | Antes de sair, já escolha o próximo sonho.
 
 = investir | Começar a investir
+serve: quem já guarda dinheiro e quer aplicar com segurança
 busca: investir, investimento, investidor, bolsa de valores, ações, tesouro direto, renda passiva, viver de renda, fazer meu dinheiro render, aposentadoria, me aposentar, previdencia, ficar rico, ficar rica, primeiro milhão, ser milionario, ser rico, ser rica, enriquecer
 fontes: reserva, financas
 cuidado: Este caminho ensina a começar, mas não diz onde pôr o seu dinheiro. Todo investimento tem risco. Promessa de ganho alto, rápido e garantido é sinal de golpe.
@@ -101,7 +106,8 @@ cuidado: Este caminho ensina a começar, mas não diz onde pôr o seu dinheiro. 
 - Aprender antes de diversificar | 40 | Escolha um tipo novo de investimento / Estude risco e custo / Ponha só uma parte pequena | Se tiver dúvida grande, procure um profissional autorizado pela CVM.
 
 = renda-extra | Fazer uma renda extra
-busca: renda extra, ganhar mais dinheiro, ganhar dinheiro, dinheiro extra, bico, complementar a renda, aumentar minha renda, trabalhar em casa, ganhar por mes, ganhar bem, ajudar minha familia financeiramente
+serve: quem quer ganhar mais sem escolher ainda um negócio, inclusive bicos, entregas e motorista de aplicativo
+busca: renda extra, ganhar mais dinheiro, ganhar dinheiro, dinheiro extra, bico, complementar a renda, aumentar minha renda, trabalhar em casa, ganhar por mes, ganhar bem, ajudar minha familia financeiramente, motorista de aplicativo, fazer entregas, entregador
 fontes: negocio, pratica
 cuidado: Não pague para trabalhar nem para "liberar" uma vaga. Ganho fácil e garantido é sinal de golpe.
 + Escolher uma ideia que cabe em mim | Escolhi uma ideia para testar nesta semana | Sei quem pagaria por isso? | Cabe no tempo que tenho?
@@ -119,6 +125,7 @@ cuidado: Não pague para trabalhar nem para "liberar" uma vaga. Ganho fácil e g
 - Decidir se cresce ou fica assim | 20 | Some lucro e horas dos 3 meses / Veja se cabe na sua vida / Se crescer, pesquise como se formalizar como MEI | Continuar pequeno também é uma boa escolha.
 
 = casa-propria | Comprar a casa própria
+serve: quem quer comprar casa, apartamento ou terreno, ou construir
 busca: casa propria, comprar uma casa, comprar minha casa, comprar apartamento, meu apartamento, sair do aluguel, financiar, financiamento, imovel, construir minha casa, construir uma casa, terreno, minha casa minha vida
 fontes: casa, financas
 cuidado: Não pague sinal sem ver a matrícula atualizada do imóvel. Um contrato desse tamanho merece a leitura de alguém que entenda, como um advogado ou a Defensoria Pública.
