@@ -2235,8 +2235,8 @@ dialog:has(.crop-editor) {
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: 62vh;
-  max-height: 62dvh;
+  max-height: 46vh;
+  max-height: 46dvh;
 }
 /* The mural just as it is in the editor, made smaller to fit. */
 .home-sheet {
@@ -2272,20 +2272,91 @@ dialog:has(.crop-editor) {
 .mural-sheet-page .empty-slot {
   visibility: hidden;
 }
+.home-date {
+  margin: 30px 0 18px;
+}
+.home-date h1 {
+  margin: 0;
+  font-size: 28px;
+}
+.home-date h1::first-letter {
+  text-transform: uppercase;
+}
+.home-question {
+  margin: 34px 0 18px;
+  font-size: 30px;
+  line-height: 1.2;
+}
 .home-mural-card {
   margin: 0 0 22px;
 }
-.home-mural-caption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 6px 16px;
-  padding: 10px 4px 0;
+/* The pages lie one over the other: the one in front, the others behind. */
+.mural-stage {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  /* The pages at the sides may go up to the edge of the screen. */
+  margin-inline: -18px;
+  padding: 6px 18px 26px;
+  overflow: hidden;
+  /* Cut only at the sides, so the shadows below stay whole. */
+  overflow: clip visible;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.home-mural-caption p {
+.mural-stage-page {
+  grid-area: 1 / 1;
+  width: min(76%, 480px);
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
+}
+.mural-stage[data-alone="true"] .mural-stage-page {
+  width: 100%;
+}
+.mural-stage[data-dragging="true"] {
+  cursor: grabbing;
+}
+.mural-stage[data-dragging="true"] .mural-stage-page {
+  transition: none;
+}
+.mural-stage .mural-stage-pick {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  background: #fbf7f566;
+  border: 0;
+  border-radius: 8px;
+}
+.mural-stage .mural-stage-pick:hover {
+  background: #fbf7f51f;
+}
+.mural-stage-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.mural-stage-name p {
+  min-width: 0;
+  max-width: 260px;
   margin: 0;
-  font-size: 16px;
+  text-align: center;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.mural-stage-name span {
+  display: block;
+  color: #6e5f72;
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mural-stage-page {
+    transition: none;
+  }
 }
 .home-redo {
   display: flex;
@@ -2474,7 +2545,8 @@ dialog:has(.crop-editor) {
 .home-mural-links {
   display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: center;
+  gap: 20px;
 }
 .home-mural-links .text-button {
   display: inline-flex;

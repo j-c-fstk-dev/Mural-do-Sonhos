@@ -24,7 +24,7 @@ const introSlides = [
   {
     icon: Images,
     title: "Monte seu mural",
-    body: "Junte fotos, frases e figurinhas que lembram o seu sonho. Ligue cada página a um sonho: a do seu sonho atual aparece no Início todo dia, para te inspirar.",
+    body: "Junte fotos, frases e figurinhas que lembram o seu sonho. Ligue cada página a um sonho: a do seu sonho atual abre em destaque no Início, e é só deslizar para ver as outras.",
   },
   {
     icon: CalendarCheck,

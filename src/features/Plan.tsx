@@ -196,8 +196,8 @@ export function Plan({
       {extra === "mural" && (
         <Modal title="Página do mural" onClose={close}>
           <p>
-            A página ligada ao sonho do Início aparece lá todo dia, para te
-            inspirar.
+            A página ligada ao sonho do Início abre lá em destaque, para te
+            inspirar todo dia.
           </p>
           <DreamMural store={store} dreamId={shown.id} />
         </Modal>
