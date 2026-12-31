@@ -20,8 +20,8 @@ import {
   setDreamAchieved,
   stopKeepingDream,
 } from "../data/dreams";
-import { changeTask, localDate, now } from "../data/model";
-import { dreamTrail, timeText } from "../data/trail";
+import { doStep, markedToday, localDate, now } from "../data/model";
+import { dreamTrail, doLabel, stepTime } from "../data/trail";
 import { useAction } from "../data/useAction";
 import { Commitment } from "./Commitment";
 import { DreamMural } from "./DreamMural";
@@ -88,11 +88,9 @@ export function Plan({
       if (ok) setExtra("party");
     });
   const finish = (id: string) =>
-    void change((data) => changeTask(data, id, { status: "done" })).then(
-      (ok) => {
-        if (ok) setSheet({ kind: "step", id, done: true });
-      },
-    );
+    void change((data) => doStep(data, id)).then((ok) => {
+      if (ok) setSheet({ kind: "step", id, done: true });
+    });
   const startKeeping = () =>
     void change((data) => void keepDreamGoing(data, shown.id)).then((ok) => {
       if (ok) {
@@ -486,17 +484,17 @@ export function Plan({
             <>
               <p className="trail-now-label">
                 Faça agora
-                {step.minutes ? `: leva ${timeText(step.minutes)}` : ""}
+                {stepTime(step) && `: leva ${stepTime(step)}`}
               </p>
               <p className="trail-now-title">{step.title}</p>
               <div className="trail-now-pair">
                 <button
                   type="button"
                   className="done-button"
-                  disabled={action.pending}
+                  disabled={action.pending || markedToday(step)}
                   onClick={() => finish(step.id)}
                 >
-                  <Check size={18} /> Já fiz
+                  <Check size={18} /> {doLabel(step)}
                 </button>
                 <button
                   type="button"

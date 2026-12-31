@@ -5,12 +5,32 @@ import { progressLimits } from "../../supabase/functions/_shared/progress";
 import type { TrailStep } from "../../supabase/functions/_shared/trail";
 import { AiWorking } from "../components/AiWorking";
 import { Menu } from "../components/Menu";
+import { SessionTime } from "../components/SessionTime";
+import { SessionWeek } from "../components/Sessions";
+import { DayTicks, PaceField } from "../components/StepDays";
 import { Feedback, Modal, type ScreenProps } from "../components/ui";
 import { formatDate } from "../data/dates";
 import { aiEnabled, suggest } from "../data/dreamAi";
 import { allDreams } from "../data/dreams";
-import { changeTask, localDate, now } from "../data/model";
-import { dreamTrail, moveStep, timeText } from "../data/trail";
+import {
+  changeTask,
+  doStep,
+  localDate,
+  markDays,
+  markedToday,
+  now,
+  isSession,
+  markSession,
+  setStepPace,
+  undoStep,
+} from "../data/model";
+import {
+  doLabel,
+  dreamTrail,
+  moveStep,
+  sessionText,
+  stepTime,
+} from "../data/trail";
 import { useAction } from "../data/useAction";
 import type { OpenSheet } from "./TrailSheets";
 
@@ -44,7 +64,10 @@ export function StepSheet({
   const dream = allDreams(store.data).find(
     (item) => item.id === goal?.dream_id,
   );
-  const [celebrate, setCelebrate] = useState(finished);
+  const [celebrate, setCelebrate] = useState(
+    // A step of several days only has its party on the last one.
+    finished && task?.status === "done",
+  );
   const [outcome, setOutcome] = useState(task?.outcome ?? "");
   const [trouble, setTrouble] = useState("");
   const [smaller, setSmaller] = useState<TrailStep | null>(null);
@@ -170,9 +193,7 @@ export function StepSheet({
   }
 
   const reopen = () =>
-    void action.run(() =>
-      store.mutate((data) => changeTask(data, task.id, { status: "pending" })),
-    );
+    void action.run(() => store.mutate((data) => undoStep(data, task.id)));
   const schedule = (day: string | null) =>
     void action.run(() =>
       store.mutate((data) =>
@@ -184,6 +205,24 @@ export function StepSheet({
         ),
       ),
     );
+  const marked = task.day_checks?.length ?? 0;
+  const today = markedToday(task);
+  const session = isSession(task);
+  // Marks a day, or the whole step, and has the party when it is over.
+  const mark = (change: (data: typeof store.data) => void) => {
+    let over = false;
+    void action
+      .run(() =>
+        store.mutate((data) => {
+          change(data);
+          over =
+            data.tasks.find((item) => item.id === taskId)?.status === "done";
+        }),
+      )
+      .then((ok) => {
+        if (ok && over) setCelebrate(true);
+      });
+  };
   return (
     <Modal title={task.title} className="step-sheet" onClose={onClose}>
       <div className="step-meta">
@@ -196,11 +235,13 @@ export function StepSheet({
           {goal.title}
         </button>
         <span>
-          Passo {position} de {steps.length}
+          {session
+            ? `Sessão · ${sessionText(task)}`
+            : `Passo ${position} de ${steps.length}`}
         </span>
-        {task.minutes && (
+        {!session && stepTime(task) && (
           <span>
-            <Clock size={14} aria-hidden="true" /> {timeText(task.minutes)}
+            <Clock size={14} aria-hidden="true" /> {stepTime(task)}
           </span>
         )}
         <Menu label="Opções do passo">
@@ -215,7 +256,7 @@ export function StepSheet({
               >
                 Editar passo
               </button>
-              {position > 1 && (
+              {!session && position > 1 && (
                 <button
                   type="button"
                   onClick={() => {
@@ -228,7 +269,7 @@ export function StepSheet({
                   Fazer antes
                 </button>
               )}
-              {position < steps.length && (
+              {!session && position < steps.length && (
                 <button
                   type="button"
                   onClick={() => {
@@ -239,6 +280,19 @@ export function StepSheet({
                   }}
                 >
                   Fazer depois
+                </button>
+              )}
+              {session && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    close();
+                    mark((data) =>
+                      changeTask(data, task.id, { status: "done" }),
+                    );
+                  }}
+                >
+                  Encerrar sessão
                 </button>
               )}
               <button
@@ -269,6 +323,42 @@ export function StepSheet({
             ` em ${formatDate(localDate(new Date(task.completed_at)))}`}
           {task.outcome && <span>Como foi: {task.outcome}</span>}
         </p>
+      )}
+      {session && (
+        <section className="step-days">
+          <p>
+            <strong>Esta semana</strong>
+            {marked > 0 &&
+              ` · ${marked} ${marked === 1 ? "vez" : "vezes"} no total`}
+          </p>
+          <SessionWeek
+            task={task}
+            disabled={action.pending || dream.archived}
+            onMark={(day) => mark((data) => markSession(data, task.id, day))}
+          />
+        </section>
+      )}
+      {!!task.days && !done && (
+        <section className="step-days">
+          <p>
+            <strong>
+              {marked} de {task.days} dias
+            </strong>
+            {today
+              ? marked < task.days && " · O de hoje já foi. Amanhã tem mais!"
+              : marked > 0 && " · Continue de onde parou."}
+          </p>
+          <DayTicks
+            days={task.days}
+            done={marked}
+            disabled={action.pending || dream.archived}
+            onChange={(count) => mark((data) => markDays(data, task.id, count))}
+          />
+          <small>
+            Toque no próximo número para marcar um dia, ou no último ✓ para
+            desfazer.
+          </small>
+        </section>
       )}
       <h3>Como fazer</h3>
       <ol className="step-how">
@@ -371,27 +461,63 @@ export function StepSheet({
             )}
           </details>
           <div className="step-day">
-            <CalendarDays size={17} aria-hidden="true" />
-            <label>
-              Dia
-              <input
-                type="date"
-                value={task.scheduled_on ?? ""}
-                disabled={action.pending}
-                onChange={(event) => schedule(event.target.value || null)}
-              />
-            </label>
-            {task.scheduled_on !== tomorrow() && (
-              <button
-                type="button"
-                className="text-button"
-                disabled={action.pending}
-                onClick={() => schedule(tomorrow())}
-              >
-                Deixar para amanhã
-              </button>
-            )}
+            <PaceField
+              label="Dias para completar"
+              value={task}
+              from={(task.days ? marked : 0) + 1}
+              disabled={action.pending}
+              onChange={(pace) => {
+                if (
+                  marked > 0 &&
+                  !pace.weekdays &&
+                  (session || !pace.days) &&
+                  !confirm("Mudar e apagar dias já marcados?")
+                )
+                  return;
+                void action.run(() =>
+                  store.mutate((data) => {
+                    const found = data.tasks.find(
+                      (item) => item.id === task.id,
+                    );
+                    if (!found) return;
+                    setStepPace(found, pace);
+                    found.updated_at = now();
+                  }),
+                );
+              }}
+            />
           </div>
+          {session ? (
+            <SessionTime
+              value={task.time ?? ""}
+              onChange={(time) =>
+                void action.run(() => write({ time: time || undefined }))
+              }
+            />
+          ) : (
+            <div className="step-day">
+              <CalendarDays size={17} aria-hidden="true" />
+              <label>
+                Dia
+                <input
+                  type="date"
+                  value={task.scheduled_on ?? ""}
+                  disabled={action.pending}
+                  onChange={(event) => schedule(event.target.value || null)}
+                />
+              </label>
+              {task.scheduled_on !== tomorrow() && (
+                <button
+                  type="button"
+                  className="text-button"
+                  disabled={action.pending}
+                  onClick={() => schedule(tomorrow())}
+                >
+                  Deixar para amanhã
+                </button>
+              )}
+            </div>
+          )}
         </>
       )}
       <Feedback action={action} />
@@ -410,20 +536,10 @@ export function StepSheet({
           <button
             type="button"
             className="done-button"
-            disabled={action.pending || dream.archived}
-            onClick={() =>
-              void action
-                .run(() =>
-                  store.mutate((data) =>
-                    changeTask(data, task.id, { status: "done" }),
-                  ),
-                )
-                .then((ok) => {
-                  if (ok) setCelebrate(true);
-                })
-            }
+            disabled={action.pending || dream.archived || today}
+            onClick={() => mark((data) => doStep(data, task.id))}
           >
-            <Check size={19} /> Já fiz
+            <Check size={19} /> {doLabel(task)}
           </button>
         )}
       </div>

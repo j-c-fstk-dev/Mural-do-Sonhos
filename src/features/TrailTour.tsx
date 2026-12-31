@@ -20,7 +20,7 @@ const pages: { title: string; text: string; mark: ReactNode }[] = [
   },
   {
     title: "Mude quando quiser",
-    text: "Toque no nome da etapa para ver os passos. No botão ⋯ dela, você muda, adiciona passos ou planeja sessões. No ⋯ do alto da tela, você muda o sonho, começa outro ou pausa.",
+    text: "Toque no nome da etapa para ver os passos. No botão ⋯ dela, você muda, adiciona passos ou planeja sessões. Um passo que é para sempre, todo dia ou em dias da semana, vira sessão e aparece no Início. No ⋯ do alto da tela, você muda o sonho, começa outro ou pausa.",
     mark: <TrailFlag state="done" />,
   },
 ];

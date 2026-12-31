@@ -1,0 +1,40 @@
+# De onde vêm os caminhos. Uma fonte por linha: código | tipo | nome | endereço
+# Tipos: oficial (órgão público ou entidade de saúde), estudo (pesquisa publicada),
+# guia (material de orientação) e pratica (o que costuma funcionar, sem estudo específico).
+atividade | oficial | Guia de Atividade Física para a População Brasileira | https://www.paho.org/pt/noticias/30-6-2021-ministerio-da-saude-do-brasil-lanca-guia-atividade-fisica-para-populacao
+alimentar | oficial | Guia Alimentar para a População Brasileira | https://faolex.fao.org/docs/pdf/bra214639.pdf
+peso | oficial | CDC: passos para perder peso | https://www.cdc.gov/healthy-weight-growth/losing-weight
+manter-peso | estudo | Quem emagreceu e manteve o peso (Wing e Phelan, 2005) | https://pubmed.ncbi.nlm.nih.gov/16002825/
+corrida | oficial | NHS: do sofá aos 5 km | https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan
+fumo | oficial | INCA: tratamento para parar de fumar | https://www.gov.br/inca/pt-br/assuntos/tabagismo
+alcool | oficial | NHS: dicas para beber menos | https://www.nhs.uk/live-well/alcohol-advice/tips-on-cutting-down-alcohol
+sono | oficial | Academia Americana de Medicina do Sono: tratamentos para insônia | https://aasm.org/new-guideline-supports-behavioral-psychological-treatments-for-insomnia/
+agua | oficial | EFSA: consumo de água | https://www.efsa.europa.eu/en/podcast/episode-9-thirsty-work
+forca | oficial | Colégio Americano de Medicina do Esporte: treino de força | https://pubmed.ncbi.nlm.nih.gov/19204579/
+estresse | oficial | OMS: Fazendo o que importa em tempos de estresse | https://www.who.int/publications/i/item/9789240003927
+meditacao | estudo | Meditação e bem-estar (Goyal e outros, 2014) | https://pubmed.ncbi.nlm.nih.gov/24395196/
+autocompaixao | estudo | Tratar-se com gentileza (Ferrari e outros, 2019) | https://link.springer.com/10.1007/s12671-019-01134-6
+adiar | estudo | O que ajuda a parar de adiar (van Eerde e Klingsieck, 2018) | https://dare.uva.nl/id/12627c11-4b2f-401a-b9fc-1a7ee4d7cf91
+celular | estudo | Reduzir o uso do celular (Olson e outros, 2022) | https://pmc.ncbi.nlm.nih.gov/articles/PMC9112639/
+se-entao | estudo | Combinar quando, onde e como (Gollwitzer e Sheeran, 2006) | https://stafforini.com/works/gollwitzer-2006-implementation-intentions-and/
+registrar | estudo | Registrar o progresso ajuda (Harkin e outros, 2016) | https://www.apa.org/news/press/releases/2015/10/progress-goals.aspx
+habito | estudo | Quanto tempo leva um hábito (Lally e outros, 2010) | https://www.surrey.ac.uk/news/does-it-really-take-66-days-form-habit-we-asked-expert-dr-pippa-lally
+obstaculo | estudo | Imaginar o obstáculo e o plano B (Wang e outros, 2021) | https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8149892/
+dividas | oficial | Banco Central: como lidar com dívidas | https://www.bcb.gov.br/pre/pef/port/folder_serie_II_como_lidar_dividas.pdf
+financas | oficial | Banco Central: Caderno de Educação Financeira | https://www.bcb.gov.br/pre/pef/port/caderno_cidadania_financeira.pdf
+reserva | guia | B3: reserva de emergência | https://borainvestir.b3.com.br/objetivos-financeiros/organizar-as-contas/reserva-de-emergencia-veja-quanto-e-onde-investir/
+casa | oficial | Caixa: financiamento de imóveis | https://www.caixa.gov.br/voce/habitacao/financiamento-de-imoveis/
+negocio | guia | Sebrae: passos para abrir um negócio | https://agenciasebrae.com.br/cultura-empreendedora/saiba-os-10-passos-fundamentais-para-abrir-um-negocio-em-2025/
+plano-negocio | guia | Sebrae: plano de negócios passo a passo | https://sebrae.com.br/empreendedores/conteudos/comecar/como-fazer-plano-de-negocios-passo-a-passo
+mei | guia | Sebrae: como abrir o MEI | https://sebrae.com.br/empreendedores/conteudos/comecar/como-abrir-mei-passo-a-passo-para-se-formalizar-e-comecar-certo
+emprego | estudo | O que ajuda a conseguir emprego (Liu e outros, 2014) | https://research.monash.edu/en/publications/effectiveness-of-job-search-interventions-a-meta-analytic-review/
+falar | estudo | Medo de falar em público (Ebrahimi e outros, 2019) | https://pmc.ncbi.nlm.nih.gov/articles/PMC6428748
+estudar | estudo | Técnicas de estudo que funcionam (Dunlosky e outros, 2013) | https://www.psychologicalscience.org/news/releases/which-study-strategies-make-the-grade.html
+ingles | guia | Cambridge: horas de estudo por nível | https://support.cambridgeenglish.org/hc/en-gb/articles/202838506-Guided-learning-hours
+encceja | guia | Agência Brasil: Encceja | https://agenciabrasil.ebc.com.br/educacao/noticia/2026-05/encceja-2026-prazo-de-inscricao-gratuita-termina-nesta-sexta-feira
+casal | estudo | Comemorar as boas notícias juntos (Gable e outros, 2006) | https://www.apa.org/monitor/jan07/satisfaction
+amizade | estudo | Quantas horas leva uma amizade (Hall, 2018) | https://news.ku.edu/news/article/2018/03/06/study-reveals-number-hours-it-takes-make-friend
+gravidez | guia | Tua Saúde: ácido fólico antes da gravidez | https://www.tuasaude.com/news/2026/09/27/acido-folico-entenda-quem-deve-tomar-antes-e-durante-a-gravidez/
+passaporte | oficial | Governo Federal: como tirar o passaporte | https://www.gov.br/pt-br/servicos/obter-passaporte-comum-para-brasileiro
+cnh | guia | Escola Detran: primeira habilitação | https://escoladetran.com.br/guias/primeira-habilitacao/
+pratica | pratica | O que costuma funcionar na prática, sem um estudo específico |

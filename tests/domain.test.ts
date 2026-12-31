@@ -1,3 +1,26 @@
+import { readFileSync } from "node:fs";
+import {
+  doStep,
+  freshWorkspace as newData,
+  markDays,
+  localDate as dayOf,
+  markSession,
+  setStepPace,
+  undoStep,
+} from "../src/data/model";
+import {
+  addStage as newStage,
+  addSteps as newSteps,
+  dreamTrail as trailOf,
+  untouchedStages as untouched,
+} from "../src/data/trail";
+import { carePoints as pointsOf } from "../src/data/garden";
+import { findPaths, isSure, readPaths, readSources } from "../src/data/paths";
+import { parseSuggestion } from "../supabase/functions/_shared/plan";
+import {
+  parseTrailInput,
+  readTrail,
+} from "../supabase/functions/_shared/trail";
 import { waitToRetry } from "../supabase/functions/_shared/patience";
 import "fake-indexeddb/auto";
 import assert from "node:assert/strict";
@@ -1518,4 +1541,188 @@ test("a busy AI is asked again, and other errors are not", () => {
   // After a time-out, only with enough time for a whole new answer.
   assert.equal(waitToRetry(slow, 0, 55_000, false), 1_500);
   assert.equal(waitToRetry(slow, 0, 15_000, true), null);
+});
+
+const bankFolder = new URL("../src/caminhos/", import.meta.url);
+const bankFile = (name: string) =>
+  readFileSync(new URL(name, bankFolder), "utf8");
+const bankPaths = [
+  "saude",
+  "mente",
+  "dinheiro",
+  "trabalho",
+  "estudos",
+  "relacoes",
+  "vida",
+].flatMap((name) => readPaths(bankFile(`${name}.txt`)));
+
+test("every ready path is whole and fits the limits of a path", () => {
+  const sources = readSources(bankFile("fontes.txt"));
+  assert.ok(bankPaths.length >= 60);
+  assert.equal(
+    new Set(bankPaths.map((path) => path.id)).size,
+    bankPaths.length,
+  );
+  for (const path of bankPaths) {
+    const where = (text: string) => `${path.id}: ${text}`;
+    assert.match(path.id, /^[a-z0-9-]{1,40}$/);
+    assert.ok(path.search.length && path.sources.length, where("search"));
+    for (const id of path.sources)
+      assert.ok(
+        sources.some((source) => source.id === id),
+        where(id),
+      );
+    assert.ok(path.care.length <= 600, where("care"));
+    assert.ok(
+      path.stages.length >= 3 && path.stages.length <= 7,
+      where("stages"),
+    );
+    assert.ok(path.stages[0].steps[0].minutes! <= 10, where("first step"));
+    for (const stage of path.stages) {
+      assert.ok(stage.criterion, where(stage.title));
+      assert.ok(stage.checks.length >= 2, where(stage.title));
+      assert.ok(
+        stage.checks.every((check) => check.endsWith("?")),
+        where(stage.title),
+      );
+      assert.ok(stage.steps.length >= 2, where(stage.title));
+    }
+    // Reading it as an answer cuts nothing.
+    const trail = { dream: path.title, base: path.id, stages: path.stages };
+    assert.deepEqual(readTrail(trail), trail, where("limits"));
+    assert.ok(
+      path.stages.every((stage) =>
+        stage.steps.every((step) => step.how.length >= 2 && step.tip),
+      ),
+      where("steps"),
+    );
+    assert.equal(findPaths(bankPaths, path.title)[0]?.id, path.id);
+  }
+});
+
+test("a dream in the person's own words finds its ready path", () => {
+  const cases: [string, string | undefined][] = [
+    ["Quero emagrecer 10 quilos até o verão", "emagrecer"],
+    ["tomar mais água todo dia", "agua"],
+    ["Abrir uma loja de bolos na minha cidade", "vender-comida"],
+    ["Conseguir um emprego remoto como programador", "trabalho-remoto"],
+    ["quitar minhas dívidas e limpar o nome", "sair-dividas"],
+    ["comprar minha casa própria", "casa-propria"],
+    ["Comprar um carro", "juntar-objetivo"],
+    ["conhecer a Itália com minha mãe", "viajar"],
+    ["morar em Portugal", "morar-fora"],
+    ["passar no concurso da polícia", "concurso"],
+    ["quero ser médica", "enem"],
+    ["parar de fumar", "parar-fumar"],
+    ["correr uma maratona", "correr"],
+    ["aprender a tocar violão", "instrumento"],
+    ["me casar na praia", "casar"],
+    ["Salvar meu casamento", "relacionamento"],
+    ["perder o medo de dirigir", "cnh"],
+    ["ter mais tempo com meus filhos", "familia"],
+    ["Ter mais disciplina", "rotina"],
+    ["guardar dinheiro", "reserva"],
+    ["escrever um livro", "escrever-livro"],
+    ["ver a aurora boreal", undefined],
+  ];
+  for (const [dream, id] of cases)
+    assert.equal(findPaths(bankPaths, dream)[0]?.id, id, dream);
+  // One loose word is not enough: then the AI looks at the list.
+  const vague = "Conhecer meu ídolo e tirar uma foto com ele";
+  assert.equal(isSure(findPaths(bankPaths, vague)[0], vague), false);
+  assert.equal(isSure(bankPaths[0], "Quero emagrecer"), true);
+});
+
+test("a path request brings its ready paths, and a match only ids", () => {
+  const interview = Object.fromEntries(
+    ["dream", "why", "have", "obstacle", "time", "finish"].map((key) => [
+      key,
+      "algo",
+    ]),
+  );
+  const { id, title, stages, care } = bankPaths[0];
+  const asked = parseTrailInput({
+    mode: "trail",
+    interview,
+    extra: "",
+    change: "",
+    done: [],
+    bases: [{ base: id, dream: title, stages, care }, { base: "x" }, 3],
+  });
+  assert.ok(asked?.mode === "trail");
+  assert.deepEqual(asked.bases, [{ base: id, dream: title, stages, care }]);
+  assert.deepEqual(
+    parseTrailInput({
+      mode: "match",
+      dream: "algo",
+      finish: "",
+      options: [{ id, title }, { id: "Não vale", title }, null],
+    }),
+    { mode: "match", dream: "algo", finish: "", options: [{ id, title }] },
+  );
+  assert.deepEqual(parseSuggestion({ kind: "match", ids: [id, 3] }), {
+    kind: "match",
+    ids: [id],
+  });
+});
+
+test("a step of several days is done after all of its days", () => {
+  const data = newData();
+  const goal = newStage(data, data.dream.id, { title: "Etapa" });
+  newSteps(data, goal.id, [{ title: "Anotar", days: 3 }, { title: "Outro" }]);
+  const [task, other] = data.tasks;
+  const trail = () => trailOf(data, data.dream);
+  assert.equal(trail().step?.id, task.id);
+  doStep(data, task.id);
+  assert.equal(task.status, "pending");
+  assert.equal(task.day_checks?.length, 1);
+  // Today is marked: the path goes on with the next step meanwhile.
+  assert.equal(trail().step?.id, other.id);
+  assert.equal(trail().done, 0);
+  assert.equal(untouched(data, data.dream.id).length, 0);
+  markDays(data, task.id, 3);
+  assert.equal(task.status, "done");
+  assert.ok(task.completed_at);
+  // Three marks on the same day are one day of care.
+  assert.equal(pointsOf(data, "2020-01-01"), 1);
+  undoStep(data, task.id);
+  assert.equal(task.status, "pending");
+  assert.equal(task.day_checks?.length, 2);
+  // Fewer days than the marked ones never finish the step on their own.
+  setStepPace(task, { days: 2 });
+  assert.equal(task.days, 3);
+  setStepPace(task, {});
+  assert.equal(task.day_checks, undefined);
+  assert.ok(workspaceSchema.safeParse(data).success);
+});
+
+test("a step done for good becomes a session and leaves the count", async () => {
+  const { upcomingSessions } = await import("../src/data/routines");
+  const data = newData();
+  const goal = newStage(data, data.dream.id, { title: "Etapa" });
+  newSteps(data, goal.id, [
+    { title: "Meditar", weekdays: [0, 1, 2, 3, 4, 5, 6] },
+    { title: "Outro" },
+  ]);
+  const [session, step] = data.tasks;
+  const trail = trailOf(data, data.dream);
+  assert.equal(trail.total, 1);
+  assert.equal(trail.step?.id, step.id);
+  assert.deepEqual(trail.stages[0].sessions, [session]);
+  doStep(data, session.id);
+  doStep(data, session.id);
+  assert.equal(session.status, "pending");
+  assert.equal(session.day_checks?.length, 1);
+  assert.equal(pointsOf(data, "2020-01-01"), 1);
+  markSession(data, session.id, dayOf());
+  assert.equal(session.day_checks?.length, 0);
+  session.time = "19:30";
+  const at = new Date("2026-03-02T12:00:00");
+  assert.equal(upcomingSessions(data, at).length, 14);
+  setStepPace(session, { weekdays: [1] });
+  assert.equal(upcomingSessions(data, at).length, 2);
+  assert.ok(workspaceSchema.safeParse(data).success);
+  setStepPace(session, {});
+  assert.equal(trailOf(data, data.dream).total, 2);
+  assert.equal(session.time, undefined);
 });

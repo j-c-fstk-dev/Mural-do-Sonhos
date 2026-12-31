@@ -5,9 +5,12 @@ import type { CSSProperties } from "react";
 export function TrailDot({
   state,
   number,
+  part,
 }: {
   state: "done" | "now" | "ahead";
   number?: number;
+  /** How much of a step of several days is done, from 0 to 1. */
+  part?: number;
 }) {
   return (
     <span
@@ -16,6 +19,7 @@ export function TrailDot({
       aria-hidden="true"
       style={{ "--turn": (number ?? 1) % 4 } as CSSProperties}
     >
+      {part !== undefined && <DayRing part={part} />}
       {state === "done" ? (
         <Check size={25} strokeWidth={3.6} />
       ) : state === "now" ? (
@@ -24,6 +28,26 @@ export function TrailDot({
         number
       )}
     </span>
+  );
+}
+
+/** A circle that fills up as the days of a step are marked. */
+export function DayRing({ part }: { part: number }) {
+  return (
+    <svg className="day-ring" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="45" />
+      <circle
+        cx="50"
+        cy="50"
+        r="45"
+        pathLength={1}
+        strokeDasharray={1}
+        strokeDashoffset={1 - part}
+        // The round tip would show as a dot at zero.
+        opacity={part > 0 ? 1 : 0}
+        transform="rotate(-90 50 50)"
+      />
+    </svg>
   );
 }
 

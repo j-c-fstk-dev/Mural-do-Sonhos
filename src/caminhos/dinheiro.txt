@@ -1,0 +1,144 @@
+# Dinheiro
+
+= sair-dividas | Sair das dívidas
+busca: sair das dividas, pagar dividas, quitar dividas, divida, endividado, endividada, limpar meu nome, limpar o nome, nome sujo, nome limpo, cartão de credito atrasado, serasa, cheque especial, no vermelho
+fontes: dividas, financas
+cuidado: Desconfie de quem cobra adiantado para limpar o nome. Se a dívida não deixa sobrar para o básico, procure o Procon ou a Defensoria Pública: o atendimento é gratuito.
++ Enxergar tudo o que devo | Tenho uma lista única com todas as dívidas | Sei quanto devo no total? | Sei qual dívida cobra mais juros?
+- Listar as dívidas que eu lembro | 10 | Escreva para quem deve / Ponha o valor aproximado / Marque as que estão atrasadas | Respire. No papel, a dívida para de crescer na imaginação.
+- Conferir as dívidas nos lugares certos | 25 | Consulte seu CPF de graça nos sites dos serviços de proteção ao crédito / Consulte o Registrato, do Banco Central, com sua conta gov.br / Complete a lista | Entre digitando o endereço, nunca por link recebido em mensagem.
+- Anotar juros e parcelas | 20 | Abra cada fatura ou contrato / Anote a taxa de juros por mês e quantas parcelas faltam / Ordene da taxa mais alta para a mais baixa | Rotativo do cartão e cheque especial costumam ser as mais caras.
++ Estancar | Passei um mês sem fazer dívida nova | Fechei o mês sem dívida nova? | Sei quanto posso pagar por mês?
+- Anotar o que entra e o que sai | 20 | Pegue o extrato do último mês / Some moradia, comida, transporte, dívidas e o resto / Veja quanto falta ou sobra | Sem esse número, a negociação vira chute.
+- Conversar com a família | 20 | Escolha um momento calmo / Mostre os números sem culpar ninguém / Combinem 2 cortes por 3 meses | Com todos sabendo, ninguém fura sem querer.
+- Guardar o cartão | 10 | Tire o cartão da carteira e dos aplicativos de compra / Diminua o limite no app do banco / Pague no débito ou em dinheiro | Não precisa cancelar agora. Só dificulte.
+- Cortar três gastos | 20 | Procure assinaturas, taxas e pedidos de comida no extrato / Cancele ou troque três / Some quanto sobra por mês | Essa sobra é a sua força na negociação.
++ Negociar | Fechei acordos que cabem no meu orçamento | A parcela cabe com folga? | Tenho o acordo por escrito?
+- Definir meu limite de parcela | 10 | Pegue a sobra do mês / Tire uma folga para imprevistos / Escreva o máximo que aceita pagar | Acordo que não cabe vira dívida de novo.
+- Negociar a dívida mais cara | 40 | Ligue ou use o canal oficial do banco / Peça desconto à vista e a opção parcelada / Pergunte o valor total no fim | Não aceite na primeira ligação. Anote a proposta e pense um dia.
+- Ver se vale trocar por uma dívida mais barata | 30 | Peça simulação de um empréstimo com juros menores / Compare o total a pagar, não só a parcela / Troque só se o total cair | Trocar dívida só ajuda se você não usar o limite que liberou.
+- Procurar um mutirão de negociação | 20 | Pergunte no Procon da sua cidade / Veja as datas / Leve a lista de dívidas e a renda | Nessas ocasiões os descontos costumam ser maiores.
++ Pagar até acabar | Quitei todas as dívidas da lista | Risquei todas? | Tenho os comprovantes de quitação?
+- Programar os pagamentos | 15 | Marque o vencimento para logo depois do salário / Ative o débito automático se houver saldo / Ponha lembretes | O que sai primeiro não vira esquecimento.
+- Usar o dinheiro extra na dívida mais cara | 15 | Pense no 13º, na restituição ou em vendas / Decida antes quanto vai para a dívida / Peça desconto para adiantar | Adiantar parcelas do fim costuma cortar juros.
+- Atualizar a lista todo mês | 10 | Risque o que pagou / Some o que falta / Comemore cada dívida riscada | Ver a lista diminuir dá ânimo.
+- Guardar as provas de quitação | 15 | Peça a carta de quitação / Confira se o nome foi limpo em até 5 dias úteis / Guarde numa pasta | Se não limpar, reclame com o comprovante na mão.
++ Não voltar | Tenho uma pequena reserva e controle dos gastos há três meses | Passei três meses sem dívida nova? | Comecei a guardar?
+- Guardar o valor da antiga parcela | 10 | Pegue o que pagava por mês / Programe uma transferência para outra conta / Comece no próximo salário | Você já sabe viver sem esse dinheiro.
+- Criar a regra das compras parceladas | 10 | Escolha um limite, como uma compra por vez / Espere 2 dias antes de comprar algo caro / Escreva a regra na capa do cartão | Dois dias derrubam boa parte dos impulsos.
+
+= organizar-gastos | Organizar as finanças
+busca: organizar as finanças, organizar meu dinheiro, controlar gastos, controle financeiro, educação financeira, gastar menos, economizar, orçamento, planejamento financeiro, vida financeira, compras por impulso, liberdade financeira, independencia financeira, vida financeira tranquila, tranquilidade financeira
+fontes: financas, registrar
++ Ver para onde o dinheiro vai | Sei quanto entrou e quanto saiu no último mês | Tenho os números de um mês inteiro? | Sei meus 3 maiores gastos?
+- Olhar o extrato da última semana | 10 | Abra o app do banco / Marque cada gasto como "preciso" ou "quis" / Some os dois | É só para enxergar. Não corte nada ainda.
+- Somar um mês por grupos | 30 | Separe: moradia, comida, transporte, saúde, lazer, dívidas / Some cada grupo / Compare com o que entrou | Inclua o que se paga uma vez por ano, dividido por 12.
+- Escolher onde anotar | 10 | Escolha caderno, planilha ou app gratuito / Crie os mesmos grupos / Anote os gastos de hoje | O jeito mais simples é o que você vai manter.
++ Fazer um plano que cabe | Vivi um mês dentro do plano | Gastei menos do que ganhei? | Consegui guardar alguma coisa?
+- Dar um limite para cada grupo | 25 | Comece pelo essencial / Defina quanto vai guardar / Divida o resto | Deixe um valor para prazer. Plano sem lazer não dura.
+- Guardar no dia em que recebo | 10 | Escolha um valor, mesmo pequeno / Programe a transferência automática / Deixe em outra conta | Quem guarda o que sobra quase nunca tem sobra.
+- Cortar o que não faz falta | 20 | Procure assinaturas e tarifas / Cancele uma / Peça desconto em outra, como internet ou celular | Cortar uma vez e economizar todo mês é o melhor corte.
+- Conferir toda semana | 10 | Escolha um dia / Veja quanto resta em cada grupo / Ajuste a semana seguinte | Dez minutos por semana evitam o susto do fim do mês.
++ Manter e dar um destino | Fechei três meses no azul e sei para que estou guardando | Foram três meses no azul? | Meu dinheiro tem um objetivo?
+- Escolher o objetivo do dinheiro guardado | 15 | Decida entre dívida, reserva ou um plano / Escreva valor e data / Ponha uma imagem no mural | Guardar "para o futuro" cansa. Guardar para algo anima.
+- Preparar os gastos do ano | 25 | Liste IPTU, material escolar, seguro, festas / Some e divida por 12 / Guarde essa parte todo mês | Imprevisto que acontece todo ano não é imprevisto.
+- Fazer a revisão do mês | 20 | Compare o plano com o que aconteceu / Mude um limite que não funcionou / Marque a próxima | Convide quem divide as contas com você.
+
+= reserva | Montar uma reserva de emergência
+busca: reserva de emergencia, guardar dinheiro, juntar dinheiro, poupar, poupança, ter dinheiro guardado, reserva financeira, segurança financeira, estabilidade financeira, estabilidade
+fontes: reserva, financas
+cuidado: Se você tem dívida no cartão ou no cheque especial, em geral compensa pagá-la antes de juntar muito.
++ Descobrir quanto preciso | Sei o valor da reserva e o da primeira parada | Sei quanto custa um mês da minha vida? | Escolhi a primeira parada?
+- Guardar o primeiro valor hoje | 5 | Escolha um valor que não faça falta, até 10 reais / Passe para uma conta separada / Dê o nome "Reserva" | O tamanho não importa. Hoje você virou quem guarda.
+- Calcular um mês de vida | 25 | Some moradia, comida, contas, transporte e saúde / Deixe de fora o que cortaria num aperto / Anote o total | Use esse número, não o salário.
+- Definir o tamanho da reserva | 10 | Com renda fixa, a referência comum é 6 meses / Com renda que varia, até 12 / Multiplique pelo custo do mês | Parece muito? A primeira parada é só um mês.
++ Juntar o primeiro mês | Tenho guardado o equivalente a um mês de vida | Cheguei ao primeiro mês? | A transferência é automática?
+- Programar a transferência | 10 | Escolha o dia do salário / Programe um valor fixo / Confira no mês seguinte | Automático não depende de força de vontade.
+- Escolher onde deixar | 30 | Procure opções seguras e que dá para sacar rápido, como Tesouro Selic ou CDB com liquidez diária / Compare rendimento e taxas / Escolha uma | Para reserva, segurança e acesso rápido vêm antes de render muito.
+- Achar dinheiro parado | 25 | Venda algo que não usa / Confira se há valores esquecidos no site do Banco Central / Mande para a reserva | Entre digitando o endereço oficial. Ninguém liga oferecendo.
+- Aumentar um pouco a cada 3 meses | 10 | Veja se o valor atual ficou fácil / Suba 10% / Anote a data do próximo aumento | Teve aumento de salário? Guarde metade dele.
++ Completar e proteger | Completei a reserva que escolhi | O valor está completo? | Sei quando posso usar?
+- Escrever as regras de uso | 10 | Liste o que é emergência: saúde, desemprego, conserto essencial / Liste o que não é / Guarde junto da conta | Promoção não é emergência.
+- Mandar para lá o dinheiro extra | 10 | Decida a parte do 13º e de bicos / Transfira assim que cair / Atualize o total | Decida antes de receber.
+- Planejar o depois | 15 | Quando completar, comemore / Escolha o próximo objetivo / Mude o destino da transferência | Usou a reserva? Volte a encher antes do próximo plano.
+
+= juntar-objetivo | Juntar dinheiro para um objetivo
+busca: juntar para, comprar um carro, comprar carro, trocar de carro, comprar uma moto, comprar moto, comprar um celular, comprar um computador, comprar, dar entrada, ter um carro, carro novo, meu carro, minha moto, ter uma moto
+fontes: financas, registrar
++ Pôr preço e data no sonho | Sei quanto custa de verdade e quanto guardar por mês | Tenho o valor total, com os extras? | O valor mensal cabe?
+- Escrever exatamente o que quero | 10 | Descreva modelo, tamanho ou tipo / Diga o que é essencial e o que é extra / Ponha uma foto no mural | Quanto mais claro, mais fácil dizer não ao resto.
+- Pesquisar o preço de verdade | 30 | Veja 3 lugares diferentes / Some documentação, seguro, frete e manutenção / Anote o total | No carro, seguro, imposto e combustível pesam todo mês.
+- Fazer a conta por mês | 15 | Subtraia o que já tem / Divida pelos meses até a data / Veja se cabe no seu mês | Não coube? Mude a data ou o modelo, não o básico da casa.
++ Juntar | Cheguei à metade do valor | Guardei em todos os meses? | Cheguei à metade?
+- Abrir um lugar só para isso | 15 | Crie uma conta ou "caixinha" separada / Ponha o nome do objetivo / Programe a transferência no dia do salário | Dinheiro misturado some.
+- Achar uma economia que paga o sonho | 20 | Olhe os gastos do mês / Escolha um para trocar / Transfira esse valor na hora | Cada "não" vira um pedaço do seu sonho.
+- Fazer uma renda a mais | 45 | Liste 3 coisas para vender ou fazer / Anuncie uma nesta semana / Mande o dinheiro direto para lá | Um bico curto, só até completar, é mais leve.
+- Marcar o progresso | 5 | Desenhe uma barra com 10 partes / Pinte uma a cada 10% / Deixe à vista | Ver crescer dá paciência.
++ Comprar bem | Comprei sem me apertar | Paguei sem fazer dívida cara? | Estou feliz com a escolha?
+- Pesquisar de novo antes de comprar | 40 | Compare preço à vista e parcelado / Veja usados e épocas de promoção / Leia a opinião de quem já tem | Quem tem o dinheiro na mão negocia melhor.
+- Conferir tudo antes de pagar | 60 | No carro usado, leve a um mecânico e consulte multas e documentos / Em outros produtos, veja garantia e troca / Guarde a nota | Preço bom demais pede desconfiança.
+- Fechar e comemorar | 60 | Peça desconto à vista / Confira o contrato / Tire a foto para o mural | Antes de sair, já escolha o próximo sonho.
+
+= investir | Começar a investir
+busca: investir, investimento, investidor, bolsa de valores, ações, tesouro direto, renda passiva, viver de renda, fazer meu dinheiro render, aposentadoria, me aposentar, previdencia, ficar rico, ficar rica, primeiro milhão, ser milionario, ser rico, ser rica, enriquecer
+fontes: reserva, financas
+cuidado: Este caminho ensina a começar, mas não diz onde pôr o seu dinheiro. Todo investimento tem risco. Promessa de ganho alto, rápido e garantido é sinal de golpe.
++ Arrumar a base | Não tenho dívida cara e já guardo todo mês | Estou sem dívida no rotativo? | Tenho ao menos o começo de uma reserva?
+- Escrever para que quero investir | 10 | Escolha até 3 objetivos / Ponha valor e prazo em cada um / Ordene do mais perto ao mais longe | O prazo é o que mais ajuda a escolher.
+- Conferir dívidas e sobra | 20 | Liste dívidas com juros altos / Veja quanto sobra por mês / Decida quanto guardar | Quitar uma dívida cara rende mais que quase todo investimento.
+- Começar a reserva | 15 | Calcule um mês de gastos / Programe um valor mensal / Só depois pense em risco | A reserva evita vender na hora errada.
++ Aprender o básico | Sei explicar renda fixa, renda variável, risco e liquidez | Consigo explicar com as minhas palavras? | Sei qual é o meu perfil?
+- Entender 5 palavras | 30 | Procure: renda fixa, renda variável, liquidez, risco e inflação / Escreva cada uma com um exemplo seu / Explique para alguém | Use fontes oficiais, como o Portal do Investidor, da CVM.
+- Fazer um curso gratuito | 60 | Procure cursos do Banco Central, da CVM ou da B3 / Reserve 2 horários na semana / Anote as dúvidas | Quem ensina de graça para vender depois tem interesse. Compare.
+- Descobrir meu perfil | 15 | Responda ao teste de perfil do seu banco ou corretora / Pense: como eu ficaria se caísse 20%? / Anote | Perfil não é coragem, é quanto você dorme tranquilo.
++ Fazer o primeiro investimento | Fiz o primeiro investimento com um valor pequeno | Entendi onde pus o dinheiro? | Sei quando posso sacar e quanto pago de imposto?
+- Conferir a instituição | 20 | Escolha banco ou corretora / Veja se tem autorização do Banco Central e da CVM / Compare taxas | Instituição séria aparece na busca dos sites oficiais.
+- Comparar 3 opções simples | 30 | Compare rendimento, prazo, risco, taxa e imposto / Escolha a que combina com o prazo do objetivo / Escreva por que escolheu | Se você não consegue explicar, ainda não é hora.
+- Investir um valor pequeno | 15 | Transfira um valor que não fará falta / Confirme a aplicação / Guarde o comprovante | O objetivo agora é aprender o caminho.
++ Criar constância | Investi todos os meses por seis meses | Foram seis meses seguidos? | Continuo entendendo cada escolha?
+- Automatizar todo mês | 10 | Escolha o dia do salário / Programe o valor / Aumente quando a renda subir | Constância pesa mais do que acertar o momento.
+- Olhar uma vez por mês | 15 | Anote o total e o que aportou / Compare com o objetivo / Feche o app | Olhar todo dia só dá ansiedade.
+- Aprender antes de diversificar | 40 | Escolha um tipo novo de investimento / Estude risco e custo / Ponha só uma parte pequena | Se tiver dúvida grande, procure um profissional autorizado pela CVM.
+
+= renda-extra | Fazer uma renda extra
+busca: renda extra, ganhar mais dinheiro, ganhar dinheiro, dinheiro extra, bico, complementar a renda, aumentar minha renda, trabalhar em casa, ganhar por mes, ganhar bem, ajudar minha familia financeiramente
+fontes: negocio, pratica
+cuidado: Não pague para trabalhar nem para "liberar" uma vaga. Ganho fácil e garantido é sinal de golpe.
++ Escolher uma ideia que cabe em mim | Escolhi uma ideia para testar nesta semana | Sei quem pagaria por isso? | Cabe no tempo que tenho?
+- Listar o que sei fazer | 10 | Escreva 10 coisas que as pessoas já pedem para você / Inclua as simples: cozinhar, cuidar, consertar, ensinar / Circule 3 | O que é fácil para você pode ser difícil para outra pessoa.
+- Ver quanto cobram por perto | 25 | Procure 3 pessoas que fazem o mesmo / Anote preço e o que está incluído / Veja o que falta neles | Olhe grupos do bairro e redes sociais.
+- Escolher uma e fazer a conta | 20 | Some material, transporte e tempo / Defina um preço que pague tudo e sobre / Veja quantas vendas precisa | Se não sobra por hora trabalhada, mude o preço ou a ideia.
++ Conseguir o primeiro pagamento | Recebi pela primeira vez | Alguém pagou? | Perguntei o que a pessoa achou?
+- Contar para 10 pessoas | 20 | Escreva uma mensagem curta: o que faz, para quem e quanto custa / Mande para 10 conhecidos / Peça uma indicação | Fale com cada um pelo nome. Funciona mais do que lista de transmissão.
+- Fazer a primeira entrega | 60 | Combine prazo e valor por escrito / Entregue com capricho / Tire uma foto, se a pessoa deixar | Prometa menos e entregue um pouco mais.
+- Pedir a opinião | 10 | Pergunte o que gostou / Pergunte o que mudaria / Peça para contar a um amigo | Guarde os elogios para mostrar depois.
++ Repetir com regularidade | Tive renda extra por três meses seguidos | Vendi em três meses seguidos? | Sei quanto sobra por hora?
+- Separar o dinheiro | 15 | Abra uma conta só para isso / Anote o que entra e o que gasta / Defina para que serve o lucro | Misturou com o da casa, você não sabe se está ganhando.
+- Montar uma vitrine simples | 40 | Crie um perfil com fotos, preço e contato / Publique 3 trabalhos / Fixe o horário de atendimento | Foto com luz do dia já parece profissional.
+- Voltar a falar com quem comprou | 15 | Liste os clientes / Mande uma mensagem depois de 2 ou 3 semanas / Ofereça repetir | Vender de novo é mais fácil que achar cliente novo.
+- Decidir se cresce ou fica assim | 20 | Some lucro e horas dos 3 meses / Veja se cabe na sua vida / Se crescer, pesquise como se formalizar como MEI | Continuar pequeno também é uma boa escolha.
+
+= casa-propria | Comprar a casa própria
+busca: casa propria, comprar uma casa, comprar minha casa, comprar apartamento, meu apartamento, sair do aluguel, financiar, financiamento, imovel, construir minha casa, construir uma casa, terreno, minha casa minha vida
+fontes: casa, financas
+cuidado: Não pague sinal sem ver a matrícula atualizada do imóvel. Um contrato desse tamanho merece a leitura de alguém que entenda, como um advogado ou a Defensoria Pública.
++ Saber até onde posso ir | Sei a faixa de preço, a entrada e a parcela que cabem | Fiz a simulação? | Meu nome está limpo?
+- Descrever a casa que preciso | 10 | Escreva quartos, bairro e distância do trabalho / Separe o essencial do sonho / Mostre a quem vai morar com você | O essencial é o que decide. O resto se conquista depois.
+- Fazer uma simulação | 25 | Abra o simulador habitacional da Caixa ou do seu banco / Preencha renda e valor / Anote entrada, parcela e prazo | A parcela costuma ir até 30% da renda da família. Menos que isso dá folga.
+- Conferir nome e dívidas | 20 | Consulte seu CPF de graça / Veja dívidas que pesam na renda / Resolva a primeira | Nome limpo e pouca dívida ajudam na aprovação.
+- Ver se tenho FGTS e ajuda do governo | 25 | Consulte o saldo no app FGTS / Veja as regras para usar na compra / Confira as faixas do Minha Casa Minha Vida no site da Caixa | As regras mudam. Confira sempre no site oficial.
++ Juntar a entrada | Tenho a entrada e o dinheiro das taxas | Juntei a entrada? | Separei para imposto e cartório?
+- Calcular o total que preciso juntar | 20 | Some a entrada / Pergunte na prefeitura o valor do ITBI e no cartório o do registro / Inclua mudança e pequenos reparos | Muita gente esquece as taxas. Elas pesam.
+- Guardar todo mês | 15 | Divida o que falta pelos meses / Programe a transferência / Deixe num investimento seguro | Treine pagando a "parcela futura" agora, guardando o valor.
+- Encurtar o caminho | 30 | Escolha um gasto grande para reduzir / Some 13º e renda extra / Refaça a data | Refaça a conta a cada 6 meses.
+- Organizar os documentos de renda | 40 | Junte identidade, comprovantes de renda e de endereço / Junte a declaração do imposto de renda / Se é autônomo, guarde extratos | Autônomo: movimentar a renda pela conta ajuda a comprovar.
++ Escolher o imóvel | Escolhi um imóvel e conferi os documentos dele | Visitei pelo menos 5? | A matrícula está em ordem?
+- Visitar imóveis com uma lista | 90 | Veja água, luz, infiltração, sol e barulho / Pergunte condomínio e IPTU / Tire fotos e dê nota | Volte em outro horário antes de decidir.
+- Conhecer o bairro | 60 | Vá de dia e de noite / Converse com um vizinho / Teste o caminho até o trabalho | Casa se reforma. Bairro, não.
+- Conferir a papelada | 40 | Peça a matrícula atualizada no cartório de registro / Veja se o vendedor é o dono e se há dívidas / Tire dúvidas com quem entende | Contrato de gaveta não garante a casa.
+- Negociar | 30 | Compare o preço com 3 parecidos / Faça uma proposta por escrito / Peça o que fica na casa | Tenha calma: pressa custa caro.
++ Fechar e mudar | Tenho as chaves e o registro no meu nome | O contrato foi registrado no cartório? | Já moro nela?
+- Pedir o crédito em mais de um banco | 60 | Leve os documentos / Compare o custo total, chamado CET / Escolha o menor | Pequena diferença de juros vira muito dinheiro em anos.
+- Ler o contrato com calma | 60 | Leia parcelas, seguros e multas / Marque o que não entendeu / Pergunte antes de assinar | Peça uma cópia um dia antes.
+- Registrar no cartório | 60 | Pague o ITBI / Leve o contrato ao cartório de registro / Guarde a matrícula nova | Sem registro, a casa ainda não é sua no papel.
+- Fazer a mudança | 120 | Liste o que levar e o que doar / Troque a fechadura / Tire a foto da chave para o mural | Comemore com quem ajudou.

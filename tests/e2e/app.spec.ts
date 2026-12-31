@@ -286,7 +286,7 @@ test("the step of the day, history and weekly review persist", async ({
   await makeTrail(page, "Trabalhar com ilustração", [
     { title: "Montar portfólio", steps: ["Escolher três trabalhos"] },
   ]);
-  await navigate(page, "/hoje");
+  await navigate(page, "/");
   await page.getByRole("button", { name: "Como faço?" }).click();
   await page.getByRole("button", { name: "Deixar para amanhã" }).click();
   await page.getByRole("button", { name: "Fechar janela" }).click();
@@ -368,6 +368,7 @@ test("the interview, the promise and the trail, stage by stage", async ({
   await page.getByLabel("Passo 1", { exact: true }).fill("Separar lápis");
   await page.getByRole("button", { name: "Passo", exact: true }).click();
   await page.getByLabel("Passo 2", { exact: true }).fill("Desenhar uma árvore");
+  await page.getByLabel("Dias do passo 2").selectOption("2");
   await page.getByRole("button", { name: "Pronto", exact: true }).click();
   await page.getByRole("button", { name: "Adicionar etapa" }).click();
   await page
@@ -407,7 +408,13 @@ test("the interview, the promise and the trail, stage by stage", async ({
   await sheet.getByRole("button", { name: "Já fiz" }).click();
   await expect(sheet).toContainText("Próximo passo");
   await sheet.getByRole("button", { name: "Ver o próximo passo" }).click();
-  await sheet.getByRole("button", { name: "Já fiz" }).click();
+  // This one takes two days: each mark fills part of its circle.
+  await sheet.getByRole("button", { name: "Já fiz hoje: dia 1 de 2" }).click();
+  await expect(sheet).toContainText("1 de 2 dias");
+  await expect(
+    sheet.getByRole("button", { name: "Hoje já foi" }),
+  ).toBeDisabled();
+  await sheet.getByRole("button", { name: "Dia 2", exact: true }).click();
   await sheet.getByRole("button", { name: "Conferir a etapa" }).click();
 
   // Not there yet: a new step keeps the stage going.
@@ -2076,6 +2083,26 @@ test("a stage has its own sessions, steps and options", async ({ page }) => {
   await expect(page.locator('.trail-step[data-state="now"]')).toContainText(
     "Enviar para a vaga 1",
   );
+
+  // A step for every day becomes a session, on the home too.
+  await page
+    .locator(".trail-step", { hasText: "Enviar para a vaga 1" })
+    .click();
+  await dialog.getByLabel("Dias para completar").selectOption("daily");
+  await expect(dialog).toContainText("Sessão · Todo dia");
+  await dialog.getByRole("button", { name: "Já fiz hoje" }).click();
+  await expect(dialog).toContainText("1 vez no total");
+  await navigate(page, "/");
+  const daily = page.getByRole("button", {
+    name: "Feito hoje: Enviar para a vaga 1",
+  });
+  await expect(daily).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /^Enviar para a vaga 1/ }).click();
+  await dialog.getByLabel("Dias para completar").selectOption("weekly");
+  page.once("dialog", (item) => void item.accept());
+  await dialog.getByLabel("Dias para completar").selectOption("1");
+  await expect(dialog).toContainText("Passo 1 de 1");
+  await navigate(page, "/plano");
 
   // Removing a stage takes its steps away.
   page.on("dialog", (item) => void item.accept());

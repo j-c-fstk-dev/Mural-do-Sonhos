@@ -27,6 +27,7 @@ export type RoutineDraft = {
 };
 export type Suggestion =
   | { kind: "trail"; trail: TrailDraft }
+  | { kind: "match"; ids: string[] }
   | { kind: "stage"; stage: TrailStage }
   | { kind: "steps"; steps: TrailStep[] }
   | { kind: "report"; report: Report }
@@ -50,6 +51,11 @@ export function parseSuggestion(value: unknown): Suggestion {
       const trail = readTrail(value.trail);
       if (trail) return { kind: "trail", trail };
     }
+    if (value.kind === "match" && "ids" in value && Array.isArray(value.ids))
+      return {
+        kind: "match",
+        ids: value.ids.filter((id) => validText(id, 40)).slice(0, 2),
+      };
     if (value.kind === "stage" && "stage" in value) {
       const stage = readStage(value.stage);
       if (stage) return { kind: "stage", stage };

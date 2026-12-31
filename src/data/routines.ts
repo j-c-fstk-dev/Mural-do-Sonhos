@@ -1,5 +1,7 @@
 import {
+  isSession,
   makeId,
+  marksOn,
   localDate,
   type Goal,
   type RoutineCycle,
@@ -168,6 +170,20 @@ export function upcomingSessions(data: Workspace, now = new Date()) {
       if (cycle.records.some((record) => record.day === day)) continue;
       const start = new Date(`${day}T${cycle.time}:00`);
       if (start > now) starts.push(start.toISOString());
+    }
+  }
+  // Steps that became sessions, for the next two weeks.
+  for (const task of data.tasks) {
+    if (!task.time || !isSession(task)) continue;
+    for (let offset = 0; offset < 14; offset++) {
+      const day = nextRoutineDay(localDate(now), offset);
+      const start = new Date(`${day}T${task.time}:00`);
+      if (
+        start > now &&
+        task.weekdays!.includes(start.getDay()) &&
+        !marksOn(task, day)
+      )
+        starts.push(start.toISOString());
     }
   }
   return starts.sort().slice(0, 100);

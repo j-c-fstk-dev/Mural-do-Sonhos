@@ -1,11 +1,11 @@
 import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { TrailArt } from "../components/TrailArt";
+import { AppFlower } from "../components/AppFlower";
 import { Feedback } from "../components/ui";
 import { UNKNOWN } from "../data/trail";
 import { useAction } from "../data/useAction";
 
-const HOLD = 2200;
+const HOLD = 2000;
 const RING = 2 * Math.PI * 54;
 const plans = [
   "Faço só 5 minutos",
@@ -55,6 +55,7 @@ function HoldToSeal({
       <button
         type="button"
         className="seal-button"
+        aria-label="Eu me comprometo"
         disabled={disabled}
         data-holding={progress > 0 || undefined}
         aria-describedby="seal-hint"
@@ -87,18 +88,18 @@ function HoldToSeal({
             transform="rotate(-90 60 60)"
           />
         </svg>
-        <span>
-          <TrailArt
-            piece="semente-compromisso"
-            style={{ scale: 1 + progress * 0.14 }}
-          />
-          Eu me comprometo
+        <span className="seal-waves" aria-hidden="true">
+          <i />
+          <i />
+        </span>
+        <span className="seal-flower">
+          <AppFlower />
         </span>
       </button>
-      <p id="seal-hint" className="small" role="status">
+      <p id="seal-hint" role="status">
         {hint
-          ? "Quase! Mantenha o dedo no botão até o círculo fechar."
-          : "Aperte e segure até o círculo fechar."}
+          ? "Quase! Não solte antes de o círculo fechar."
+          : `Pressione por ${HOLD / 1000} segundos para firmar o seu compromisso.`}
       </p>
     </div>
   );
