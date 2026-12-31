@@ -2221,6 +2221,9 @@ dialog:has(.crop-editor) {
 /* Home: the mural on top, to wake up to */
 .home-mural {
   display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 14px 40px #49355629;
@@ -2228,10 +2231,12 @@ dialog:has(.crop-editor) {
 }
 .home-mural img {
   display: block;
-  width: 100%;
+  /* Never wider nor taller than there is room, always in its own shape. */
+  width: auto;
   height: auto;
+  max-width: 100%;
+  max-height: 62vh;
   max-height: 62dvh;
-  object-fit: contain;
 }
 /* The mural just as it is in the editor, made smaller to fit. */
 .home-sheet {

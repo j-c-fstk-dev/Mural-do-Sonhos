@@ -26,7 +26,7 @@ import { useAction } from "../data/useAction";
 import { Commitment } from "./Commitment";
 import { DreamMural } from "./DreamMural";
 import { Routine } from "./Routine";
-import { TrailArt } from "../components/TrailArt";
+import { DreamLight } from "../components/TrailMark";
 import { StagePlant } from "./StagePlant";
 import { TrailMap } from "./TrailMap";
 import { TrailSheets, type Sheet } from "./TrailSheets";
@@ -127,9 +127,6 @@ export function Plan({
               )}
             {!shown.archived && !achieved && (
               <>
-                {item("Nova etapa", () =>
-                  setSheet({ kind: "newStage", dreamId: shown.id }),
-                )}
                 <a href={`#/novo-sonho/${shown.id}`} onClick={closeMenu}>
                   Refazer o caminho
                 </a>
@@ -280,7 +277,7 @@ export function Plan({
       {extra === "party" && (
         <Modal title="Sonho realizado!" className="step-party" onClose={close}>
           <Celebrate sound="dream" />
-          <TrailArt piece="portal-sonho" className="party-gate" />
+          <DreamLight achieved />
           <p>
             Parabéns! Você realizou “{shown.description}”. Cada passo contou.
           </p>
@@ -458,14 +455,12 @@ export function Plan({
       )}
       <TrailMap
         key={shown.id}
-        store={store}
         trail={trail}
         dream={shown.description}
         achieved={achieved}
         paused={shown.archived}
         open={setSheet}
         onDream={() => setExtra("edit")}
-        onNewStage={() => setSheet({ kind: "newStage", dreamId: shown.id })}
       />
       {!achieved && (
         <section className="trail-now" aria-label="O que fazer agora">

@@ -1,27 +1,27 @@
-import { useState } from "react";
-import { TrailArt, type TrailPiece } from "../components/TrailArt";
+import { useState, type ReactNode } from "react";
+import { DreamLight, TrailDot, TrailFlag } from "../components/TrailMark";
 import { Modal } from "../components/ui";
 
-const pages: { title: string; text: string; mark: TrailPiece }[] = [
+const pages: { title: string; text: string; mark: ReactNode }[] = [
   {
     title: "Seu sonho virou uma trilha",
     text: "Ela começa embaixo e sobe até o seu sonho. Corra a tela para cima para ver o que vem depois, e para baixo para ver o que você já fez.",
-    mark: "portal-sonho",
+    mark: <DreamLight />,
   },
   {
-    title: "Cada pedra é um passo",
-    text: "A dourada é o passo de agora. Toque nela para ver como fazer, dicas e o botão Já fiz. Pode abrir qualquer outra também: você escolhe a ordem.",
-    mark: "pedra-agora",
+    title: "Cada bolinha é um passo",
+    text: "A que pulsa é o passo de agora. Toque nela para ver como fazer, dicas e o botão Já fiz. Pode abrir qualquer outra também: você escolhe a ordem.",
+    mark: <TrailDot state="now" />,
   },
   {
     title: "Os passos formam etapas",
-    text: "Cada etapa termina numa planta, que cresce com os seus passos. No fim dela, você responde se já conseguiu. Se ainda não, o app ajuda a criar novos passos.",
-    mark: "presente-aberto",
+    text: "Cada etapa termina numa bandeira. Ali você responde se já conseguiu. Se ainda não, o app ajuda a criar novos passos.",
+    mark: <TrailFlag state="now" />,
   },
   {
     title: "Mude quando quiser",
-    text: "Toque na placa da etapa para adicionar passos, mudar ou planejar sessões. No botão ⋯ do alto, você muda o sonho, começa outro ou pausa.",
-    mark: "placa-etapa",
+    text: "Toque no nome da etapa para ver os passos. No botão ⋯ dela, você muda, adiciona passos ou planeja sessões. No ⋯ do alto da tela, você muda o sonho, começa outro ou pausa.",
+    mark: <TrailFlag state="done" />,
   },
 ];
 
@@ -32,7 +32,7 @@ export function TrailTour({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Como funciona a trilha" onClose={onClose}>
       <div className="trail-tour" aria-live="polite">
-        <TrailArt piece={page.mark} className="trail-tour-mark" />
+        <div className="trail-tour-mark">{page.mark}</div>
         <h3>{page.title}</h3>
         <p>{page.text}</p>
         <p className="small muted">

@@ -106,9 +106,9 @@
   background: linear-gradient(
     to top,
     #bfdba4 0,
-    #d5e8bf 420px,
+    #d5e8bf min(420px, 35%),
     #e9f1df 55%,
-    #dbe9f4 calc(100% - 420px),
+    #dbe9f4 max(calc(100% - 420px), 65%),
     #f8e6d2 100%
   );
   border-radius: 26px;
@@ -141,59 +141,57 @@
 }
 /* These buttons are drawings: they keep their look under the pointer. */
 :is(
-  .trail-sign,
   .trail-step,
-  .trail-plant,
+  .trail-end,
+  .trail-dream > button,
   .today-step-open,
   .trail-card h1 button
 ):hover {
   background: none;
 }
-:is(.trail-step, .trail-plant, .today-step-open, .trail-card h1 button):hover {
+:is(
+  .trail-step,
+  .trail-end,
+  .trail-dream > button,
+  .today-step-open,
+  .trail-card h1 button
+):hover {
   color: inherit;
 }
 .trail-map button.trail-sign:hover {
-  color: rgb(66 38 20);
+  background: #fffdfa;
+  color: #443b4e;
 }
 
-/* A wooden sign. Its picture stays light at night, and so do its words:
-   colors written as rgb() are left alone by the dark theme. */
+/* The name of a stage. */
 .trail-sign {
   left: 50%;
   z-index: 1;
   display: grid;
-  align-content: center;
   justify-items: center;
-  gap: 1px;
-  width: min(98%, 360px);
-  aspect-ratio: 1024 / 400;
-  padding: 0 17% 1%;
-  background: none;
-  color: rgb(66 38 20);
+  gap: 2px;
+  width: max-content;
+  min-width: 190px;
+  max-width: min(84%, 300px);
+  padding: 11px 22px 13px;
+  background: #fffdfa;
+  border-radius: 20px;
+  color: #443b4e;
   text-align: center;
-  translate: -50% 0;
-}
-.trail-sign > img {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-}
-.trail-sign[data-state="ahead"] > img {
-  filter: saturate(0.6) brightness(1.08);
+  translate: -50% 50%;
 }
 .trail-sign > span {
+  color: #6e5f72;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .trail-sign strong {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: 15px;
-  line-height: 1.2;
+  font-size: 16px;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
@@ -212,47 +210,96 @@
 .trail-step[data-side="left"] {
   flex-direction: row-reverse;
 }
-.trail-stone {
+/* The dots of the path, all drawn by the styles. */
+.trail-dot {
   position: relative;
-  flex: none;
-  width: 84px;
-  height: 62px;
-  color: rgb(84 72 96);
-  font-size: 20px;
-  font-weight: 700;
-  transition: transform 0.12s ease;
-}
-/* The stone is 454 of the 512 pixels of its picture, centered at 257, 265;
-   the free place for the mark is centered at 256, 222. */
-.trail-stone > img {
-  position: absolute;
-  top: -18px;
-  left: -5px;
-  width: 95px;
-  max-width: none;
-  height: 95px;
-}
-.trail-stone > span {
-  position: absolute;
-  top: 27px;
-  left: 50%;
   display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline: 20px;
+  background: #fffdf7;
+  border: 3px solid #cbbcd6;
+  border-radius: 50%;
+  color: #6e5f72;
+  font-size: 18px;
+  font-weight: 700;
   line-height: 1;
-  translate: -50% -50%;
 }
-.trail-step:active .trail-stone {
-  transform: translateY(4px);
+.trail-step .trail-dot {
+  transition: scale 0.18s cubic-bezier(0.2, 1.8, 0.4, 1);
 }
-.trail-step[data-state="done"] .trail-stone {
-  color: rgb(47 98 57);
+.trail-step:hover .trail-dot {
+  scale: 1.07;
 }
-.trail-step[data-state="now"] .trail-stone {
-  color: rgb(120 72 0);
-  animation: trail-pulse 2s ease-in-out infinite;
+.trail-step:active .trail-dot {
+  scale: 0.88;
 }
-@keyframes trail-pulse {
+.trail-dot[data-state="ahead"] {
+  animation: dot-float 3.6s calc(var(--turn) * -0.9s) ease-in-out infinite;
+}
+.trail-dot[data-state="done"] {
+  background: #4f8f5d;
+  border-color: #4f8f5d;
+  color: #fff;
+  animation: dot-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+:is(.trail-dot, .trail-flag)[data-state="done"] svg path {
+  stroke-dasharray: 30;
+  animation: dot-check 0.5s 0.2s ease-out backwards;
+}
+.trail-dot[data-state="now"] {
+  width: 50px;
+  height: 50px;
+  margin-inline: 17px;
+  background: #61506e;
+  border: 0;
+  box-shadow: 0 0 0 7px #fffdf7;
+}
+.trail-dot[data-state="now"]::before {
+  position: absolute;
+  inset: -7px;
+  border: 4px solid #8a6aa0;
+  border-radius: 50%;
+  content: "";
+  animation: dot-ring 2.4s ease-out infinite;
+}
+.trail-dot[data-state="now"] i {
+  width: 17px;
+  height: 17px;
+  background: #fffdf7;
+  border-radius: 50%;
+  animation: dot-heart 2.4s ease-in-out infinite;
+}
+@keyframes dot-float {
   50% {
-    transform: scale(1.1);
+    transform: translateY(-3px);
+  }
+}
+@keyframes dot-pop {
+  from {
+    transform: scale(0.5);
+  }
+}
+@keyframes dot-check {
+  from {
+    stroke-dashoffset: 30;
+  }
+}
+@keyframes dot-ring {
+  from {
+    opacity: 0.8;
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+@keyframes dot-heart {
+  50% {
+    transform: scale(1.25);
   }
 }
 .trail-label {
@@ -278,64 +325,70 @@
   font-weight: 700;
 }
 .trail-step[data-state="now"] .trail-label {
-  box-shadow: 0 0 0 2px #ffc93f;
   font-weight: 700;
 }
 
-.trail-plant {
+/* The end of a stage. */
+.trail-end {
   left: 50%;
   z-index: 1;
+  display: grid;
+  place-items: center;
   width: 150px;
-  height: 192px;
+  height: 150px;
   padding: 0;
   background: none;
   translate: -50% 0;
 }
-.trail-plant .stage-plant {
-  width: 136px;
-  height: 192px;
+.trail-flag {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  background: #fffdf7;
+  border: 3px solid #cbbcd6;
+  border-radius: 50%;
+  color: #61506e;
 }
-.trail-plant[data-state="ahead"] .stage-plant {
-  opacity: 0.75;
+.trail-flag[data-state="done"] {
+  background: #4f8f5d;
+  border-color: #4f8f5d;
+  color: #fff;
+  animation: dot-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
 }
-.trail-plant em {
+.trail-flag[data-state="now"] {
+  border-color: #8a6aa0;
+}
+.trail-flag[data-state="now"]::before {
   position: absolute;
-  bottom: 4px;
+  inset: -3px;
+  border: 4px solid #8a6aa0;
+  border-radius: 50%;
+  content: "";
+  animation: dot-ring 2.4s ease-out infinite;
+}
+.trail-flag[data-state="now"] svg {
+  transform-origin: 20% 90%;
+  animation: flag-wave 2.4s ease-in-out infinite;
+}
+@keyframes flag-wave {
+  50% {
+    transform: rotate(8deg);
+  }
+}
+.trail-end em {
+  position: absolute;
+  bottom: -4px;
   left: 50%;
   width: max-content;
   padding: 8px 14px;
-  background: #ffc93f;
+  background: #61506e;
   border-radius: 14px;
-  box-shadow: 0 4px 0 #d09a17;
-  color: #5c4300;
+  color: #fff;
   font-style: normal;
   font-weight: 700;
   translate: -50% 0;
-}
-.trail-gift {
-  position: absolute;
-  bottom: 12px;
-  width: 92px;
-  margin-inline: -20px;
-}
-.trail-tree,
-.trail-grows,
-.trail-decor {
-  position: absolute;
-  pointer-events: none;
-}
-.trail-tree {
-  width: 112px;
-  margin-inline: -14px;
-}
-.trail-grows {
-  width: 74px;
-}
-.trail-decor {
-  /* The drawing is small inside its picture, standing at 72% of the height. */
-  width: 230px;
-  margin-inline: -115px;
-  translate: 0 28%;
 }
 
 .trail-dream {
@@ -343,56 +396,33 @@
   right: 0;
   left: 0;
 }
-.trail-cloud {
-  position: absolute;
-  top: 118px;
-  left: -44px;
-  width: 150px;
-}
-.trail-cloud + .trail-cloud {
-  top: 136px;
-  right: -62px;
-  left: auto;
-  width: 170px;
-}
-:root[data-theme="dark"] .trail-cloud {
-  opacity: 0.4;
-}
-.trail-gate {
-  position: absolute;
+.trail-dream > button {
+  bottom: 52px;
   left: 50%;
-  width: 300px;
-  translate: -50% 0;
-}
-.trail-gate-bush {
-  position: absolute;
-  width: 84px;
-}
-.trail-dream > button:not(.trail-new) {
-  top: 18px;
-  left: 50%;
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-  width: min(84%, 380px);
-  padding: 15px 18px;
-  background: #fffdfa;
-  border: 3px solid #ffc93f;
-  border-radius: 24px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 14px;
+  width: min(84%, 340px);
+  padding: 0;
+  background: none;
   color: #443b4e;
   translate: -50% 0;
 }
-.trail-dream > button svg {
-  color: #b57d00;
+.dream-name {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 14px 18px 16px;
+  background: #fffdfa;
+  border-radius: 24px;
 }
-.trail-dream > button[data-achieved] {
-  background: #ffe9a8;
-}
-.trail-dream > button > span {
+.dream-name > span {
+  color: #6e5f72;
   font-size: 12px;
   font-weight: 700;
 }
-.trail-dream > button > strong {
+.dream-name > strong {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -401,18 +431,75 @@
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
-.trail-map .trail-new {
-  bottom: 8px;
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 44px;
-  padding: 6px 15px;
-  background: #fffdfa;
-  border: 2px dashed #a391b0;
-  color: #54465f;
-  translate: -50% 0;
+/* The dream is a light that breathes: rgb() keeps it lit at night too. */
+.dream-light {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 196px;
+  height: 196px;
+}
+.dream-light > i {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    rgb(255 236 170 / 0.95) 35%,
+    rgb(255 236 170 / 0) 70%
+  );
+  border-radius: 50%;
+  animation: light-breath 4.6s ease-in-out infinite;
+}
+.dream-light > i + i {
+  inset: 26px;
+  background: rgb(255 250 232 / 0.85);
+  animation-name: light-breath-near;
+}
+.dream-light > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  background: rgb(240 189 62);
+  border-radius: 50%;
+  color: rgb(255 255 255);
+  animation: light-heart 4.6s ease-in-out infinite;
+}
+.dream-light[data-achieved] > span svg {
+  animation: light-star 9s linear infinite;
+}
+@keyframes light-breath {
+  0%,
+  to {
+    opacity: 0.55;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+}
+@keyframes light-breath-near {
+  0%,
+  to {
+    opacity: 0.6;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+@keyframes light-heart {
+  50% {
+    box-shadow: 0 0 34px rgb(255 205 80 / 0.9);
+    transform: scale(1.05);
+  }
+}
+@keyframes light-star {
+  to {
+    transform: rotate(1turn);
+  }
 }
 .trail-map .trail-back {
   position: fixed;
@@ -660,41 +747,8 @@
 .step-party .stage-plant {
   width: 150px;
 }
-.party-gate {
-  width: 210px;
-}
-/* The plant of the stage and a little basket that opens. */
-.party-gift {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-.party-gift .stage-plant {
-  width: 130px;
-}
-.party-gift > span {
-  position: relative;
-  width: 130px;
-  height: 130px;
-}
-.party-gift img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  animation: gift-open 0.4s 0.7s both;
-}
-.party-gift img:first-child {
-  animation-name: gift-closed;
-}
-@keyframes gift-open {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes gift-closed {
-  to {
-    opacity: 0;
-  }
+.step-party .dream-light {
+  margin: 8px auto 14px;
 }
 .party-check {
   display: grid;
@@ -1125,11 +1179,16 @@
   text-align: center;
 }
 .trail-tour-mark {
-  display: block;
-  margin: 0 auto 8px;
-  width: 170px;
+  display: grid;
+  place-items: center;
   height: 170px;
-  object-fit: contain;
+  margin-bottom: 8px;
+}
+.trail-tour-mark > :is(.trail-dot, .trail-flag) {
+  scale: 1.4;
+}
+.trail-tour-mark > .dream-light {
+  scale: 0.8;
 }
 
 @media (max-width: 480px) {
@@ -1142,8 +1201,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .trail-step .trail-stone,
-  .party-gift img,
+  :is(.trail-dot, .trail-flag, .dream-light),
+  :is(.trail-dot, .trail-flag, .dream-light) *,
+  :is(.trail-dot, .trail-flag)::before,
   .party-check {
     animation: none !important;
   }

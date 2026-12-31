@@ -435,7 +435,21 @@ test("the interview, the promise and the trail, stage by stage", async ({
   await expect(current).toBeInViewport();
 
   // The whole way: every stage conquered, then the dream.
+  await expect(page.getByRole("button", { name: "Nova etapa" })).toHaveCount(0);
   await conquer(page, "Terminar 10 desenhos");
+  await sheet.getByRole("button", { name: "Ver o meu sonho" }).click();
+  // The dream did not come true yet: one more stage, with its first step.
+  await page.getByRole("button", { name: "Ainda falta algo" }).click();
+  await sheet
+    .getByLabel("O que você quer conseguir nesta etapa?")
+    .fill("Mostrar os desenhos");
+  await sheet.getByLabel("Qual é o primeiro passo?").fill("Convidar amigos");
+  await sheet.getByRole("button", { name: "Salvar etapa" }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.locator(".trail-sign")).toHaveCount(3);
+  await expect(current).toContainText("Convidar amigos");
+  await expect(current).toBeInViewport();
+  await conquer(page, "Mostrar os desenhos");
   await sheet.getByRole("button", { name: "Ver o meu sonho" }).click();
   await page.getByRole("button", { name: "Sim, realizei!" }).click();
   await expect(
@@ -2036,6 +2050,7 @@ test("a stage has its own sessions, steps and options", async ({ page }) => {
   ).toBeVisible();
 
   // A new step in this stage, moved to the next one.
+  await sheet.getByRole("button", { name: "Opções da etapa" }).click();
   await sheet.getByRole("button", { name: "Novo passo" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("O que você vai fazer?").fill("Pedir uma carta");

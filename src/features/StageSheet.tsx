@@ -1,5 +1,5 @@
 import { Celebrate } from "../components/Celebrate";
-import { Check, Plus, Sparkles } from "lucide-react";
+import { Check, Sparkles } from "lucide-react";
 import { useState } from "react";
 import type { TrailStep } from "../../supabase/functions/_shared/trail";
 import { AiWorking } from "../components/AiWorking";
@@ -20,7 +20,6 @@ import {
 import { currentRoutine } from "../data/routines";
 import { useAction } from "../data/useAction";
 import { Routine } from "./Routine";
-import { TrailArt } from "../components/TrailArt";
 import { StagePlant } from "./StagePlant";
 import type { OpenSheet } from "./TrailSheets";
 
@@ -74,6 +73,17 @@ export function StageSheet({
               >
                 Editar etapa
               </button>
+              {!reached && !dream.archived && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    close();
+                    open({ kind: "newStep", goalId: goal.id });
+                  }}
+                >
+                  Novo passo
+                </button>
+              )}
               {!reached && !currentRoutine(goal) && !dream.archived && (
                 <button
                   type="button"
@@ -168,13 +178,6 @@ export function StageSheet({
           >
             Conferir a etapa
           </button>
-          <button
-            type="button"
-            className="text-button"
-            onClick={() => open({ kind: "newStep", goalId: goal.id })}
-          >
-            <Plus size={17} /> Novo passo
-          </button>
         </div>
       )}
     </Modal>
@@ -238,13 +241,7 @@ export function StageCheck({
         onClose={onClose}
       >
         <Celebrate sound="stage" />
-        <div className="party-gift">
-          <StagePlant store={store} number={stage.number} stage={5} />
-          <span>
-            <TrailArt piece="presente" />
-            <TrailArt piece="presente-aberto" />
-          </span>
-        </div>
+        <StagePlant store={store} number={stage.number} stage={5} />
         <p className="party-title">{goal.title}</p>
         {next ? (
           <>
@@ -435,7 +432,10 @@ export function StageCheck({
   );
 }
 
-/** Writes a stage: a new one at the end of the path, or an existing one. */
+/**
+ * Writes a stage: an existing one, or a new one when the path is over and the
+ * dream did not come true yet. A new stage always comes with its first step.
+ */
 export function StageEditor({
   store,
   dreamId,
@@ -450,10 +450,14 @@ export function StageEditor({
   const [criterion, setCriterion] = useState(goal?.success_criterion ?? "");
   const [date, setDate] = useState(goal?.target_date ?? "");
   const [missing, setMissing] = useState("");
+  const [step, setStep] = useState("");
   const action = useAction();
   if (!dream) return null;
   return (
-    <Modal title={goal ? "Editar etapa" : "Nova etapa"} onClose={onClose}>
+    <Modal
+      title={goal ? "Editar etapa" : "Falta mais uma etapa"}
+      onClose={onClose}
+    >
       {!goal && aiEnabled && (
         <div className="stage-ask">
           <label>
@@ -495,7 +499,7 @@ export function StageEditor({
           >
             <Sparkles size={17} /> Criar a etapa com a IA
           </button>
-          <p className="small muted">Ou escreva a etapa:</p>
+          <p className="small muted">Ou crie a etapa por sua conta:</p>
         </div>
       )}
       <form
@@ -506,7 +510,12 @@ export function StageEditor({
               store.mutate((data) => {
                 const found = goal
                   ? data.goals.find((item) => item.id === goal.id)
-                  : addStage(data, dream.id, { title: title.trim() });
+                  : addStage(data, dream.id, {
+                      title: title.trim(),
+                      steps: [
+                        { title: step.trim(), how: [], tip: "", minutes: null },
+                      ],
+                    });
                 if (!found) throw new Error("Etapa indisponível.");
                 Object.assign(found, {
                   title: title.trim(),
@@ -530,6 +539,17 @@ export function StageEditor({
             onChange={(event) => setTitle(event.target.value)}
           />
         </label>
+        {!goal && (
+          <label>
+            Qual é o primeiro passo?
+            <input
+              required
+              maxLength={500}
+              value={step}
+              onChange={(event) => setStep(event.target.value)}
+            />
+          </label>
+        )}
         <label>
           Como vou saber que consegui? <span className="muted">(opcional)</span>
           <textarea

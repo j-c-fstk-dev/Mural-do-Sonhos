@@ -1,18 +1,5 @@
-/** The drawings of the path to the dream, in public/jardim/trilha. */
-export type TrailPiece =
-  | "pedra-feita"
-  | "pedra-agora"
-  | "pedra-depois"
-  | "portal-sonho"
-  | "placa-etapa"
-  | "arbusto"
-  | "arvore"
-  | "flores-chao"
-  | "nuvem-1"
-  | "nuvem-2"
-  | "semente-compromisso"
-  | "presente"
-  | "presente-aberto";
+/** The drawings of the promise, in public/jardim/trilha. */
+export type TrailPiece = "semente-compromisso";
 
 export function TrailArt({
   piece,
