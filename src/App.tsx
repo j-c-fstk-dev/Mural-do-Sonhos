@@ -1,6 +1,5 @@
 import { gardenPreviewEnabled } from "./data/gardenPreview";
-import { AiJourney } from "./features/AiJourney";
-import { aiEnabled } from "./data/dreamAi";
+import { allDreams, focusDream } from "./data/dreams";
 import { useCompactEditor } from "./features/useCompactEditor";
 import { useAction } from "./data/useAction";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -29,6 +28,7 @@ import {
 import type { Account } from "./features/AccountGate";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { useWorkspace } from "./data/useWorkspace";
+import type { Workspace } from "./data/model";
 import { backupIsDue, useBackupInfo } from "./data/backupInfo";
 import { useTheme } from "./data/theme";
 import { markPushSeen, syncPushGarden, syncPushSessions } from "./data/push";
@@ -42,7 +42,7 @@ import { Feedback } from "./components/ui";
 import { Book } from "./features/Book";
 import { IntroModal, IntroScreen } from "./features/Intro";
 import "./Book.css";
-import { StairPlan } from "./features/StairPlan";
+import { NewDream } from "./features/NewDream";
 import { Plan } from "./features/Plan";
 import { History, Today } from "./features/Today";
 import { Review } from "./features/Review";
@@ -95,10 +95,27 @@ function currentRoute() {
   // "Hoje" became the home of the app.
   return route === "/hoje" ? "/" : route;
 }
+/**
+ * The dream the interview is about: the one in the address, or the one
+ * already written that still has no path. Otherwise, a new one.
+ */
+function dreamToPlan(data: Workspace, route: string) {
+  const id = route.split("/")[2];
+  if (id && allDreams(data).some((dream) => dream.id === id)) return id;
+  if (route !== "/jornada") return undefined;
+  const dream = focusDream(data);
+  return dream.description &&
+    !dream.archived &&
+    !data.goals.some((goal) => goal.dream_id === dream.id)
+    ? dream.id
+    : undefined;
+}
 function App({ account }: { account?: Account }) {
   const store = useWorkspace();
   const cloud = useCloudStatus();
   const [route, setRoute] = useState(currentRoute);
+  // Opening the interview again always starts it from the beginning.
+  const [visit, setVisit] = useState(0);
   const compact = useCompactEditor();
   const isMural = route === "/mural";
   const compactMural = compact && isMural;
@@ -144,6 +161,7 @@ function App({ account }: { account?: Account }) {
     const navigate = () => {
       const next = currentRoute();
       setRoute(next);
+      setVisit((value) => value + 1);
       if (compact) {
         setMenu(false);
         setMenuLevel("navigation");
@@ -351,16 +369,9 @@ function App({ account }: { account?: Account }) {
   const navLink = (item: (typeof routes)[number]) => {
     const dreamLink = item.path === "/jornada";
     const name = dreamLink && planned ? "Planejar novo sonho" : item.name;
-    const href =
-      dreamLink && planned
-        ? aiEnabled
-          ? "#/novo-sonho"
-          : "#/montar-plano/novo"
-        : `#${item.path}`;
+    const href = dreamLink && planned ? "#/novo-sonho" : `#${item.path}`;
     const current =
-      route === item.path ||
-      (dreamLink &&
-        (route === "/novo-sonho" || route === "/montar-plano/novo"));
+      route === item.path || (dreamLink && route === "/novo-sonho");
     return (
       <a
         href={href}
@@ -508,43 +519,18 @@ function App({ account }: { account?: Account }) {
             />
           ) : route === "/" ? (
             <Today store={loaded} showIntro={() => setReplayTour(true)} />
-          ) : route === "/plano" ||
-            route.startsWith("/plano/nova-meta/") ||
-            route.startsWith("/plano/sonho/") ? (
+          ) : route === "/plano" || route.startsWith("/plano/") ? (
             <Plan
               key={route}
               store={loaded}
-              viewDream={
-                route.startsWith("/plano/sonho/")
-                  ? route.split("/")[3]
-                  : undefined
-              }
-              newGoalDream={
-                route.startsWith("/plano/nova-meta/")
-                  ? route.split("/")[3]
-                  : undefined
-              }
-              newGoalParent={route.split("/")[4] || undefined}
-              previousGoalId={route.split("/")[5]}
+              viewDream={route.split("/")[3] || undefined}
             />
-          ) : route === "/jornada" ? (
-            aiEnabled ? (
-              <AiJourney store={loaded} />
-            ) : (
-              <StairPlan store={loaded} />
-            )
-          ) : route === "/montar-plano" ||
-            route.startsWith("/montar-plano/") ? (
-            <StairPlan
-              key={route}
+          ) : /^\/(jornada|novo-sonho|montar-plano)(\/|$)/.test(route) ? (
+            <NewDream
+              key={`${route}:${visit}`}
               store={loaded}
-              dreamId={route.split("/")[2] || undefined}
-            />
-          ) : route === "/novo-sonho" || route.startsWith("/novo-sonho/") ? (
-            <AiJourney
-              key={route}
-              store={loaded}
-              dreamId={route.split("/")[2]}
+              dreamId={dreamToPlan(loaded.data, route)}
+              byHand={route.startsWith("/montar-plano")}
             />
           ) : route === "/revisao" ? (
             <Review store={loaded} />

@@ -19,12 +19,17 @@ import {
   restatesDream,
   tasksAreSimilar,
 } from "../_shared/progress.ts";
+import { parseTrailInput, type TrailInput } from "../_shared/trail.ts";
 import {
+  howPrompt,
+  morePrompt,
   nextGoalPrompt,
   planPrompt,
   reportPrompt,
   routinePrompt,
+  stagePrompt,
   stepPrompt,
+  trailPrompt,
 } from "../_shared/prompts.ts";
 
 const cors = {
@@ -42,7 +47,9 @@ type Turn = { role: "user" | "assistant"; text: string };
 type Attempt = { provider: Provider; model: string; apiKey: string };
 
 // The JSON answer and, for models that think, a little reasoning must fit.
-const maxTokens = 2000;
+const shortAnswer = 2000;
+// A whole path has up to 7 stages with 6 explained steps.
+const longAnswer = 9000;
 
 /** Thinking settings that keep small models fast and leave room for JSON. */
 function geminiThinking(model: string) {
@@ -60,6 +67,7 @@ async function callModel(
   turns: Turn[],
   schema: object | null,
   timeout: number,
+  maxTokens: number,
 ) {
   const signal = AbortSignal.timeout(timeout);
   let url: string;
@@ -151,7 +159,7 @@ async function callModel(
             .map((block: { text: string }) => block.text)
             .join("")
         : payload?.choices?.[0]?.message?.content;
-  if (typeof text !== "string" || !text.trim() || text.length > 16_000)
+  if (typeof text !== "string" || !text.trim() || text.length > 60_000)
     throw new Error("empty");
   return text;
 }
@@ -190,6 +198,7 @@ Deno.serve(async (req) => {
   }
 
   let input:
+    | TrailInput
     | StepInput
     | { mode: "plan"; answers: string[]; extra: string; focus?: string }
     | {
@@ -222,7 +231,9 @@ Deno.serve(async (req) => {
       Array.isArray(list) &&
       list.length <= count &&
       list.every((item) => validText(item, limit));
-    if (
+    const trail = parseTrailInput(value);
+    if (trail) input = trail;
+    else if (
       value?.mode === "report" &&
       (value.period === "day" || value.period === "week") &&
       validText(value.dream, 600) &&
@@ -351,22 +362,40 @@ Deno.serve(async (req) => {
         : []),
     ];
     const step = input.mode === "step" && !input.level?.match(/milestone|goal/);
+    const prompts: Record<TrailInput["mode"], string> = {
+      trail: trailPrompt,
+      more: morePrompt,
+      stage: stagePrompt,
+      how: howPrompt,
+    };
+    // The answer each of these requests must have.
+    const wanted: Record<TrailInput["mode"], Suggestion["kind"]> = {
+      trail: "trail",
+      more: "steps",
+      stage: "stage",
+      how: "steps",
+    };
+    const long = input.mode === "trail";
     const system =
-      input.mode === "plan"
-        ? planPrompt
-        : input.mode === "report"
-          ? reportPrompt
-          : input.mode === "routine"
-            ? routinePrompt
-            : step
-              ? stepPrompt
-              : nextGoalPrompt;
+      input.mode in prompts
+        ? prompts[input.mode as TrailInput["mode"]]
+        : input.mode === "plan"
+          ? planPrompt
+          : input.mode === "report"
+            ? reportPrompt
+            : input.mode === "routine"
+              ? routinePrompt
+              : step
+                ? stepPrompt
+                : nextGoalPrompt;
     const firstTurn = JSON.stringify(
       step ? stepModelInput(input as StepInput) : input,
     );
     // Edge functions have a limited run time: share it among all calls, and
-    // keep 20 seconds for the fallback so a slow first model cannot use it up.
-    const deadline = Date.now() + 55_000;
+    // keep some for the fallback so a slow first model cannot use it up. A
+    // whole path is a long answer and gets more of it.
+    const deadline = Date.now() + (long ? 135_000 : 55_000);
+    const reserve = long ? 55_000 : 20_000;
     let rejection: Rejection | null = null;
     // A plan whose goal repeats the dream is asked again, but still beats an
     // error if the model keeps answering the same way.
@@ -376,7 +405,7 @@ Deno.serve(async (req) => {
 
     for (const [index, attempt] of attempts.entries()) {
       const attemptDeadline =
-        index < attempts.length - 1 ? deadline - 20_000 : deadline;
+        index < attempts.length - 1 ? deadline - reserve : deadline;
       const turns: Turn[] = [{ role: "user", text: firstTurn }];
       // One extra try with feedback when the step repeats the plan.
       for (let round = 0; round < 2; round++) {
@@ -392,7 +421,8 @@ Deno.serve(async (req) => {
             system,
             turns,
             step && attempt.provider === "gemini" ? stepAnswerSchema : null,
-            Math.min(left, 20_000),
+            Math.min(left, long ? 80_000 : 20_000),
+            long ? longAnswer : shortAnswer,
           );
         } catch (error) {
           console.warn(
@@ -421,6 +451,41 @@ Deno.serve(async (req) => {
             suggestion = answer.suggestion;
           } else {
             suggestion = parseSuggestion(readJson(text));
+            if (input.mode in wanted) {
+              const mode = input.mode as TrailInput["mode"];
+              const asked =
+                input.mode === "trail" &&
+                suggestion.kind === "question" &&
+                !input.extra &&
+                !input.change;
+              if (suggestion.kind !== wanted[mode] && !asked) throw new Error();
+              const known =
+                input.mode === "more" ? [...input.done, ...input.pending] : [];
+              if (suggestion.kind === "steps" && known.length) {
+                const fresh = suggestion.steps.filter(
+                  (item) =>
+                    !known.some((title) => tasksAreSimilar(item.title, title)),
+                );
+                if (!fresh.length) {
+                  console.warn("mural-plan rejected", "repeated steps");
+                  turns.push(
+                    { role: "assistant", text },
+                    {
+                      role: "user",
+                      text: "Esses passos já estão na lista da pessoa. Sugira outros, diferentes.",
+                    },
+                  );
+                  continue;
+                }
+                suggestion = { kind: "steps", steps: fresh };
+              }
+              if (suggestion.kind === "steps" && input.mode === "how")
+                suggestion = {
+                  kind: "steps",
+                  steps: suggestion.steps.slice(0, 1),
+                };
+              return json(200, suggestion);
+            }
             const existing =
               input.mode === "step" ? (input.existing ?? []) : [];
             const copy =

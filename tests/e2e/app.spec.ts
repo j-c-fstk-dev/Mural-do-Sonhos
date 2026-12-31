@@ -80,6 +80,49 @@ async function navigate(page: Page, path: string) {
   }, path);
 }
 
+/** Tells a dream, writes its path by hand and makes the promise. */
+async function makeTrail(
+  page: Page,
+  dream: string,
+  stages: { title: string; steps: string[] }[],
+) {
+  await navigate(page, "/novo-sonho");
+  await page.getByLabel("Qual é o seu sonho?").fill(dream);
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+  for (let i = 2; i <= 6; i++) {
+    await expect(page.getByText(`PERGUNTA ${i} DE 6`)).toBeVisible();
+    await page.getByRole("button", { name: "Ainda não sei" }).click();
+  }
+  for (const [index, stage] of stages.entries()) {
+    if (index)
+      await page.getByRole("button", { name: "Adicionar etapa" }).click();
+    await page
+      .getByLabel("O que você quer conseguir nesta etapa?")
+      .fill(stage.title);
+    for (const [at, title] of stage.steps.entries()) {
+      if (at)
+        await page.getByRole("button", { name: "Passo", exact: true }).click();
+      await page.getByLabel(`Passo ${at + 1}`, { exact: true }).fill(title);
+    }
+    await page.getByRole("button", { name: "Pronto", exact: true }).click();
+  }
+  await page.getByRole("button", { name: "É esse o meu caminho" }).click();
+  await page.getByRole("button", { name: "Confirmar com um toque" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Compromisso feito!" }),
+  ).toBeVisible();
+}
+/** Conquers a stage from its sign on the path. */
+async function conquer(page: Page, stage: string) {
+  await page.locator(".trail-sign", { hasText: stage }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Conferir a etapa" })
+    .click();
+  await page.getByRole("radio", { name: "Sim" }).check();
+  await page.getByRole("button", { name: "Conquistei esta etapa" }).click();
+}
+
 test("quick mural: upload, touch placement, five layouts, edit, export and reopen", async ({
   page,
 }) => {
@@ -230,32 +273,30 @@ test("complete backup round-trip includes original photos and rejects malformed 
   await expect(page.locator(".mural-card img")).toHaveCount(1);
 });
 
-test("optional goals, actions, history and weekly review persist", async ({
+test("the step of the day, history and weekly review persist", async ({
   page,
 }) => {
   await openApp(page);
   await navigate(page, "/plano");
-  // First use asks for the dream before goals.
-  await expect(page.getByText("Minhas metas")).toHaveCount(0);
-  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
-  await page
-    .getByLabel("O que você quer fazer um dia?")
-    .fill("Trabalhar com ilustração");
-  await page.getByRole("button", { name: "Salvar sonho" }).click();
-  await page.getByRole("button", { name: "Criar primeira meta" }).click();
-  await page.getByLabel("O que você quer conseguir?").fill("Montar portfólio");
-  await page.getByRole("button", { name: "Salvar meta" }).click();
-  await page.getByRole("button", { name: "Adicionar passo" }).click();
-  await page
-    .getByLabel("O que você vai fazer?")
-    .fill("Escolher três trabalhos");
-  await page.getByRole("button", { name: "Salvar passo" }).click();
-  await navigate(page, "/hoje");
-  await page.getByRole("button", { name: "Escolher para hoje" }).click();
+  // First use asks for the dream, and nothing else.
   await expect(
-    page.getByRole("heading", { name: "Escolher três trabalhos" }),
+    page.getByRole("link", { name: "Contar meu sonho" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Fiz esse passo" }).click();
+  await makeTrail(page, "Trabalhar com ilustração", [
+    { title: "Montar portfólio", steps: ["Escolher três trabalhos"] },
+  ]);
+  await navigate(page, "/hoje");
+  await page.getByRole("button", { name: "Como faço?" }).click();
+  await page.getByRole("button", { name: "Deixar para amanhã" }).click();
+  await page.getByRole("button", { name: "Fechar janela" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Por hoje é isso" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Fazer agora mesmo" }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("button", { name: "Já fiz" }).click();
+  await sheet.getByLabel(/Como foi/).fill("Foi rápido");
+  await sheet.getByRole("button", { name: "Agora não" }).click();
   await navigate(page, "/historico");
   await expect(page.getByText("Passo feito", { exact: true })).toBeVisible();
   await expect(page.getByText("Mudou de dia", { exact: true })).toBeVisible();
@@ -292,111 +333,116 @@ test("PWA serves interface and local photos after going offline", async ({
   await expect(page.getByText("Sem conexão", { exact: true })).toBeVisible();
 });
 
-test("the staircase guide builds the plan one stage at a time", async ({
+test("the interview, the promise and the trail, stage by stage", async ({
   page,
 }) => {
+  page.setDefaultTimeout(8000);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
   await openApp(page);
   await navigate(page, "/jornada");
-  await expect(
-    page.getByRole("img", { name: /passos embaixo, metas no meio/ }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Começar" }).click();
-  await expect(page.getByText("Etapa 1 de 8 · Meu sonho")).toBeVisible();
+  await page.getByLabel("Qual é o seu sonho?").fill("Aprender a desenhar");
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
   await page
-    .getByLabel("Um dia eu quero…")
-    .fill("um dia eu quero aprender a desenhar");
-  await page.getByRole("button", { name: "Sim", exact: true }).click();
+    .getByLabel("Por que ele é importante para você?")
+    .fill("Quero inventar coisas");
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
-
-  await page.getByRole("button", { name: "Feliz" }).click();
+  // Coming back later continues from the same question.
+  await expect(page.getByText("PERGUNTA 3 DE 6")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("PERGUNTA 3 DE 6")).toBeVisible();
+  await page.getByRole("button", { name: "Ainda não sei" }).click();
+  await page.getByLabel("O que mais atrapalha hoje?").fill("Esquecer");
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
-
-  // A goal that fails the test gets a tip and can be rewritten.
-  await expect(page.getByRole("img", { name: /Metas/ })).toBeVisible();
-  await page.getByLabel("Uma meta", { exact: true }).fill("desenhar melhor");
-  await page.getByRole("button", { name: "Adicionar" }).click();
-  await page.getByRole("button", { name: "Ainda não" }).click();
-  await expect(page.getByText(/terminar 10 desenhos/)).toBeVisible();
-  await page.getByRole("button", { name: "Mudar o texto" }).click();
+  await page.getByRole("button", { name: "30 minutos por dia" }).click();
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
   await page
-    .getByLabel("Uma meta", { exact: true })
-    .fill("terminar 10 desenhos");
-  await page.getByRole("button", { name: "Adicionar" }).click();
-  await page.getByRole("button", { name: "Sim", exact: true }).click();
-  await expect(page.locator(".stair-items li")).toHaveText([
-    "Terminar 10 desenhos",
-  ]);
-  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+    .getByLabel("Como você vai saber que conseguiu?")
+    .fill("Terminar 10 desenhos");
+  await page.getByRole("button", { name: "Montar minhas etapas" }).click();
 
-  await page.getByLabel(/Uma etapa/).fill("Desenhar 3 árvores");
-  await page.getByRole("button", { name: "Adicionar" }).click();
-  await page.getByRole("button", { name: "Sim", exact: true }).click();
-  await page.getByRole("button", { name: "Continuar", exact: true }).click();
-
-  await expect(page.getByText("Para: Desenhar 3 árvores")).toBeVisible();
-  await page.getByRole("button", { name: "Separar…" }).click();
-  await expect(page.getByLabel("Um passo")).toHaveValue("Separar ");
-  await page.getByLabel("Um passo").fill("Separar lápis e papel");
-  await page.getByRole("button", { name: "Adicionar" }).click();
-  await page.getByRole("button", { name: "Sim", exact: true }).click();
-  await page.getByRole("button", { name: "Continuar", exact: true }).click();
-
-  await page.getByRole("button", { name: "Esquecer" }).click();
   await page
-    .getByLabel("Se isso acontecer, então eu…")
-    .fill("deixo um bilhete no espelho");
-  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+    .getByLabel("O que você quer conseguir nesta etapa?")
+    .fill("Começar a treinar");
+  await page.getByLabel("Passo 1", { exact: true }).fill("Separar lápis");
+  await page.getByRole("button", { name: "Passo", exact: true }).click();
+  await page.getByLabel("Passo 2", { exact: true }).fill("Desenhar uma árvore");
+  await page.getByRole("button", { name: "Pronto", exact: true }).click();
+  await page.getByRole("button", { name: "Adicionar etapa" }).click();
+  await page
+    .getByLabel("O que você quer conseguir nesta etapa?")
+    .fill("Terminar 10 desenhos");
+  await page.getByLabel("Passo 1", { exact: true }).fill("Escolher os temas");
+  await page.getByRole("button", { name: "Pronto", exact: true }).click();
+  await page.getByRole("button", { name: "É esse o meu caminho" }).click();
 
+  // The promise: a quick tap isn't enough, holding closes the circle.
+  await expect(page.getByText("Quero inventar coisas")).toBeVisible();
+  await page.getByRole("button", { name: "Faço só 5 minutos" }).click();
+  const seal = page.getByRole("button", { name: "Eu me comprometo" });
+  await seal.click();
+  await expect(page.getByText(/^Quase!/)).toBeVisible();
+  await seal.click({ delay: 2600 });
   await expect(
-    page.getByText("Primeiro passo: Separar lápis e papel"),
+    page.getByRole("heading", { name: "Compromisso feito!" }),
   ).toBeVisible();
-  await page.locator(".stair-days label", { hasText: "Hoje" }).click();
-  await expect(page.getByRole("radio", { name: "Hoje" })).toBeChecked();
-  await page.getByRole("button", { name: "Continuar", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "Sua escada está pronta! ✦" }),
-  ).toBeVisible();
-  await expect(page.locator(".stair-summary")).toContainText(
-    "Aprender a desenhar",
-  );
-  await expect(page.locator(".stair-summary")).toContainText(
-    "Separar lápis e papel",
-  );
+  await page.getByRole("link", { name: "Ver minha trilha" }).click();
 
-  await navigate(page, "/hoje");
-  await expect(page.getByText("Separar lápis e papel").first()).toBeVisible();
-  // With a plan, the home asks the question of the day and offers to redo.
-  await expect(
-    page.getByRole("heading", { name: "Vamos começar?" }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("link", { name: "Mudar meu sonho ou minhas metas" }),
-  ).toBeVisible();
-  await navigate(page, "/plano");
-  // The parts of the dream are titles until opened.
-  await expect(page.locator(".goal-card")).toHaveCount(0);
-  await page.getByRole("button", { name: "Minhas metas" }).click();
-  // The bigger goal is a short card; its small goal waits in "Ver tudo".
-  await expect(page.locator(".goal-card")).toHaveCount(1);
-  await page.getByRole("button", { name: "Ver tudo" }).click();
-  await expect(page.locator("dialog.goal-sheet .goal-stage")).toHaveCount(1);
-  await page.keyboard.press("Escape");
+  // The trail opens on the step of now.
+  const current = page.locator('.trail-step[data-state="now"]');
+  await expect(current).toContainText("Separar lápis");
+  await expect(current).toBeInViewport();
+  await expect(page.locator(".trail-card")).toContainText("Etapa 1 de 2");
+  await expect(page.locator(".trail-card")).toContainText("0 de 3 passos");
 
-  // Coming back continues from the plan, without repeating anything.
-  await navigate(page, "/jornada");
-  await page.getByRole("button", { name: "Continuar de onde parei" }).click();
+  // The step opens with how to do it and the plan for a hard day.
+  await current.click();
+  const sheet = page.getByRole("dialog");
   await expect(
-    page.getByRole("heading", { name: "Sua escada está pronta! ✦" }),
+    sheet.getByRole("heading", { name: "Como fazer" }),
   ).toBeVisible();
-  await navigate(page, "/plano");
-  // The parts of the dream are titles until opened.
-  await expect(page.locator(".goal-card")).toHaveCount(0);
-  await page.getByRole("button", { name: "Minhas metas" }).click();
-  // The bigger goal is a short card; its small goal waits in "Ver tudo".
-  await expect(page.locator(".goal-card")).toHaveCount(1);
-  await page.getByRole("button", { name: "Ver tudo" }).click();
-  await expect(page.locator("dialog.goal-sheet .goal-stage")).toHaveCount(1);
-  await page.keyboard.press("Escape");
+  await sheet.getByText("Está difícil?").click();
+  await expect(sheet).toContainText("Faço só 5 minutos");
+  await sheet.getByRole("button", { name: "Já fiz" }).click();
+  await expect(sheet).toContainText("Próximo passo");
+  await sheet.getByRole("button", { name: "Ver o próximo passo" }).click();
+  await sheet.getByRole("button", { name: "Já fiz" }).click();
+  await sheet.getByRole("button", { name: "Conferir a etapa" }).click();
+
+  // Not there yet: a new step keeps the stage going.
+  await sheet.getByRole("radio", { name: "Ainda não" }).check();
+  await sheet
+    .getByLabel("Qual é o próximo passo?")
+    .fill("Desenhar por três dias");
+  await sheet.getByRole("button", { name: "Adicionar", exact: true }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(current).toContainText("Desenhar por três dias");
+  await page
+    .locator(".trail-now")
+    .getByRole("button", { name: "Já fiz" })
+    .click();
+  await sheet.getByRole("button", { name: "Conferir a etapa" }).click();
+  await sheet.getByRole("radio", { name: "Sim" }).check();
+  await sheet.getByRole("button", { name: "Conquistei esta etapa" }).click();
+  await expect(sheet).toContainText("Etapa conquistada!");
+  await sheet
+    .getByRole("button", { name: "Seguir para a próxima etapa" })
+    .click();
+  await expect(current).toContainText("Escolher os temas");
+  await expect(page.locator(".trail-card")).toContainText("Etapa 2 de 2");
+  // The path follows to the new stage.
+  await expect(current).toBeInViewport();
+
+  // The whole way: every stage conquered, then the dream.
+  await conquer(page, "Terminar 10 desenhos");
+  await sheet.getByRole("button", { name: "Ver o meu sonho" }).click();
+  await page.getByRole("button", { name: "Sim, realizei!" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Sonho realizado!" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Não, foi uma conquista" }).click();
+  await expect(page.getByText(/Você realizou este sonho em/)).toBeVisible();
+  expect(errors).toEqual([]);
 });
 
 test("invalid image preserves gallery; removing a card preserves its original photo", async ({
@@ -1413,20 +1459,19 @@ test("each page of the mural shows and changes its dream", async ({ page }) => {
   await openApp(page);
   // Before the dream is written there is nothing to link.
   await expect(page.locator(".book-dream")).toHaveCount(0);
+  await makeTrail(page, "Viajar pelo Brasil", [
+    { title: "Escolher lugares", steps: ["Ver um mapa"] },
+  ]);
+  await makeTrail(page, "Ter minha casa", [
+    { title: "Juntar dinheiro", steps: ["Abrir poupança"] },
+  ]);
   await navigate(page, "/plano");
-  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
-  await page
-    .getByLabel("O que você quer fazer um dia?")
-    .fill("Viajar pelo Brasil");
-  await page.getByRole("button", { name: "Salvar sonho" }).click();
+  async function openPages() {
+    await page.getByRole("button", { name: "Opções do sonho" }).click();
+    await page.getByRole("button", { name: "Página do mural" }).click();
+  }
+  await openPages();
   // Nothing is linked on its own: the person links a page when they want.
-  await expect(page.locator(".dream-mural")).toHaveText(
-    "Ligar uma página do mural a este sonho",
-  );
-  await page.getByRole("button", { name: "Opções do sonho" }).click();
-  await page.getByRole("button", { name: "Novo sonho" }).click();
-  await page.getByLabel("O que você quer fazer um dia?").fill("Ter minha casa");
-  await page.getByRole("button", { name: "Salvar sonho" }).click();
   await page
     .getByRole("button", { name: "Ligar uma página do mural a este sonho" })
     .click();
@@ -1446,11 +1491,13 @@ test("each page of the mural shows and changes its dream", async ({ page }) => {
     await page.getByRole("button", { name: "Abrir ferramentas" }).click();
   await page.locator("#page-dream").selectOption({ label: "Ter minha casa" });
   await page.locator(".book-dream").click();
-  await expect(page.locator(".dream-banner h2")).toHaveText("Ter minha casa");
+  await expect(page.locator(".trail-card h1")).toContainText("Ter minha casa");
+  await openPages();
   await expect(page.locator(".dream-mural")).toHaveText(
     "No mural: Página 1, Página 2",
   );
   await page.reload();
+  await openPages();
   await page.getByRole("button", { name: "Página 2", exact: true }).click();
   await expect(page.getByText("Página 2 de 2")).toBeVisible();
 
@@ -1469,6 +1516,7 @@ test("each page of the mural shows and changes its dream", async ({ page }) => {
     "Minha casinha 2 de 2",
   );
   await page.locator(".book-dream").click();
+  await openPages();
   await expect(page.locator(".dream-mural")).toHaveText(
     "No mural: Página 1, Minha casinha",
   );
@@ -1676,19 +1724,14 @@ test("the dream garden grows with steps and the diary keeps the day", async ({
   page,
 }) => {
   await openApp(page);
-  await navigate(page, "/plano");
-  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
-  await page.getByLabel("O que você quer fazer um dia?").fill("Viajar");
-  await page.getByRole("button", { name: "Salvar sonho" }).click();
-  await page.getByRole("button", { name: "Criar primeira meta" }).click();
-  await page.getByLabel("O que você quer conseguir?").fill("Juntar dinheiro");
-  await page.getByRole("button", { name: "Salvar meta" }).click();
-  await page.getByRole("button", { name: "Adicionar passo" }).click();
-  await page.getByLabel("O que você vai fazer?").fill("Abrir uma poupança");
-  await page.getByRole("button", { name: "Salvar passo" }).click();
+  await makeTrail(page, "Viajar", [
+    {
+      title: "Juntar dinheiro",
+      steps: ["Abrir uma poupança", "Anotar gastos"],
+    },
+  ]);
 
   // Planting: a plant, then a pot.
-  await navigate(page, "/");
   await page.getByRole("button", { name: "Escolher minha planta" }).click();
   const picker = page.getByRole("dialog", { name: "Plante o seu sonho" });
   await picker.getByRole("radio", { name: /Lavanda/ }).click();
@@ -1696,10 +1739,8 @@ test("the dream garden grows with steps and the diary keeps the day", async ({
   await expect(picker.getByRole("radio", { name: /Dourado/ })).toBeDisabled();
   await picker.getByRole("radio", { name: /Azul/ }).click();
   await picker.getByRole("button", { name: "Plantar meu sonho" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Seu sonho foi plantado!" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Ver meu dia" }).click();
+  await expect(page.locator(".trail-map")).toBeVisible();
+  await navigate(page, "/");
   await expect(
     page.getByRole("img", { name: /Meu jardim: Semente/ }),
   ).toBeVisible();
@@ -1716,12 +1757,12 @@ test("the dream garden grows with steps and the diary keeps the day", async ({
   await expect(page.getByText("Regado hoje").first()).toBeVisible();
 
   // The first step makes it sprout, with a small party.
-  await page.getByRole("button", { name: "Escolher para hoje" }).click();
-  await page.getByRole("button", { name: "Fiz esse passo" }).click();
+  await page.getByRole("button", { name: "Já fiz" }).click();
   const party = page.getByRole("dialog", { name: "Primeiro broto" });
   await expect(party).toBeVisible();
   await party.getByRole("button", { name: "Que lindo!" }).click();
   await expect(party).toHaveCount(0);
+  await page.getByRole("button", { name: "Por hoje é isso" }).click();
   await expect(
     page.getByRole("heading", { name: "Relatório do dia" }),
   ).toBeVisible();
@@ -1903,29 +1944,25 @@ test("a new plant goes where the person chooses, with a sign of their own", asyn
   page,
 }) => {
   await openApp(page);
-  await navigate(page, "/plano");
-  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
-  await page.getByLabel("O que você quer fazer um dia?").fill("Viajar");
-  await page.getByRole("button", { name: "Salvar sonho" }).click();
-  await page.getByRole("button", { name: "Criar primeira meta" }).click();
-  await page.getByLabel("O que você quer conseguir?").fill("Juntar dinheiro");
-  await page.getByRole("button", { name: "Salvar meta" }).click();
-  await navigate(page, "/");
+  await makeTrail(page, "Viajar", [
+    { title: "Juntar dinheiro", steps: ["Abrir poupança"] },
+    { title: "Comprar passagem", steps: ["Ver preços"] },
+  ]);
   await page.getByRole("button", { name: "Escolher minha planta" }).click();
   const picker = page.getByRole("dialog", { name: "Plante o seu sonho" });
   await picker.getByRole("radio", { name: /Lavanda/ }).click();
   await picker.getByRole("button", { name: "Escolher o vaso" }).click();
   await picker.getByRole("button", { name: "Plantar meu sonho" }).click();
-  await page.getByRole("button", { name: "Ver meu dia" }).click();
 
-  // A big goal reached: the pot becomes a bed, with seeds to plant.
-  await navigate(page, "/plano");
-  await page.getByRole("button", { name: "Minhas metas" }).click();
+  // Two stages conquered: the pot becomes a bed, with seeds to plant.
+  await expect(page.locator(".trail-map")).toBeVisible();
+  await conquer(page, "Juntar dinheiro");
+  await page.getByRole("button", { name: "Que lindo!" }).click();
   await page
-    .getByRole("button", { name: "Opções da meta: Juntar dinheiro" })
+    .getByRole("button", { name: "Seguir para a próxima etapa" })
     .click();
-  await page.getByRole("button", { name: "Alcancei esta meta" }).click();
-  const party = page.getByRole("dialog", { name: "Primeira meta" });
+  await conquer(page, "Comprar passagem");
+  const party = page.getByRole("dialog", { name: "Canteiro" });
   await party.getByRole("button", { name: "Escolher a planta nova" }).click();
   const choose = page.getByRole("dialog", { name: "Escolha uma planta nova" });
   await choose.getByRole("radio", { name: /Rosa/ }).click();
@@ -1941,8 +1978,9 @@ test("a new plant goes where the person chooses, with a sign of their own", asyn
   await expect(choose).toHaveCount(0);
 
   // The second seed: the place taken shows its plant.
+  await page.getByRole("button", { name: "Ver o meu sonho" }).click();
   await navigate(page, "/jardim");
-  for (const name of ["Primeira meta", "Primeiro broto"]) {
+  for (const name of ["Canteiro", "Primeiro broto"]) {
     const more = page.getByRole("dialog", { name });
     if (await more.isVisible()) await more.getByRole("button").last().click();
   }
@@ -1972,187 +2010,131 @@ test("a new plant goes where the person chooses, with a sign of their own", asyn
   await expect(page.locator(".garden-hero .garden-sign")).toHaveText("Coragem");
 });
 
-test("a goal card is short and its sessions have a card of their own", async ({
-  page,
-}) => {
+test("a stage has its own sessions, steps and options", async ({ page }) => {
   await openApp(page);
+  await makeTrail(page, "Trabalhar remoto", [
+    { title: "Aplicar para vagas", steps: ["Enviar para a vaga 1"] },
+    { title: "Fazer entrevistas", steps: ["Treinar respostas"] },
+  ]);
   await navigate(page, "/plano");
-  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
-  await page
-    .getByLabel("O que você quer fazer um dia?")
-    .fill("Trabalhar remoto");
-  await page.getByRole("button", { name: "Salvar sonho" }).click();
-  await page.getByRole("button", { name: "Criar primeira meta" }).click();
-  await page
-    .getByLabel("O que você quer conseguir?")
-    .fill("Preparar currículo");
-  await page.getByRole("button", { name: "Salvar meta" }).click();
-  // Every step waits in "Ver tudo", stage by stage.
-  await page.getByRole("button", { name: "Ver tudo" }).click();
-  const sheet = page.getByRole("dialog", { name: "Preparar currículo" });
-  await sheet.getByRole("button", { name: "Adicionar etapa" }).click();
-  await page
-    .getByLabel("O que você quer conseguir?")
-    .fill("Aplicar para vagas");
-  await page.getByRole("button", { name: "Salvar meta" }).click();
-  const stage = sheet.getByRole("region", {
-    name: "Etapa: Aplicar para vagas",
-  });
-  await stage.getByRole("button", { name: "Adicionar passo" }).click();
-  await page.getByLabel("O que você vai fazer?").fill("Enviar para a vaga 1");
-  await page.getByRole("button", { name: "Salvar passo" }).click();
-  await stage
-    .getByRole("button", { name: "Opções da etapa: Aplicar para vagas" })
-    .click();
-  await stage.getByRole("button", { name: "Planejar sessões" }).click();
+  const sign = page.locator(".trail-sign", { hasText: "Aplicar para vagas" });
+  await sign.click();
+  const sheet = page.locator("dialog.stage-sheet");
+  await sheet.getByRole("button", { name: "Opções da etapa" }).click();
+  await sheet.getByRole("button", { name: "Planejar sessões" }).click();
   await page
     .getByLabel("Qual atividade você quer repetir?")
     .fill("Enviar currículos");
   await page.getByLabel("Horário (opcional)").fill("19:00");
   await page.getByRole("button", { name: "Salvar sessões" }).click();
-  await expect(
-    page.getByRole("dialog", { name: "Planejar sessões" }),
-  ).toHaveCount(0);
-  await sheet.getByRole("button", { name: "Fechar janela" }).click();
-  await expect(sheet).toHaveCount(0);
-
-  // The card: the stage and the next step with "Fiz!".
-  const card = page.locator(".goal-card.goal-big");
-  await expect(card).toContainText("Etapa: Aplicar para vagas");
-  await expect(
-    card.getByRole("button", { name: "Fiz! Enviar para a vaga 1" }),
-  ).toBeVisible();
-
-  // Sessions: the next one like an appointment, then recorded.
-  const sessions = page.getByRole("region", {
-    name: "Sessões: Aplicar para vagas",
-  });
-  await expect(sessions).toContainText("PRÓXIMA SESSÃO");
-  await expect(sessions.locator(".routine-clock")).toContainText("19:00");
-  await expect(
-    sessions.getByRole("img", { name: "0 de 1 sessões feitas" }),
-  ).toBeVisible();
-  await sessions
-    .getByRole("button", { name: "Registrar sessão de hoje" })
-    .click();
+  await expect(sheet.locator(".routine-clock")).toContainText("19:00");
+  await sheet.getByRole("button", { name: "Registrar sessão de hoje" }).click();
   await page.getByRole("button", { name: "Salvar registro da sessão" }).click();
   await expect(
-    sessions.getByRole("img", { name: "1 de 1 sessões feitas" }),
+    sheet.getByRole("img", { name: "1 de 1 sessões feitas" }),
   ).toBeVisible();
-  await expect(sessions).toContainText("MINHAS SESSÕES");
-  await expect(
-    sessions.getByRole("button", { name: "Revisar período" }),
-  ).toBeVisible();
+
+  // A new step in this stage, moved to the next one.
+  await sheet.getByRole("button", { name: "Novo passo" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("O que você vai fazer?").fill("Pedir uma carta");
+  await dialog
+    .getByLabel(/Como fazer/)
+    .fill("Escolha um colega\nMande mensagem");
+  await dialog
+    .getByLabel("Em qual etapa?")
+    .selectOption({ label: "2. Fazer entrevistas" });
+  await dialog.getByRole("button", { name: "Salvar passo" }).click();
+  await expect(sign).toContainText("sessões 1/1");
+
+  // Nothing is locked: a step of a later stage opens and can be done.
+  const step = page.locator(".trail-step", { hasText: "Pedir uma carta" });
+  await step.click();
+  await expect(dialog.locator(".step-how li")).toHaveText([
+    "Escolha um colega",
+    "Mande mensagem",
+  ]);
+  await dialog.getByRole("button", { name: "Já fiz" }).click();
+  await dialog.getByRole("button", { name: "Por hoje é isso" }).click();
+  await expect(step).toHaveAttribute("data-state", "done");
+  await expect(page.locator('.trail-step[data-state="now"]')).toContainText(
+    "Enviar para a vaga 1",
+  );
+
+  // Removing a stage takes its steps away.
+  page.on("dialog", (item) => void item.accept());
+  await page.locator(".trail-sign", { hasText: "Fazer entrevistas" }).click();
+  await sheet.getByRole("button", { name: "Opções da etapa" }).click();
+  await sheet.getByRole("button", { name: "Apagar etapa" }).click();
+  await expect(page.locator(".trail-sign")).toHaveCount(1);
+  await expect(page.locator(".trail-card")).toContainText("0 de 1 passo");
 });
 
-test("a finished stage offers the next one, and a reload does not reopen it", async ({
+test("a dream planned again keeps what was done, and dreams switch", async ({
   page,
 }) => {
   await openApp(page);
+  await makeTrail(page, "Viajar", [
+    { title: "Juntar dinheiro", steps: ["Abrir poupança", "Guardar R$ 100"] },
+    { title: "Comprar passagem", steps: ["Ver preços"] },
+  ]);
   await navigate(page, "/plano");
-  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
-  await page.getByLabel("O que você quer fazer um dia?").fill("Viajar");
-  await page.getByRole("button", { name: "Salvar sonho" }).click();
-  await page.getByRole("button", { name: "Criar primeira meta" }).click();
-  await page.getByLabel("O que você quer conseguir?").fill("Juntar dinheiro");
-  await page.getByRole("button", { name: "Salvar meta" }).click();
-  await page.getByRole("button", { name: "Ver tudo" }).click();
-  await page.getByRole("button", { name: "Adicionar etapa" }).click();
-  await page.getByLabel("O que você quer conseguir?").fill("Guardar R$ 100");
-  await page.getByRole("button", { name: "Salvar meta" }).click();
-  const stage = page.getByRole("region", { name: "Etapa: Guardar R$ 100" });
-  await stage.getByRole("button", { name: "Adicionar passo" }).click();
-  await page.getByLabel("O que você vai fazer?").fill("Abrir uma poupança");
-  await page.getByRole("button", { name: "Salvar passo" }).click();
-  await stage
-    .getByRole("button", { name: "Concluir: Abrir uma poupança" })
+  await page
+    .locator(".trail-now")
+    .getByRole("button", { name: "Já fiz" })
     .click();
-  // A stage ends as a stage, not as the whole goal.
-  const done = page.getByRole("dialog", { name: "Passo feito!" });
-  await done.getByRole("button", { name: "Sim, concluí esta etapa" }).click();
-  const finished = page.getByRole("dialog", { name: "Etapa concluída!" });
-  await finished.getByRole("link", { name: "Criar próxima etapa" }).click();
-  await expect(page.getByRole("dialog", { name: "Nova etapa" })).toBeVisible();
-  // The address goes back to the dream: a reload shows the plan only.
-  await expect(page).toHaveURL(/#\/plano\/sonho\//);
-  await page.reload();
-  await expect(
-    page.getByRole("heading", { name: "Meus sonhos" }),
-  ).toBeVisible();
-  await expect(page.getByRole("dialog", { name: "Nova etapa" })).toHaveCount(0);
-
-  // One stage at a time: a button for each, any of them can be opened.
-  await page.getByRole("button", { name: "Minhas metas" }).click();
-  await page.getByRole("button", { name: "Ver tudo" }).click();
-  await page.getByRole("button", { name: "Adicionar etapa" }).click();
-  await page.getByLabel("O que você quer conseguir?").fill("Guardar R$ 200");
-  await page.getByRole("button", { name: "Salvar meta" }).click();
-  const sheet = page.locator("dialog.goal-sheet");
-  await expect(sheet).toContainText("1 de 2 etapas");
-  await expect(
-    sheet.getByRole("region", { name: "Etapa: Guardar R$ 200" }),
-  ).toBeVisible();
-  await sheet
-    .getByRole("button", { name: "Etapa 1: Guardar R$ 100 (concluída)" })
-    .click();
-  await expect(
-    sheet.getByRole("region", { name: "Etapa: Guardar R$ 100" }),
-  ).toContainText("Etapa 1 · concluída");
-  await expect(
-    sheet.getByRole("region", { name: "Etapa: Guardar R$ 200" }),
-  ).toHaveCount(0);
-});
-
-test("reaching a goal from its sheet never leaves the screen stuck", async ({
-  page,
-}) => {
-  await openApp(page);
-  await navigate(page, "/plano");
-  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
-  await page.getByLabel("O que você quer fazer um dia?").fill("Viajar");
-  await page.getByRole("button", { name: "Salvar sonho" }).click();
-  await page.getByRole("button", { name: "Criar primeira meta" }).click();
-  await page.getByLabel("O que você quer conseguir?").fill("Juntar dinheiro");
-  await page.getByRole("button", { name: "Salvar meta" }).click();
-  await page.getByRole("button", { name: "Ver tudo" }).click();
-  await page.getByRole("button", { name: "Adicionar etapa" }).click();
-  await page.getByLabel("O que você quer conseguir?").fill("Guardar R$ 100");
-  await page.getByRole("button", { name: "Salvar meta" }).click();
-  const stage = page.getByRole("region", { name: "Etapa: Guardar R$ 100" });
-  await stage.getByRole("button", { name: "Adicionar passo" }).click();
-  await page.getByLabel("O que você vai fazer?").fill("Abrir uma poupança");
-  await page.getByRole("button", { name: "Salvar passo" }).click();
-  await stage
-    .getByRole("button", { name: "Concluir: Abrir uma poupança" })
-    .click();
-  const done = page.getByRole("dialog", { name: "Passo feito!" });
-  await done.getByRole("button", { name: "Sim, concluí esta etapa" }).click();
-  const finished = page.getByRole("dialog", { name: "Etapa concluída!" });
-  await finished.getByRole("button", { name: "Sim, alcancei a meta" }).click();
-  await expect(finished.getByText("Meta alcançada.")).toBeVisible();
-  // The sheet closed with the goal; the celebration closes as asked.
-  await expect(page.locator("dialog.goal-sheet")).toHaveCount(0);
-  await finished.getByRole("button", { name: "Fechar janela" }).click();
-  for (const name of ["Primeira meta", "Primeiro broto"]) {
-    const more = page.getByRole("dialog", { name });
-    if (await more.isVisible()) await more.getByRole("button").last().click();
+  await page.getByRole("button", { name: "Por hoje é isso" }).click();
+  await page.getByRole("button", { name: "Opções do sonho" }).click();
+  await page.getByRole("link", { name: "Refazer o caminho" }).click();
+  await expect(page.getByLabel("Qual é o seu sonho?")).toHaveValue("Viajar");
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+  for (let i = 2; i <= 6; i++) {
+    await expect(page.getByText(`PERGUNTA ${i} DE 6`)).toBeVisible();
+    await page.getByRole("button", { name: "Ainda não sei" }).click();
   }
-  await expect(page.locator("dialog[open]")).toHaveCount(0);
-  await page.getByRole("button", { name: "Nova meta", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Nova meta" })).toBeVisible();
+  await page
+    .getByLabel("O que você quer conseguir nesta etapa?")
+    .fill("Tirar férias");
+  await page.getByLabel("Passo 1", { exact: true }).fill("Falar com o chefe");
+  await page.getByRole("button", { name: "Pronto", exact: true }).click();
+  // Only the stage with nothing done goes away.
+  await expect(
+    page.getByLabel("Tirar a etapa antiga que ainda não comecei"),
+  ).toBeChecked();
+  await page.getByRole("button", { name: "É esse o meu caminho" }).click();
+  await page.getByRole("button", { name: "Confirmar com um toque" }).click();
+  await page.getByRole("link", { name: "Ver minha trilha" }).click();
+  await expect(page.locator(".trail-sign strong")).toHaveText([
+    "Juntar dinheiro",
+    "Tirar férias",
+  ]);
+  await expect(page.locator(".trail-step[data-state=done]")).toHaveCount(1);
+
+  // A second dream, and back to the first by the name on top.
+  await makeTrail(page, "Tocar violão", [
+    { title: "Primeira música", steps: ["Escolher a música"] },
+  ]);
+  await navigate(page, "/plano");
+  await page.locator(".trail-card h1 button").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /Viajar/ })
+    .click();
+  await expect(page.locator(".trail-card h1")).toContainText("Viajar");
+  await page.getByRole("button", { name: "Opções do sonho" }).click();
+  await page.getByRole("button", { name: "Pausar sonho" }).click();
+  await expect(page.getByText("Este sonho está pausado")).toBeVisible();
+  await page.getByRole("button", { name: "Retomar sonho" }).click();
+  await expect(page.locator(".trail-now")).toContainText("Guardar R$ 100");
 });
 
 test("with the bed full, a seed swaps a plant chosen by the person", async ({
   page,
 }) => {
   await openApp(page);
-  await navigate(page, "/plano");
-  await page.getByRole("button", { name: "Escrever meu sonho" }).click();
-  await page.getByLabel("O que você quer fazer um dia?").fill("Viajar");
-  await page.getByRole("button", { name: "Salvar sonho" }).click();
-  await page.getByRole("button", { name: "Criar primeira meta" }).click();
-  await page.getByLabel("O que você quer conseguir?").fill("Juntar dinheiro");
-  await page.getByRole("button", { name: "Salvar meta" }).click();
+  await makeTrail(page, "Viajar", [
+    { title: "Juntar dinheiro", steps: ["Abrir poupança"] },
+  ]);
   // A copy with 3 goals reached (6 seeds) and the bed's 4 places taken.
   page.on("dialog", (dialog) => dialog.accept());
   await navigate(page, "/ajustes");
@@ -2164,12 +2146,14 @@ test("with the bed full, a seed swaps a plant chosen by the person", async ({
   );
   const today = new Date().toLocaleDateString("sv-SE");
   const goal = payload.workspace.goals[0];
+  // As an older version of the app wrote it.
+  delete goal.stage;
   goal.reached_at = new Date().toISOString();
   for (let i = 0; i < 2; i++)
     payload.workspace.goals.push({
       ...goal,
       id: crypto.randomUUID(),
-      title: `Meta ${i + 2}`,
+      title: `Etapa ${i + 2}`,
     });
   payload.workspace.garden = {
     ...payload.workspace.garden,
@@ -2308,20 +2292,24 @@ test("the home shows the mural page just as it was left in the editor", async ({
   const look = (root: string) =>
     page.locator(`${root} .template-paper`).evaluate((sheet) => {
       const box = sheet.getBoundingClientRect();
-      return [
-        sheet,
-        ...sheet.querySelectorAll(".mural-card, .mural-card img"),
-      ].map((element) => {
-        const rect = element.getBoundingClientRect();
-        return [
-          (rect.left - box.left) / box.width,
-          (rect.top - box.top) / box.width,
-          rect.width / box.width,
-          rect.height / box.width,
-        ];
-      });
+      return [...sheet.querySelectorAll(".mural-card, .mural-card img")].map(
+        (element) => {
+          const rect = element.getBoundingClientRect();
+          return [
+            (rect.left - box.left) / box.width,
+            (rect.top - box.top) / box.width,
+            rect.width / box.width,
+            rect.height / box.width,
+          ];
+        },
+      );
     });
   const editor = await look(".book-stage");
+  // The downloaded picture has the shape of the used part of the sheet.
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Baixar esta página em PNG" }).click();
+  const png = await fs.readFile((await (await pending).path())!);
+  const pngRatio = png.readUInt32BE(20) / png.readUInt32BE(16);
   await navigate(page, "/");
   await expect(page.locator(".home-sheet .mural-card img")).toBeVisible();
   await expect
@@ -2334,6 +2322,8 @@ test("the home shows the mural page just as it was left in the editor", async ({
       );
     })
     .toBeLessThan(0.004);
+  const shown = (await page.locator(".home-sheet .mural-sheet").boundingBox())!;
+  expect(Math.abs(shown.height / shown.width - pngRatio)).toBeLessThan(0.02);
   // Nothing is written over it, and no button of the editor shows.
   await expect(page.locator(".home-sheet")).not.toContainText(
     "Mural dos Sonhos",
@@ -2343,4 +2333,30 @@ test("the home shows the mural page just as it was left in the editor", async ({
   await expect(page.locator(".book-stage .mural-card")).toBeVisible();
   // Opening the mural is not a change.
   await expect(page.locator(".mural-saved")).toHaveText("");
+});
+
+test("someone who just arrived can start by the garden", async ({ page }) => {
+  await openApp(page);
+  await navigate(page, "/");
+  await expect(
+    page.getByRole("heading", { name: "Vamos começar?" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Comece a cultivar seu jardim" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Escolher minha planta" }).click();
+  const picker = page.getByRole("dialog", { name: "Plante o seu sonho" });
+  await picker.getByRole("radio", { name: /Lavanda/ }).click();
+  await picker.getByRole("button", { name: "Escolher o vaso" }).click();
+  await picker.getByRole("button", { name: "Plantar meu sonho" }).click();
+  await expect(
+    page.getByRole("link", { name: "Abrir meu jardim" }),
+  ).toBeVisible();
+  // The other two ways to start are still there.
+  await expect(
+    page.getByRole("link", { name: /Começar meu plano/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Montar meu mural/ }),
+  ).toBeVisible();
 });

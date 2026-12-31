@@ -467,9 +467,6 @@ dialog.garden-party::backdrop {
 }
 
 /* The reveal when the dream is planted. */
-.home-reveal-stay {
-  animation: none;
-}
 .home-reveal-plant {
   width: 150px;
   height: 180px;

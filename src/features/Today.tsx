@@ -1,9 +1,10 @@
 import { ProgressReport } from "./ProgressReport";
 import { Routine } from "./Routine";
 import { currentRoutine } from "../data/routines";
-import { aiEnabled } from "../data/dreamAi";
 import { focusDream } from "../data/dreams";
-import { NextStep } from "./NextStep";
+import { dreamTrail, timeText } from "../data/trail";
+import { TrailProgress } from "../components/TrailProgress";
+import { TrailSheets, type Sheet } from "./TrailSheets";
 import { shareImage, shareMessage } from "../data/share";
 import { FirstSteps } from "./FirstSteps";
 import { firstStepsHidden } from "../data/firstSteps";
@@ -15,16 +16,13 @@ import {
   Check,
   Compass,
   Images,
-  Plus,
   Share2,
   Sparkles,
-  Sprout,
 } from "lucide-react";
 import { dailyQuestion } from "../data/dailyQuestion";
-import { REVEAL_KEY, useMuralPreview } from "../data/muralPreview";
-import { changeTask, localDate, type Task } from "../data/model";
+import { useMuralPreview } from "../data/muralPreview";
+import { changeTask, localDate } from "../data/model";
 import { Feedback, PageTitle, type ScreenProps } from "../components/ui";
-import { TaskEditor, TaskRow } from "./Plan";
 import { MuralSheet } from "../components/MuralSheet";
 import { GardenCard, PlantPicker } from "./Garden";
 import { Plant, Pot } from "../components/GardenArt";
@@ -35,11 +33,9 @@ export function Today({
   showIntro,
 }: ScreenProps & { showIntro?: () => void }) {
   const [date, setDate] = useState(localDate);
-  const [edit, setEdit] = useState<Task | "new" | null>(null);
+  const [sheet, setSheet] = useState<Sheet | null>(null);
   const action = useAction();
   const share = useAction();
-  const [completed, setCompleted] = useState<Task | null>(null);
-  const [defaultGoal, setDefaultGoal] = useState<string>();
   useEffect(() => {
     const timer = setInterval(() => setDate(localDate()), 30000);
     const wake = () => setDate(localDate());
@@ -50,74 +46,47 @@ export function Today({
     };
   }, []);
   const dream = focusDream(store.data);
-  const needsDream = !dream.description && !dream.archived;
+  const trail = dreamTrail(store.data, dream);
   const focusGoals = new Set(
     store.data.goals
       .filter((goal) => goal.dream_id === dream.id && !dream.archived)
       .map((goal) => goal.id),
   );
-  const pending = store.data.tasks.filter(
-    (task) => focusGoals.has(task.goal_id) && task.status === "pending",
-  );
-  const due = pending
-    .filter((task) => task.scheduled_on && task.scheduled_on <= date)
+  // Steps the person marked for a day come first, from any open stage. Then,
+  // the step of now on the path, unless it was left for another day.
+  const due = trail.stages
+    .filter((stage) => !dream.archived && stage.state !== "done")
+    .flatMap((stage) => stage.steps)
+    .filter(
+      (task) =>
+        task.status === "pending" &&
+        task.scheduled_on &&
+        task.scheduled_on <= date,
+    )
     .sort((a, b) => (a.scheduled_on || "").localeCompare(b.scheduled_on || ""));
-  const unscheduled = pending.filter((task) => !task.scheduled_on);
-  const next = due[0];
-  const nextGoal = store.data.goals.find((goal) => goal.id === next?.goal_id);
-  const mural = useMuralPreview(store.data, store.repository, dream.id);
-  const [reveal, setReveal] = useState(
-    () => sessionStorage.getItem(REVEAL_KEY) === "1",
+  const later =
+    !due.length && trail.step?.scheduled_on && trail.step.scheduled_on > date
+      ? trail.step
+      : undefined;
+  const next = due[0] ?? (later ? undefined : trail.step);
+  const nextStage = trail.stages.find(
+    (stage) => stage.goal.id === next?.goal_id,
   );
-  // With no plant yet, the reveal waits for the person to choose one.
-  const planted = !!store.data.garden.plant;
+  const mural = useMuralPreview(store.data, store.repository, dream.id);
+  const [reveal, setReveal] = useState(false);
   const [picking, setPicking] = useState(false);
   const [stepsHidden, setStepsHidden] = useState(firstStepsHidden);
   useEffect(() => {
     if (!reveal) return;
-    sessionStorage.removeItem(REVEAL_KEY);
-    if (!planted) return;
     const timer = setTimeout(() => setReveal(false), 3200);
     return () => clearTimeout(timer);
-  }, [reveal, planted]);
+  }, [reveal]);
   const doneToday = store.data.tasks.filter(
     (task) =>
       task.status === "done" &&
       task.completed_at &&
       localDate(new Date(task.completed_at)) === date,
   );
-  const stepChoices = unscheduled.map((task) => (
-    <div className="pick-task" key={task.id}>
-      <span>{task.title}</span>
-      <button
-        className="secondary"
-        disabled={action.pending}
-        onClick={() =>
-          void action.run(
-            () =>
-              store.mutate((data) =>
-                changeTask(
-                  data,
-                  task.id,
-                  { scheduled_on: date },
-                  "Escolhi para hoje.",
-                ),
-              ),
-            "Passo escolhido para hoje.",
-          )
-        }
-      >
-        Escolher para hoje
-      </button>
-      <button
-        className="icon-button"
-        aria-label={`Editar: ${task.title}`}
-        onClick={() => setEdit(task)}
-      >
-        ↗
-      </button>
-    </div>
-  ));
   const wroteToday = store.data.diary.some((entry) => entry.day === date);
   const weekday = new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR", {
     weekday: "long",
@@ -135,7 +104,7 @@ export function Today({
     </a>
   ) : null;
 
-  // Someone who just arrived: only the two ways to start.
+  // Someone who just arrived: the plan, the mural and the garden.
   if (!store.data.goals.length)
     return (
       <>
@@ -148,8 +117,8 @@ export function Today({
             </h2>
             <p>
               {dream.description
-                ? `“${dream.description}”. Agora, as metas e os passos.`
-                : "Seu sonho, dividido em metas e passos pequenos."}
+                ? `“${dream.description}”. Agora, o caminho até ele.`
+                : "Conte o seu sonho e receba o caminho inteiro, em passos pequenos."}
             </p>
           </div>
           <a href="#/jornada" className="button start-button">
@@ -178,6 +147,7 @@ export function Today({
             <ArrowRight size={19} />
           </a>
         </section>
+        <GardenCard store={store} today={date} quiet />
         {showIntro && (
           <button
             type="button"
@@ -192,59 +162,32 @@ export function Today({
 
   return (
     <>
-      {reveal && (
+      {reveal && store.data.garden.plant && (
         <div
-          className={planted ? "home-reveal" : "home-reveal home-reveal-stay"}
+          className="home-reveal"
           role="status"
-          onClick={planted ? () => setReveal(false) : undefined}
+          onClick={() => setReveal(false)}
         >
-          {planted ? (
-            <svg
-              className="home-reveal-plant"
-              viewBox="40 40 120 150"
-              aria-hidden="true"
-            >
-              <Pot pot={store.data.garden.pot ?? "terracota"} x={100} y={130} />
-              <g className="reveal-grow">
-                <Plant
-                  plant={store.data.garden.plant!}
-                  stage={1}
-                  x={100}
-                  y={130}
-                />
-              </g>
-            </svg>
-          ) : (
-            <div className="home-reveal-seed" aria-hidden="true">
-              <span />
-            </div>
-          )}
-          <h2>
-            {planted ? "Seu sonho foi plantado!" : "Seu plano está pronto!"}
-          </h2>
-          <p>
-            {planted
-              ? "Cada passo faz ele crescer. Cuide dele todo dia."
-              : "Agora escolha uma planta e um vaso. Ela vai crescer junto com o seu sonho."}
-          </p>
-          {planted ? (
-            <button type="button" onClick={() => setReveal(false)}>
-              Ver meu dia
-            </button>
-          ) : (
-            <div className="inline-actions">
-              <button type="button" onClick={() => setPicking(true)}>
-                <Sprout size={17} /> Escolher minha planta
-              </button>
-              <button
-                type="button"
-                className="text-button"
-                onClick={() => setReveal(false)}
-              >
-                Agora não
-              </button>
-            </div>
-          )}
+          <svg
+            className="home-reveal-plant"
+            viewBox="40 40 120 150"
+            aria-hidden="true"
+          >
+            <Pot pot={store.data.garden.pot ?? "terracota"} x={100} y={130} />
+            <g className="reveal-grow">
+              <Plant
+                plant={store.data.garden.plant}
+                stage={1}
+                x={100}
+                y={130}
+              />
+            </g>
+          </svg>
+          <h2>Seu sonho foi plantado!</h2>
+          <p>Cada passo faz ele crescer. Cuide dele todo dia.</p>
+          <button type="button" onClick={() => setReveal(false)}>
+            Ver meu dia
+          </button>
         </div>
       )}
       {picking && (
@@ -262,108 +205,132 @@ export function Today({
         />
       )}
       <PageTitle eyebrow={weekday} title={dailyQuestion(date)} />
-      <div className="today-grid">
-        <section className="today-focus" id="first-step">
+      <section className="today-focus today-step" id="first-step">
+        <div className="today-step-top">
           <span className="eyebrow">MEU PASSO DE HOJE</span>
-          {next ? (
-            <>
+          <a href="#/plano">Ver a trilha →</a>
+        </div>
+        {dream.archived || dream.achieved_at || !trail.stages.length ? (
+          <>
+            <h2>{dream.description || "Qual é o seu sonho?"}</h2>
+            <p>
+              {dream.archived
+                ? "Este sonho está pausado."
+                : dream.achieved_at
+                  ? "Sonho realizado! Que tal começar outro?"
+                  : "Monte o caminho para saber o que fazer hoje."}
+            </p>
+            <a
+              className="button"
+              href={
+                dream.archived
+                  ? "#/plano"
+                  : dream.achieved_at
+                    ? "#/novo-sonho"
+                    : "#/jornada"
+              }
+            >
+              {dream.archived
+                ? "Abrir meus sonhos"
+                : dream.achieved_at
+                  ? "Novo sonho"
+                  : "Montar o caminho"}
+            </a>
+          </>
+        ) : next ? (
+          <>
+            <button
+              type="button"
+              className="today-step-open"
+              onClick={() => setSheet({ kind: "step", id: next.id })}
+            >
               <h2>{next.title}</h2>
-              {nextGoal && <p className="small">Meta: {nextGoal.title}</p>}
-              {next.scheduled_on && next.scheduled_on < date && (
-                <p className="small">
-                  Esse passo era para antes. Tudo bem, ainda dá tempo.
-                </p>
-              )}
-              <div className="inline-actions">
-                <button
-                  disabled={action.pending}
-                  onClick={() =>
-                    void action
-                      .run(
-                        () =>
-                          store.mutate((data) =>
-                            changeTask(data, next.id, { status: "done" }),
-                          ),
-                        "Passo marcado como feito.",
-                      )
-                      .then((ok) => {
-                        if (ok && (aiEnabled || nextGoal?.parent_goal_id))
-                          setCompleted(next);
-                      })
-                  }
-                >
-                  <Check size={17} /> Fiz esse passo
-                </button>
-                <button className="secondary" onClick={() => setEdit(next)}>
-                  Adaptar
-                </button>
-                <button
-                  className="text-button"
-                  disabled={action.pending}
-                  onClick={() => {
-                    const tomorrow = new Date();
-                    tomorrow.setDate(tomorrow.getDate() + 1);
-                    void action.run(
-                      () =>
-                        store.mutate((data) =>
-                          changeTask(
-                            data,
-                            next.id,
-                            { scheduled_on: localDate(tomorrow) },
-                            "Deixei para amanhã.",
-                          ),
-                        ),
-                      "Passo marcado para amanhã.",
-                    );
-                  }}
-                >
-                  Deixar para amanhã
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <h2>
-                {needsDream
-                  ? "Qual é o seu sonho?"
-                  : !focusGoals.size
-                    ? "Crie sua primeira meta"
-                    : "Quer escolher um passo?"}
-              </h2>
-              <p>
-                {needsDream
-                  ? "O que você quer para a sua vida?"
-                  : !focusGoals.size
-                    ? "Uma meta é uma etapa do seu sonho."
-                    : doneToday.length
-                      ? "Você já deu um passo hoje. Pode fazer outro ou descansar."
-                      : "Algo pequeno, que caiba no seu dia."}
-              </p>
-              {needsDream ? (
-                <a href="#/plano" className="button">
-                  Escrever meu sonho
-                </a>
-              ) : !focusGoals.size ? (
-                <a href="#/plano" className="button">
-                  Criar minha primeira meta
-                </a>
-              ) : unscheduled.length ? (
-                stepChoices
-              ) : (
-                <button onClick={() => setEdit("new")}>
-                  <Plus size={17} /> Criar um passo
-                </button>
-              )}
-            </>
-          )}
-          <Feedback action={action} />
-        </section>
-        <aside className="vision-peek">
-          <span className="eyebrow">MEU SONHO</span>
-          <p>{dream.description || "Escreva o seu sonho em Meus sonhos."}</p>
-          <a href="#/plano">Ver minhas metas →</a>
-        </aside>
-      </div>
+              <span>
+                {nextStage &&
+                  `Etapa ${nextStage.number}: ${nextStage.goal.title}`}
+                {next.minutes ? ` · ${timeText(next.minutes)}` : ""}
+              </span>
+            </button>
+            {next.scheduled_on && next.scheduled_on < date && (
+              <p>Esse passo era para antes. Tudo bem, ainda dá tempo.</p>
+            )}
+            <div className="inline-actions">
+              <button
+                type="button"
+                className="done-button"
+                disabled={action.pending}
+                onClick={() =>
+                  void action
+                    .run(() =>
+                      store.mutate((data) =>
+                        changeTask(data, next.id, { status: "done" }),
+                      ),
+                    )
+                    .then((ok) => {
+                      if (ok)
+                        setSheet({ kind: "step", id: next.id, done: true });
+                    })
+                }
+              >
+                <Check size={18} /> Já fiz
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => setSheet({ kind: "step", id: next.id })}
+              >
+                Como faço?
+              </button>
+            </div>
+          </>
+        ) : later ? (
+          <>
+            <h2>Por hoje é isso</h2>
+            <p>
+              {formatDate(later.scheduled_on)}: {later.title}
+            </p>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setSheet({ kind: "step", id: later.id })}
+            >
+              Fazer agora mesmo
+            </button>
+          </>
+        ) : trail.stage ? (
+          <>
+            <h2>Você conquistou “{trail.stage.goal.title}”?</h2>
+            <p>Você chegou ao fim da etapa {trail.stage.number}.</p>
+            <button
+              type="button"
+              onClick={() =>
+                setSheet({ kind: "check", id: trail.stage!.goal.id })
+              }
+            >
+              Conferir a etapa
+            </button>
+          </>
+        ) : (
+          <>
+            <h2>Você conquistou todas as etapas!</h2>
+            <a className="button" href="#/plano">
+              Ver o meu sonho
+            </a>
+          </>
+        )}
+        <Feedback action={action} />
+        {trail.stages.length > 0 && (
+          <a href="#/plano" className="today-trail">
+            <strong>{dream.description}</strong>
+            <TrailProgress trail={trail} />
+            <span>
+              {trail.done} de {trail.total}{" "}
+              {trail.total === 1 ? "passo" : "passos"} até o sonho
+              {doneToday.length > 0 && ` · ${doneToday.length} hoje`}
+            </span>
+          </a>
+        )}
+      </section>
       {!stepsHidden && (
         <FirstSteps
           data={store.data}
@@ -386,28 +353,19 @@ export function Today({
       {due.length > 1 && (
         <section className="surface">
           <h2>Outros passos para hoje</h2>
-          {due.slice(1).map((task) => (
-            <TaskRow
-              key={task.id}
-              store={store}
-              task={task}
-              onEdit={setEdit}
-              onDone={
-                aiEnabled ||
-                store.data.goals.some(
-                  (goal) => goal.id === task.goal_id && goal.parent_goal_id,
-                )
-                  ? setCompleted
-                  : undefined
-              }
-            />
-          ))}
-        </section>
-      )}
-      {next && unscheduled.length > 0 && (
-        <section className="surface">
-          <h2>Passos sem data</h2>
-          {stepChoices}
+          <ul className="today-others">
+            {due.slice(1).map((task) => (
+              <li key={task.id}>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => setSheet({ kind: "step", id: task.id })}
+                >
+                  {task.title}
+                </button>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       <GardenCard
@@ -480,36 +438,19 @@ export function Today({
       </section>
       <p className="footer-note">{store.data.profile.intention}</p>
       <nav className="home-redo" aria-label="Mudar o plano">
-        <a href="#/plano">Mudar meu sonho ou minhas metas</a>
+        <a href="#/plano">Mudar meu sonho ou meu caminho</a>
         {showIntro && (
           <button type="button" className="link-button" onClick={showIntro}>
             Como funciona o Mural dos Sonhos?
           </button>
         )}
       </nav>
-      {completed && (
-        <NextStep
-          store={store}
-          task={completed}
-          onClose={() => setCompleted(null)}
-          onCreate={(goalId) => {
-            setCompleted(null);
-            setDefaultGoal(goalId);
-            setEdit("new");
-          }}
-        />
-      )}
-      {edit && (
-        <TaskEditor
-          store={store}
-          defaultGoal={defaultGoal}
-          task={edit === "new" ? undefined : edit}
-          onClose={() => {
-            setDefaultGoal(undefined);
-            setEdit(null);
-          }}
-        />
-      )}
+      <TrailSheets
+        store={store}
+        sheet={sheet}
+        open={setSheet}
+        onClose={() => setSheet(null)}
+      />
     </>
   );
 }

@@ -9,7 +9,8 @@ import {
   type Grant,
 } from "../data/access";
 import { renderFreeMural } from "../data/freeBoard";
-import { download, exportBackup, renderMural } from "../data/media";
+import { renderMural } from "../components/muralPicture";
+import { download, exportBackup } from "../data/media";
 import { localRepository } from "../data/repository";
 import { readPushSettings, stopPush } from "../data/push";
 import { turnOffCloud } from "../data/cloud";

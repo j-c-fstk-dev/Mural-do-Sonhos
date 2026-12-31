@@ -1,9 +1,12 @@
+import { usedHeight } from "./usedHeight";
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
   type CSSProperties,
   type PointerEventHandler,
+  type Ref,
 } from "react";
 import { brandPaperUrl } from "../data/brandAssets";
 import { cardLook, cardTextStyle } from "../data/cardText";
@@ -101,16 +104,19 @@ export function PaintedItem({
 }
 
 /**
- * A page made with a layout, exactly as in the editor but only to look at:
- * the same elements and styles, laid out at the editor's width and then made
- * smaller to fit here.
+ * A page made with a layout, just as in the editor: the same elements and
+ * styles, only to look at.
  */
-export function MuralSheet({
+export function SheetPage({
   data,
   repository,
+  style,
+  ref,
 }: {
   data: Workspace;
   repository: Repository;
+  style?: CSSProperties;
+  ref?: Ref<HTMLDivElement>;
 }) {
   const { paper, free_items } = data;
   const template = data.profile.template;
@@ -143,36 +149,132 @@ export function MuralSheet({
     };
   }, [fontList]);
 
+  return (
+    <div
+      ref={ref}
+      inert
+      className="mural-sheet-page template-workspace book-leaf"
+      data-pattern={!!patternUrl}
+      data-pattern-fit={importedUrl ? paper.patternFit : undefined}
+      data-brand-paper={!!brandUrl}
+      style={
+        {
+          ...style,
+          ...(patternUrl ? { "--page-pattern": `url("${patternUrl}")` } : {}),
+        } as CSSProperties
+      }
+    >
+      <div
+        className={`mural-grid template-paper ${template}`}
+        data-texture={paper.texture}
+        data-orientation={paper.orientation}
+        style={{ backgroundColor: paper.background }}
+      >
+        {Array.from({ length: muralSlots(cards) }, (_, position) => {
+          const card = cards.find((row) => row.position === position);
+          return (
+            <div
+              key={position}
+              className={`board-slot ${card ? "filled" : "vacant"}`}
+            >
+              {card ? (
+                <article {...cardLook(card, template)}>
+                  <CardFace
+                    card={card}
+                    goals={data.goals}
+                    repository={repository}
+                  />
+                </article>
+              ) : (
+                // An empty space keeps its place, without its button.
+                <div className="empty-slot-wrap">
+                  <div className="empty-slot" />
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <div className="template-overlay">
+          <div className="template-elements">
+            <div className="free-paper">
+              {items.map((item) => (
+                <div
+                  className="book-element"
+                  key={item.id}
+                  data-item={item.id}
+                  style={{
+                    left: `${(item.x / BOARD_WIDTH) * 100}%`,
+                    top: `${(item.y / pageHeight) * 100}%`,
+                    width: `${(item.width / BOARD_WIDTH) * 100}%`,
+                    height: `${(itemHeight(item) / pageHeight) * 100}%`,
+                    transform: `rotate(${item.rotation}deg)`,
+                  }}
+                >
+                  <div className={`free-item free-item-${item.kind}`}>
+                    {item.kind === "text" || item.kind === "shape" ? (
+                      <PaintedItem item={item} fontsReady={fontsReady} />
+                    ) : item.kind === "sticker" ? (
+                      <img src={getSticker(item.sticker)?.src} alt="" />
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The page laid out at the editor's width, made smaller to fit here. */
+export function MuralSheet({
+  data,
+  repository,
+}: {
+  data: Workspace;
+  repository: Repository;
+}) {
   const room = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0, scale: 1 });
+  const measure = useCallback(() => {
+    const available = room.current?.clientWidth;
+    if (!available || !sheet.current) return;
+    const width = sheetWidth(available);
+    const height = usedHeight(
+      sheet.current.querySelector<HTMLElement>(".template-paper")!,
+    );
+    const scale = Math.min(
+      available / width,
+      height ? (window.innerHeight * 0.8) / height : Infinity,
+    );
+    setSize((old) =>
+      old.width === width &&
+      Math.abs(old.height - height) < 1 &&
+      Math.abs(old.scale - scale) < 0.001
+        ? old
+        : { width, height, scale },
+    );
+  }, []);
+  // Laid out at a new width, the sheet has a new height: it is measured
+  // again until nothing changes.
+  useEffect(measure, [measure, size]);
   useEffect(() => {
     const roomElement = room.current!;
     const sheetElement = sheet.current!;
-    const measure = () => {
-      const available = roomElement.clientWidth;
-      if (!available) return;
-      const width = sheetWidth(available);
-      const height = sheetElement.offsetHeight;
-      const scale = Math.min(
-        available / width,
-        height ? (window.innerHeight * 0.8) / height : Infinity,
-      );
-      setSize((old) =>
-        old.width === width && old.height === height && old.scale === scale
-          ? old
-          : { width, height, scale },
-      );
-    };
     const observer = new ResizeObserver(measure);
     observer.observe(roomElement);
     observer.observe(sheetElement);
+    // A photo or a font that arrives can change only the last row.
+    for (const slot of sheetElement.querySelectorAll(".board-slot"))
+      observer.observe(slot);
     window.addEventListener("resize", measure);
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, []);
+  }, [data, measure]);
 
   return (
     <div ref={room}>
@@ -183,82 +285,15 @@ export function MuralSheet({
           height: size.height * size.scale,
         }}
       >
-        <div
+        <SheetPage
           ref={sheet}
-          inert
-          className="mural-sheet-page template-workspace book-leaf"
-          data-pattern={!!patternUrl}
-          data-pattern-fit={importedUrl ? paper.patternFit : undefined}
-          data-brand-paper={!!brandUrl}
-          style={
-            {
-              width: size.width || "100%",
-              transform: `scale(${size.scale})`,
-              ...(patternUrl
-                ? { "--page-pattern": `url("${patternUrl}")` }
-                : {}),
-            } as CSSProperties
-          }
-        >
-          <div
-            className={`mural-grid template-paper ${template}`}
-            data-texture={paper.texture}
-            data-orientation={paper.orientation}
-            style={{ backgroundColor: paper.background }}
-          >
-            {Array.from({ length: muralSlots(cards) }, (_, position) => {
-              const card = cards.find((row) => row.position === position);
-              return (
-                <div
-                  key={position}
-                  className={`board-slot ${card ? "filled" : "vacant"}`}
-                >
-                  {card ? (
-                    <article {...cardLook(card, template)}>
-                      <CardFace
-                        card={card}
-                        goals={data.goals}
-                        repository={repository}
-                      />
-                    </article>
-                  ) : (
-                    // An empty space keeps its place, without its button.
-                    <div className="empty-slot-wrap">
-                      <div className="empty-slot" />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-            <div className="template-overlay">
-              <div className="template-elements">
-                <div className="free-paper">
-                  {items.map((item) => (
-                    <div
-                      className="book-element"
-                      key={item.id}
-                      style={{
-                        left: `${(item.x / BOARD_WIDTH) * 100}%`,
-                        top: `${(item.y / pageHeight) * 100}%`,
-                        width: `${(item.width / BOARD_WIDTH) * 100}%`,
-                        height: `${(itemHeight(item) / pageHeight) * 100}%`,
-                        transform: `rotate(${item.rotation}deg)`,
-                      }}
-                    >
-                      <div className={`free-item free-item-${item.kind}`}>
-                        {item.kind === "text" || item.kind === "shape" ? (
-                          <PaintedItem item={item} fontsReady={fontsReady} />
-                        ) : item.kind === "sticker" ? (
-                          <img src={getSticker(item.sticker)?.src} alt="" />
-                        ) : null}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+          data={data}
+          repository={repository}
+          style={{
+            width: size.width || "100%",
+            transform: `scale(${size.scale})`,
+          }}
+        />
       </div>
     </div>
   );

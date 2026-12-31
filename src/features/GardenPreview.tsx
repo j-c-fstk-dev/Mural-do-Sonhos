@@ -15,7 +15,7 @@ import {
 
 const levels = {
   vaso: "Vaso (começo)",
-  canteiro: "Canteiro (meta)",
+  canteiro: "Canteiro (2 etapas)",
   jardim: "Jardim (sonho realizado)",
 } as const;
 type Level = keyof typeof levels;

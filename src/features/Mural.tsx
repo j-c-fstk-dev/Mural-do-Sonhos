@@ -22,9 +22,7 @@ import {
 } from "lucide-react";
 import { shareImage, shareMessage } from "../data/share";
 import {
-  exportMural,
   muralSlots,
-  renderMural,
   importGalleryPhotos,
   removeGalleryPhoto,
   sortedCards,
@@ -43,6 +41,7 @@ import {
   type LibrarySlots,
 } from "./ItemToolbar";
 import { CardFace } from "../components/MuralSheet";
+import { exportMural, renderMural } from "../components/muralPicture";
 import { cardLook } from "../data/cardText";
 import { FreeMural } from "./FreeMural";
 import { Feedback, Modal, Submit, type ScreenProps } from "../components/ui";
@@ -165,12 +164,12 @@ function CardEditor({
         </label>
         {goalChoices.length > 0 && (
           <label>
-            Ligar a uma meta
+            Ligar a uma etapa
             <select
               value={goalId}
               onChange={(event) => setGoalId(event.target.value)}
             >
-              <option value="">Nenhuma meta</option>
+              <option value="">Nenhuma etapa</option>
               {goalChoices.map((goal) => (
                 <option key={goal.id} value={goal.id}>
                   {goal.title}

@@ -467,8 +467,8 @@ export function Book({
       lost &&
       !confirm(
         lost === 1
-          ? "Um recorte desta página está ligado a uma meta de outro sonho e vai perder essa ligação. Continuar?"
-          : `${lost} recortes desta página estão ligados a metas de outro sonho e vão perder essa ligação. Continuar?`,
+          ? "Um recorte desta página está ligado a uma etapa de outro sonho e vai perder essa ligação. Continuar?"
+          : `${lost} recortes desta página estão ligados a etapas de outro sonho e vão perder essa ligação. Continuar?`,
       )
     )
       return;
@@ -1203,7 +1203,7 @@ export function Book({
               <a
                 className="book-dream"
                 href={`#/plano/sonho/${namedDream.id}`}
-                title="Ver as metas deste sonho"
+                title="Ver a trilha deste sonho"
               >
                 <Compass size={16} aria-hidden="true" />
                 <span className="book-dream-label">Sonho:</span>

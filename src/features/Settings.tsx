@@ -79,7 +79,7 @@ export function Settings({
               <span className="settings-due">Hora de uma cópia nova</span>
             )}
           </summary>
-          <p>Um arquivo com suas páginas, fotos, metas e anotações.</p>
+          <p>Um arquivo com suas páginas, fotos, etapas e anotações.</p>
           <div
             className={`backup-last ${backupIsDue(backup) ? "due" : ""}`}
             role="status"
@@ -236,7 +236,7 @@ export function Settings({
           <div className="danger-zone">
             <h3>Apagar tudo deste aparelho</h3>
             <p className="small muted">
-              Apaga páginas, fotos, metas e anotações. Guarde uma cópia antes.
+              Apaga páginas, fotos, etapas e anotações. Guarde uma cópia antes.
             </p>
             <button
               className="danger"
@@ -292,7 +292,7 @@ function AccountCard({ account }: { account: Account }) {
         Você entrou como <strong>{account.email || "sua conta"}</strong>.
       </p>
       <p className="small muted">
-        Para entrar com outro e-mail, saia da conta. Seus murais, metas e
+        Para entrar com outro e-mail, saia da conta. Seus murais, sonhos e
         anotações continuam salvos neste aparelho.
       </p>
       <Feedback action={action} />

@@ -1,5 +1,4 @@
 import { now, rowBase, type Paper, type Workspace } from "./model";
-import type { PlanDraft } from "../../supabase/functions/_shared/plan";
 
 export function allDreams(data: Workspace) {
   return [data.dream, ...data.other_dreams];
@@ -116,67 +115,11 @@ export function addDream(data: Workspace, description: string) {
     maintenance_goal_id: null,
     feelings: [],
     why: "",
+    finish: "",
+    commitment: null,
   };
   data.other_dreams.push(dream);
   return dream;
-}
-
-export function addPlan(
-  data: Workspace,
-  plan: PlanDraft,
-  ideas: string[],
-  dreamId?: string,
-  time = "",
-) {
-  const target = dreamId
-    ? allDreams(data).find((dream) => dream.id === dreamId)
-    : addDream(data, plan.dream);
-  if (!target || target.archived) throw new Error("Escolha um sonho ativo.");
-  Object.assign(target, { description: plan.dream, updated_at: now() });
-  data.focus_dream_id = target.id;
-  data.profile.journey_completed = true;
-  target.available_time = time;
-  delete data.ai_journeys[dreamId ?? "new"];
-  for (const entry of plan.goals) {
-    const goal = {
-      ...rowBase(),
-      dream_id: target.id,
-      title: entry.title,
-      target_date: null,
-      obstacle: "",
-      alternative: "",
-    };
-    data.goals.push(goal);
-    const milestone = entry.milestone
-      ? {
-          ...goal,
-          ...rowBase(),
-          parent_goal_id: goal.id,
-          title: entry.milestone,
-          success_criterion: entry.criterion,
-        }
-      : null;
-    if (milestone) data.goals.push(milestone);
-    if (entry.step)
-      data.tasks.push({
-        ...rowBase(),
-        goal_id: milestone?.id ?? goal.id,
-        title: entry.step,
-        scheduled_on: null,
-        status: "pending",
-        completed_at: null,
-      });
-  }
-  for (const idea of new Set(ideas)) {
-    if (
-      !allDreams(data).some(
-        (dream) =>
-          dream.description.trim().toLocaleLowerCase("pt-BR") ===
-          idea.trim().toLocaleLowerCase("pt-BR"),
-      )
-    )
-      addDream(data, idea);
-  }
 }
 
 export function removeDream(data: Workspace, id: string) {
@@ -207,6 +150,8 @@ export function removeDream(data: Workspace, id: string) {
     data.dream.maintenance_goal_id = null;
     data.dream.feelings = [];
     data.dream.why = "";
+    data.dream.finish = "";
+    data.dream.commitment = null;
     for (const key of Object.keys(
       data.dream.answers,
     ) as (keyof typeof data.dream.answers)[])
@@ -220,12 +165,12 @@ export function removeDream(data: Workspace, id: string) {
 
 export function setGoalReached(data: Workspace, id: string, reached: boolean) {
   const goal = data.goals.find((item) => item.id === id);
-  if (!goal) throw new Error("Meta indisponível.");
+  if (!goal) throw new Error("Etapa indisponível.");
   if (
     reached &&
     data.goals.some((item) => item.parent_goal_id === id && !item.reached_at)
   )
-    throw new Error("Conclua primeiro as etapas desta meta.");
+    throw new Error("Conquiste primeiro as etapas que ficam dentro desta.");
   const stamp = now();
   goal.reached_at = reached ? stamp : null;
   goal.updated_at = stamp;
@@ -251,27 +196,6 @@ export function maintenanceGoal(data: Workspace, dream: Dream) {
   return dream.maintenance_goal_id
     ? data.goals.find((goal) => goal.id === dream.maintenance_goal_id)
     : undefined;
-}
-
-/** Bigger goals of a dream, without the goal that keeps it going. */
-export function rootGoals(data: Workspace, dream: Dream) {
-  return data.goals.filter(
-    (goal) =>
-      goal.dream_id === dream.id &&
-      !goal.parent_goal_id &&
-      goal.id !== dream.maintenance_goal_id,
-  );
-}
-
-/** All bigger goals reached: time to ask if the dream came true. */
-export function dreamLooksAchieved(data: Workspace, dream: Dream) {
-  const goals = rootGoals(data, dream);
-  return (
-    !dream.achieved_at &&
-    !dream.archived &&
-    goals.length > 0 &&
-    goals.every((goal) => goal.reached_at)
-  );
 }
 
 export function setDreamAchieved(

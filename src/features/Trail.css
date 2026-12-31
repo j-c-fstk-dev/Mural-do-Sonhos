@@ -1,0 +1,1150 @@
+/* The path to the dream: a garden path that climbs from the ground to the
+   dream, with the progress on top and the step of now at the bottom. */
+.trail-screen {
+  max-width: 620px;
+  margin: 0 auto;
+  padding-bottom: 14px;
+}
+.done-button {
+  background: #3f7d4c;
+  color: #fff;
+}
+.trail-progress {
+  display: flex;
+  gap: 4px;
+}
+.trail-progress > span {
+  flex: 1;
+  height: 9px;
+  overflow: hidden;
+  background: #e2dae6;
+  border-radius: 9px;
+}
+.trail-progress i {
+  display: block;
+  height: 100%;
+  background: #58a065;
+  border-radius: 9px;
+  transition: width 0.6s ease;
+}
+
+.trail-card {
+  position: sticky;
+  top: 66px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 8px 8px 10px 10px;
+  background: #fffdfa;
+  border: 1px solid #e4dbe8;
+  border-radius: 20px;
+  box-shadow: 0 6px 20px #3a2a4a1f;
+}
+.trail-card > .stage-plant {
+  flex: none;
+  width: 60px;
+  height: 74px;
+  background: #e6f0dc;
+  border-radius: 14px;
+}
+/* The card follows the screen, so its menu scrolls inside itself. */
+.trail-card .menu-list {
+  max-height: calc(100dvh - 150px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.trail-card-main {
+  flex: 1;
+  min-width: 0;
+}
+.trail-card h1 {
+  margin: 0 0 7px;
+  font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+.trail-card h1 button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-height: 0;
+  padding: 2px 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.trail-card h1 button svg {
+  flex: none;
+}
+.trail-card h1 span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.trail-card p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.trail-card p span {
+  color: #6e5f72;
+}
+
+/* The scenery: grass at the start, sky near the dream. */
+.trail-map {
+  position: relative;
+  overflow: clip;
+  background: linear-gradient(
+    to top,
+    #bfdba4 0,
+    #d5e8bf 420px,
+    #e9f1df 55%,
+    #dbe9f4 calc(100% - 420px),
+    #f8e6d2 100%
+  );
+  border-radius: 26px;
+}
+.trail-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.trail-line path {
+  fill: none;
+  stroke: #fffdf7;
+  stroke-width: 34px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.trail-line .trail-line-walked {
+  stroke: #f3d98d;
+  stroke-width: 20px;
+}
+.trail-stages,
+.trail-stages ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trail-map button {
+  position: absolute;
+}
+/* These buttons are drawings: they keep their look under the pointer. */
+:is(
+  .trail-sign,
+  .trail-step,
+  .trail-plant,
+  .today-step-open,
+  .trail-card h1 button
+):hover {
+  background: none;
+}
+:is(.trail-step, .trail-plant, .today-step-open, .trail-card h1 button):hover {
+  color: inherit;
+}
+.trail-map button.trail-sign:hover {
+  color: rgb(66 38 20);
+}
+
+/* A wooden sign. Its picture stays light at night, and so do its words:
+   colors written as rgb() are left alone by the dark theme. */
+.trail-sign {
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1px;
+  width: min(98%, 360px);
+  aspect-ratio: 1024 / 400;
+  padding: 0 17% 1%;
+  background: none;
+  color: rgb(66 38 20);
+  text-align: center;
+  translate: -50% 0;
+}
+.trail-sign > img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+.trail-sign[data-state="ahead"] > img {
+  filter: saturate(0.6) brightness(1.08);
+}
+.trail-sign > span {
+  font-size: 12px;
+  font-weight: 700;
+}
+.trail-sign strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 15px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.trail-step {
+  justify-content: flex-start;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 112px;
+  padding: 0;
+  background: none;
+  color: #443b4e;
+  text-align: left;
+}
+.trail-step[data-side="left"] {
+  flex-direction: row-reverse;
+}
+.trail-stone {
+  position: relative;
+  flex: none;
+  width: 84px;
+  height: 62px;
+  color: rgb(84 72 96);
+  font-size: 20px;
+  font-weight: 700;
+  transition: transform 0.12s ease;
+}
+/* The stone is 454 of the 512 pixels of its picture, centered at 257, 265;
+   the free place for the mark is centered at 256, 222. */
+.trail-stone > img {
+  position: absolute;
+  top: -18px;
+  left: -5px;
+  width: 95px;
+  max-width: none;
+  height: 95px;
+}
+.trail-stone > span {
+  position: absolute;
+  top: 27px;
+  left: 50%;
+  display: grid;
+  line-height: 1;
+  translate: -50% -50%;
+}
+.trail-step:active .trail-stone {
+  transform: translateY(4px);
+}
+.trail-step[data-state="done"] .trail-stone {
+  color: rgb(47 98 57);
+}
+.trail-step[data-state="now"] .trail-stone {
+  color: rgb(120 72 0);
+  animation: trail-pulse 2s ease-in-out infinite;
+}
+@keyframes trail-pulse {
+  50% {
+    transform: scale(1.1);
+  }
+}
+.trail-label {
+  display: grid;
+  max-width: 210px;
+  padding: 7px 11px;
+  background: #fffdfaeb;
+  border-radius: 13px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.trail-label > span:not(.sr-only) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+.trail-label em {
+  color: #8a5a00;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+}
+.trail-step[data-state="now"] .trail-label {
+  box-shadow: 0 0 0 2px #ffc93f;
+  font-weight: 700;
+}
+
+.trail-plant {
+  left: 50%;
+  z-index: 1;
+  width: 150px;
+  height: 192px;
+  padding: 0;
+  background: none;
+  translate: -50% 0;
+}
+.trail-plant .stage-plant {
+  width: 136px;
+  height: 192px;
+}
+.trail-plant[data-state="ahead"] .stage-plant {
+  opacity: 0.75;
+}
+.trail-plant em {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: max-content;
+  padding: 8px 14px;
+  background: #ffc93f;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #d09a17;
+  color: #5c4300;
+  font-style: normal;
+  font-weight: 700;
+  translate: -50% 0;
+}
+.trail-gift {
+  position: absolute;
+  bottom: 12px;
+  width: 92px;
+  margin-inline: -20px;
+}
+.trail-tree,
+.trail-grows,
+.trail-decor {
+  position: absolute;
+  pointer-events: none;
+}
+.trail-tree {
+  width: 112px;
+  margin-inline: -14px;
+}
+.trail-grows {
+  width: 74px;
+}
+.trail-decor {
+  /* The drawing is small inside its picture, standing at 72% of the height. */
+  width: 230px;
+  margin-inline: -115px;
+  translate: 0 28%;
+}
+
+.trail-dream {
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+.trail-cloud {
+  position: absolute;
+  top: 118px;
+  left: -44px;
+  width: 150px;
+}
+.trail-cloud + .trail-cloud {
+  top: 136px;
+  right: -62px;
+  left: auto;
+  width: 170px;
+}
+:root[data-theme="dark"] .trail-cloud {
+  opacity: 0.4;
+}
+.trail-gate {
+  position: absolute;
+  left: 50%;
+  width: 300px;
+  translate: -50% 0;
+}
+.trail-gate-bush {
+  position: absolute;
+  width: 84px;
+}
+.trail-dream > button:not(.trail-new) {
+  top: 18px;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: min(84%, 380px);
+  padding: 15px 18px;
+  background: #fffdfa;
+  border: 3px solid #ffc93f;
+  border-radius: 24px;
+  color: #443b4e;
+  translate: -50% 0;
+}
+.trail-dream > button svg {
+  color: #b57d00;
+}
+.trail-dream > button[data-achieved] {
+  background: #ffe9a8;
+}
+.trail-dream > button > span {
+  font-size: 12px;
+  font-weight: 700;
+}
+.trail-dream > button > strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 18px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.trail-map .trail-new {
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 6px 15px;
+  background: #fffdfa;
+  border: 2px dashed #a391b0;
+  color: #54465f;
+  translate: -50% 0;
+}
+.trail-map .trail-back {
+  position: fixed;
+  right: max(16px, calc(50vw - 290px));
+  bottom: 190px;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 9px 15px;
+  background: #61506e;
+  border-radius: 24px;
+  box-shadow: 0 5px 16px #3a2a4a4d;
+  color: #fff;
+}
+
+.trail-now {
+  position: sticky;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  z-index: 6;
+  margin-top: 12px;
+  padding: 13px 16px 15px;
+  background: #fffdfa;
+  border: 1px solid #e4dbe8;
+  border-radius: 20px;
+  box-shadow: 0 -2px 24px #3a2a4a2b;
+}
+.trail-now p {
+  margin: 0;
+}
+.trail-now-label {
+  color: #6e5f72;
+  font-size: 13px;
+}
+.trail-now .trail-now-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: 2px 0 11px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.trail-now > button {
+  width: 100%;
+}
+.trail-now-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.trail-now-pair button,
+.sheet-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.trail-now-pair button {
+  padding-inline: 8px;
+}
+
+/* No path yet. */
+.trail-empty {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.trail-empty-menu {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+}
+.trail-empty .stage-plant {
+  width: 130px;
+}
+.trail-empty h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.dream-list {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.dream-list button {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  background: #f6f1f8;
+  border: 2px solid transparent;
+  color: #443b4e;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.dream-list button[aria-current] {
+  border-color: #8a6aa0;
+}
+.dream-list span {
+  font-size: 13px;
+}
+
+/* The windows of a step and of a stage. */
+.step-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: -12px 0 12px;
+  color: #6e5f72;
+  font-size: 13px;
+}
+.step-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.step-meta > .link-button {
+  flex-basis: 100%;
+  min-height: 32px;
+  text-align: left;
+}
+.step-meta .menu {
+  margin-left: auto;
+}
+:is(.step-sheet, .stage-sheet) .modal-heading {
+  align-items: flex-start;
+}
+:is(.step-sheet, .stage-sheet) .modal-heading h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.step-sheet h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.step-how {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 16px;
+  padding: 0;
+  counter-reset: how;
+  list-style: none;
+}
+.step-how li {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  counter-increment: how;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.step-how li::before {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: #e6f0dc;
+  border-radius: 50%;
+  color: #2f6239;
+  content: counter(how);
+  font-size: 13px;
+  font-weight: 700;
+}
+.step-tip {
+  display: flex;
+  gap: 9px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  background: #fff3cf;
+  border-radius: 14px;
+  line-height: 1.45;
+}
+.step-tip svg {
+  flex: none;
+  color: #a87400;
+}
+.step-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: #e6f0dc;
+  border-radius: 14px;
+  color: #2f6239;
+}
+.step-done span {
+  flex-basis: 100%;
+}
+.step-hard summary {
+  min-height: 44px;
+  padding: 11px 0;
+  color: #625075;
+  cursor: pointer;
+}
+.step-smaller {
+  padding: 12px 14px;
+  background: #f6f1f8;
+  border-radius: 14px;
+}
+.step-smaller p {
+  margin-top: 0;
+}
+.step-smaller .inline-actions {
+  margin-top: 10px;
+}
+.step-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.step-day label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.step-day input {
+  width: auto;
+  margin: 0;
+}
+.sheet-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.step-party {
+  overflow-x: hidden;
+  text-align: center;
+}
+.step-party label {
+  text-align: left;
+}
+.step-party .stage-plant {
+  width: 150px;
+}
+.party-gate {
+  width: 210px;
+}
+/* The plant of the stage and a little basket that opens. */
+.party-gift {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.party-gift .stage-plant {
+  width: 130px;
+}
+.party-gift > span {
+  position: relative;
+  width: 130px;
+  height: 130px;
+}
+.party-gift img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  animation: gift-open 0.4s 0.7s both;
+}
+.party-gift img:first-child {
+  animation-name: gift-closed;
+}
+@keyframes gift-open {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gift-closed {
+  to {
+    opacity: 0;
+  }
+}
+.party-check {
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  margin: 0 auto 10px;
+  background: #58a065;
+  border-radius: 50%;
+  box-shadow: 0 7px 0 #3a7547;
+  color: #fff;
+  animation: party-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes party-pop {
+  from {
+    transform: scale(0.3);
+  }
+}
+.party-title {
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.party-next {
+  display: grid;
+  gap: 2px;
+  padding: 11px 14px;
+  background: #fff3cf;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.party-next span {
+  font-size: 12px;
+  font-weight: 700;
+}
+.stage-steps {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+.stage-steps button {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 12px;
+  background: #f6f1f8;
+  color: #443b4e;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.stage-steps button > span:first-child {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  background: #e0d6e6;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+}
+.stage-steps li[data-done] button > span:first-child {
+  background: #58a065;
+  color: #fff;
+}
+.stage-steps small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.stage-criterion {
+  overflow-wrap: anywhere;
+}
+.stage-check-name {
+  margin-top: -12px;
+  color: #6e5f72;
+}
+.stage-question {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+.stage-question legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.stage-question > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.stage-question label {
+  position: relative;
+  margin: 0;
+}
+.stage-question input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.stage-question label span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 46px;
+  padding: 6px;
+  background: #f6f1f8;
+  border: 2px solid #ddd0e6;
+  border-radius: 13px;
+  font-size: 14px;
+  text-align: center;
+}
+.stage-question input:checked + span {
+  background: #61506e;
+  border-color: #61506e;
+  color: #fff;
+}
+.stage-question input:focus-visible + span {
+  outline: 3px solid #85749a;
+  outline-offset: 2px;
+}
+.stage-ideas {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid #ddd0e6;
+  border-radius: 14px;
+}
+.stage-own {
+  display: flex;
+  gap: 9px;
+  align-items: flex-end;
+}
+.stage-own label {
+  flex: 1;
+}
+
+/* The interview, the path to approve and the promise. */
+.commitment-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 16px;
+}
+.commitment-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: #fffdfa;
+  border: 1.5px solid #cbbcd6;
+  border-radius: 22px;
+  color: #54465f;
+  font-size: 14px;
+  text-align: left;
+}
+.commitment-chips button[aria-pressed="true"] {
+  background: #61506e;
+  border-color: #61506e;
+  color: #fff;
+}
+.preparing {
+  text-align: center;
+}
+.preparing svg {
+  width: 170px;
+}
+.preparing h1 {
+  margin-top: 0;
+}
+.journey .draft-card {
+  margin: 0 0 10px;
+}
+.draft-dream-field {
+  display: block;
+}
+.draft-stages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.draft-stages fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.draft-stages legend {
+  font-weight: 700;
+}
+.draft-stages summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.draft-stages summary strong,
+.draft-stages summary small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.draft-number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: #58a065;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+}
+.draft-stages ul {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  padding-left: 22px;
+}
+.draft-steps-label {
+  margin: 6px 0;
+}
+.draft-step-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 7px;
+}
+.draft-step-row input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.draft-stage-tools {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-top: 10px;
+}
+.draft-stage-tools .secondary {
+  margin-right: auto;
+}
+.draft-ask {
+  margin: 8px 0 14px;
+}
+.draft-ask summary {
+  min-height: 44px;
+  padding: 11px 0;
+  color: #625075;
+  cursor: pointer;
+}
+.draft-end {
+  margin-top: 18px;
+}
+.commitment-dream {
+  color: #443b4e !important;
+  font-size: 20px !important;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.commitment-list {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+.commitment-list > div {
+  padding: 12px 15px;
+  background: #fffdfa;
+  border: 1px solid #ddd0e6;
+  border-radius: 14px;
+}
+.commitment-list dt {
+  color: #6e5f72;
+  font-size: 13px;
+  font-weight: 700;
+}
+.commitment-list dd {
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+}
+.commitment-list dd p {
+  margin: 0;
+}
+.seal {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.seal-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 196px;
+  height: 196px;
+  margin-top: 10px;
+  padding: 16px 26px 24px;
+  background: #61506e;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+.seal-button img {
+  width: 116px;
+  margin: -8px 0 -12px;
+}
+.seal-button > span {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.seal-button[data-holding] > span {
+  scale: 0.95;
+}
+.seal-button > svg {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+}
+.seal-track,
+.seal-ring {
+  fill: none;
+  stroke: #d9cbe2;
+  stroke-width: 6;
+}
+.seal-ring {
+  stroke: #58a065;
+  stroke-linecap: round;
+}
+.seal p {
+  margin: 20px 0 0;
+}
+.commitment-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 10px;
+}
+.sealed {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+.sealed > svg {
+  width: 190px;
+}
+.sealed h1 {
+  margin-top: 0;
+}
+.sealed .inline-actions {
+  justify-content: center;
+}
+
+/* The step of the day, on the home. */
+.today-step {
+  margin-bottom: 24px;
+}
+.today-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+.today-step-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.today-step-open h2 {
+  margin: 12px 0 5px;
+}
+.today-step-open span {
+  color: #6e5f72;
+  font-size: 14px;
+}
+.today-step .inline-actions {
+  margin-top: 16px;
+}
+.today-step .inline-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.today-step a.today-trail.today-trail.today-trail {
+  display: grid;
+  justify-content: stretch;
+  align-items: stretch;
+  gap: 7px;
+  margin-top: 20px;
+  padding: 13px 15px;
+  background: #fffdfa;
+  border-radius: 15px;
+  color: #443b4e;
+  font-size: 13px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.today-others {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.today-others button {
+  width: 100%;
+  text-align: left;
+}
+.trail-tour {
+  text-align: center;
+}
+.trail-tour-mark {
+  display: block;
+  margin: 0 auto 8px;
+  width: 170px;
+  height: 170px;
+  object-fit: contain;
+}
+
+@media (max-width: 480px) {
+  .journey.commitment,
+  .journey.plan-draft {
+    padding: 22px 18px;
+  }
+  .trail-label {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trail-step .trail-stone,
+  .party-gift img,
+  .party-check {
+    animation: none !important;
+  }
+}

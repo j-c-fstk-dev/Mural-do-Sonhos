@@ -483,7 +483,13 @@ export function GardenCard({
   store,
   today,
   onPlanted,
-}: ScreenProps & { today: string; onPlanted?: () => void }) {
+  quiet = false,
+}: ScreenProps & {
+  today: string;
+  onPlanted?: () => void;
+  /** Beside a more important action, the button is lighter. */
+  quiet?: boolean;
+}) {
   const garden = store.data.garden;
   const state = gardenState(store.data, today);
   const action = useAction();
@@ -497,10 +503,14 @@ export function GardenCard({
         </svg>
         <div>
           <p className="eyebrow">MEU JARDIM DOS SONHOS</p>
-          <h2>Plante o seu sonho</h2>
-          <p>Ela cresce com cada passo que você dá.</p>
+          <h2>Comece a cultivar seu jardim</h2>
+          <p>Escolha uma planta. Ela cresce com cada passo que você dá.</p>
           <div className="inline-actions">
-            <button type="button" onClick={() => setPicking(true)}>
+            <button
+              type="button"
+              className={quiet ? "secondary" : undefined}
+              onClick={() => setPicking(true)}
+            >
               <Sprout size={17} /> Escolher minha planta
             </button>
             {gardenPreviewEnabled && (
@@ -737,7 +747,7 @@ export function Garden({ store }: ScreenProps) {
                 </>
               ) : (
                 <p>
-                  Com uma meta alcançada, o vaso vira canteiro e você planta.
+                  Com 2 etapas conquistadas, o vaso vira canteiro e você planta.
                 </p>
               )}
             </section>
@@ -800,8 +810,8 @@ export function Garden({ store }: ScreenProps) {
             <ul className="garden-how">
               <li>
                 <strong>Para crescer:</strong> cada passo feito, cada dia
-                regado, cada dia no diário, cada etapa e cada meta alcançada
-                fazem as suas plantas crescerem.
+                regado, cada dia no diário, e cada etapa conquistada fazem as
+                suas plantas crescerem.
               </li>
               <li>
                 <strong>Para não murchar:</strong> cuide um pouco por dia. Se
@@ -809,14 +819,14 @@ export function Garden({ store }: ScreenProps) {
                 você cuida.
               </li>
               <li>
-                <strong>Mais espaço:</strong> com a primeira meta alcançada, o
-                vaso vira canteiro. Com o primeiro sonho realizado, vira um
-                jardim com 9 lugares.
+                <strong>Mais espaço:</strong> com 2 etapas conquistadas, o vaso
+                vira canteiro. Com o primeiro sonho realizado, vira um jardim
+                com 9 lugares.
               </li>
               <li>
-                <strong>Sementes:</strong> você ganha com etapas, metas, sonhos
-                e a cada 7 dias de cuidado. Com o canteiro cheio, uma semente
-                serve para trocar uma planta por outra.
+                <strong>Sementes:</strong> você ganha com etapas, sonhos e a
+                cada 7 dias de cuidado. Com o canteiro cheio, uma semente serve
+                para trocar uma planta por outra.
               </li>
               <li>
                 <strong>Enfeites e vasos:</strong> chegam com as conquistas.

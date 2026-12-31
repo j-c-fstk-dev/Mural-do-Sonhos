@@ -392,7 +392,7 @@ export function RoutinePlanner({
             .run(() =>
               store.mutate((data) => {
                 const target = data.goals.find((item) => item.id === goal.id);
-                if (!target) throw new Error("Esta meta foi removida.");
+                if (!target) throw new Error("Esta etapa foi removida.");
                 scheduleRoutine(
                   target,
                   {
@@ -532,7 +532,7 @@ function SessionRecorder({
             .run(() =>
               store.mutate((data) => {
                 const target = data.goals.find((item) => item.id === goal.id);
-                if (!target) throw new Error("Esta meta foi removida.");
+                if (!target) throw new Error("Esta etapa foi removida.");
                 recordRoutine(
                   target,
                   cycle.id,
