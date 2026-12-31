@@ -1447,6 +1447,9 @@
 }
 .session-open:hover:not(:disabled) {
   background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .session-open small {
   display: flex;
@@ -1467,8 +1470,21 @@
   border-radius: 50%;
   color: #7fae88;
 }
-.session-check[aria-pressed="false"]:hover:not(:disabled) {
+/* The round marks stay green under the mouse, and after a tap on a phone. */
+:is(
+    .session-check,
+    .day-ticks button,
+    .pace-week button,
+    .session-week button
+  )[aria-pressed="false"]:hover:not(:disabled) {
   background: #eef5ec;
+  color: #4f7a59;
+}
+:is(.day-ticks button, .session-week button)[aria-pressed="true"]:hover:not(
+    :disabled
+  ) {
+  background: #4f8f5d;
+  color: #fff;
 }
 .stage-sessions button {
   flex-wrap: wrap;
