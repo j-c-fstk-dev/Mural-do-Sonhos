@@ -458,6 +458,9 @@ export function NewDream({
           >
             Prefiro montar sem a IA
           </button>
+          <br />
+          Às vezes a IA fica sobrecarregada. Se ela não responder, suas
+          respostas ficam guardadas: é só tentar de novo.
         </p>
       )}
     </section>

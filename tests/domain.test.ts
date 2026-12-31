@@ -1,3 +1,4 @@
+import { waitToRetry } from "../supabase/functions/_shared/patience";
 import "fake-indexeddb/auto";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -1499,4 +1500,22 @@ test("a Hotmart sale gives access by the buyer's e-mail", async () => {
     ).kind,
     "ignore",
   );
+});
+
+test("a busy AI is asked again, and other errors are not", () => {
+  const busy = new Error("upstream 503");
+  const slow = Object.assign(new Error("slow"), { name: "TimeoutError" });
+  assert.equal(waitToRetry(busy, 0, 50_000, true), 1_500);
+  assert.equal(waitToRetry(busy, 1, 50_000, true), null);
+  assert.equal(waitToRetry(busy, 1, 50_000, false), 4_000);
+  assert.equal(waitToRetry(busy, 2, 50_000, false), null);
+  assert.equal(waitToRetry(new Error("upstream 429"), 0, 50_000, false), 1_500);
+  assert.equal(waitToRetry(new TypeError("network"), 0, 50_000, true), 1_500);
+  // No time left, a bad key or no credit: waiting does not help.
+  assert.equal(waitToRetry(busy, 0, 5_000, false), null);
+  assert.equal(waitToRetry(new Error("upstream 401"), 0, 50_000, false), null);
+  assert.equal(waitToRetry(new Error("truncated"), 0, 50_000, false), null);
+  // After a time-out, only with enough time for a whole new answer.
+  assert.equal(waitToRetry(slow, 0, 55_000, false), 1_500);
+  assert.equal(waitToRetry(slow, 0, 15_000, true), null);
 });

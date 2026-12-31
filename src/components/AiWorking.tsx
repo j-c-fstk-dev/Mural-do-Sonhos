@@ -18,7 +18,7 @@ function Notice() {
     <p className="notice ai-working" role="status">
       <LoaderCircle size={18} className="spin" aria-hidden="true" />
       {slow
-        ? "Ainda preparando. Se a primeira IA demorar, o app tenta outra. Pode levar até um minuto."
+        ? "Ainda preparando. Às vezes a IA fica sobrecarregada e demora mais. Pode levar até um minuto."
         : "A IA está preparando a sugestão. Isso leva alguns segundos."}
     </p>
   );

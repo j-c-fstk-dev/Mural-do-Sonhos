@@ -49,7 +49,7 @@ async function request(payload: Record<string, unknown>) {
           ? "Seu acesso à IA precisa estar ativo."
           : status === 422
             ? "A sugestão repetiu um passo do plano. Você pode criar outro passo."
-            : "A IA não respondeu agora. Tente de novo ou continue à mão.",
+            : "A IA não conseguiu responder agora. Às vezes ela fica sobrecarregada, e isso costuma passar logo. O que você escreveu continua aqui: tente de novo em alguns minutos ou continue à mão.",
     );
   }
   return parseSuggestion(data);
