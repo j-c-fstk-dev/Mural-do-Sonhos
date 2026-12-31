@@ -7,8 +7,13 @@ export type TrailStep = {
   how: string[];
   tip: string;
   minutes: number | null;
+} & Pace;
+/** How often a step is done. With nothing, it is done in one go. */
+export type Pace = {
   /** On how many days it is done, when more than one. */
   days?: number;
+  /** For good, on these days of the week (0 is Sunday): a session. */
+  weekdays?: number[];
 };
 export type TrailStage = {
   title: string;
@@ -43,6 +48,13 @@ export function stepDays(value: unknown) {
   return days >= 2 && days <= 90 ? days : undefined;
 }
 
+function stepWeekdays(value: unknown) {
+  const days = (Array.isArray(value) ? value : []).filter(
+    (day) => Number.isInteger(day) && day >= 0 && day <= 6,
+  ) as number[];
+  return [...new Set(days)].sort();
+}
+
 const text = (value: unknown, limit: number) =>
   typeof value === "string"
     ? value.trim().replace(/\s+/g, " ").slice(0, limit).trim()
@@ -63,13 +75,15 @@ export function readStep(value: unknown): TrailStep | null {
   const title = text(step.title, trailLimits.title);
   if (!title) return null;
   const minutes = Math.round(Number(step.minutes));
-  const days = stepDays(step.days);
+  const weekdays = stepWeekdays(step.weekdays);
+  const days = weekdays.length ? undefined : stepDays(step.days);
   return {
     title,
     how: lines(step.how, trailLimits.how, trailLimits.line),
     tip: text(step.tip, trailLimits.text),
     minutes: minutes >= 1 && minutes <= 600 ? minutes : null,
     ...(days ? { days } : {}),
+    ...(weekdays.length ? { weekdays } : {}),
   };
 }
 

@@ -1,4 +1,4 @@
-import { localDate, type Workspace } from "./model";
+import { isSession, localDate, type Workspace } from "./model";
 
 /** One thing that happened, split for display; text is the line for the AI. */
 export type ReportEntry = {
@@ -28,14 +28,18 @@ export function reportContext(
     // The days of a longer step; its last one is the step itself.
     (task.day_checks ?? []).forEach((at, index) => {
       const day = localDate(new Date(at));
-      if (index + 1 < task.days! && inPeriod(day))
+      const last = task.days === index + 1;
+      const label = task.days
+        ? `Dia ${index + 1} de ${task.days}`
+        : "Sessão feita";
+      if (!last && inPeriod(day))
         entries.push({
           day,
           at,
-          label: `Dia ${index + 1} de ${task.days}`,
+          label,
           title: task.title,
           goal: goal.title,
-          text: `Dia ${index + 1} de ${task.days} do passo em “${goal.title}”: ${task.title}`,
+          text: `${label} em “${goal.title}”: ${task.title}`,
         });
     });
     if (task.status !== "done" || !task.completed_at) continue;
@@ -89,7 +93,10 @@ export function reportContext(
     goals: goals.map((goal) => {
       const parent = goal.parent_goal_id && byId.get(goal.parent_goal_id);
       const pending = data.tasks.find(
-        (task) => task.goal_id === goal.id && task.status === "pending",
+        (task) =>
+          task.goal_id === goal.id &&
+          task.status === "pending" &&
+          !isSession(task),
       );
       return `${parent ? `${parent.title} → ` : ""}${goal.title} (${goal.reached_at ? "alcançada" : "em aberto"})${goal.success_criterion ? ` · Critério: ${goal.success_criterion}` : ""}${pending && !goal.reached_at ? ` · Passo pendente: ${pending.title}` : ""}`;
     }),

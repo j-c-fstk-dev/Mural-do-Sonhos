@@ -160,7 +160,7 @@ export function carePoints(data: Workspace, from: string, today = localDate()) {
   const dayOf = (iso: string) => localDate(new Date(iso));
   let points = 0;
   for (const task of data.tasks)
-    if (task.days) {
+    if (task.days || task.weekdays) {
       // Each day a longer step was cared for is worth one step.
       for (const day of new Set((task.day_checks ?? []).map(dayOf)))
         if (counts(day)) points += pointsTable.step;

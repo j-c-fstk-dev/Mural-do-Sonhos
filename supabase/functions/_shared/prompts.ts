@@ -98,6 +98,7 @@ const stepRules = `Como escrever cada passo:
 - tip: uma dica curta que evita o erro mais comum ou deixa o passo mais fácil.
 - minutes: número inteiro de minutos, dentro do tempo que a pessoa disse ter. Se o passo não cabe, divida em dois.
 - days: em quantos dias diferentes o passo é feito. Quase sempre 1. Use mais (2 a 60) só quando o passo é para repetir ou juntar por vários dias, como "Anotar os gastos por uma semana" (7). Aí minutes é o tempo de cada dia.
+- weekdays: só quando a pessoa disse que quer ou precisa fazer aquilo sempre, sem data para acabar, todo dia ou em dias fixos da semana. É a lista desses dias, de 0 (domingo) a 6 (sábado). Um passo assim não termina e não conta para a etapa, então a etapa precisa de outros passos. Nos outros casos, deixe weekdays de fora.
 - Quando algo precisa de treino, crie passos de treino que avancem (mais difícil, mais longo, outra parte), nunca o mesmo passo repetido.
 - O passo depende só da pessoa. "Ser contratada" ou "ser aprovada" não são passos: enviar, praticar, perguntar e comparar são.`;
 

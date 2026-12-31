@@ -1,37 +1,103 @@
-import { stepDays } from "../../supabase/functions/_shared/trail";
+import { useId } from "react";
+import { stepDays, type Pace } from "../../supabase/functions/_shared/trail";
 
 const choices = [...Array.from({ length: 31 }, (_, i) => i + 1), 45, 60, 90];
+const everyDay = [0, 1, 2, 3, 4, 5, 6];
+const letters = ["D", "S", "T", "Q", "Q", "S", "S"];
+const names = [
+  "domingo",
+  "segunda",
+  "terça",
+  "quarta",
+  "quinta",
+  "sexta",
+  "sábado",
+];
 
-/** How many days a step takes. One day is the usual step. */
-export function DaysSelect({
+/**
+ * How often a step is done: once, on some days, or always. A step done always,
+ * every day or on some days of the week, becomes a session.
+ */
+export function PaceField({
+  label,
+  ariaLabel,
   value,
   from = 1,
+  disabled,
   onChange,
-  ...rest
 }: {
-  value?: number;
+  label: string;
+  ariaLabel?: string;
+  value: Pace;
   /** The fewest days that can be chosen, besides one. */
   from?: number;
-  onChange: (days: number | undefined) => void;
-} & Omit<React.ComponentProps<"select">, "value" | "onChange">) {
-  const days = stepDays(value) ?? 1;
+  disabled?: boolean;
+  onChange: (pace: Pace) => void;
+}) {
+  const id = useId();
+  const { weekdays } = value;
+  const days = stepDays(value.days) ?? 1;
   const list = choices.includes(days)
     ? choices
     : [...choices, days].sort((a, b) => a - b);
   return (
-    <select
-      {...rest}
-      value={days}
-      onChange={(event) => onChange(stepDays(event.target.value))}
-    >
-      {list
-        .filter((item) => item === 1 || item >= from)
-        .map((item) => (
-          <option key={item} value={item}>
-            {item === 1 ? "1 dia" : `${item} dias`}
-          </option>
-        ))}
-    </select>
+    <div className="pace-field">
+      <label htmlFor={id}>{label}</label>
+      <select
+        id={id}
+        aria-label={ariaLabel}
+        disabled={disabled}
+        value={!weekdays ? days : weekdays.length === 7 ? "daily" : "weekly"}
+        onChange={({ target }) =>
+          onChange(
+            target.value === "daily"
+              ? { weekdays: everyDay }
+              : target.value === "weekly"
+                ? { weekdays: [new Date().getDay()] }
+                : { days: stepDays(target.value) },
+          )
+        }
+      >
+        <optgroup label="Até terminar">
+          {list
+            .filter((item) => item === 1 || item >= from)
+            .map((item) => (
+              <option key={item} value={item}>
+                {item === 1 ? "1 dia" : `${item} dias`}
+              </option>
+            ))}
+        </optgroup>
+        <optgroup label="Sempre (vira sessão)">
+          <option value="daily">Todo dia</option>
+          <option value="weekly">Semanal</option>
+        </optgroup>
+      </select>
+      {weekdays && (
+        <div className="pace-week" role="group" aria-label="Dias da semana">
+          {letters.map((letter, day) => {
+            const on = weekdays.includes(day);
+            return (
+              <button
+                key={day}
+                type="button"
+                aria-pressed={on}
+                aria-label={names[day]}
+                disabled={disabled || (on && weekdays.length === 1)}
+                onClick={() =>
+                  onChange({
+                    weekdays: everyDay.filter((item) =>
+                      item === day ? !on : weekdays.includes(item),
+                    ),
+                  })
+                }
+              >
+                {letter}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 

@@ -155,6 +155,8 @@ export function TrailMap({
                 <span>
                   Etapa {number}
                   {state === "done" && " · conquistada"}
+                  {stage.sessions.length > 0 &&
+                    ` · ${stage.sessions.length} ${stage.sessions.length === 1 ? "sessão" : "sessões"}`}
                   {sessions && ` · sessões ${sessions.done}/${sessions.total}`}
                 </span>
                 <strong>{goal.title}</strong>

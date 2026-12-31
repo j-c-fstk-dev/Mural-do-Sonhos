@@ -8,7 +8,7 @@ import {
   type TrailStep,
 } from "../../supabase/functions/_shared/trail";
 import { Plant, Pot } from "../components/GardenArt";
-import { DaysSelect } from "../components/StepDays";
+import { PaceField } from "../components/StepDays";
 import { Feedback, type ScreenProps } from "../components/ui";
 import { aiEnabled, suggest } from "../data/dreamAi";
 import { allDreams, setBoardDream } from "../data/dreams";
@@ -696,22 +696,26 @@ function DraftTrail({
                     >
                       <Trash2 size={16} />
                     </button>
-                    <label className="draft-step-days">
-                      Dias para completar
-                      <DaysSelect
-                        aria-label={`Dias do passo ${at + 1}`}
-                        value={step.days}
-                        onChange={(days) =>
-                          setStage(index, {
-                            steps: stage.steps.map((item, i) => {
-                              if (i !== at) return item;
-                              const { days: _, ...rest } = item;
-                              return days ? { ...rest, days } : rest;
-                            }),
-                          })
-                        }
-                      />
-                    </label>
+                    <PaceField
+                      label="Dias para completar"
+                      ariaLabel={`Dias do passo ${at + 1}`}
+                      value={step}
+                      onChange={(pace) =>
+                        setStage(index, {
+                          steps: stage.steps.map((item, i) => {
+                            if (i !== at) return item;
+                            const { days: _d, weekdays: _w, ...rest } = item;
+                            return {
+                              ...rest,
+                              ...(pace.days ? { days: pace.days } : {}),
+                              ...(pace.weekdays
+                                ? { weekdays: pace.weekdays }
+                                : {}),
+                            };
+                          }),
+                        })
+                      }
+                    />
                   </div>
                 ))}
                 {stage.steps.length < 12 && (
@@ -783,6 +787,9 @@ function DraftTrail({
                   {stage.steps.map((step, at) => (
                     <li key={at}>
                       {step.title}
+                      {step.weekdays && (
+                        <span className="muted"> · sessão</span>
+                      )}
                       {step.days && (
                         <span className="muted"> · {step.days} dias</span>
                       )}

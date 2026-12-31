@@ -9,8 +9,10 @@ import {
 import { progressLimits } from "../../supabase/functions/_shared/progress";
 import { addDream, allDreams, setGoalReached } from "./dreams";
 import {
+  isSession,
   localDate,
   markedToday,
+  marksOn,
   now,
   rowBase,
   type Goal,
@@ -28,6 +30,8 @@ export type Stage = {
   /** The bigger goal it belongs to, in older plans. */
   parent?: Goal;
   steps: Task[];
+  /** Steps that became sessions: they go on for good and never count. */
+  sessions: Task[];
   done: number;
   state: "done" | "now" | "ahead";
 };
@@ -65,7 +69,8 @@ export function dreamTrail(data: Workspace, dream: Dream): Trail {
   }
   let found = false;
   const stages = list.map(({ goal, parent }, index): Stage => {
-    const steps = stepsOf(goal);
+    const all = stepsOf(goal);
+    const steps = all.filter((step) => !isSession(step));
     const state = goal.reached_at ? "done" : found ? "ahead" : "now";
     if (state === "now") found = true;
     return {
@@ -73,6 +78,7 @@ export function dreamTrail(data: Workspace, dream: Dream): Trail {
       parent,
       number: index + 1,
       steps,
+      sessions: all.filter(isSession),
       done: steps.filter((step) => step.status === "done").length,
       state,
     };
@@ -170,6 +176,7 @@ export function addSteps(
       ...(step.tip ? { tip: step.tip } : {}),
       ...(step.minutes ? { minutes: step.minutes } : {}),
       ...(step.days ? { days: step.days } : {}),
+      ...(step.weekdays ? { weekdays: step.weekdays } : {}),
     });
 }
 
@@ -178,10 +185,10 @@ export function untouchedStages(data: Workspace, dreamId: string) {
   const dream = allDreams(data).find((item) => item.id === dreamId);
   if (!dream) return [];
   return dreamTrail(data, dream).stages.filter(
-    ({ goal, done, steps }) =>
+    ({ goal, done, steps, sessions }) =>
       !goal.reached_at &&
       !done &&
-      !steps.some((step) => step.day_checks?.length) &&
+      ![...steps, ...sessions].some((step) => step.day_checks?.length) &&
       !goal.routine_cycles?.length,
   );
 }
@@ -226,7 +233,9 @@ export function removeStages(data: Workspace, ids: string[]) {
 export function moveStep(data: Workspace, taskId: string, by: -1 | 1) {
   const task = data.tasks.find((item) => item.id === taskId);
   if (!task) return;
-  const around = data.tasks.filter((item) => item.goal_id === task.goal_id);
+  const around = data.tasks.filter(
+    (item) => item.goal_id === task.goal_id && !isSession(item),
+  );
   const other = around[around.indexOf(task) + by];
   if (!other) return;
   const [a, b] = [data.tasks.indexOf(task), data.tasks.indexOf(other)];
@@ -300,8 +309,42 @@ export function doneLines(steps: Task[]) {
     );
 }
 
+const weekNames = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+
+/** "Todo dia", "Seg, qua e sex", with the time when there is one. */
+export function sessionText({ weekdays = [], time, minutes }: Task) {
+  const list = weekdays.map((day) => weekNames[day]).join(", ");
+  const text =
+    weekdays.length === 7
+      ? "Todo dia"
+      : `${list.charAt(0).toUpperCase()}${list.slice(1)}`.replace(
+          /, ([^,]*)$/,
+          " e $1",
+        );
+  return [text, time, minutes && timeText(minutes)].filter(Boolean).join(" · ");
+}
+
+/** This week, from Sunday, as the days of one session. */
+export function sessionWeek(task: Task, today: string) {
+  const start = new Date(`${today}T12:00:00`);
+  start.setDate(start.getDate() - start.getDay());
+  return weekNames.map((name, index) => {
+    const date = new Date(start);
+    date.setDate(start.getDate() + index);
+    const day = localDate(date);
+    return {
+      day,
+      name: date.toLocaleDateString("pt-BR", { weekday: "long" }),
+      letter: name.charAt(0).toUpperCase(),
+      planned: !!task.weekdays?.includes(index),
+      done: marksOn(task, day),
+    };
+  });
+}
+
 /** What the button that marks a step says. */
 export function doLabel(step: Task) {
+  if (isSession(step)) return markedToday(step) ? "Feito hoje" : "Já fiz hoje";
   if (!step.days) return "Já fiz";
   const count = step.day_checks?.length ?? 0;
   return markedToday(step)

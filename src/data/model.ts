@@ -1,5 +1,5 @@
 import { progressLimits } from "../../supabase/functions/_shared/progress";
-import { trailLimits } from "../../supabase/functions/_shared/trail";
+import { trailLimits, type Pace } from "../../supabase/functions/_shared/trail";
 import { PORTRAIT_HEIGHT } from "./muralFormat";
 import {
   brandPapers,
@@ -320,6 +320,10 @@ export const workspaceSchema = z
                           tip: z.string().max(500),
                           minutes: z.number().int().min(1).max(600).nullable(),
                           days: z.number().int().min(2).max(90).optional(),
+                          weekdays: z
+                            .array(z.number().int().min(0).max(6))
+                            .max(7)
+                            .optional(),
                         }),
                       )
                       .max(20),
@@ -385,7 +389,14 @@ export const workspaceSchema = z
           minutes: z.number().int().min(1).max(600).optional(),
           /** A step of several days, and the moment each day was marked. */
           days: z.number().int().min(2).max(90).optional(),
-          day_checks: z.array(timestamp).max(90).optional(),
+          day_checks: z.array(timestamp).max(4000).optional(),
+          /** A session: done for good, on these days of the week. */
+          weekdays: z.array(z.number().int().min(0).max(6)).max(7).optional(),
+          /** When the session starts ("19:30"), for its reminder. */
+          time: z
+            .string()
+            .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+            .optional(),
         }),
       )
       .max(2000),
@@ -732,7 +743,10 @@ export function markDays(data: Workspace, taskId: string, count: number) {
 /** "Já fiz": finishes the step, or marks one more of its days. */
 export function doStep(data: Workspace, taskId: string) {
   const task = data.tasks.find((row) => row.id === taskId);
-  if (task?.days) markDays(data, taskId, (task.day_checks?.length ?? 0) + 1);
+  if (task && isSession(task)) {
+    if (!markedToday(task)) markSession(data, taskId, localDate());
+  } else if (task?.days)
+    markDays(data, taskId, (task.day_checks?.length ?? 0) + 1);
   else changeTask(data, taskId, { status: "done" });
 }
 
@@ -743,18 +757,48 @@ export function undoStep(data: Workspace, taskId: string) {
   else changeTask(data, taskId, { status: "pending" });
 }
 
-/** Sets how many days a pending step takes; what was marked stays. */
-export function setStepDays(task: Task, days?: number) {
+/** A step done for good, on some days of the week, until it is ended. */
+export const isSession = (task: Task) =>
+  !!task.weekdays?.length && task.status === "pending";
+
+/** Whether a day of the step was marked on this date. */
+export const marksOn = (task: Task, day: string) =>
+  !!task.day_checks?.some((at) => localDate(new Date(at)) === day);
+
+/** Marks or unmarks one day of a session. */
+export function markSession(data: Workspace, taskId: string, day: string) {
+  const task = data.tasks.find((row) => row.id === taskId);
+  if (!task || !isSession(task) || day > localDate())
+    throw new Error("Esta sessão não está disponível.");
+  const at = day === localDate() ? now() : new Date(`${day}T12:00:00`);
+  task.day_checks = marksOn(task, day)
+    ? task.day_checks!.filter((item) => localDate(new Date(item)) !== day)
+    : [...(task.day_checks ?? []), new Date(at).toISOString()].sort();
+  task.updated_at = now();
+}
+
+/** Sets how often a pending step is done; what was marked stays. */
+export function setStepPace(task: Task, { days, weekdays }: Pace) {
   if (task.status === "done") return;
+  if (weekdays?.length) {
+    task.weekdays = weekdays;
+    // The days of the week take the place of one date.
+    task.scheduled_on = null;
+    delete task.days;
+    return;
+  }
+  const ended = isSession(task);
+  delete task.weekdays;
+  delete task.time;
   if (!days) {
     delete task.days;
     delete task.day_checks;
     return;
   }
-  // At least one day is still ahead: only "Já fiz" finishes a step.
+  // Only "Já fiz" finishes a step: one day at least is still ahead.
+  if (ended) task.day_checks = task.day_checks?.slice(-(days - 1));
   task.days = Math.max(days, (task.day_checks?.length ?? 0) + 1);
 }
 
 /** Whether a day of the step was marked today. */
-export const markedToday = (task: Task) =>
-  !!task.day_checks?.some((at) => localDate(new Date(at)) === localDate());
+export const markedToday = (task: Task) => marksOn(task, localDate());

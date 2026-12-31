@@ -1,15 +1,16 @@
 import { Celebrate } from "../components/Celebrate";
-import { Check, Sparkles } from "lucide-react";
+import { Check, Sparkles, Repeat } from "lucide-react";
 import { useState } from "react";
-import type { TrailStep } from "../../supabase/functions/_shared/trail";
+import type { Pace, TrailStep } from "../../supabase/functions/_shared/trail";
 import { AiWorking } from "../components/AiWorking";
 import { Menu } from "../components/Menu";
-import { DaysSelect } from "../components/StepDays";
+import { SessionTime } from "../components/SessionTime";
+import { PaceField } from "../components/StepDays";
 import { Feedback, Modal, Submit, type ScreenProps } from "../components/ui";
 import { formatDate } from "../data/dates";
 import { aiEnabled, suggest } from "../data/dreamAi";
 import { allDreams, setGoalReached } from "../data/dreams";
-import { changeTask, localDate, now, setStepDays } from "../data/model";
+import { changeTask, localDate, now, setStepPace } from "../data/model";
 import {
   addStage,
   addSteps,
@@ -17,6 +18,7 @@ import {
   doneLines,
   dreamTrail,
   removeStages,
+  sessionText,
 } from "../data/trail";
 import { currentRoutine } from "../data/routines";
 import { useAction } from "../data/useAction";
@@ -169,6 +171,27 @@ export function StageSheet({
           </li>
         ))}
       </ol>
+      {stage.sessions.length > 0 && (
+        <>
+          <h3>Sessões</h3>
+          <ul className="stage-steps stage-sessions">
+            {stage.sessions.map((task) => (
+              <li key={task.id}>
+                <button
+                  type="button"
+                  onClick={() => open({ kind: "step", id: task.id })}
+                >
+                  <span aria-hidden="true">
+                    <Repeat size={15} />
+                  </span>
+                  <strong>{task.title}</strong>
+                  <small>{sessionText(task)}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {(currentRoutine(goal) || planning) && (
         <Routine store={store} goal={goal} startPlanning={planning} />
       )}
@@ -599,7 +622,11 @@ export function StepEditor({
   const [how, setHow] = useState((task?.how ?? []).join("\n"));
   const [date, setDate] = useState(task?.scheduled_on ?? "");
   const [stageId, setStageId] = useState(first?.id ?? "");
-  const [days, setDays] = useState(task?.days);
+  const [pace, setPace] = useState<Pace>({
+    days: task?.days,
+    weekdays: task?.weekdays,
+  });
+  const [time, setTime] = useState(task?.time ?? "");
   const action = useAction();
   if (!first || !dream) return null;
   const stages = dreamTrail(store.data, dream).stages.filter(
@@ -620,9 +647,11 @@ export function StepEditor({
               store.mutate((data) => {
                 if (!task) {
                   addSteps(data, stageId, [
-                    { title: title.trim(), how: lines, days },
+                    { title: title.trim(), how: lines, ...pace },
                   ]);
-                  data.tasks.at(-1)!.scheduled_on = date || null;
+                  const added = data.tasks.at(-1)!;
+                  if (!pace.weekdays) added.scheduled_on = date || null;
+                  else if (time) added.time = time;
                   return;
                 }
                 if (
@@ -638,7 +667,11 @@ export function StepEditor({
                 const found = data.tasks.find((item) => item.id === task.id)!;
                 found.goal_id = stageId;
                 found.how = lines;
-                if (days !== found.days) setStepDays(found, days);
+                setStepPace(found, pace);
+                if (pace.weekdays) {
+                  if (time) found.time = time;
+                  else delete found.time;
+                }
               }),
             )
             .then((ok) => {
@@ -665,15 +698,12 @@ export function StepEditor({
           />
         </label>
         {task?.status !== "done" && (
-          <label>
-            Em quantos dias?{" "}
-            <span className="muted">(a bolinha enche a cada dia)</span>
-            <DaysSelect
-              value={days}
-              from={(task?.day_checks?.length ?? 0) + 1}
-              onChange={setDays}
-            />
-          </label>
+          <PaceField
+            label="Dias para completar"
+            value={pace}
+            from={(task?.days ? (task.day_checks?.length ?? 0) : 0) + 1}
+            onChange={setPace}
+          />
         )}
         {stages.length > 1 && (
           <label>
@@ -690,14 +720,18 @@ export function StepEditor({
             </select>
           </label>
         )}
-        <label>
-          Quando? <span className="muted">(opcional)</span>
-          <input
-            type="date"
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-          />
-        </label>
+        {pace.weekdays ? (
+          <SessionTime value={time} onChange={setTime} />
+        ) : (
+          <label>
+            Quando? <span className="muted">(opcional)</span>
+            <input
+              type="date"
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+            />
+          </label>
+        )}
         <Feedback action={action} />
         <Submit pending={action.pending}>Salvar passo</Submit>
       </form>

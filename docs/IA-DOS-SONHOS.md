@@ -100,6 +100,13 @@ Adicione `VITE_MURAL_AI=on` no escopo **Builds**, inicialmente em **Deploy Previ
 
 A atualização usa os mesmos Secrets e a mesma cota.
 
+## Passos de vários dias e sessões
+
+Em **Dias para completar**, ao criar um passo ou ao abrir ele na trilha:
+
+- **1 a 90 dias**: o passo termina depois desse número de marcações, e o círculo em volta da bolinha enche a cada uma.
+- **Todo dia** ou **Semanal** (dias da semana escolhidos): o passo vira sessão. Não tem fim, não conta para concluir a etapa e aparece no **Início**. Com horário, entra nos lembretes. Termina em ⋯ → **Encerrar sessão**.
+
 ## Rotinas com várias sessões
 
 Nas opções de uma etapa, use **Planejar sessões** para escolher a atividade, a duração por sessão e os dias. A rotina também aparece no **Início** quando o sonho está em foco. Registre cada data como feita, parcial ou não feita, com minutos e uma nota opcional. Um registro parcial fica no histórico sem contar como sessão feita. Corrigir um registro atualiza aquela data.

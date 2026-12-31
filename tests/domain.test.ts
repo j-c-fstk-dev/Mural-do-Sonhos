@@ -3,7 +3,9 @@ import {
   doStep,
   freshWorkspace as newData,
   markDays,
-  setStepDays,
+  localDate as dayOf,
+  markSession,
+  setStepPace,
   undoStep,
 } from "../src/data/model";
 import {
@@ -1687,9 +1689,40 @@ test("a step of several days is done after all of its days", () => {
   assert.equal(task.status, "pending");
   assert.equal(task.day_checks?.length, 2);
   // Fewer days than the marked ones never finish the step on their own.
-  setStepDays(task, 2);
+  setStepPace(task, { days: 2 });
   assert.equal(task.days, 3);
-  setStepDays(task, undefined);
+  setStepPace(task, {});
   assert.equal(task.day_checks, undefined);
   assert.ok(workspaceSchema.safeParse(data).success);
+});
+
+test("a step done for good becomes a session and leaves the count", async () => {
+  const { upcomingSessions } = await import("../src/data/routines");
+  const data = newData();
+  const goal = newStage(data, data.dream.id, { title: "Etapa" });
+  newSteps(data, goal.id, [
+    { title: "Meditar", weekdays: [0, 1, 2, 3, 4, 5, 6] },
+    { title: "Outro" },
+  ]);
+  const [session, step] = data.tasks;
+  const trail = trailOf(data, data.dream);
+  assert.equal(trail.total, 1);
+  assert.equal(trail.step?.id, step.id);
+  assert.deepEqual(trail.stages[0].sessions, [session]);
+  doStep(data, session.id);
+  doStep(data, session.id);
+  assert.equal(session.status, "pending");
+  assert.equal(session.day_checks?.length, 1);
+  assert.equal(pointsOf(data, "2020-01-01"), 1);
+  markSession(data, session.id, dayOf());
+  assert.equal(session.day_checks?.length, 0);
+  session.time = "19:30";
+  const at = new Date("2026-03-02T12:00:00");
+  assert.equal(upcomingSessions(data, at).length, 14);
+  setStepPace(session, { weekdays: [1] });
+  assert.equal(upcomingSessions(data, at).length, 2);
+  assert.ok(workspaceSchema.safeParse(data).success);
+  setStepPace(session, {});
+  assert.equal(trailOf(data, data.dream).total, 2);
+  assert.equal(session.time, undefined);
 });

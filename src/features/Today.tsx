@@ -1,3 +1,4 @@
+import { SessionList } from "../components/Sessions";
 import { ProgressReport } from "./ProgressReport";
 import { Routine } from "./Routine";
 import { currentRoutine } from "../data/routines";
@@ -336,6 +337,13 @@ export function Today({
           onHide={() => setStepsHidden(true)}
         />
       )}
+      <SessionList
+        store={store}
+        sessions={
+          dream.archived ? [] : trail.stages.flatMap((stage) => stage.sessions)
+        }
+        onOpen={(id) => setSheet({ kind: "step", id })}
+      />
       {store.data.goals
         .filter((goal) => focusGoals.has(goal.id) && currentRoutine(goal))
         .map((goal) => (
