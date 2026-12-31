@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, Check, Plus, Star, Trophy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { TrailArt, type TrailPiece } from "../components/TrailArt";
 import type { ScreenProps } from "../components/ui";
 import { decor, type GardenDecor } from "../data/garden";
 import type { Trail } from "../data/trail";
@@ -12,12 +13,23 @@ const decorations = Object.keys(decor) as GardenDecor[];
 
 // Heights of each piece of the path, from the ground up, in pixels.
 const START = 34;
-const SIGN = 96;
+const SIGN = 142;
 const STEP = 112;
 const PLANT = 200;
-const DREAM = 300;
+const DREAM = 520;
+/** Where the gate of the dream stands, above the last stage. */
+const GATE = 64;
 /** How far from the left each step stands, so the path winds. */
 const bends = [34, 60, 72, 60, 34, 22];
+/** What grows in the free corner beside the step of each bend. */
+const beside: (TrailPiece | null)[] = [
+  "flores-chao",
+  "arbusto",
+  null,
+  "flores-chao",
+  "arbusto",
+  null,
+];
 
 type Point = [x: number, y: number];
 
@@ -46,7 +58,12 @@ function layPath(trail: Trail) {
     if (stage.state !== "ahead") walked = line.length;
     y += SIGN;
     const steps = stage.steps.map((step) => {
-      const place = { step, x: bends[turn % bends.length], y };
+      const place = {
+        step,
+        x: bends[turn % bends.length],
+        y,
+        grows: beside[turn % bends.length],
+      };
       turn += 1;
       line.push([place.x, y + STEP / 2]);
       if (step.status === "done" || step.id === trail.step?.id)
@@ -61,7 +78,7 @@ function layPath(trail: Trail) {
     return { stage, sign, steps, plant };
   });
   const top = y;
-  line.push([50, y + DREAM / 2]);
+  line.push([50, y + GATE + 12]);
   if (trail.finished) walked = line.length;
   const height = y + DREAM;
   return { line, walked, stages, top, height };
@@ -158,9 +175,10 @@ export function TrailMap({
                 type="button"
                 className="trail-sign"
                 data-state={state}
-                style={{ bottom: sign + 12 }}
+                style={{ bottom: sign + 4 }}
                 onClick={() => open({ kind: "stage", id: goal.id })}
               >
+                <TrailArt piece="placa-etapa" />
                 <span>
                   Etapa {number}
                   {state === "done" && " · conquistada"}
@@ -169,12 +187,22 @@ export function TrailMap({
                 <strong>{goal.title}</strong>
               </button>
               <ol>
-                {steps.map(({ step, x, y: at }, index) => {
+                {steps.map(({ step, x, y: at, grows }, index) => {
                   const done = step.status === "done";
                   const current = step.id === trail.step?.id && !paused;
                   const left = x < 50;
                   return (
                     <li key={step.id}>
+                      {grows && (
+                        <TrailArt
+                          piece={grows}
+                          className="trail-grows"
+                          style={{
+                            bottom: at + 4,
+                            [left ? "left" : "right"]: 0,
+                          }}
+                        />
+                      )}
                       <button
                         ref={step.id === trail.step?.id ? now : undefined}
                         type="button"
@@ -185,20 +213,31 @@ export function TrailMap({
                         style={{
                           bottom: at,
                           [left ? "left" : "right"]:
-                            `calc(${left ? x : 100 - x}% - 34px)`,
+                            `calc(${left ? x : 100 - x}% - 42px)`,
                           // A button only fills the space with a width.
-                          width: `calc(${left ? 100 - x : x}% + 26px)`,
+                          width: `calc(${left ? 100 - x : x}% + 34px)`,
                         }}
                         onClick={() => open({ kind: "step", id: step.id })}
                       >
                         <span className="trail-stone" aria-hidden="true">
-                          {done ? (
-                            <Check size={30} strokeWidth={3.2} />
-                          ) : current ? (
-                            <Star size={28} fill="currentColor" />
-                          ) : (
-                            index + 1
-                          )}
+                          <TrailArt
+                            piece={
+                              done
+                                ? "pedra-feita"
+                                : current
+                                  ? "pedra-agora"
+                                  : "pedra-depois"
+                            }
+                          />
+                          <span>
+                            {done ? (
+                              <Check size={27} strokeWidth={3.6} />
+                            ) : current ? (
+                              <Star size={25} fill="currentColor" />
+                            ) : (
+                              index + 1
+                            )}
+                          </span>
                         </span>
                         <span className="trail-label">
                           {current && <em>Agora</em>}
@@ -232,29 +271,53 @@ export function TrailMap({
                 }
               >
                 <StagePlant store={store} number={number} stage={growth} />
+                <TrailArt
+                  piece={state === "done" ? "presente-aberto" : "presente"}
+                  className="trail-gift"
+                  style={{ [number % 2 ? "left" : "right"]: "100%" }}
+                />
                 {checking && <em>Conferir a etapa</em>}
               </button>
-              {[0, 1].map((side) => (
-                <img
-                  key={side}
-                  className="trail-decor"
-                  src={art(
-                    `enfeites/${decorations[(number * 2 + side) % decorations.length]}`,
-                  )}
-                  alt=""
-                  loading="lazy"
-                  style={{
-                    bottom: plant + 2 + side * 34,
-                    [side ? "right" : "left"]: side ? "13%" : "14%",
-                  }}
-                />
-              ))}
+              <TrailArt
+                piece="arvore"
+                className="trail-tree"
+                style={{
+                  bottom: plant + 14,
+                  [number % 2 ? "right" : "left"]: 0,
+                }}
+              />
+              <img
+                className="trail-decor"
+                src={art(
+                  `enfeites/${decorations[number % decorations.length]}`,
+                )}
+                alt=""
+                loading="lazy"
+                style={{
+                  bottom: plant + 2,
+                  [number % 2 ? "left" : "right"]: "15%",
+                }}
+              />
             </li>
           );
         })}
       </ol>
       <div className="trail-dream" style={{ bottom: top, height: DREAM }}>
-        <img src={art("extras/sol")} alt="" className="trail-sun" />
+        <TrailArt piece="nuvem-1" className="trail-cloud" />
+        <TrailArt piece="nuvem-2" className="trail-cloud" />
+        <TrailArt
+          piece="portal-sonho"
+          className="trail-gate"
+          style={{ bottom: GATE }}
+        />
+        {(["left", "right"] as const).map((side) => (
+          <TrailArt
+            key={side}
+            piece="arbusto"
+            className="trail-gate-bush"
+            style={{ bottom: GATE - 14, [side]: "calc(50% - 176px)" }}
+          />
+        ))}
         <button
           ref={trail.finished ? now : undefined}
           type="button"

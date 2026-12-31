@@ -1,5 +1,6 @@
-import { Check, ShieldCheck } from "lucide-react";
+import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { TrailArt } from "../components/TrailArt";
 import { Feedback } from "../components/ui";
 import { UNKNOWN } from "../data/trail";
 import { useAction } from "../data/useAction";
@@ -87,7 +88,10 @@ function HoldToSeal({
           />
         </svg>
         <span>
-          <ShieldCheck size={30} aria-hidden="true" />
+          <TrailArt
+            piece="semente-compromisso"
+            style={{ scale: 1 + progress * 0.14 }}
+          />
           Eu me comprometo
         </span>
       </button>

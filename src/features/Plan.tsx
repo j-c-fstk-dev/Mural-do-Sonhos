@@ -25,6 +25,7 @@ import { useAction } from "../data/useAction";
 import { Commitment } from "./Commitment";
 import { DreamMural } from "./DreamMural";
 import { Routine } from "./Routine";
+import { TrailArt } from "../components/TrailArt";
 import { StagePlant } from "./StagePlant";
 import { TrailMap } from "./TrailMap";
 import { TrailSheets, type Sheet } from "./TrailSheets";
@@ -282,7 +283,7 @@ export function Plan({
               <i key={i} style={{ "--i": i } as React.CSSProperties} />
             ))}
           </div>
-          <StagePlant store={store} number={1} stage={5} />
+          <TrailArt piece="portal-sonho" className="party-gate" />
           <p>
             Parabéns! Você realizou “{shown.description}”. Cada passo contou.
           </p>

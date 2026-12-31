@@ -19,6 +19,7 @@ import {
 import { currentRoutine } from "../data/routines";
 import { useAction } from "../data/useAction";
 import { Routine } from "./Routine";
+import { TrailArt } from "../components/TrailArt";
 import { StagePlant } from "./StagePlant";
 import type { OpenSheet } from "./TrailSheets";
 
@@ -240,7 +241,13 @@ export function StageCheck({
             <i key={i} style={{ "--i": i } as React.CSSProperties} />
           ))}
         </div>
-        <StagePlant store={store} number={stage.number} stage={5} />
+        <div className="party-gift">
+          <StagePlant store={store} number={stage.number} stage={5} />
+          <span>
+            <TrailArt piece="presente" />
+            <TrailArt piece="presente-aberto" />
+          </span>
+        </div>
         <p className="party-title">{goal.title}</p>
         {next ? (
           <>
