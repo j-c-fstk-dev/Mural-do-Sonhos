@@ -2097,7 +2097,13 @@ test("a stage has its own sessions, steps and options", async ({ page }) => {
     name: "Feito hoje: Enviar para a vaga 1",
   });
   await expect(daily).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: /^Enviar para a vaga 1/ }).click();
+  // Under the mouse, the name keeps its color: white would vanish.
+  const session = page.getByRole("button", { name: /^Enviar para a vaga 1/ });
+  const color = await session.evaluate((item) => getComputedStyle(item).color);
+  await session.hover();
+  await expect(session).toHaveCSS("text-decoration-line", "underline");
+  await expect(session).toHaveCSS("color", color);
+  await session.click();
   await dialog.getByLabel("Dias para completar").selectOption("weekly");
   page.once("dialog", (item) => void item.accept());
   await dialog.getByLabel("Dias para completar").selectOption("1");
