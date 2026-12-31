@@ -54,7 +54,7 @@ export function Modal({
           onClick={onClose}
           aria-label="Fechar janela"
         >
-          <X size={24} />
+          <X size={20} />
         </button>
       </div>
       {children}
@@ -62,36 +62,16 @@ export function Modal({
     document.body,
   );
 }
-/** A cut-out from the app's own stickers, only to decorate. */
-export function Sticker({
-  name,
-  className = "sticker",
-}: {
-  name: string;
-  className?: string;
-}) {
-  return (
-    <img
-      src={`${import.meta.env.BASE_URL}brand/stickers/${name}.webp`}
-      alt=""
-      draggable={false}
-      className={className}
-    />
-  );
-}
-/** An empty screen: one sticker, one sentence and the next step. */
 export function Empty({
   title,
-  sticker = "flor-de-haste",
   children,
 }: {
   title: string;
-  sticker?: string;
   children: ReactNode;
 }) {
   return (
     <div className="empty-state">
-      <Sticker name={sticker} />
+      <span aria-hidden="true">✧</span>
       <h2>{title}</h2>
       <div>{children}</div>
     </div>
@@ -106,29 +86,24 @@ export function Submit({
 }) {
   return (
     <button type="submit" disabled={pending}>
-      {pending && <LoaderCircle size={20} className="spin" />}
+      {pending && <LoaderCircle size={17} className="spin" />}
       {pending ? "Salvando…" : children}
     </button>
   );
 }
-/** The name of the area on a white label, over the paper of the area. */
 export function PageTitle({
+  eyebrow,
   title,
-  phrase,
   children,
 }: {
+  eyebrow: string;
   title: string;
-  /** A sentence instead of the name of the area: plain letters, easy to read. */
-  phrase?: boolean;
   children?: ReactNode;
 }) {
   return (
     <div className="page-title">
-      <div className="page-band">
-        <h1 tabIndex={-1} className={phrase ? "is-phrase" : undefined}>
-          {title}
-        </h1>
-      </div>
+      <p className="eyebrow">{eyebrow}</p>
+      <h1 tabIndex={-1}>{title}</h1>
       {children && <p className="page-subtitle">{children}</p>}
     </div>
   );

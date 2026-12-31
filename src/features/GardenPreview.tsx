@@ -37,7 +37,7 @@ export function GardenPreview() {
   );
   return (
     <>
-      <PageTitle title="Como o jardim cresce">
+      <PageTitle eyebrow="MEU JARDIM DOS SONHOS" title="Como o jardim cresce">
         Veja todas as fases, vasos e níveis do jardim. Isto é só uma prévia: o
         seu jardim não muda.
       </PageTitle>

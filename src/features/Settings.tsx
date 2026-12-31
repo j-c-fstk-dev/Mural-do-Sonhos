@@ -64,7 +64,7 @@ export function Settings({
   const [canShare] = useState(canShareBackup);
   return (
     <>
-      <PageTitle title="Cópias e ajustes">
+      <PageTitle eyebrow="SEUS ARQUIVOS" title="Cópias e ajustes">
         {cloudPhotosOn()
           ? "Tudo fica neste aparelho e também na sua cópia na nuvem."
           : "O mural e as fotos ficam só neste aparelho. Guarde uma cópia de vez em quando."}
@@ -114,7 +114,7 @@ export function Settings({
                 )
               }
             >
-              <Download size={20} /> Baixar cópia
+              <Download size={17} /> Baixar cópia
             </button>
             {canShare && (
               <button
@@ -127,7 +127,7 @@ export function Settings({
                   )
                 }
               >
-                <Share2 size={20} /> Enviar cópia para…
+                <Share2 size={17} /> Enviar cópia para…
               </button>
             )}
           </div>
@@ -188,7 +188,7 @@ export function Settings({
             disabled={action.pending}
             onClick={() => input.current?.click()}
           >
-            <Upload size={20} /> Escolher arquivo
+            <Upload size={17} /> Escolher arquivo
           </button>
           <input
             ref={input}
@@ -265,7 +265,7 @@ export function Settings({
                   });
               }}
             >
-              <Trash2 size={20} /> Apagar todos os dados
+              <Trash2 size={17} /> Apagar todos os dados
             </button>
           </div>
         </details>
@@ -333,7 +333,7 @@ function AccountCard({ account }: { account: Account }) {
             );
           }}
         >
-          <LogOut size={20} aria-hidden="true" /> Sair da conta
+          <LogOut size={16} aria-hidden="true" /> Sair da conta
         </button>
       </div>
     </details>

@@ -172,7 +172,7 @@ export function Diary({ store }: ScreenProps) {
   const action = useAction();
   return (
     <>
-      <PageTitle title="Meu diário">
+      <PageTitle eyebrow="MEU DIÁRIO DIGITAL" title="Meu diário">
         Aqui você registra como foi o seu dia.
       </PageTitle>
       <EntryForm key={today} store={store} day={today} entry={todayEntry} />
@@ -259,7 +259,7 @@ export function Diary({ store }: ScreenProps) {
         </section>
       )}
       <p className="diary-to-week">
-        <a href="#/revisao">Ver o que avançou na semana</a>
+        <a href="#/revisao">Ver o que avançou na semana →</a>
       </p>
     </>
   );
@@ -288,7 +288,7 @@ export function WeekSummary({ store }: ScreenProps) {
             className="secondary"
             onClick={() => setWeeksBack((value) => value + 1)}
           >
-            Semana anterior
+            ← Semana anterior
           </button>
           {weeksBack > 0 && (
             <button
@@ -296,7 +296,7 @@ export function WeekSummary({ store }: ScreenProps) {
               className="secondary"
               onClick={() => setWeeksBack((value) => value - 1)}
             >
-              Próxima semana
+              Próxima semana →
             </button>
           )}
         </div>

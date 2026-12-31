@@ -95,8 +95,8 @@ export function CloudCopy({ store }: ScreenProps) {
     void action.run(
       () => restoreCloudCopy(store),
       remoteMural
-        ? "Plano, mural e fotos restaurados da nuvem."
-        : "Plano restaurado da nuvem.",
+        ? "Plano, mural e fotos restaurados da nuvem. ✦"
+        : "Plano restaurado da nuvem. ✦",
     );
   };
   const remoteText = (stamp: string) =>
@@ -199,7 +199,7 @@ export function CloudCopy({ store }: ScreenProps) {
                 )
               }
             >
-              <CloudOff size={20} aria-hidden="true" /> Desligar
+              <CloudOff size={16} aria-hidden="true" /> Desligar
             </button>
             <button
               className="text-button"
@@ -219,7 +219,7 @@ export function CloudCopy({ store }: ScreenProps) {
           </div>
           <div className="cloud-photos">
             <h3>
-              <Images size={20} aria-hidden="true" /> Mural, diário e fotos
+              <Images size={18} aria-hidden="true" /> Mural, diário e fotos
             </h3>
             {photos ? (
               <>
@@ -260,7 +260,7 @@ export function CloudCopy({ store }: ScreenProps) {
                   onClick={() =>
                     void action.run(
                       () => setCloudPhotos(store, true),
-                      "Mural e fotos guardados na nuvem.",
+                      "Mural e fotos guardados na nuvem. ✦",
                     )
                   }
                 >

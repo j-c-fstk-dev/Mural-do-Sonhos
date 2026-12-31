@@ -51,7 +51,7 @@ export function SendFeedback({ email }: { email?: string }) {
   );
   return (
     <>
-      <PageTitle title="Erros e sugestões">
+      <PageTitle eyebrow="FALE COM A GENTE" title="Erros e sugestões">
         Algo não funcionou ou faltou alguma coisa? Conte para a gente.
       </PageTitle>
       {feedbackAvailable ? (
@@ -68,7 +68,7 @@ export function SendFeedback({ email }: { email?: string }) {
                     checked={kind === value}
                     onChange={() => setKind(value)}
                   />
-                  <Icon size={20} aria-hidden="true" />
+                  <Icon size={19} aria-hidden="true" />
                   <strong>{label}</strong>
                 </label>
               );
@@ -89,7 +89,7 @@ export function SendFeedback({ email }: { email?: string }) {
           </p>
           <Feedback action={action} />
           <button disabled={action.pending || !message.trim()}>
-            <Send size={20} aria-hidden="true" />
+            <Send size={17} aria-hidden="true" />
             {action.pending ? "Enviando…" : "Enviar"}
           </button>
           <p className="small muted">

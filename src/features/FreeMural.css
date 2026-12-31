@@ -73,11 +73,9 @@
   touch-action: none;
   user-select: none;
 }
-@media (hover: hover) {
-  .free-item:hover:not(:disabled) {
-    background: transparent;
-    transform: none;
-  }
+.free-item:hover:not(:disabled) {
+  background: transparent;
+  transform: none;
 }
 .free-item:active {
   cursor: grabbing;
@@ -93,10 +91,8 @@
 .free-item-photo {
   background: #fffcf6;
 }
-@media (hover: hover) {
-  .free-item-photo:hover:not(:disabled) {
-    background: #fffcf6;
-  }
+.free-item-photo:hover:not(:disabled) {
+  background: #fffcf6;
 }
 .free-item img.book-photo-resized {
   object-fit: fill;
@@ -109,7 +105,7 @@
 .book-transform {
   z-index: 2;
   pointer-events: none;
-  outline: 1px solid var(--plum);
+  outline: 1px solid #704885;
   outline-offset: -1px;
 }
 .book-transform .book-handle {
@@ -130,10 +126,8 @@
   pointer-events: auto;
   touch-action: none;
 }
-@media (hover: hover) {
-  .book-transform .book-handle:hover:not(:disabled) {
-    background: #f1e5f4a0;
-  }
+.book-transform .book-handle:hover:not(:disabled) {
+  background: #f1e5f4a0;
 }
 .book-handle::before {
   content: "";
@@ -212,14 +206,12 @@
   min-width: 48px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--plum);
+  border: 1px solid #d9c9e0;
+  background: #fffaf6;
+  color: #5f4a70;
 }
-@media (hover: hover) {
-  .mural-icon-action:hover:not(:disabled) {
-    background: var(--area);
-  }
+.mural-icon-action:hover:not(:disabled) {
+  background: #efe5f4;
 }
 .book-insert {
   display: flex;
@@ -229,12 +221,12 @@
 .book-insert button {
   flex: 1;
   padding: 5px 2px;
-  font-size: 13px;
-  min-height: 44px;
+  font-size: 11px;
+  min-height: 40px;
 }
 .book-insert button[aria-expanded="true"] {
-  background: var(--area);
-  color: var(--ink);
+  background: #ede4f1;
+  color: #472c57;
 }
 .book-insert svg {
   flex: none;
@@ -244,7 +236,7 @@
   gap: 7px;
 }
 .book-text-insert button {
-  font-size: 13px;
+  font-size: 12px;
   padding: 8px;
 }
 .free-photo-picker,
@@ -265,19 +257,17 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  background: var(--ground);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  background: #fbf7f1;
+  color: #493653;
+  border: 1px solid #eadfeb;
+  border-radius: 6px;
   box-shadow: none;
-  font-size: 13px;
+  font-size: 11px;
 }
-@media (hover: hover) {
-  .free-photo-choice:hover:not(:disabled),
-  .free-sticker-picker button:hover:not(:disabled) {
-    background: var(--area);
-    color: var(--ink);
-  }
+.free-photo-choice:hover:not(:disabled),
+.free-sticker-picker button:hover:not(:disabled) {
+  background: #efe5f4;
+  color: #482e59;
 }
 .free-sticker-picker img {
   width: 48px;
@@ -305,22 +295,17 @@
 }
 .free-layer-list button {
   width: 100%;
-  min-height: 44px;
+  min-height: 36px;
   padding: 5px 8px;
   justify-content: start;
-  color: var(--plum);
+  color: #543b5f;
   background: transparent;
   box-shadow: none;
 }
+.free-layer-list button:hover:not(:disabled),
 .free-layer-list button[aria-pressed="true"] {
-  background: var(--area);
-  color: var(--ink);
-}
-@media (hover: hover) {
-  .free-layer-list button:hover:not(:disabled) {
-    background: var(--area);
-    color: var(--ink);
-  }
+  background: #ede4f1;
+  color: #472c57;
 }
 @media (pointer: coarse) {
   .book-transform .book-handle {
@@ -338,14 +323,14 @@
   top: 100%;
   left: 50%;
   transform: translate(-50%, 4px);
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 36px;
+  min-height: 36px;
   padding: 5px;
   pointer-events: auto;
-  color: var(--plum);
-  background: var(--card);
-  border: 1px solid var(--plum);
-  border-radius: 12px;
+  color: #633c79;
+  background: #fff;
+  border: 1px solid #704885;
+  border-radius: 7px;
   box-shadow: none;
 }
 .book-transform .book-edit-here[data-inside="true"] {
@@ -362,9 +347,9 @@
   top: 0;
   min-width: max(140px, 100%);
   padding: 5px;
-  background: var(--card);
-  border: 2px solid var(--plum);
-  border-radius: 12px;
+  background: #fffdf8;
+  border: 2px solid #704885;
+  border-radius: 8px;
 }
 .book-inline-text[data-left="true"] {
   left: auto;
@@ -383,9 +368,9 @@
   font-size: 16px;
 }
 .book-inline-text button {
-  min-height: 44px;
+  min-height: 35px;
   padding: 4px 7px;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .book-text-insert button {
@@ -393,28 +378,21 @@
   justify-items: start;
   text-align: left;
   gap: 2px;
-  color: var(--plum);
-  background: var(--card);
-  border: 1px solid var(--line);
+  color: #50385c;
+  background: #fffdf9;
+  border: 1px solid #ddcfe1;
 }
-@media (hover: hover) {
-  .book-text-insert button:hover:not(:disabled) {
-    color: var(--ink);
-    background: var(--area);
-  }
+.book-text-insert button:hover:not(:disabled) {
+  color: #422653;
+  background: #efe5f4;
 }
 .book-text-insert button span {
   font-weight: 400;
 }
 
-.free-item-photo[data-frame="polaroid"] {
+.free-item-photo[data-frame="polaroid"],
+.free-item-photo[data-frame="polaroid"]:hover:not(:disabled) {
   background: #fffdf8;
-}
-
-@media (hover: hover) {
-  .free-item-photo[data-frame="polaroid"]:hover:not(:disabled) {
-    background: #fffdf8;
-  }
 }
 .free-item-photo[data-frame="polaroid"] img {
   position: absolute;
@@ -449,18 +427,13 @@
   [data-frame="album"],
   [data-frame="kraft"],
   [data-frame="film"]
-) {
+),
+.free-item-photo:is(
+    [data-frame="album"],
+    [data-frame="kraft"],
+    [data-frame="film"]
+  ):hover:not(:disabled) {
   background: var(--photo-frame-color);
-}
-
-@media (hover: hover) {
-  .free-item-photo:is(
-      [data-frame="album"],
-      [data-frame="kraft"],
-      [data-frame="film"]
-    ):hover:not(:disabled) {
-    background: var(--photo-frame-color);
-  }
 }
 .free-item-photo:is(
     [data-frame="album"],
@@ -507,14 +480,9 @@
   aspect-ratio: 9 / 16;
 }
 
-.free-item-photo[data-shape] {
+.free-item-photo[data-shape],
+.free-item-photo[data-shape]:hover:not(:disabled) {
   background: transparent;
-}
-
-@media (hover: hover) {
-  .free-item-photo[data-shape]:hover:not(:disabled) {
-    background: transparent;
-  }
 }
 .book-cut-field button {
   width: 100%;
@@ -522,8 +490,8 @@
 }
 .book-cut-note {
   margin: 4px 0;
-  font-size: 14px;
-  color: var(--ink-soft);
+  font-size: 13px;
+  color: #65576b;
 }
 .book-ratio-field {
   margin: 6px 0;

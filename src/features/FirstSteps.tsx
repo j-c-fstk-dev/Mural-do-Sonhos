@@ -78,6 +78,7 @@ export function FirstSteps({
     <section className="first-steps" aria-labelledby="first-steps-title">
       <div className="first-steps-heading">
         <div>
+          <span className="eyebrow">SEU COMEÇO</span>
           <h2 id="first-steps-title">Seus primeiros passos</h2>
         </div>
         <span className="first-steps-count">

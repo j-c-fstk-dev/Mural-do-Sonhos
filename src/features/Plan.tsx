@@ -241,7 +241,7 @@ export function Plan({
               })}
           </ul>
           <a className="button secondary" href="#/novo-sonho">
-            <Plus size={20} /> Novo sonho
+            <Plus size={17} /> Novo sonho
           </a>
         </Modal>
       )}
@@ -309,7 +309,7 @@ export function Plan({
   if (!trail.stages.length)
     return (
       <>
-        <PageTitle title="Meus sonhos" />
+        <PageTitle eyebrow="MEU PLANO" title="Meus sonhos" />
         <section className="surface trail-empty">
           {(shown.description || dreams.length > 1) && (
             <div className="trail-empty-menu">
@@ -319,7 +319,7 @@ export function Plan({
                   className="text-button"
                   onClick={() => setExtra("dreams")}
                 >
-                  Meus sonhos <ChevronDown size={20} />
+                  Meus sonhos <ChevronDown size={16} />
                 </button>
               )}
               {menu}
@@ -385,7 +385,7 @@ export function Plan({
             {dreams.length > 1 ? (
               <button type="button" onClick={() => setExtra("dreams")}>
                 <span>{shown.description}</span>
-                <ChevronDown size={20} aria-label="Trocar de sonho" />
+                <ChevronDown size={18} aria-label="Trocar de sonho" />
               </button>
             ) : (
               <span>{shown.description}</span>
@@ -501,7 +501,7 @@ export function Plan({
                   disabled={action.pending}
                   onClick={() => finish(step.id)}
                 >
-                  <Check size={20} /> Já fiz
+                  <Check size={18} /> Já fiz
                 </button>
                 <button
                   type="button"
@@ -537,7 +537,7 @@ export function Plan({
                   disabled={action.pending}
                   onClick={achieve}
                 >
-                  <Check size={20} /> Sim, realizei!
+                  <Check size={18} /> Sim, realizei!
                 </button>
                 <button
                   type="button"

@@ -38,6 +38,7 @@ import { Feedback, Modal, type ScreenProps } from "../components/ui";
 import { useAssetImage } from "../data/useAssetImage";
 import { compressImage } from "../data/media";
 import { AutoMural } from "./AutoMural";
+import { MuralReady } from "./MuralReady";
 import { useMuralHistory } from "../data/book";
 import {
   allDreams,
@@ -183,6 +184,7 @@ export function Book({
 
   // The editor panel on the left: the page, the photos, the texts.
   const [tab, setTab] = useState<EditorTab>("photos");
+  const [ready, setReady] = useState(false);
   const [photoSlot, setPhotoSlot] = useState<HTMLDivElement | null>(null);
   const [textSlot, setTextSlot] = useState<HTMLDivElement | null>(null);
   const library = { photos: photoSlot, text: textSlot };
@@ -461,7 +463,10 @@ export function Book({
     );
   }
 
-  function changeDream(dreamId: string | null) {
+  /** The page has something on it, so it can be ready. */
+  const hasContent =
+    scoped.data.cards.length > 0 || scoped.data.free_items.length > 0;
+  async function changeDream(dreamId: string | null) {
     const lost = goalsOutsideDream(store.data, pageId, dreamId).length;
     if (
       lost &&
@@ -471,8 +476,8 @@ export function Book({
           : `${lost} recortes desta página estão ligados a etapas de outro sonho e vão perder essa ligação. Continuar?`,
       )
     )
-      return;
-    void action.run(
+      return false;
+    return action.run(
       () => store.mutate((data) => setBoardDream(data, pageId, dreamId)),
       dreamId ? "Página ligada ao sonho." : "Página sem sonho.",
     );
@@ -987,6 +992,16 @@ export function Book({
           }}
         />
       )}
+      {ready && (
+        <MuralReady
+          dreams={dreamChoices.filter((dream) => !dream.archived)}
+          linked={namedDream}
+          newDreamHref={`#/novo-sonho/mural/${pageId ?? "primeira"}`}
+          action={action}
+          onLink={changeDream}
+          onClose={() => setReady(false)}
+        />
+      )}
       <div className="book-toolbar">
         <div
           className="book-pagination"
@@ -1046,6 +1061,16 @@ export function Book({
           <ListChecks size={17} aria-hidden="true" />
           {!compact && " Passo a passo do mural"}
         </button>
+        {hasContent && !firstGuide && (
+          <button
+            type="button"
+            className="book-ready"
+            disabled={action.pending}
+            onClick={() => setReady(true)}
+          >
+            {!compact && <Check size={17} aria-hidden="true" />} Está pronto
+          </button>
+        )}
         {!compact && (
           <button
             className="text-button"

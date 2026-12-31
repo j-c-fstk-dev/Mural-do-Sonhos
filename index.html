@@ -2,9 +2,9 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="apple-mobile-web-app-title" content="Mural dos Sonhos" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#61506e" />
     <meta
       name="description"
       content="Monte seu mural de sonhos com fotos, frases e cinco layouts. Simples e com a sua cara."
@@ -22,10 +22,6 @@
           (choice !== "light" &&
             matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = dark ? "dark" : "light";
-        if (dark)
-          document
-            .querySelector('meta[name="theme-color"]')
-            .setAttribute("content", "#32273a");
       } catch (error) {}
     </script>
   </head>

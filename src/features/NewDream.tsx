@@ -10,7 +10,7 @@ import {
 import { Plant, Pot } from "../components/GardenArt";
 import { Feedback, type ScreenProps } from "../components/ui";
 import { aiEnabled, suggest } from "../data/dreamAi";
-import { allDreams } from "../data/dreams";
+import { allDreams, setBoardDream } from "../data/dreams";
 import { gardenState, plantGarden } from "../data/garden";
 import {
   dreamTrail,
@@ -109,7 +109,13 @@ export function NewDream({
   store,
   dreamId,
   byHand = false,
-}: ScreenProps & { dreamId?: string; byHand?: boolean }) {
+  forPage,
+}: ScreenProps & {
+  dreamId?: string;
+  byHand?: boolean;
+  /** The page of the mural this dream came from (null is the first one). */
+  forPage?: string | null;
+}) {
   const key = dreamId ?? "new";
   const saved = store.data.ai_journeys[key];
   const target = allDreams(store.data).find((dream) => dream.id === dreamId);
@@ -249,6 +255,7 @@ export function NewDream({
                 commitment,
                 replace: replace && old.length > 0,
               });
+              if (forPage !== undefined) setBoardDream(data, forPage, id);
             })
             .then(() => {
               // The interview is over: its address goes to the dream, so a
@@ -318,10 +325,10 @@ export function NewDream({
   return (
     <section className="journey journey-ask">
       <div className="journey-top">
-        <p className="journey-count">
+        <p className="eyebrow">
           {question
-            ? "Uma última pergunta"
-            : `Pergunta ${index + 1} de ${questions.length}`}
+            ? "UMA ÚLTIMA PERGUNTA"
+            : `PERGUNTA ${index + 1} DE ${questions.length}`}
         </p>
         <button
           type="button"
@@ -516,6 +523,7 @@ function DraftTrail({
   };
   return (
     <section className="journey plan-draft">
+      <p className="eyebrow">SEU CAMINHO</p>
       <h1 tabIndex={-1}>
         {written ? "Seu caminho está pronto" : "Monte o seu caminho"}
       </h1>
@@ -584,7 +592,7 @@ function DraftTrail({
                         })
                       }
                     >
-                      <Trash2 size={20} />
+                      <Trash2 size={16} />
                     </button>
                   </div>
                 ))}
@@ -596,7 +604,7 @@ function DraftTrail({
                       setStage(index, { steps: [...stage.steps, emptyStep()] })
                     }
                   >
-                    <Plus size={20} /> Passo
+                    <Plus size={16} /> Passo
                   </button>
                 )}
                 <div className="draft-stage-tools">
@@ -614,7 +622,7 @@ function DraftTrail({
                     disabled={index === 0}
                     onClick={() => move(index, -1)}
                   >
-                    <ArrowUp size={20} />
+                    <ArrowUp size={17} />
                   </button>
                   <button
                     type="button"
@@ -623,7 +631,7 @@ function DraftTrail({
                     disabled={index === draft.stages.length - 1}
                     onClick={() => move(index, 1)}
                   >
-                    <ArrowDown size={20} />
+                    <ArrowDown size={17} />
                   </button>
                   <button
                     type="button"
@@ -637,7 +645,7 @@ function DraftTrail({
                       });
                     }}
                   >
-                    <Trash2 size={20} />
+                    <Trash2 size={17} />
                   </button>
                 </div>
               </fieldset>
@@ -679,7 +687,7 @@ function DraftTrail({
             setEditing(draft.stages.length);
           }}
         >
-          <Plus size={20} /> Adicionar etapa
+          <Plus size={17} /> Adicionar etapa
         </button>
       )}
       {canAsk && (
