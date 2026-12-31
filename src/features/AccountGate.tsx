@@ -166,7 +166,7 @@ export function AccountGate({
 
   async function signOut() {
     // Reminders belong to this account: stop them on this browser first.
-    if (readPushSettings().enabled) await stopPush().catch(() => {});
+    if (readPushSettings().enabled) await stopPush(true).catch(() => {});
     // The cloud copy stays in the account; this browser stops saving to it.
     await turnOffCloud();
     const { error: failure } = await client.auth.signOut({ scope: "local" });

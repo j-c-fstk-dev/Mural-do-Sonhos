@@ -32,7 +32,13 @@ import { useWorkspace } from "./data/useWorkspace";
 import type { Workspace } from "./data/model";
 import { backupIsDue, useBackupInfo } from "./data/backupInfo";
 import { useTheme } from "./data/theme";
-import { markPushSeen, syncPushGarden, syncPushSessions } from "./data/push";
+import {
+  markPushSeen,
+  pushChanged,
+  syncPushGarden,
+  syncPushNote,
+  syncPushSessions,
+} from "./data/push";
 import {
   checkCloudCopy,
   cloudPhotosOn,
@@ -95,7 +101,12 @@ const menuGroups = ["Realizar", "Visualizar", "Acompanhar"] as const;
 function currentRoute() {
   const route = location.hash.slice(1) || "/";
   // "Hoje" became the home of the app.
-  return route === "/hoje" ? "/" : route;
+  return route === "/hoje" || stepLink(route) ? "/" : route;
+}
+/** #/passo/<id>, from a reminder; with /feito, "Já fiz" was tapped on it. */
+function stepLink(route = location.hash.slice(1)) {
+  const [, id, done] = route.match(/^\/passo\/([\w-]+)(\/feito)?$/) ?? [];
+  return id ? { id, done: !!done } : undefined;
 }
 /**
  * The dream the interview is about: the one in the address, or the one
@@ -125,6 +136,7 @@ function App({ account }: { account?: Account }) {
   const [route, setRoute] = useState(currentRoute);
   // Opening the interview again always starts it from the beginning.
   const [visit, setVisit] = useState(0);
+  const [link, setLink] = useState(() => stepLink());
   const compact = useCompactEditor();
   const isMural = route === "/mural";
   const compactMural = compact && isMural;
@@ -171,6 +183,7 @@ function App({ account }: { account?: Account }) {
     const navigate = () => {
       const next = currentRoute();
       setRoute(next);
+      setLink(stepLink());
       setVisit((value) => value + 1);
       if (compact) {
         setMenu(false);
@@ -200,13 +213,33 @@ function App({ account }: { account?: Account }) {
   }, [account]);
   const workspace = store.data;
   useEffect(() => {
+    const worker = navigator.serviceWorker;
+    // A reminder was tapped with the app open.
+    const go = ({ data }: MessageEvent) => {
+      if (data?.type !== "mural-open" || typeof data.url !== "string") return;
+      const url = new URL(data.url, location.origin);
+      if (url.origin === location.origin) location.hash = url.hash;
+    };
+    worker?.addEventListener("message", go);
+    // Listening this way, messages only arrive after asking for them.
+    worker?.startMessages();
+    return () => worker?.removeEventListener("message", go);
+  }, []);
+  const [pushChanges, setPushChanges] = useState(0);
+  useEffect(() => {
+    const changed = () => setPushChanges((value) => value + 1);
+    window.addEventListener(pushChanged, changed);
+    return () => window.removeEventListener(pushChanged, changed);
+  }, []);
+  useEffect(() => {
     if (!account || !workspace) return;
     const timer = setTimeout(() => {
+      void syncPushNote(workspace).catch(() => {});
       void syncPushSessions(workspace).catch(() => {});
       void syncPushGarden(workspace).catch(() => {});
     }, 2000);
     return () => clearTimeout(timer);
-  }, [account, workspace]);
+  }, [account, workspace, pushChanges]);
   // Cloud copy: checks the cloud first, then saves a few seconds after each
   // change, and checks again when the app comes back to the screen.
   const storeRef = useRef(store);
@@ -528,7 +561,11 @@ function App({ account }: { account?: Account }) {
               editorVisible={!replayTour}
             />
           ) : route === "/" ? (
-            <Today store={loaded} showIntro={() => setReplayTour(true)} />
+            <Today
+              store={loaded}
+              showIntro={() => setReplayTour(true)}
+              link={link}
+            />
           ) : route === "/plano" || route.startsWith("/plano/") ? (
             <Plan
               key={route}

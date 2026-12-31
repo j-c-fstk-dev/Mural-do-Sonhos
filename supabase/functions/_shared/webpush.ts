@@ -177,7 +177,7 @@ export async function sendPush(
       "Content-Encoding": "aes128gcm",
       "Content-Type": "application/octet-stream",
       TTL: String(ttlSeconds),
-      Urgency: "normal",
+      Urgency: "high",
     },
     body,
     signal: AbortSignal.timeout(10_000),

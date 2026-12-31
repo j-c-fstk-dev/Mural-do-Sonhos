@@ -183,7 +183,7 @@ export async function sendPush(
       "Content-Encoding": "aes128gcm",
       "Content-Type": "application/octet-stream",
       TTL: String(ttlSeconds),
-      Urgency: "normal",
+      Urgency: "high",
     },
     body,
     signal: AbortSignal.timeout(10_000),
@@ -371,7 +371,13 @@ Deno.serve(async (req) => {
     for (let i = 0; i < targets.length; i += 20) {
       const batch = targets.slice(i, i + 20);
       const settled = await Promise.allSettled(
-        batch.map((target) => sendPush(target, message(target), vapid)),
+        batch.map((target) => {
+          const reminder = message(target);
+          // A phone that is off or saving battery gets it when it is back: a
+          // session only before it starts, the others within four hours.
+          const ttl = reminder.tag === "mural-session" ? 900 : 4 * 3600;
+          return sendPush(target, reminder, vapid, ttl);
+        }),
       );
       for (const item of settled)
         results.push(

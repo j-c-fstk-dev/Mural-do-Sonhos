@@ -20,6 +20,7 @@ import {
   UNKNOWN,
   untouchedStages,
 } from "../data/trail";
+import { ReminderInvite } from "./ReminderInvite";
 import { pathsFor, usePath } from "../data/pathBank";
 import { pathDraft, type Path } from "../data/paths";
 import { useAction } from "../data/useAction";
@@ -906,6 +907,7 @@ function Sealed({ store, dreamId }: ScreenProps & { dreamId: string }) {
           Ela fica no seu jardim e cresce a cada passo que você faz.
         </p>
       )}
+      <ReminderInvite />
       {picking && (
         <PlantPicker
           title="Plante o seu sonho"
