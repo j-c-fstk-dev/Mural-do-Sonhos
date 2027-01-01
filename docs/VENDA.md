@@ -100,6 +100,25 @@ from mural_private.purchases order by updated_at desc limit 10;
 
 O `sck` do teste substitui um `sck` que já viesse no endereço da página; a origem da venda continua no `src`.
 
+## 8. Teste grátis de 3 dias
+
+Aparece em `/conheca/` só depois que a pessoa testa um sonho. Ela entra com o código por e-mail e usa o app completo por 3 dias, sem cartão, com 5 pedidos à IA no total. Um teste por e-mail, e nenhum para quem já comprou.
+
+Rode `supabase/migrations/202701010002_mural_trial.sql` (depois do `202701010001`). O teste começa **desligado**:
+
+```sql
+update mural_private.trial_settings set enabled = true;   -- liga
+update mural_private.trial_settings set enabled = false;  -- desliga
+update mural_private.trial_settings set per_day = 50, ai_requests = 5;
+select * from mural_private.relatorio_testes;             -- quem testou e quem comprou
+```
+
+Desligar não encerra os testes em andamento. Com o limite do dia atingido, a oferta some da página.
+
+- **Aviso do fim:** um único e-mail nas últimas 24 horas, pelo Resend, com os segredos `mural_resend_key` e `mural_feedback_from` do Vault. Precisa do `pg_cron` ativo **antes** de rodar o SQL; se ativar depois, rode o SQL de novo.
+- **Limite do Resend:** cada teste usa pelo menos dois e-mails (código e aviso). Confira o limite diário do plano antes de aumentar `per_day`.
+- **Onde ficam os dados:** no navegador em que a pessoa testou, a menos que ela ligue a cópia na nuvem.
+
 ## Lista do lançamento
 
 - [ ] Migração aplicada e função publicada com `--no-verify-jwt`

@@ -64,7 +64,31 @@ for (const item of document.querySelectorAll<HTMLDetailsElement>("[data-faq]"))
 // The path tried here goes along with the purchase, in place of any "sck" the
 // page came with: where the sale came from is in "src".
 const ownSck = new URLSearchParams(location.search).get("sck");
+let trial: Promise<boolean> | undefined;
+/** Off, full for today or without an answer: the trial is not offered. */
+async function askTrial() {
+  const api = import.meta.env.VITE_SUPABASE_URL;
+  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (!api || !key) return false;
+  try {
+    const answer = await fetch(`${api}/rest/v1/rpc/mural_trial_open`, {
+      method: "POST",
+      headers: { apikey: key, "content-type": "application/json" },
+      body: "{}",
+      credentials: "omit",
+    });
+    return answer.ok && (await answer.json()) === true;
+  } catch {
+    return false;
+  }
+}
+document
+  .querySelector("[data-trial]")
+  ?.addEventListener("click", () =>
+    countOnce("site_clicou_testar", source, today),
+  );
 setupTry({
+  trialOpen: () => (trial ??= askTrial()),
   onPath(mark) {
     for (const link of buyLinks) {
       const url = new URL(link.href);

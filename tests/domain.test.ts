@@ -1870,6 +1870,7 @@ test("the anonymous counts only carry the names of what was done", () => {
   const sql = [
     "202612310003_mural_metrics.sql",
     "202701010001_mural_sales_dream.sql",
+    "202701010002_mural_trial.sql",
   ]
     .map((file) => readFileSync(`supabase/migrations/${file}`, "utf8"))
     .join("\n");

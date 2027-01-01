@@ -2190,6 +2190,21 @@ dialog:has(.crop-editor) {
   padding-inline: 22px;
   font-size: 17px;
 }
+.trial-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 16px 0 18px;
+  padding: 10px 16px;
+  font-size: 15px;
+  background: #fff3cd;
+  border-radius: 12px;
+  color: #4a3858;
+}
+.trial-bar a {
+  font-weight: 700;
+  color: inherit;
+}
 .start-other {
   grid-column: 1 / -1;
   justify-self: start;

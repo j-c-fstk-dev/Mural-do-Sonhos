@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { accessClient } from "./access";
+import { accessClient, readGrant } from "./access";
 import { count } from "./metrics";
 import { parseSuggestion } from "../../supabase/functions/_shared/plan";
 
@@ -65,7 +65,9 @@ async function request(payload: Record<string, unknown>) {
     );
     throw new Error(
       status === 429
-        ? "Você atingiu o limite de sugestões de hoje."
+        ? readGrant()?.trialUntil
+          ? "Você já usou as sugestões com IA do teste grátis. Dá para continuar à mão ou garantir 1 ano."
+          : "Você atingiu o limite de sugestões de hoje."
         : status === 403
           ? "Seu acesso à IA precisa estar ativo."
           : status === 422

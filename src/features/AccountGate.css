@@ -33,3 +33,9 @@
   max-height: 55dvh;
   object-fit: contain;
 }
+.account-other-app {
+  margin: 0;
+  padding: 12px 14px;
+  background: #fff3cd;
+  border-radius: 12px;
+}

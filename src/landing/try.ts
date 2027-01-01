@@ -6,6 +6,7 @@ import {
   pathMark,
   readStartedDream,
 } from "../data/startedDream";
+import { trialLink } from "../data/trial";
 
 let bank: Promise<Path[]> | undefined;
 /** Loaded when the visitor turns to the field, in its own file. */
@@ -78,10 +79,13 @@ function pathBody(path: Path) {
 export function setupTry({
   onPath,
   onTried,
+  trialOpen,
 }: {
   /** The mark of the path on the screen, for the purchase; empty without one. */
   onPath: (mark: string) => void;
   onTried: (path?: string) => void;
+  /** Whether the free trial is on; asked only once a path is shown. */
+  trialOpen: () => Promise<boolean>;
 }) {
   const form = document.querySelector<HTMLFormElement>("[data-try]");
   const section = document.querySelector<HTMLElement>("[data-path]");
@@ -143,6 +147,13 @@ export function setupTry({
     // Without a path, nothing goes along with the purchase.
     part("waits").hidden = !path;
     section!.hidden = false;
+    const trial = part("trial");
+    trial.querySelector("a")!.href = trialLink(
+      path ? pathMark(path.id).replace("sonho", "") : "",
+    );
+    void trialOpen().then((open) => {
+      trial.hidden = !open;
+    });
     onPath(path ? pathMark(path.id) : "");
   }
 
@@ -175,6 +186,37 @@ export function setupTry({
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     void search();
+  });
+  const all = form.querySelector<HTMLDetailsElement>("[data-all]")!;
+  all.addEventListener("toggle", () => {
+    if (!all.open || all.querySelector("button")) return;
+    loadBank().then(
+      (paths) => {
+        for (const group of new Set(paths.map((path) => path.group)))
+          all.append(
+            element("h3", group),
+            element(
+              "div",
+              paths
+                .filter((path) => path.group === group)
+                .map((path) => {
+                  const choice = element("button", path.title);
+                  choice.type = "button";
+                  choice.onclick = () => {
+                    input.value = path.title;
+                    pick(path.title, path, paths);
+                  };
+                  return choice;
+                }),
+              "lp-chips",
+            ),
+          );
+      },
+      () => {
+        all.open = false;
+        problem.hidden = false;
+      },
+    );
   });
   input.addEventListener(
     "focus",

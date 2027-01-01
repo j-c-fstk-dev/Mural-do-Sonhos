@@ -2635,3 +2635,22 @@ test("the dream of the sales page can be left for another one", async ({
     page.getByRole("link", { name: "Começar meu plano" }),
   ).toBeVisible();
 });
+
+test("every ready path can be picked from the list of the sales page", async ({
+  page,
+}) => {
+  await page.goto("/conheca/");
+  await page.getByText("Ver todos os caminhos").click();
+  await expect(page.locator("[data-all] button")).toHaveCount(74);
+  await page
+    .getByRole("button", { name: "Ter uma horta ou um jardim" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Ter uma horta ou um jardim" }),
+  ).toBeInViewport();
+  await expect(
+    page.getByRole("link", { name: "Continuar este sonho no Mural" }),
+  ).toHaveAttribute("href", /sck=sonhohorta$/);
+  // Without an answer from the server, the free trial is not offered.
+  await expect(page.getByText("Testar 3 dias grátis")).toBeHidden();
+});

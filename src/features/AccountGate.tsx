@@ -6,6 +6,7 @@ import {
   parseAccess,
   readGrant,
   saveGrant,
+  trialIsOver,
   type Grant,
 } from "../data/access";
 import { renderFreeMural } from "../data/freeBoard";
@@ -14,11 +15,14 @@ import { download, exportBackup } from "../data/media";
 import { localRepository } from "../data/repository";
 import { readPushSettings, stopPush } from "../data/push";
 import { turnOffCloud } from "../data/cloud";
+import { askedTrial, forgetTrialLink, insideAnotherApp } from "../data/trial";
 import "./AccountGate.css";
 
 /** The signed-in account, for the app's menu and settings. */
 export type Account = {
   email: string;
+  /** When the free trial ends, while in one. */
+  trialUntil?: number;
   open: () => void;
   /** Signs out on this device. Throws when it cannot. */
   signOut: () => Promise<void>;
@@ -39,6 +43,7 @@ export function AccountGate({
   const [error, setError] = useState("");
   const [grant, setGrant] = useState<Grant | null>(null);
   const [checked, setChecked] = useState(false);
+  const [trial, setTrial] = useState<"" | "over" | "used" | "closed">("");
   const [unreachable, setUnreachable] = useState(false);
   const [account, setAccount] = useState(false);
   const [refresh, setRefresh] = useState(0);
@@ -63,6 +68,7 @@ export function AccountGate({
     if (!userId) return;
     let live = true;
     let request: AbortController | undefined;
+    let trialAsked = false;
     function restoreOfflineGrant() {
       const saved = readGrant();
       setGrant(grantIsValid(saved, userId!) ? saved : null);
@@ -79,16 +85,32 @@ export function AccountGate({
           restoreOfflineGrant();
           return;
         }
-        const result = await client
-          .rpc("mural_access")
-          .abortSignal(active.signal);
+        const ask = () => client.rpc("mural_access").abortSignal(active.signal);
+        let result = await ask();
         if (!live) return;
         if (result.status === 0 || result.status >= 500) {
           restoreOfflineGrant();
           return;
         }
         if (result.error) throw result.error;
-        const next = parseAccess(result.data, userId!, startedAt);
+        let next = parseAccess(result.data, userId!, startedAt);
+        const path = askedTrial();
+        if (next) forgetTrialLink();
+        else if (trialIsOver(result.data)) setTrial("over");
+        else if (path !== null && !trialAsked) {
+          trialAsked = true;
+          const started = await client
+            .rpc("mural_start_trial", { p_path: path })
+            .abortSignal(active.signal);
+          if (!live) return;
+          if (started.data === "ok") {
+            result = await ask();
+            if (!live) return;
+            if (result.error) throw result.error;
+            next = parseAccess(result.data, userId!, startedAt);
+            if (next) forgetTrialLink();
+          } else setTrial(started.data === "used" ? "used" : "closed");
+        }
         saveGrant(next);
         setGrant(next);
         setUnreachable(false);
@@ -182,16 +204,23 @@ export function AccountGate({
   if (canEdit && !account)
     return children({
       email: session?.user.email ?? "",
+      trialUntil: grant?.trialUntil,
       open: () => setAccount(true),
       signOut,
     });
 
+  const trying = !session && askedTrial() !== null;
+  const noAccess = checked && !canEdit && !unreachable && !grant;
   return (
     <main className="account-screen">
       <section className="account-card" aria-labelledby="account-title">
         <p className="eyebrow">Mural dos Sonhos</p>
         <h1 id="account-title">
-          {session ? "Minha conta" : "Entrar no Mural"}
+          {session
+            ? "Minha conta"
+            : trying
+              ? "Testar 3 dias grátis"
+              : "Entrar no Mural"}
         </h1>
         {session === undefined ? (
           <p role="status">Abrindo sua conta…</p>
@@ -216,9 +245,19 @@ export function AccountGate({
           >
             {!sentTo ? (
               <>
+                {trying && insideAnotherApp && (
+                  <p className="account-other-app">
+                    Você está no navegador de outro app. Para não perder o que
+                    criar, toque no menu (⋯) e em “Abrir no navegador” antes de
+                    começar.
+                  </p>
+                )}
                 <p>
-                  Digite seu e-mail para receber um código de entrada.
-                  {buyUrl &&
+                  {trying
+                    ? "Digite seu e-mail para receber um código e começar. Sem cartão e sem cobrança no fim."
+                    : "Digite seu e-mail para receber um código de entrada."}
+                  {!trying &&
+                    buyUrl &&
                     " Se você comprou o acesso, use o mesmo e-mail da compra."}
                 </p>
                 <p className="small muted">
@@ -263,7 +302,9 @@ export function AccountGate({
             </button>
             {!sentTo && buyUrl && (
               <a className="text-button" href={buyUrl}>
-                Ainda não tem acesso? Comprar
+                {trying
+                  ? "Prefiro garantir 1 ano"
+                  : "Ainda não tem acesso? Comprar"}
               </a>
             )}
             {sentTo && (
@@ -301,18 +342,24 @@ export function AccountGate({
                   ? "Conferindo seu acesso…"
                   : unreachable || grant
                     ? "Conecte-se à internet para confirmar seu acesso e voltar a editar."
-                    : "Sua conta está sem acesso à edição. Você pode baixar uma cópia dos murais deste navegador."}
+                    : trial === "over"
+                      ? "Seu teste de 3 dias terminou, e o que você criou continua guardado neste navegador. Garanta 1 ano com este mesmo e-mail para continuar de onde parou."
+                      : trial === "used"
+                        ? "Este e-mail já usou o teste grátis ou já teve acesso ao Mural."
+                        : trial === "closed"
+                          ? "Os testes grátis estão fechados agora. Tente de novo amanhã."
+                          : "Sua conta está sem acesso à edição. Você pode baixar uma cópia dos murais deste navegador."}
             </p>
-            {checked && !canEdit && !unreachable && !grant && buyUrl && (
+            {noAccess && buyUrl && (
               <p className="small muted">
                 Já comprou? O acesso vem para o mesmo e-mail da compra e pode
                 levar alguns minutos. Depois, toque em “Verificar acesso”.
               </p>
             )}
             <div className="account-actions">
-              {checked && !canEdit && !unreachable && !grant && buyUrl && (
+              {noAccess && buyUrl && (
                 <a className="button" href={buyUrl}>
-                  Comprar acesso
+                  {trial ? "Garantir 1 ano por R$ 47" : "Comprar acesso"}
                 </a>
               )}
               {canEdit && (
