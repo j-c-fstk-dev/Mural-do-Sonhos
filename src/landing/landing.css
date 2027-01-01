@@ -203,6 +203,20 @@ button.lp-button:disabled {
   margin: 14px 0 0;
   font-size: 17px;
 }
+.lp-all-notes {
+  margin: 18px 0;
+  padding: 14px 18px;
+  font-size: 15px;
+  text-align: left;
+  background: #f4ecf6;
+  border-radius: 14px;
+}
+.lp-all-notes p {
+  margin: 0;
+}
+.lp-all-notes p + p {
+  margin-top: 10px;
+}
 .lp-trial {
   margin-top: 26px;
   padding-top: 18px;

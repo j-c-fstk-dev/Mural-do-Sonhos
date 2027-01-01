@@ -121,7 +121,7 @@ Desligar não encerra os testes em andamento. Com o limite do dia atingido, a of
 
 ## 9. Dicas e novidades por e-mail
 
-Na entrada do teste grátis há uma caixinha **desmarcada**; em "Minha conta", qualquer pessoa liga ou desliga. Rode `supabase/migrations/202701020001_mural_news.sql`. Para ver quem aceitou:
+Na entrada do teste grátis há uma caixinha **desmarcada**; em "Minha conta", qualquer pessoa liga ou desliga. Rode `supabase/migrations/202701020001_mural_news.sql` e depois `202701020002_mural_news_path.sql`. Para ver quem aceitou:
 
 ```sql
 select * from mural_private.lista_novidades;
