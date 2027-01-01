@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#61506e" />
+    <meta name="robots" content="noindex" />
+    <title>Parar de receber e-mails · Mural dos Sonhos</title>
+    <link rel="icon" href="/icons/flor.svg" type="image/svg+xml" />
+    <style>
+      body {
+        margin: 0;
+        background: #faf8f4;
+        color: #3f2f4b;
+        font:
+          17px/1.65 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 48px 20px;
+      }
+      h1 {
+        font:
+          400 32px/1.2 Georgia,
+          serif;
+      }
+      a {
+        color: #61506e;
+      }
+      button {
+        padding: 13px 22px;
+        font: inherit;
+        font-weight: 700;
+        color: #fff;
+        background: #61506e;
+        border: 0;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.6;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Parar de receber dicas e novidades?</h1>
+      <p>
+        Você deixa de receber esses e-mails. O seu acesso ao Mural dos Sonhos
+        continua igual.
+      </p>
+      <button type="button" data-leave>Parar de receber</button>
+      <p role="status" data-answer></p>
+      <p><a href="/">Voltar ao Mural dos Sonhos</a></p>
+    </main>
+    <script type="module" src="/src/landing/leave.ts"></script>
+  </body>
+</html>

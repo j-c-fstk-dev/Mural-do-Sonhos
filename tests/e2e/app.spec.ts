@@ -2654,3 +2654,19 @@ test("every ready path can be picked from the list of the sales page", async ({
   // Without an answer from the server, the free trial is not offered.
   await expect(page.getByText("Testar 3 dias grátis")).toBeHidden();
 });
+
+test("the link to stop the e-mails waits for a tap", async ({ page }) => {
+  const asked: unknown[] = [];
+  await page.route("**/rpc/mural_leave_news", async (route) => {
+    asked.push(route.request().postDataJSON());
+    await route.fulfill({ status: 204 });
+  });
+  await page.goto("/sair/?c=um-codigo");
+  await expect(
+    page.getByRole("heading", { name: /Parar de receber/ }),
+  ).toBeVisible();
+  expect(asked).toEqual([]);
+  await page.getByRole("button", { name: "Parar de receber" }).click();
+  await expect(page.getByText("Pronto!")).toBeVisible();
+  expect(asked).toEqual([{ p_token: "um-codigo" }]);
+});

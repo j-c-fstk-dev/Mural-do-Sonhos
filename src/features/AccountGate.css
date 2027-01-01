@@ -39,3 +39,17 @@
   background: #fff3cd;
   border-radius: 12px;
 }
+.account-news {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 8px;
+  font-size: 15px;
+  font-weight: 400;
+}
+.account-news input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+}

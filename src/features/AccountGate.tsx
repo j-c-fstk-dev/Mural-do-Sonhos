@@ -39,6 +39,8 @@ export function AccountGate({
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState("");
   const [code, setCode] = useState("");
+  /** Agreed to tips and news by e-mail; never checked beforehand. */
+  const [wantsNews, setWantsNews] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [grant, setGrant] = useState<Grant | null>(null);
@@ -240,6 +242,9 @@ export function AccountGate({
                 });
                 if (failure) throw failure;
                 setCode("");
+                // Only now the address is known to be theirs.
+                if (wantsNews)
+                  await client.rpc("mural_set_news", { p_wants: true });
               }, "Código inválido ou vencido. Confira o e-mail e tente de novo.");
             }}
           >
@@ -277,6 +282,18 @@ export function AccountGate({
                     required
                   />
                 </label>
+                {trying && (
+                  <label className="account-news">
+                    <input
+                      type="checkbox"
+                      checked={wantsNews}
+                      onChange={(event) => setWantsNews(event.target.checked)}
+                    />
+                    <span>
+                      Quero receber dicas e novidades por e-mail (opcional)
+                    </span>
+                  </label>
+                )}
               </>
             ) : (
               <>
@@ -356,6 +373,7 @@ export function AccountGate({
                 levar alguns minutos. Depois, toque em “Verificar acesso”.
               </p>
             )}
+            <News client={client} />
             <div className="account-actions">
               {noAccess && buyUrl && (
                 <a className="button" href={buyUrl}>
@@ -399,6 +417,46 @@ export function AccountGate({
         </details>
       </section>
     </main>
+  );
+}
+
+/** Tips and news by e-mail: can be turned on or off at any time. */
+function News({ client }: { client: SupabaseClient }) {
+  const [wants, setWants] = useState<boolean>();
+  const [error, setError] = useState(false);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    let live = true;
+    client.rpc("mural_news").then(({ data }) => {
+      if (live && typeof data === "boolean") setWants(data);
+    });
+    return () => {
+      live = false;
+    };
+  }, [client]);
+  if (wants === undefined) return null;
+  return (
+    <>
+      <label className="account-news">
+        <input
+          type="checkbox"
+          checked={wants}
+          disabled={saving}
+          onChange={async (event) => {
+            const next = event.target.checked;
+            setSaving(true);
+            const { data } = await client.rpc("mural_set_news", {
+              p_wants: next,
+            });
+            setSaving(false);
+            setError(data !== true);
+            if (data === true) setWants(next);
+          }}
+        />
+        <span>Receber dicas e novidades por e-mail</span>
+      </label>
+      {error && <p role="alert">Não foi possível salvar. Tente novamente.</p>}
+    </>
   );
 }
 
