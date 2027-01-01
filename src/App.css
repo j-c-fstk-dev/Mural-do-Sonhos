@@ -2190,6 +2190,10 @@ dialog:has(.crop-editor) {
   padding-inline: 22px;
   font-size: 17px;
 }
+.start-other {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
 .start-plan {
   background: linear-gradient(135deg, #f3e8f5, #fbf1e6);
   border: 2px solid #cdb7da;

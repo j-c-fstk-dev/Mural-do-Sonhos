@@ -1,6 +1,7 @@
 import "./landing.css";
 import { hotmartSource, visitSource } from "../data/milestones";
 import { count, countOnce } from "../data/metrics";
+import { setupTry } from "./try";
 
 // The buy buttons go to the Hotmart checkout written in the page (so
 // Hotmart finds it there), or to VITE_MURAL_BUY_URL when set. The page's own
@@ -9,6 +10,7 @@ import { count, countOnce } from "../data/metrics";
 const written =
   document.querySelector<HTMLAnchorElement>("[data-buy]")?.href ?? "";
 const checkout = import.meta.env.VITE_MURAL_BUY_URL || written;
+const buyLinks = document.querySelectorAll<HTMLAnchorElement>("[data-buy]");
 if (/^https:\/\//.test(checkout)) {
   const url = new URL(checkout);
   for (const [key, value] of new URLSearchParams(location.search))
@@ -16,8 +18,7 @@ if (/^https:\/\//.test(checkout)) {
   // The mark of a link that came through Hotmart goes back to it as it was.
   const mark = hotmartSource(location.search);
   if (mark && !url.searchParams.has("src")) url.searchParams.set("src", mark);
-  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-buy]"))
-    link.href = url.toString();
+  for (const link of buyLinks) link.href = url.toString();
 }
 
 // Anonymous counts, at most once a day each: how far people read, and what
@@ -46,7 +47,7 @@ for (const [selector] of parts) {
   const element = document.querySelector(selector);
   if (element) seen.observe(element);
 }
-for (const link of document.querySelectorAll("[data-buy]"))
+for (const link of buyLinks)
   link.addEventListener("click", () =>
     countOnce("site_clicou_comprar", source, today),
   );
@@ -59,3 +60,21 @@ for (const item of document.querySelectorAll<HTMLDetailsElement>("[data-faq]"))
   item.addEventListener("toggle", () => {
     if (item.open) count("site_abriu_duvida", item.dataset.faq);
   });
+
+// The path tried here goes along with the purchase, in place of any "sck" the
+// page came with: where the sale came from is in "src".
+const ownSck = new URLSearchParams(location.search).get("sck");
+setupTry({
+  onPath(mark) {
+    for (const link of buyLinks) {
+      const url = new URL(link.href);
+      if (mark || ownSck) url.searchParams.set("sck", mark || ownSck!);
+      else url.searchParams.delete("sck");
+      link.href = url.toString();
+    }
+  },
+  onTried(path) {
+    countOnce("site_testou_sonho", source, today);
+    count("site_viu_caminho", path ?? "sem-caminho");
+  },
+});

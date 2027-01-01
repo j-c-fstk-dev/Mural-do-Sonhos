@@ -1,6 +1,6 @@
 // Builds one file per Edge Function, with its shared modules, to paste into
-// the Supabase dashboard editor: docs/supabase-dashboard/index.ts (mural-plan)
-// and docs/supabase-dashboard/mural-push.ts.
+// the Supabase dashboard editor: docs/supabase-dashboard/index.ts (mural-plan),
+// docs/supabase-dashboard/mural-push.ts and hotmart-webhook.ts.
 // Run `node scripts/build-dashboard-function.mjs` after changing a function,
 // or with --check to fail when a copy is out of date.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -27,6 +27,13 @@ export const dashboardFunctions = {
       "supabase/functions/_shared/webpush.ts",
       "supabase/functions/_shared/reminders.ts",
       "supabase/functions/mural-push/index.ts",
+    ],
+  },
+  "docs/supabase-dashboard/hotmart-webhook.ts": {
+    name: "hotmart-webhook",
+    sources: [
+      "supabase/functions/_shared/hotmart.ts",
+      "supabase/functions/hotmart-webhook/index.ts",
     ],
   },
 };

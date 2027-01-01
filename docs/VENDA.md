@@ -82,6 +82,24 @@ O SMTP padrão do Supabase só envia para a equipe do projeto e tem limite baixo
 - **PDF de acesso:** `docs/venda/como-acessar.pdf`, para **Conteúdo do Produto**. Para mudar o texto, edite `docs/venda/como-acessar.html` e rode `node scripts/make-access-pdf.cjs`.
 - Os prints da página usam ilustrações próprias e dados de exemplo (`public/conheca/`).
 
+## 7. Teste do sonho na página de vendas
+
+Em `/conheca/`, a pessoa escreve um sonho e vê na hora um dos caminhos prontos (`src/caminhos`), sem IA e sem enviar o texto a ninguém. Depois da compra, o app oferece **Continuar este sonho**:
+
+- **No mesmo navegador:** com a frase exata, guardada no aparelho por até 60 dias.
+- **Em qualquer aparelho:** o botão de compra leva o código do caminho no `sck` (ex.: `sonhovendercomida`). A Hotmart o devolve no aviso da venda (`data.purchase.origin.sck`), e ele fica em `mural_private.purchases.started_path`. O app o lê pela conta que comprou.
+
+Para ligar: rode `supabase/migrations/202701010001_mural_sales_dream.sql` e publique de novo a função `hotmart-webhook`, **sem verificação de JWT**. Pelo painel, cole `docs/supabase-dashboard/hotmart-webhook.ts`. A ordem não importa: uma falha aqui nunca impede o acesso.
+
+Para conferir depois de uma compra:
+
+```sql
+select updated_at, status, started_path
+from mural_private.purchases order by updated_at desc limit 10;
+```
+
+O `sck` do teste substitui um `sck` que já viesse no endereço da página; a origem da venda continua no `src`.
+
 ## Lista do lançamento
 
 - [ ] Migração aplicada e função publicada com `--no-verify-jwt`

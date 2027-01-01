@@ -21,6 +21,9 @@ import { HomeMural, HomePage } from "./HomeMural";
 import { GardenCard, PlantPicker } from "./Garden";
 import { Plant, Pot } from "../components/GardenArt";
 import { gardenState, plantGarden } from "../data/garden";
+import { count } from "../data/metrics";
+import { keepStartedDream } from "../data/startedDream";
+import { useStartedDream } from "../data/useStartedDream";
 
 export function Today({
   store,
@@ -91,6 +94,11 @@ export function Today({
         localDate(new Date(task.completed_at)) === date),
   );
   const wroteToday = store.data.diary.some((entry) => entry.day === date);
+  const { started, refuse } = useStartedDream(
+    !store.data.goals.length &&
+      !dream.description &&
+      !store.data.ai_journeys.new,
+  );
   const weekday = new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR", {
     weekday: "long",
     day: "numeric",
@@ -103,20 +111,77 @@ export function Today({
         <PageTitle eyebrow={weekday} title="Vamos começar?" />
         <section className="start-card start-plan">
           <Compass size={30} aria-hidden="true" />
-          <div>
-            <h2>
-              {dream.description ? "Continue o seu plano" : "Monte o seu plano"}
-            </h2>
-            <p>
-              {dream.description
-                ? `“${dream.description}”. Agora, o caminho até ele.`
-                : "Conte o seu sonho e receba o caminho inteiro, em passos pequenos."}
-            </p>
-          </div>
-          <a href="#/jornada" className="button start-button">
-            {dream.description ? "Continuar meu plano" : "Começar meu plano"}{" "}
-            <ArrowRight size={19} />
-          </a>
+          {started ? (
+            <>
+              <div>
+                <h2>Seu sonho está esperando por você</h2>
+                <p>
+                  “{started.dream}”. Responda mais algumas perguntas e deixe o
+                  caminho do seu jeito.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="start-button"
+                disabled={action.pending}
+                onClick={() =>
+                  void action
+                    .run(() =>
+                      store.mutate((data) => {
+                        // The interview opens on its second question.
+                        data.ai_journeys.new = {
+                          answers: [started.dream],
+                          extra: "",
+                          ideas: [],
+                          question: "",
+                          choice: "",
+                          trail: null,
+                        };
+                      }),
+                    )
+                    .then((ok) => {
+                      if (!ok) return;
+                      // Also when it came with the purchase: the bank then
+                      // gives the same path.
+                      keepStartedDream(started);
+                      count("app_continuou_sonho");
+                      location.hash = "/jornada";
+                    })
+                }
+              >
+                Continuar este sonho <ArrowRight size={19} />
+              </button>
+              <button
+                type="button"
+                className="text-button start-other"
+                onClick={refuse}
+              >
+                Quero outro sonho
+              </button>
+              <Feedback action={action} />
+            </>
+          ) : (
+            <>
+              <div>
+                <h2>
+                  {dream.description
+                    ? "Continue o seu plano"
+                    : "Monte o seu plano"}
+                </h2>
+                <p>
+                  {dream.description
+                    ? `“${dream.description}”. Agora, o caminho até ele.`
+                    : "Conte o seu sonho e receba o caminho inteiro, em passos pequenos."}
+                </p>
+              </div>
+              <a href="#/jornada" className="button start-button">
+                {dream.description
+                  ? "Continuar meu plano"
+                  : "Começar meu plano"}{" "}
+                <ArrowRight size={19} />
+              </a>
+            </>
+          )}
         </section>
         {/* One main action: the plan. The mural is a quieter choice. */}
         <section className="start-card start-mural start-quiet">

@@ -2556,3 +2556,82 @@ test("the home opens with the mural, and its pages turn", async ({ page }) => {
   await page.getByRole("button", { name: "Abrir meu mural →" }).click();
   await expect(page.locator(".free-item-text")).toBeVisible();
 });
+
+test("the sales page shows a path for the dream and the app goes on with it", async ({
+  page,
+}) => {
+  await page.goto("/conheca/?src=ig&sck=outro");
+  const buy = page.getByRole("link", { name: "Continuar este sonho no Mural" });
+  await expect(buy).toBeHidden();
+  const field = page.getByLabel("Teste agora: qual é o seu sonho?");
+  // A dream the bank does not know: no path, and nothing of it in the link.
+  await field.fill("Ver a aurora boreal");
+  await page.getByRole("button", { name: "Ver meu caminho" }).click();
+  await expect(
+    page.getByText("Ainda não temos um caminho pronto"),
+  ).toBeVisible();
+  await expect(buy).toHaveAttribute("href", /src=ig&sck=outro$/);
+  await field.fill("Abrir uma loja de bolos <b>na</b> minha cidade");
+  await field.press("Enter");
+  await expect(
+    page.getByRole("heading", {
+      name: "Abrir uma loja de bolos <b>na</b> minha cidade",
+    }),
+  ).toBeInViewport();
+  await expect(
+    page.getByText(/SEU PRIMEIRO PASSO · \d+ MINUTOS/),
+  ).toBeVisible();
+  // Every buy button takes the path, and never the words.
+  for (const link of await page.locator("[data-buy]").all())
+    await expect(link).toHaveAttribute(
+      "href",
+      "https://pay.hotmart.com/S109012311O?src=ig&sck=sonhovendercomida",
+    );
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    )
+    .toBe(true);
+  // Back later, it is still there.
+  await page.reload();
+  await expect(buy).toBeVisible();
+
+  await page.goto("/");
+  await confirmAge(page);
+  await navigate(page, "/");
+  await expect(
+    page.getByText("Abrir uma loja de bolos <b>na</b> minha cidade"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Continuar este sonho" }).click();
+  await expect(page.getByText("PERGUNTA 2 DE 6")).toBeVisible();
+  await navigate(page, "/");
+  await expect(
+    page.getByRole("heading", { name: "Seu sonho está esperando por você" }),
+  ).toHaveCount(0);
+});
+
+test("the dream of the sales page can be left for another one", async ({
+  page,
+}) => {
+  await page.goto("/conheca/");
+  await page
+    .getByRole("group", { name: "Sonhos de exemplo" })
+    .getByRole("button", { name: "Sair das dívidas" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Sair das dívidas" }),
+  ).toBeVisible();
+  await page.goto("/");
+  await confirmAge(page);
+  await navigate(page, "/");
+  await page.getByRole("button", { name: "Quero outro sonho" }).click();
+  await expect(
+    page.getByRole("link", { name: "Começar meu plano" }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("link", { name: "Começar meu plano" }),
+  ).toBeVisible();
+});

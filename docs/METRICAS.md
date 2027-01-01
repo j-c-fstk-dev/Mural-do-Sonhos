@@ -34,6 +34,10 @@ Rode uma por vez: o SQL Editor mostra só o último resultado.
 - A chamada é pública (quem visita não tem conta), então alguém mal-intencionado
   poderia inflar os totais. Vendas de verdade se conferem na Hotmart.
 
+## Teste do sonho
+
+Rode também `supabase/migrations/202701010001_mural_sales_dream.sql`. Ele acrescenta ao relatório "Testou com um sonho" e "Continuou o sonho da página de vendas", a coluna `testaram_um_sonho` em `relatorio_origem` e, em `relatorio_detalhes`, quais caminhos apareceram (`sem-caminho` quando não há um pronto). O que a pessoa escreveu nunca é contado.
+
 ## Origem
 
 Vem de `?src=nome` ou `?utm_source=nome` no link, ou de `hsrc`, que é como a
