@@ -36,7 +36,8 @@ Rode uma por vez: o SQL Editor mostra só o último resultado.
 
 ## Origem
 
-Vem de `?src=nome` ou `?utm_source=nome` no link; sem isso, do site anterior
+Vem de `?src=nome` ou `?utm_source=nome` no link, ou de `hsrc`, que é como a
+Hotmart entrega o `src` de um link `go.hotmart.com`; sem isso, do site anterior
 (instagram, facebook, tiktok, youtube, google ou outro-site). Ex.:
 `https://muraldossonhos.netlify.app/conheca/?src=bio`.
 
