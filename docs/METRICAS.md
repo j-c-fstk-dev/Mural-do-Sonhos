@@ -38,6 +38,8 @@ Rode uma por vez: o SQL Editor mostra só o último resultado.
 
 Rode também `supabase/migrations/202701010001_mural_sales_dream.sql`. Ele acrescenta ao relatório "Testou com um sonho" e "Continuou o sonho da página de vendas", a coluna `testaram_um_sonho` em `relatorio_origem` e, em `relatorio_detalhes`, quais caminhos apareceram (`sem-caminho` quando não há um pronto). O que a pessoa escreveu nunca é contado.
 
+O teste grátis acrescenta "Clicou em testar 3 dias" (`202701010002_mural_trial.sql`). Quem testou e quem comprou está em `mural_private.relatorio_testes`; essa lista tem e-mails e não é anônima.
+
 ## Origem
 
 Vem de `?src=nome` ou `?utm_source=nome` no link, ou de `hsrc`, que é como a

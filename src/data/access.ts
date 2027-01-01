@@ -18,6 +18,8 @@ const grantSchema = z.object({
   validUntil: z.number().finite(),
   deadline: z.number().finite(),
   checkedAt: z.number().finite(),
+  /** When the free trial ends, if that is what this access is. */
+  trialUntil: z.number().finite().optional(),
 });
 export type Grant = z.infer<typeof grantSchema>;
 const grantKey = "mural:access:v1";
@@ -25,6 +27,7 @@ const accessSchema = z.object({
   valid_until: z.iso.datetime({ offset: true }).nullable(),
   offline_until: z.iso.datetime({ offset: true }).nullable(),
   server_now: z.iso.datetime({ offset: true }),
+  trial_until: z.iso.datetime({ offset: true }).nullish(),
 });
 
 export function readGrant() {
@@ -60,7 +63,8 @@ export function grantIsValid(
 }
 
 export function parseAccess(value: unknown, userId: string, checkedAt: number) {
-  const { valid_until, offline_until, server_now } = accessSchema.parse(value);
+  const { valid_until, offline_until, server_now, trial_until } =
+    accessSchema.parse(value);
   if (!valid_until || !offline_until) return null;
   const validUntil = Date.parse(valid_until);
   const serverNow = Date.parse(server_now);
@@ -70,6 +74,18 @@ export function parseAccess(value: unknown, userId: string, checkedAt: number) {
     86_400_000,
   );
   return lifetime > 0
-    ? { userId, validUntil, checkedAt, deadline: checkedAt + lifetime }
+    ? {
+        userId,
+        validUntil,
+        checkedAt,
+        deadline: checkedAt + lifetime,
+        ...(trial_until && { trialUntil: Date.parse(trial_until) }),
+      }
     : null;
+}
+
+/** The free trial is over and nothing was bought after it. */
+export function trialIsOver(value: unknown) {
+  const { trial_until, server_now } = accessSchema.parse(value);
+  return !!trial_until && Date.parse(trial_until) <= Date.parse(server_now);
 }

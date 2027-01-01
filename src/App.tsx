@@ -26,6 +26,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { buyUrl } from "./data/access";
 import type { Account } from "./features/AccountGate";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { useWorkspace } from "./data/useWorkspace";
@@ -575,6 +576,24 @@ function App({ account }: { account?: Account }) {
           {store.error && (
             <p className="notice error" role="alert">
               {store.error}
+            </p>
+          )}
+          {route === "/" && account?.trialUntil && (
+            <p className="trial-bar">
+              <span>
+                Seu teste grátis vai até{" "}
+                {new Date(account.trialUntil).toLocaleString("pt-BR", {
+                  weekday: "long",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+                .
+              </span>
+              {buyUrl && (
+                <a href={buyUrl} target="_blank" rel="noopener">
+                  Garantir 1 ano
+                </a>
+              )}
             </p>
           )}
           {isMural ? (
