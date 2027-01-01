@@ -31,10 +31,26 @@ export function returns(first: string, today: string) {
     .map((after) => `app_voltou_${after}`);
 }
 
+/**
+ * The mark of a link that passed through go.hotmart.com: Hotmart receives
+ * `src=igbio` and hands it to the page as `hsrc`, in base64.
+ */
+export function hotmartSource(search: string) {
+  try {
+    return atob(new URLSearchParams(search).get("hsrc") ?? "");
+  } catch {
+    return "";
+  }
+}
+
 /** Where a visit came from: the link's own mark, or the site before this. */
 export function visitSource(search: string, referrer: string) {
   const params = new URLSearchParams(search);
-  const mark = (params.get("src") || params.get("utm_source") || "")
+  const mark = (
+    params.get("src") ||
+    params.get("utm_source") ||
+    hotmartSource(search)
+  )
     .toLowerCase()
     .replace(/[^a-z0-9_-]+/g, "-")
     .replace(/^-+|-+$/g, "")

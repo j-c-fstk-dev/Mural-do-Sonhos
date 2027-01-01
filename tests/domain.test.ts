@@ -1846,6 +1846,9 @@ test("the anonymous counts only carry the names of what was done", () => {
   assert.equal(visitSource("", "https://l.instagram.com/"), "instagram");
   assert.equal(visitSource("", "https://www.exemplo.com/pessoa"), "outro-site");
   assert.equal(visitSource("", ""), "");
+  // A link that passed through go.hotmart.com.
+  assert.equal(visitSource("?hsrc=aWdiaW8%3D", ""), "igbio");
+  assert.equal(visitSource("?hsrc=%%%", ""), "");
 
   // Every name the app and the page can send exists in the database.
   const sql = readFileSync(

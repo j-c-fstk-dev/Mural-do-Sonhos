@@ -1,5 +1,5 @@
 import "./landing.css";
-import { visitSource } from "../data/milestones";
+import { hotmartSource, visitSource } from "../data/milestones";
 import { count, countOnce } from "../data/metrics";
 
 // The buy buttons go to the Hotmart checkout written in the page (so
@@ -13,6 +13,9 @@ if (/^https:\/\//.test(checkout)) {
   const url = new URL(checkout);
   for (const [key, value] of new URLSearchParams(location.search))
     if (/^(src|sck|utm_\w+)$/.test(key)) url.searchParams.set(key, value);
+  // The mark of a link that came through Hotmart goes back to it as it was.
+  const mark = hotmartSource(location.search);
+  if (mark && !url.searchParams.has("src")) url.searchParams.set("src", mark);
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-buy]"))
     link.href = url.toString();
 }
