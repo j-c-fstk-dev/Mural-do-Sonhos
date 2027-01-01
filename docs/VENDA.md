@@ -119,6 +119,19 @@ Desligar não encerra os testes em andamento. Com o limite do dia atingido, a of
 - **Limite do Resend:** cada teste usa pelo menos dois e-mails (código e aviso). Confira o limite diário do plano antes de aumentar `per_day`.
 - **Onde ficam os dados:** no navegador em que a pessoa testou, a menos que ela ligue a cópia na nuvem.
 
+## 9. Dicas e novidades por e-mail
+
+Na entrada do teste grátis há uma caixinha **desmarcada**; em "Minha conta", qualquer pessoa liga ou desliga. Rode `supabase/migrations/202701020001_mural_news.sql`. Para ver quem aceitou:
+
+```sql
+select * from mural_private.lista_novidades;
+```
+
+- Consulte a lista **na hora de cada envio**: quem saiu não aparece mais. Não guarde cópias antigas.
+- Mande um e-mail para cada pessoa, com o `link_para_sair` **dela** no fim. Nunca ponha vários endereços em "Para" ou "Cc".
+- O app não envia esses e-mails sozinho.
+- `relatorio_testes` mostra todos que testaram; só a `lista_novidades` serve para divulgação.
+
 ## Lista do lançamento
 
 - [ ] Migração aplicada e função publicada com `--no-verify-jwt`
