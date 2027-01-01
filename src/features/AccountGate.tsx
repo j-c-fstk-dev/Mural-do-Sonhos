@@ -18,6 +18,9 @@ import { turnOffCloud } from "../data/cloud";
 import { askedTrial, forgetTrialLink, insideAnotherApp } from "../data/trial";
 import "./AccountGate.css";
 
+/** The day on top of the terms page (/termos/). */
+const TERMS = "2027-01-01";
+
 /** The signed-in account, for the app's menu and settings. */
 export type Account = {
   email: string;
@@ -41,6 +44,7 @@ export function AccountGate({
   const [code, setCode] = useState("");
   /** Agreed to tips and news by e-mail; never checked beforehand. */
   const [wantsNews, setWantsNews] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [grant, setGrant] = useState<Grant | null>(null);
@@ -211,6 +215,14 @@ export function AccountGate({
       signOut,
     });
 
+  // Just opened or signed in: no account screen flashes before the app.
+  if (session === undefined || (session && !checked && !account))
+    return (
+      <main className="loading-screen">
+        <p role="status">Abrindo o seu mural…</p>
+      </main>
+    );
+
   const trying = !session && askedTrial() !== null;
   const noAccess = checked && !canEdit && !unreachable && !grant;
   return (
@@ -224,9 +236,7 @@ export function AccountGate({
               ? "Testar 3 dias grátis"
               : "Entrar no Mural"}
         </h1>
-        {session === undefined ? (
-          <p role="status">Abrindo sua conta…</p>
-        ) : !session ? (
+        {!session ? (
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -243,8 +253,11 @@ export function AccountGate({
                 if (failure) throw failure;
                 setCode("");
                 // Only now the address is known to be theirs.
-                if (wantsNews)
-                  await client.rpc("mural_set_news", { p_wants: true });
+                await Promise.all([
+                  client.rpc("mural_accept_terms", { p_version: TERMS }),
+                  // Unchecked, an earlier choice stays as it was.
+                  wantsNews && client.rpc("mural_set_news", { p_wants: true }),
+                ]);
               }, "Código inválido ou vencido. Confira o e-mail e tente de novo.");
             }}
           >
@@ -265,13 +278,6 @@ export function AccountGate({
                     buyUrl &&
                     " Se você comprou o acesso, use o mesmo e-mail da compra."}
                 </p>
-                <p className="small muted">
-                  Veja como cuidamos dos seus dados na{" "}
-                  <a href="/privacidade/" target="_blank" rel="noopener">
-                    política de privacidade
-                  </a>
-                  .
-                </p>
                 <label>
                   E-mail{" "}
                   <input
@@ -282,18 +288,34 @@ export function AccountGate({
                     required
                   />
                 </label>
-                {trying && (
-                  <label className="account-news">
-                    <input
-                      type="checkbox"
-                      checked={wantsNews}
-                      onChange={(event) => setWantsNews(event.target.checked)}
-                    />
-                    <span>
-                      Quero receber dicas e novidades por e-mail (opcional)
-                    </span>
-                  </label>
-                )}
+                <label className="account-news">
+                  <input
+                    type="checkbox"
+                    checked={agreed}
+                    onChange={(event) => setAgreed(event.target.checked)}
+                    required
+                  />
+                  <span>
+                    Li e concordo com os{" "}
+                    <a href="/termos/" target="_blank" rel="noopener">
+                      Termos de uso
+                    </a>{" "}
+                    e a{" "}
+                    <a href="/privacidade/" target="_blank" rel="noopener">
+                      Política de privacidade
+                    </a>
+                  </span>
+                </label>
+                <label className="account-news">
+                  <input
+                    type="checkbox"
+                    checked={wantsNews}
+                    onChange={(event) => setWantsNews(event.target.checked)}
+                  />
+                  <span>
+                    Quero receber dicas e novidades por e-mail (opcional)
+                  </span>
+                </label>
               </>
             ) : (
               <>

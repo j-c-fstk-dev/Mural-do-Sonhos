@@ -301,6 +301,10 @@ export function Settings({
           </label>
         )}
         <p>
+          <a href="/termos/" target="_blank" rel="noopener">
+            Termos de uso
+          </a>{" "}
+          ·{" "}
           <a href="/privacidade/" target="_blank" rel="noopener">
             Política de privacidade
           </a>

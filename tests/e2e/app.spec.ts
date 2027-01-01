@@ -2671,3 +2671,20 @@ test("the link to stop the e-mails waits for a tap", async ({ page }) => {
   await expect(page.getByText("Pronto!")).toBeVisible();
   expect(asked).toEqual([{ p_token: "um-codigo" }]);
 });
+
+test("the terms of use open from the sales page and lead to the privacy policy", async ({
+  page,
+}) => {
+  await page.goto("/conheca/");
+  await page.getByRole("link", { name: "Termos de uso" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Termos de uso", level: 1 }),
+  ).toBeVisible();
+  await page
+    .locator("footer")
+    .getByRole("link", { name: "Política de privacidade" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Política de privacidade", level: 1 }),
+  ).toBeVisible();
+});
