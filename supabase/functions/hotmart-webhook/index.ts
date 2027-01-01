@@ -84,6 +84,15 @@ Deno.serve(async (req) => {
     console.error("hotmart record", error.code, error.message);
     return reply(500, { error: "Not saved." });
   }
+  if (change.status === "active" && change.startedPath) {
+    // Only a kindness for the first visit: a failure here changes nothing.
+    const path = await admin.rpc("mural_purchase_path", {
+      p_provider: "hotmart",
+      p_transaction: change.transaction,
+      p_path: change.startedPath,
+    });
+    if (path.error) console.warn("hotmart path", path.error.code);
+  }
   console.log("hotmart", change.event, data);
   return reply(200, { ok: true, result: data });
 });

@@ -49,16 +49,37 @@
           <p class="lp-eyebrow">SONHE · PLANEJE · FLORESÇA</p>
           <h1>Tire seus sonhos do papel e veja eles florescerem.</h1>
           <p class="lp-lead">
-            Monte o seu mural dos sonhos, transforme cada sonho em passos
-            pequenos e cuide de um jardim que cresce junto com você.
+            Você já sabe o que quer. Falta saber o que fazer hoje. O Mural
+            mostra um passo pequeno por vez, e cada passo faz o seu jardim
+            crescer.
           </p>
-          <a
-            class="lp-button"
-            data-buy
-            href="https://pay.hotmart.com/S109012311O"
-            >Quero meu Mural dos Sonhos</a
-          >
-          <p class="lp-small">1 ano de acesso por R$ 47 · Garantia de 7 dias</p>
+          <form class="lp-try" id="testar" data-try>
+            <label for="sonho">Teste agora: qual é o seu sonho?</label>
+            <div class="lp-try-line">
+              <input
+                id="sonho"
+                name="sonho"
+                maxlength="200"
+                autocomplete="off"
+                enterkeyhint="go"
+                placeholder="Ex.: abrir uma loja de bolos"
+                required
+              />
+              <button class="lp-button">Ver meu caminho</button>
+            </div>
+            <div class="lp-chips" role="group" aria-label="Sonhos de exemplo">
+              <button type="button" data-dream>Comprar minha casa</button>
+              <button type="button" data-dream>Viver de bolos</button>
+              <button type="button" data-dream>Sair das dívidas</button>
+              <button type="button" data-dream>Fazer uma viagem</button>
+            </div>
+            <p class="lp-small">
+              Grátis e sem cadastro. O que você escreve fica no seu aparelho.
+            </p>
+            <p class="lp-small" role="alert" data-try-error hidden>
+              Não deu para abrir o caminho. Confira a internet e tente de novo.
+            </p>
+          </form>
         </div>
         <figure class="lp-hero-art">
           <img
@@ -70,13 +91,35 @@
         </figure>
       </section>
 
+      <section class="lp-section lp-path" data-path hidden>
+        <p class="lp-eyebrow" data-path-eyebrow></p>
+        <h2 tabindex="-1" data-path-title></h2>
+        <p class="lp-center" data-path-about></p>
+        <div data-path-body></div>
+        <div class="lp-path-buy">
+          <a
+            class="lp-button"
+            data-buy
+            href="https://pay.hotmart.com/S109012311O"
+            >Continuar este sonho no Mural</a
+          >
+          <p class="lp-small">1 ano de acesso por R$ 47 · Garantia de 7 dias</p>
+          <p class="lp-small" data-path-waits>
+            Depois da compra, este caminho espera por você no app.
+          </p>
+        </div>
+        <div class="lp-path-more" data-path-more></div>
+      </section>
+
       <section class="lp-section">
         <h2>
-          Sonhar é fácil. Difícil é não esquecer o sonho no meio da rotina.
+          Todo mundo faz o mural. Quase ninguém sabe o que fazer no dia
+          seguinte.
         </h2>
         <p class="lp-center">
-          O Mural dos Sonhos deixa o seu sonho à vista todo dia e mostra qual é
-          o próximo passo. Sem planilha, sem complicação.
+          O Mural dos Sonhos é um vision board com caminho: deixa o seu sonho à
+          vista todo dia e mostra qual é o próximo passo. Sem planilha, sem
+          complicação.
         </p>
         <ol class="lp-steps">
           <li>
@@ -196,7 +239,7 @@
           >
           <p class="lp-small">
             Pagamento seguro pela Hotmart, no Pix, boleto ou cartão.<br />
-            <strong>Garantia de 7 dias:</strong> se não gostar, devolvemos seu
+            <strong>Use por 7 dias.</strong> Se não gostar, devolvemos o seu
             dinheiro.
           </p>
         </div>
@@ -211,6 +254,32 @@
             código que chega no seu e-mail. Pronto! Você também recebe um guia
             com o passo a passo.
           </p>
+        </details>
+        <details data-faq="comeco">
+          <summary>E se eu não souber por onde começar?</summary>
+          <p>
+            É para isso que ele existe. Você conta o sonho com as suas palavras,
+            responde algumas perguntas e recebe etapas e passos pequenos, com o
+            como fazer de cada um.
+          </p>
+        </details>
+        <details data-faq="parar">
+          <summary>E se eu parar no meio?</summary>
+          <p>
+            Acontece com todo mundo. O seu caminho fica guardado onde você
+            parou, e nos dias difíceis dá para fazer só 5 minutos. Ninguém vai
+            te dar bronca.
+          </p>
+        </details>
+        <details data-faq="mensalidade">
+          <summary>É mensalidade?</summary>
+          <p>
+            Não. Você paga R$ 47 uma vez e usa por 1 ano, com tudo incluído.
+          </p>
+        </details>
+        <details data-faq="celular">
+          <summary>Funciona no iPhone e no Android?</summary>
+          <p>Sim. Ele abre no Safari, no Chrome e também no computador.</p>
         </details>
         <details data-faq="instalar">
           <summary>Preciso baixar alguma coisa?</summary>

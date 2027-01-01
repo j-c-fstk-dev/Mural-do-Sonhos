@@ -1507,6 +1507,22 @@ test("a Hotmart sale gives access by the buyer's e-mail", async () => {
     cancel.kind === "record" && cancel.validUntil,
     "2027-01-15T00:00:00.000Z",
   );
+  // The path tried on the sales page comes along; other marks do not.
+  const { pathByMark, pathMark } = await import("../src/data/startedDream");
+  const marked = (sck: unknown) => {
+    const change = purchaseChange(
+      sale("PURCHASE_APPROVED", { origin: { sck } }),
+      options,
+    );
+    return change.kind === "record" ? change.startedPath : undefined;
+  };
+  for (const path of bankPaths) {
+    const mark = pathMark(path.id);
+    assert.match(mark, /^[a-z0-9]{1,30}$/, path.id);
+    assert.equal(pathByMark(bankPaths, marked(mark)!)?.id, path.id);
+  }
+  for (const other of [undefined, "", "instagram", "sonho", "sonho'; --"])
+    assert.equal(marked(other), null);
   // Other events, other products and sales with no e-mail change nothing.
   assert.equal(
     purchaseChange(sale("PURCHASE_DELAYED"), options).kind,
@@ -1851,15 +1867,18 @@ test("the anonymous counts only carry the names of what was done", () => {
   assert.equal(visitSource("?hsrc=%%%", ""), "");
 
   // Every name the app and the page can send exists in the database.
-  const sql = readFileSync(
-    "supabase/migrations/202612310003_mural_metrics.sql",
-    "utf8",
-  );
+  const sql = [
+    "202612310003_mural_metrics.sql",
+    "202701010001_mural_sales_dream.sql",
+  ]
+    .map((file) => readFileSync(`supabase/migrations/${file}`, "utf8"))
+    .join("\n");
   const code = [
     "src/data/milestones.ts",
     "src/data/dreamAi.ts",
     "src/data/share.ts",
     "src/features/NewDream.tsx",
+    "src/features/Today.tsx",
     "src/landing/main.ts",
     "src/App.tsx",
   ]

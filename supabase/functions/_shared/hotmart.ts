@@ -13,6 +13,8 @@ export type PurchaseChange =
       /** active: give access; revoked: end it now; ends: end it at validUntil. */
       status: "active" | "revoked" | "ends";
       validUntil: string;
+      /** The path tried on the sales page (src/data/startedDream.ts). */
+      startedPath: string | null;
     };
 
 // A paid purchase gives access.
@@ -55,6 +57,12 @@ function text(value: unknown) {
     : "";
 }
 
+/** The sales page sends "sonho" and the path's code; other marks are not ours. */
+function startedPath(purchase: Record<string, unknown>) {
+  const mark = text(record(purchase.origin).sck).toLowerCase();
+  return mark.match(/^sonho([a-z0-9]{1,24})$/)?.[1] ?? null;
+}
+
 export function purchaseChange(
   body: Record<string, unknown>,
   options: { products: string[]; days: number; now: Date },
@@ -88,6 +96,7 @@ export function purchaseChange(
       email,
       status: "ends",
       validUntil: (nextCharge ?? options.now).toISOString(),
+      startedPath: null,
     };
   if (!transaction) return { kind: "ignore", reason: "no transaction" };
   const validUntil = revoked.has(event)
@@ -104,5 +113,6 @@ export function purchaseChange(
     email,
     status: revoked.has(event) ? "revoked" : "active",
     validUntil: validUntil.toISOString(),
+    startedPath: startedPath(purchase),
   };
 }

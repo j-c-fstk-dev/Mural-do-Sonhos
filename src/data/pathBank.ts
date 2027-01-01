@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { suggest } from "./dreamAi";
+import { readStartedDream } from "./startedDream";
 import {
   findPaths,
   isSure,
@@ -28,6 +29,8 @@ export function pathBank() {
   return bank;
 }
 
+export const bankPaths = () => pathBank().then(({ paths }) => paths);
+
 let last: { dream: string; paths: Path[] } | undefined;
 
 /**
@@ -40,7 +43,15 @@ export async function pathsFor(dream: string, finish: string, askAi: boolean) {
   try {
     const { paths } = await pathBank();
     let found = findPaths(paths, dream);
-    if (askAi && !isSure(found[0], dream, paths)) {
+    // The path the person already picked on the sales page comes first.
+    const started = readStartedDream();
+    const picked =
+      started?.dream.trim() === dream.trim()
+        ? paths.find((path) => path.id === started.path)
+        : undefined;
+    if (picked)
+      found = [picked, ...found.filter((path) => path !== picked)].slice(0, 3);
+    else if (askAi && !isSure(found[0], dream, paths)) {
       // A short wait: the path itself matters more than this choice.
       const late = new Promise<null>((done) => setTimeout(done, 20_000, null));
       const asked = suggest({
