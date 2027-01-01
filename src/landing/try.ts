@@ -188,12 +188,13 @@ export function setupTry({
     void search();
   });
   const all = form.querySelector<HTMLDetailsElement>("[data-all]")!;
+  const notes = all.querySelector("[data-all-notes]")!;
   all.addEventListener("toggle", () => {
     if (!all.open || all.querySelector("button")) return;
     loadBank().then(
       (paths) => {
         for (const group of new Set(paths.map((path) => path.group)))
-          all.append(
+          notes.before(
             element("h3", group),
             element(
               "div",

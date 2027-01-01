@@ -2642,6 +2642,7 @@ test("every ready path can be picked from the list of the sales page", async ({
   await page.goto("/conheca/");
   await page.getByText("Ver todos os caminhos").click();
   await expect(page.locator("[data-all] button")).toHaveCount(74);
+  await expect(page.getByText("Não encontrou o seu?")).toBeVisible();
   await page
     .getByRole("button", { name: "Ter uma horta ou um jardim" })
     .click();
