@@ -132,6 +132,10 @@ select * from mural_private.lista_novidades;
 - O app não envia esses e-mails sozinho.
 - `relatorio_testes` mostra todos que testaram; só a `lista_novidades` serve para divulgação.
 
+## 10. Termos de uso
+
+A primeira tela do app pede o aceite dos termos (`/termos/`) a quem entra, comprando ou testando. Rode `supabase/migrations/202701020003_mural_terms.sql` para guardar a data e a versão em `mural_private.terms`. Ao mudar os termos, troque a data no topo da página e `TERMS` em `src/features/AccountGate.tsx`.
+
 ## Lista do lançamento
 
 - [ ] Migração aplicada e função publicada com `--no-verify-jwt`
