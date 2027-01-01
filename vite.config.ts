@@ -50,6 +50,17 @@ export default defineConfig({
     },
   },
   plugins: [
+    {
+      // The published version, for the notice in an app still on an older one.
+      name: "mural-version",
+      generateBundle() {
+        this.emitFile({
+          type: "asset",
+          fileName: "version.json",
+          source: JSON.stringify({ version }),
+        });
+      },
+    },
     react(),
     VitePWA({
       registerType: "prompt",

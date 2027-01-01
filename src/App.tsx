@@ -64,7 +64,7 @@ import { Diary } from "./features/Diary";
 import { Prompts } from "./features/Prompts";
 import { SendFeedback } from "./features/SendFeedback";
 import { Settings } from "./features/Settings";
-import { applyUpdate, useAppInstall } from "./pwa";
+import { applyUpdate, useAppInstall, useNewVersion } from "./pwa";
 import "./App.css";
 import "./features/Garden.css";
 import "./features/GardenPage.css";
@@ -184,6 +184,7 @@ function App({ account }: { account?: Account }) {
       });
     },
   });
+  const newVersion = useNewVersion(needRefresh);
   useEffect(() => {
     const navigate = () => {
       const next = currentRoute();
@@ -660,7 +661,12 @@ function App({ account }: { account?: Account }) {
       {needRefresh && (
         <aside className="pwa-toast" role="status">
           <p>
-            Tem uma versão nova. Salve o que está escrevendo antes de atualizar.
+            {!newVersion
+              ? "Tem uma versão nova."
+              : newVersion === __APP_VERSION__
+                ? `Tem uma atualização da versão ${newVersion}.`
+                : `A versão ${newVersion} chegou.`}{" "}
+            Salve o que está escrevendo antes de atualizar.
           </p>
           <button onClick={() => void applyUpdate(updateServiceWorker)}>
             Atualizar
