@@ -84,3 +84,23 @@ export async function applyUpdate(
   registration?.waiting?.postMessage({ type: "SKIP_WAITING" });
   if (!registration?.waiting && !registration?.installing) reload();
 }
+
+/** The version on the site, while there is an update to offer. */
+export function useNewVersion(wanted: boolean) {
+  const [version, setVersion] = useState("");
+  useEffect(() => {
+    if (!wanted) return;
+    let live = true;
+    void (async () => {
+      const answer = await fetch("/version.json", { cache: "no-store" });
+      const { version: found } = await answer.json();
+      if (live && /^\d+\.\d+\.\d+$/.test(found)) setVersion(found);
+    })().catch(() => {
+      // Offline: the notice goes without the number.
+    });
+    return () => {
+      live = false;
+    };
+  }, [wanted]);
+  return version;
+}
