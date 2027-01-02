@@ -396,6 +396,8 @@ main {
 }
 .mural-card {
   position: relative;
+  /* The card stays light in the dark theme, so its text has its own ink. */
+  color: #443b4e;
   padding: 13px 12px 0;
   border-radius: 3px;
   box-shadow: 2px 3px 7px #69517513;

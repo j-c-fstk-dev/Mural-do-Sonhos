@@ -1929,6 +1929,14 @@ test("an empty space takes a photo or a phrase, and the phrase has text options"
   const quote = page.locator('[data-slot="1"] .mural-card[data-kind="quote"]');
   await expect(quote).toContainText("Ver a aurora boreal");
 
+  // In the dark theme the card stays light, and so its text stays dark.
+  const ink = "rgb(68, 59, 78)";
+  await expect(quote.locator("blockquote")).toHaveCSS("color", ink);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(quote.locator("blockquote")).toHaveCSS("color", ink);
+  await page.emulateMedia({ colorScheme: "light" });
+
   await quote.click();
   await page.getByRole("button", { name: "Letra e cor" }).click();
   const menu = page.getByRole("group", { name: "Letra e cor do texto" });
