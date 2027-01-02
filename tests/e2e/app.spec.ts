@@ -882,9 +882,10 @@ test("tour, book pages, transforms, typography and PNG persist", async ({
   const file = await download;
   const bytes = await fs.readFile((await file.path())!);
   expect(bytes.subarray(1, 4).toString()).toBe("PNG");
-  expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
-    2000, 1500,
-  ]);
+  // A new page is portrait on a phone and landscape on a computer.
+  expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual(
+    (await compactMural(page)) ? [1080, 1920] : [2000, 1500],
+  );
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -1687,6 +1688,9 @@ test("photos keep their proportion, stretch when freed and can be cut", async ({
     .click();
   await expect.poll(ratioOf).toBeCloseTo(1, 1);
 
+  // On a portrait sheet, the open options cover the bar next to the photo.
+  if (await compactMural(page))
+    await page.getByRole("button", { name: "Recolher opções" }).click();
   await cut("Coração");
   await expect(photoItem).toHaveAttribute("data-shape", "heart");
   await cut("16:9");
@@ -1696,8 +1700,6 @@ test("photos keep their proportion, stretch when freed and can be cut", async ({
   await page.getByRole("button", { name: "Desfazer", exact: true }).click();
   await expect(photoItem).toHaveAttribute("data-shape", "heart");
   await expect.poll(ratioOf).toBeCloseTo(1, 1);
-  if (await compactMural(page))
-    await page.getByRole("button", { name: "Recolher opções" }).click();
   const freePng = page.waitForEvent("download");
   await page.getByRole("button", { name: "Baixar esta página em PNG" }).click();
   await freePng;
@@ -2687,4 +2689,39 @@ test("the terms of use open from the sales page and lead to the privacy policy",
   await expect(
     page.getByRole("heading", { name: "Política de privacidade", level: 1 }),
   ).toBeVisible();
+});
+
+test("a new mural has a format of its own, the same on every device", async ({
+  page,
+}) => {
+  await openApp(page);
+  const paper = page.locator(".template-paper");
+  const mine = (await compactMural(page)) ? "portrait" : "landscape";
+  await expect(paper).toHaveAttribute("data-orientation", mine);
+  // Two columns on a portrait sheet: three would be narrow and tall.
+  expect(
+    await paper.evaluate(
+      (sheet) => getComputedStyle(sheet).gridTemplateColumns.split(" ").length,
+    ),
+  ).toBe(mine === "portrait" ? 2 : 3);
+  await page
+    .getByRole("button", { name: "Adicionar página", exact: true })
+    .click();
+  await expect(page.getByText("Página 2 de 2")).toBeVisible();
+  await expect(page.locator(".book-paper-fit")).toHaveAttribute(
+    "data-orientation",
+    mine,
+  );
+  await page.getByRole("button", { name: "Página anterior" }).click();
+
+  // The old way is still there, and says what it does.
+  const note = page.getByText("muda de forma em cada aparelho");
+  if (await compactMural(page)) {
+    await paper.dispatchEvent("click");
+    await dockTool(page, "Fundo");
+  }
+  await expect(note).toHaveCount(0);
+  await page.getByLabel("Formato da página").selectOption("Ajustar à tela");
+  await expect(paper).not.toHaveAttribute("data-orientation", /./);
+  await expect(note).toBeVisible();
 });

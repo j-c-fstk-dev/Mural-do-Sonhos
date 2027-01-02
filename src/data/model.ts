@@ -177,6 +177,11 @@ const paper = z
   .object({
     title: z.string().max(4000).default(""),
     orientation: z.enum(["landscape", "portrait"]).optional(),
+    /**
+     * A portrait page with few places has two columns, so that they are not
+     * narrow and tall. Missing on older pages, which stay as they were.
+     */
+    columns: z.literal(2).optional(),
     titleFont: font.default("display"),
     titleColor: color.default("#493741"),
     background: color.default("#fcf8ee"),

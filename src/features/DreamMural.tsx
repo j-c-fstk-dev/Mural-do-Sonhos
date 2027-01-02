@@ -7,6 +7,7 @@ import {
   pageName,
   setBoardDream,
 } from "../data/dreams";
+import { newPageFormat } from "../data/muralFormat";
 import { makeId } from "../data/model";
 import { useAction } from "../data/useAction";
 
@@ -73,7 +74,13 @@ export function DreamMural({
             template: "free",
             cards: [],
             free_items: [],
-            paper: { ...last, title: "", dreamId },
+            paper: {
+              ...last,
+              title: "",
+              orientation: last.orientation ?? newPageFormat(),
+              columns: 2,
+              dreamId,
+            },
           });
           data.profile.active_page = id;
         }),

@@ -1027,6 +1027,9 @@
 .template-workspace .template-paper.mosaic[data-orientation] {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.template-workspace .template-paper[data-orientation][data-columns="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .template-workspace
   .template-paper.mosaic[data-orientation]
   .board-slot:nth-child(6n + 1) {

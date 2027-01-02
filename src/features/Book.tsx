@@ -1,4 +1,8 @@
-import { boardHeight, type MuralOrientation } from "../data/muralFormat";
+import {
+  boardHeight,
+  newPageFormat,
+  type MuralOrientation,
+} from "../data/muralFormat";
 import { fitItem, itemHeight } from "../data/freeBoard";
 import { rememberSheetWidth } from "../data/sheetWidth";
 import { EditorDock, type EditContext, type EditTool } from "./EditorDock";
@@ -374,6 +378,8 @@ export function Book({
             paper: {
               ...paper,
               title: "",
+              orientation: paper.orientation ?? newPageFormat(),
+              columns: 2,
               dreamId: paper.dreamId ?? null,
             },
           });
@@ -397,8 +403,21 @@ export function Book({
     void action
       .run(() =>
         store.mutate((data) => {
-          if (pageId)
-            data.pages.find((page) => page.id === pageId)!.template = template;
+          const page = pageId
+            ? data.pages.find((page) => page.id === pageId)!
+            : null;
+          const board = page ?? data;
+          const before = page ? page.template : data.profile.template;
+          // The first page gets a format. A page that had none stays as it
+          // is, but a free one always looked like landscape.
+          if (!board.paper.orientation) {
+            if (before === "free") board.paper.orientation = "landscape";
+            else if (firstChoice && !board.cards.length) {
+              board.paper.orientation = newPageFormat();
+              board.paper.columns = 2;
+            }
+          }
+          if (page) page.template = template;
           else data.profile.template = template;
           data.profile.layout_chosen = true;
           if (firstChoice) data.profile.editor_guide_seen = start !== "guide";
@@ -510,6 +529,7 @@ export function Book({
         const before = boardHeight(data.paper.orientation);
         const after = boardHeight(orientation);
         data.paper.orientation = orientation;
+        data.paper.columns = 2;
         if (before === after) return;
         data.free_items = data.free_items.map((item) => {
           const height = itemHeight(item);
@@ -628,13 +648,17 @@ export function Book({
                 )
               }
             >
-              {template !== "free" && (
-                <option value="">Padrão do modelo</option>
-              )}
+              {template !== "free" && <option value="">Ajustar à tela</option>}
               <option value="portrait">Retrato · celular (9:16)</option>
               <option value="landscape">Paisagem (4:3)</option>
             </select>
           </label>
+          {template !== "free" && !paper.orientation && (
+            <p className="small muted">
+              Esta página muda de forma em cada aparelho. Para ficar sempre
+              igual, escolha Retrato ou Paisagem.
+            </p>
+          )}
           <div data-guide="first-paper">
             <label>
               Cor do fundo{" "}
