@@ -1,3 +1,4 @@
+import { twoColumns } from "../data/muralFormat";
 import { cloudPhotosOn } from "../data/cloud";
 import type { EditContext, EditTool } from "./EditorDock";
 import { createPortal } from "react-dom";
@@ -755,6 +756,7 @@ export function Mural({
           className={`mural-grid template-paper ${store.data.profile.template} ${selection ? "placing" : ""}`}
           data-texture={store.data.paper.texture}
           data-orientation={store.data.paper.orientation}
+          data-columns={twoColumns(store.data.paper, slotCount)}
           style={{ backgroundColor: store.data.paper.background }}
         >
           {Array.from({ length: slotCount }, (_, position) => {

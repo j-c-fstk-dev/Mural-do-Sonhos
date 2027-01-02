@@ -19,7 +19,7 @@ import {
 } from "../data/freeBoard";
 import { muralSlots, sortedCards } from "../data/media";
 import type { Card, FreeItem, Workspace } from "../data/model";
-import { boardHeight } from "../data/muralFormat";
+import { boardHeight, twoColumns } from "../data/muralFormat";
 import { fonts } from "../data/paper";
 import type { Repository } from "../data/repository";
 import { sheetWidth } from "../data/sheetWidth";
@@ -168,6 +168,7 @@ export function SheetPage({
         className={`mural-grid template-paper ${template}`}
         data-texture={paper.texture}
         data-orientation={paper.orientation}
+        data-columns={twoColumns(paper, muralSlots(cards))}
         style={{ backgroundColor: paper.background }}
       >
         {Array.from({ length: muralSlots(cards) }, (_, position) => {
